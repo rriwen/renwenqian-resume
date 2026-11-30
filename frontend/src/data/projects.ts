@@ -31,6 +31,7 @@ export const projects: Project[] = [
   },
   {
     navigationTitle: { zh: 'AgentOps',},
+    hiddenFromNavigation: true,
     id: 2, slug: 'agentops', title: 'Agent 可观测产品',
     category: 'ai-products',
     image: '/images/agentops-execution-trace.jpg',

@@ -29,7 +29,7 @@ function render(){
  hideUsageTooltip();
  colors=chartColors();
  const days=daysForYear(),records=days.filter(d=>d.record),total=rangeType==='day'?(data.days[rangeStart]?.total||0):records.reduce((a,d)=>a+d.record.total,0),peak=Math.max(1,...records.map(d=>d.record.total));
- $('total').textContent=compact(total).replace(/M$/, '\u00a0M');$('range-label').textContent=rangeLabel();updateRangeControls();
+ $('total').textContent=compact(total).replace(/M$/, '\u00a0M');
  renderLegend(days);
  const svg=$('chart'),annual=rangeType==='year',cols=annual?31:rangeType==='day'?6:7,offset=(rangeType==='month'||rangeType==='custom')?(new Date(rangeStart+'T00:00:00Z').getUTCDay()+6)%7:0,rows=annual?12:Math.ceil((days.length+offset)/cols),step=annual?24:60;
  document.querySelector('.plot').classList.toggle('compact-range',!annual);
@@ -103,18 +103,6 @@ function rebuild(jump=false){data=UsageData.merge(sources,enabled,scope);if(jump
 document.querySelectorAll('[data-source]').forEach(b=>b.onclick=()=>{scope=b.dataset.source;selected=null;rebuild(true)});
 
 
-
-function updateRangeControls(){
- $('range-prev').setAttribute('aria-label','Previous '+rangeType);$('range-next').setAttribute('aria-label','Next '+rangeType);
- $('range-prev').disabled=rangeStart<='1900-01-01';$('range-next').disabled=rangeEnd>='2100-12-31';
-}
-function changeRange(step){
- const y=Number(rangeStart.slice(0,4))+step;
- if(y<1900||y>2100)return;
- rangeType='year';year=y;rangeStart=y+'-01-01';rangeEnd=y+'-12-31';
- ++modeTransition;cancelAnimationFrame(modeFrame);selected=null;filter=null;render();
-}
-$('range-prev').onclick=()=>changeRange(-1);$('range-next').onclick=()=>changeRange(1);
 
 function applyCamera(){const scene=$('camera-scene');if(scene){const c=viewCenter();scene.setAttribute('transform',`translate(${c.x} ${c.y}) scale(${camera.scale}) translate(${-c.x} ${-c.y})`)}}
 function viewCenter(){const b=$('chart').viewBox.baseVal;return {x:b.x+b.width/2,y:b.y+b.height/2}}

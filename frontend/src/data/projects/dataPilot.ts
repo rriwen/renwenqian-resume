@@ -26,6 +26,7 @@ export type DataPilotSection = {
   /** Illustrative scenario, excluded from chat facts and screenshot media. */
   scenario?: DataPilotScenario
   bodyLink?: { label: string; href: string }
+  prototypeLink?: { label: string; href: string }
   bodyEmphasis?: string | string[]
   afterDiagram?: string[]
   evolutionRationale?: string[]

@@ -58,7 +58,11 @@ export function SidebarRail({ onNewChat }: { onNewChat: () => void }) {
       <Link to="/about" className="sidebar-rail-link sidebar-tooltip-host" aria-label={m.header.about} aria-current={selectedPathname === '/about' ? 'page' : undefined}>
         <IconFileText /><span className="sidebar-tooltip" aria-hidden="true">{m.header.about}</span>
       </Link>
-      {projectGroups.filter(group => group.id !== 'design-systems').map(group => (
+      {projectGroups.map(group => group.id === 'design-systems' ? (
+        <Link key={group.id} to="/project/aidesignsystem" className="sidebar-rail-link sidebar-tooltip-host" aria-label={'AI 设计工程'} aria-current={isDesignEngineering ? 'page' : undefined}>
+        <IconPalette /><span className="sidebar-tooltip" aria-hidden="true">{'AI 设计工程'}</span>
+      </Link>
+      ) : (
         <div key={group.id} className="sidebar-rail-projects" ref={element => { groupRefs.current[group.id] = element }}
           onMouseEnter={() => openOnHover(group.id)}
           onMouseLeave={() => { if (!groupRefs.current[group.id]?.contains(document.activeElement)) closeGroup(group.id) }}
@@ -81,10 +85,7 @@ export function SidebarRail({ onNewChat }: { onNewChat: () => void }) {
           </div>
         </div>
       ))}
-      <Link to="/project/aidesignsystem" className="sidebar-rail-link sidebar-tooltip-host" aria-label={'AI 设计工程'} aria-current={isDesignEngineering ? 'page' : undefined}>
-        <IconPalette /><span className="sidebar-tooltip" aria-hidden="true">{'AI 设计工程'}</span>
-      </Link>
-      <Link to="/playground" className="sidebar-rail-link sidebar-tooltip-host" aria-label="PlayGround" aria-current={selectedPathname === '/playground' || selectedPathname === '/experiments' ? 'page' : undefined}><IconPlayground /><span className="sidebar-tooltip" aria-hidden="true">PlayGround</span></Link>
+      <Link to="/playground" className="sidebar-rail-link sidebar-tooltip-host" aria-label="AI Lab" aria-current={selectedPathname === '/playground' || selectedPathname === '/experiments' ? 'page' : undefined}><IconPlayground /><span className="sidebar-tooltip" aria-hidden="true">AI Lab</span></Link>
     </nav>
   )
 }

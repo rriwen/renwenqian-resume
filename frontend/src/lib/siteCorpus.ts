@@ -1,4 +1,4 @@
-import { tokenHub } from '../data/playground'
+import { tokenHub, promptSquare } from '../data/playground'
 import { WRITING_URL } from '../data/siteLinks'
 import { projectDescriptions } from '../data/homeProjects'
 import { getProjectTitle, projects } from '../data/projects'
@@ -142,6 +142,7 @@ function serializeDataPilot(locale: Locale): string {
         for (const stage of section.workflow.stages) lines.push(`${stage.title}: ${stage.steps.join(' → ')}。${stage.branch}`)
       }
       if (section.bodyLink) lines.push(`${section.bodyLink.label} (${section.bodyLink.href})`)
+      if (section.prototypeLink) lines.push(`${section.prototypeLink.label} (${section.prototypeLink.href})`)
       for (const reference of section.references ?? []) lines.push(`${reference.label} (${reference.href})`)
       if (section.qaExperience) {
         for (const decision of section.qaExperience.decisions) lines.push(`${decision.title}: ${decision.body}`)
@@ -273,7 +274,9 @@ export function buildSiteCorpus(locale: Locale): string {
   }
   lines.push('')
 
-  lines.push('## Playground (/playground)', tokenHub.title, tokenHub.description, tokenHub.details, '')
+  lines.push('## AI Lab (/playground)', tokenHub.title, tokenHub.description, tokenHub.details, promptSquare.title, promptSquare.description, promptSquare.details,
+    'Trace Waterfall：执行步骤与时间轴交互演示，耗时、费用与执行数据均为本地模拟，不代表真实业务成果。',
+    'AI Editor：选中文本进行编辑的交互演示，修改内容为模拟生成，仅供参考。', '')
 
   lines.push(`## ${'联系'}`)
   lines.push(m.contact.intro)

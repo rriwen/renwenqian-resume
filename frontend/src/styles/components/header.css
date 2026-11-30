@@ -258,4 +258,6 @@ button.sidebar-link { border: none; background: none; font-family: inherit; curs
 .sidebar-writing:is(:hover, :focus-visible) .sidebar-writing-external { opacity: 1; }
 
 .sidebar-navigation > .sidebar-link[href="/playground"],
-.sidebar-rail > .sidebar-rail-link[href="/playground"] { margin-top: 12px; }
+.sidebar-rail > .sidebar-rail-link[href="/playground"] { margin-top: 0; }
+
+.sidebar-navigation > a[href='/project/aidesignsystem'] + .sidebar-group { margin-top: 0; }

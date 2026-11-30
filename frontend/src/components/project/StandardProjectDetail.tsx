@@ -30,13 +30,14 @@ function renderParagraphContent(para: ProjectDetailParagraph) {
       run.href ? 'a' : run.bold ? 'strong' : 'span',
       {
         key: j,
-        ...(run.href ? { href: run.href, target: '_blank', rel: 'noopener noreferrer', className: 'project-detail-reference-link' } : {}),
+        ...(run.href ? { href: run.href, target: '_blank', rel: 'noopener noreferrer', className: run.appearance === 'button' ? 'ui-button project-detail-link-button' : 'project-detail-reference-link' } : {}),
         style: run.bold || run.tone ? {
           fontWeight: run.bold ? 700 : undefined,
           color: run.tone === 'danger' ? 'var(--danger)' : undefined,
         } : undefined,
       },
       run.text,
+      run.href && run.appearance === 'button' ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg> : null,
     ),
   )
 }

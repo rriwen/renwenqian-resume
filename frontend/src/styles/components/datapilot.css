@@ -125,52 +125,6 @@
   color: var(--page-bg);
 }
 
-.datapilot-header-switcher { position: relative; display: inline-flex; max-width: 100%; font-size: var(--text-sm); }
-.datapilot-header-switcher-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  max-width: 100%;
-  height: var(--control-height);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--text);
-  font-size: inherit;
-}
-.datapilot-header-switcher-trigger > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.datapilot-header-switcher-trigger > svg { flex: none; transition: transform var(--motion-fast); }
-.datapilot-header-switcher-trigger[aria-expanded='true'] > svg { transform: rotate(180deg); }
-.datapilot-header-switcher-trigger:is(:hover, [aria-expanded='true']) { background: var(--hover-bg); }
-.datapilot-header-menu {
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  left: 0;
-  z-index: 1;
-  width: max-content;
-  min-width: 100%;
-  padding: var(--space-1);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.datapilot-header-menu button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
-  width: 100%;
-  min-height: var(--control-height);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-  text-align: left;
-}
-.datapilot-header-menu button:is(:hover, :focus-visible) { background: var(--hover-bg); }
-.datapilot-header-menu button[aria-checked='true'] { background: var(--text); color: var(--page-bg); }
-.datapilot-header-menu button:focus-visible { outline-offset: -2px; }
 
 .datapilot-case-layout {
   display: block;
@@ -1363,3 +1317,6 @@
 @container site-main (max-width: 700px) {
   :is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-evolution [role="tabpanel"] { min-height: 0; }
 }
+
+.datapilot-prototype-action{list-style:none;margin-left:-24px}
+.datapilot-prototype-action .case-study-demo{margin-top:8px}

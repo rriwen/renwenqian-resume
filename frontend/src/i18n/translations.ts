@@ -130,7 +130,7 @@ export const translations: Record<Locale, Messages> = {
       description: 'AI 产品设计师，专注 AI 产品、效率工具和复杂系统',
     },
     experiments: {
-      title: 'PlayGround',
+      title: 'AI Lab',
       placeholder: '🚧 正在施工中',
     },
     about: {

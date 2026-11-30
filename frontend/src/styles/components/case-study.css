@@ -269,3 +269,5 @@
   #narrative-clarification .qa-carousel-dots button,
   #narrative-clarification .qa-carousel-dots button span { width: 32px; }
 }
+
+.case-study-page .project-detail-link-button { border-radius: var(--radius-pill); text-decoration: none; }

@@ -72,7 +72,8 @@ npm run dev
 | 关于页文案与解析 | [`content/about/zh.md`](frontend/src/content/about/)、[`parseAboutContent.ts`](frontend/src/content/about/parseAboutContent.ts)；[`content/about.ts`](frontend/src/content/about.ts) 负责加载与缓存 |
 | 关于页布局与时间线 | [`About.tsx`](frontend/src/pages/About.tsx) 组合 [`components/about/`](frontend/src/components/about/) 中的经历、项目卡片与时间线 |
 | 外部 Notion 博客入口 | [`WritingLink.tsx`](frontend/src/components/WritingLink.tsx) 展示「随便写写」链接与 Notion 图标；地址由 `data/siteLinks.ts` 与聊天语料共用，当前不在导航中展示 |
-| PlayGround 作品卡片 | [`frontend/src/pages/Experiments.tsx`](frontend/src/pages/Experiments.tsx)，导航入口 `/playground`，兼容旧路由 `/experiments`；展示上图下文的作品卡片，每行三列；首张为 TokenHub，截图区域为 16:9，样式位于 `styles/components/playground.css` |
+| AI Lab 作品卡片 | [`frontend/src/pages/Experiments.tsx`](frontend/src/pages/Experiments.tsx)，导航入口 `/playground`，兼容旧路由 `/experiments`；展示上图下文的作品卡片，每行三列；首张为 TokenHub，截图区域为 16:9，样式位于 `styles/components/playground.css` |
+| AI Editor 文字编辑 | `components/ai-editor/AIEditorOverlay.tsx` 选区工具栏提供「问 AI」、加粗、斜体、下划线和删除线，支持 AI 提问及随机模拟改写（重试不连续重复）；提问复用 `/api/chat` 流式接口，预览后替换选区并保持新文本选中，关闭取消请求；`styles/components/ai-editor.css` 维护工具栏切换与回复展开动效。 |
 | 个人 PDF 简历归档 | `output/pdf/`：主版本、历史版本与 Qoder 副本集中保存，内容完全相同的原网站附件已去重；网站不再提供 PDF 下载 |
 | 摄影内容 | [`frontend/src/pages/Photography.tsx`](frontend/src/pages/Photography.tsx)、[`frontend/public/data/instagram.json`](frontend/public/data/instagram.json) |
 | 分组侧栏与移动端抽屉 | [`SiteSidebar.tsx`](frontend/src/components/SiteSidebar.tsx)；[`SidebarRail.tsx`](frontend/src/components/SidebarRail.tsx) 提供收起后的图标导航与项目分类浮层；[`Header.tsx`](frontend/src/components/Header.tsx) 管理导航开关与焦点；「摄影记录」下方提供带文字的「联系我」菜单，与前一项额外间隔 16px；收起侧栏时使用对应图标入口，移动端抽屉保持相同顺序；[`PageToolbar.tsx`](frontend/src/components/PageToolbar.tsx) 在所有页面右上角提供主题按钮，仅在首页对话入口及聊天界面且存在非空历史对话时展示历史按钮，使用无边框图标 |
@@ -98,7 +99,7 @@ npm run dev
 
 - 当前会话的追问携带问答历史与站点资料，刷新后继续沿用该会话内容；不同会话的记忆独立。[`lib/chat/context.ts`](frontend/src/lib/chat/context.ts) 为前后端共用的预算与完整轮次选择逻辑，使用应用侧 64,000 token 预算（含 2,048 token 回复预留）与 500,000 字节请求上限，不再固定截取 99 条消息。超出容量的早期消息仍留在本地历史，但不参与当前回复；最新一轮过长时阻止请求。聊天发送按钮左侧的 [`ContextMeter.tsx`](frontend/src/components/chat/ContextMeter.tsx) 显示估算余量，计入站点资料、历史和草稿，支持悬停、聚焦或点击查看说明。这是应用预算与本地估算，不是模型标称窗口或服务商账单用量。
 
-- 项目分类与标签来自同一条 `projects.ts` 记录，调整顺序不会错配分类或标签。`projectCategories` 定义 AI 产品、数据工具、设计工程的稳定 ID、顺序和中文名称；`getProjectGroups` 为侧栏提供统一分组。通用详情读取 `projectDetails.ts`；`dataagent` 的 DataPilot 案例统一读取 `data/projects/dataPilot.ts`，不要在页面或聊天语料中另写一份文案。
+- 项目分类与标签来自同一条 `projects.ts` 记录，调整顺序不会错配分类或标签。`projectCategories` 定义 AI 产品、AI 设计工程、平台工具的稳定 ID、顺序和中文名称；`getProjectGroups` 为侧栏提供统一分组。通用详情读取 `projectDetails.ts`；`dataagent` 的 DataPilot 案例统一读取 `data/projects/dataPilot.ts`，不要在页面或聊天语料中另写一份文案。
 - 数据库运维平台保留 `/project/databaseops` 的原布局；新增 `/project/databaseops-visual` 作为同一案例的视觉版。两个页面共用 `projectDetails.ts` 中的 `databaseops` 内容，`projectViews.ts` 仅保存导航名称、独立 slug 与来源项目映射，不复制项目记录或聊天语料。
 - Text2SQL 原型 `/prototype/text2sql` 按需加载，使用独立产品界面，不展示作品集导航、聊天或联系浮层；应用层会话 Provider 保持存续。原型默认按截图使用浅色，暗色切换仅作用于原型，不修改站点主题偏好。AI 回复和 SQL 执行均为本地演示；原稿中标注「待定」的结果审阅、异常反馈在原型中可体验，不作为当年最终上线或效果的证据。
 - 数据库运维平台的诊断记录、设计策略、步骤条 GIF 与原型测试说明统一维护在 `projectDetails.ts`；正文片段的 `href` 同时供页面链接与聊天语料使用，原型地址由 `DATABASE_OPS_PROTOTYPE_URL` 统一定义。创建流程内嵌原型由小节 `prototypeEmbed` 定义，使用 16:9 iframe；Axure 链接参数 `c=1&sc=1` 默认隐藏播放器顶栏并按宽度缩放；`PrototypePreview.tsx` 在鼠标停留 2 秒后启用交互，光标旁显示倒计时，移出后重置；触屏点击与键盘 Enter 可直接启用。原始过程配图可通过 `imagesDisclosure` 折叠，沿用画廊与全屏预览；背景和目标表位于正文首节（`design-goals`），设计机会表以分组标题和列表还原策略内容；步骤条探索通过小节的 `comparison` 嵌入第一个设计决策，桌面左右对照、窄屏上下排列，步骤条不设独立目录刻度，保留 `stepper-design` 元素 ID 兼容旧链接。优化后的三步流程统一为「连接数据源 → 设置迁移类型 → 选择迁移对象」，对象选择分为穿梭框勾选、白屏规则配置和文件导入。小节的 `comparisonPlaceholder` 提供左旧右新、窄屏上下排列的配图占位，配图准备说明不进入聊天语料。16.8% 与 75% 均为埋点统计的任务创建完成率，分别对应优化前熟练用户、优化后新用户，时间窗口与用户群不同，不表述为直接提升幅度；关于页保持同一口径。
@@ -295,12 +296,26 @@ Data Agent 当前仅展示对话体验设计，隐藏海外 SaaS 探索及正文
 
 Data Agent「成果可用」沿用「分析可信」的展开式 Tab 与圆角外框，复用已有正文和真实配图，缺少对应截图的条目保留占位；章节 ID `narrative-exploration` 保持不变。
 
-- PlayGround 菜单位于 AI 设计工程下方，桌面、收起栏与移动菜单均展示；`/playground` 复用 `pages/Experiments.tsx`，展示上图下文的作品卡片，每行三列；首张为 TokenHub，截图区域为 16:9，样式位于 `styles/components/playground.css`，保留 `/experiments` 旧路由。
+- 项目导航依次为 AI 产品、平台工具、AI 设计工程，AI Lab 菜单位于 AI 设计工程下方，桌面、收起栏与移动菜单均展示；`/playground` 复用 `pages/Experiments.tsx`，展示上图下文的作品卡片，每行三列；首张为 TokenHub，截图区域为 16:9，样式位于 `styles/components/playground.css`，保留 `/experiments` 旧路由。
 
 ### TokenHub 交互预览
 
-PlayGround 的 TokenHub 卡片打开 `TokenHubOverlay` 大卡片；原生 dialog 支持 Escape、遮罩关闭与焦点恢复。图表资源在 `frontend/public/tokenhub/`，仅打开时加载，包含年份、2D/3D、配色和悬浮详情。通过同源、校验来源的消息同步作品集主题。数据为已有公开用量快照 `usage.json`，不是实时账号同步；更新时仅复制统计数据，不复制登录凭据或本地后端。预览无需 localhost 服务。
+AI Lab 的 TokenHub 卡片打开 `TokenHubOverlay` 大卡片；原生 dialog 支持 Escape、遮罩关闭与焦点恢复。图表资源在 `frontend/public/tokenhub/`，仅打开时加载，包含 2D/3D、配色和悬浮详情；每次打开从 2D 过渡到 3D，减少动态效果时直接展示 3D，不再展示年份切换。通过同源、校验来源的消息同步作品集主题。数据为已有公开用量快照 `usage.json`，不是实时账号同步；更新时仅复制统计数据，不复制登录凭据或本地后端。预览无需 localhost 服务。
 
 TokenHub 工具栏提供刷新按钮：本机 `npm run dev` 通过 `frontend/dev/tokenHubUsage.ts` 调用当前已登录 Codex 的 `account/usage/read`，仅返回每日 Token 汇总，不返回凭据或对话内容。接口仅接受本机同源 POST；并发刷新共用请求，超时或失败保留原图表。线上刷新只重新读取已发布快照，不代表实时账号同步。账号接口存在统计延迟；开发机需要可执行的 `codex`，可用 `TOKEN_CODEX_BIN` 指定路径。
 
-TokenHub 音量按钮默认静音，可开启七音阶悬停音效；刷新按钮位于工具栏最右侧。本地刷新成功的每日汇总仅缓存于当前浏览会话，重新打开图表时复用，不自动写入公开快照。
+TokenHub 音量按钮默认开启七音阶悬停音效，可手动静音；浏览器限制自动音频时，在首次允许的用户交互后启用；刷新按钮位于工具栏最右侧。本地刷新成功的每日汇总仅缓存于当前浏览会话，重新打开图表时复用，不自动写入公开快照。
+
+Prompt Studio 卡片打开 `components/PromptStudioOverlay.tsx` 弹窗，支持卡片／列表切换与复制提示词原文。每项包含标题、Markdown 内容与标签，统一维护在 `frontend/public/data/prompts.json`，`data/prompts.ts` 负责校验与筛选；工具栏支持关键词搜索、Filter 下拉菜单中的标签搜索／筛选和重新获取最新提示词，卡片桌面三列、内容最多三行；样式在 `styles/components/prompt-studio.css`，按需加载，支持 Escape、遮罩关闭与焦点恢复。
+
+Prompt Studio 排序逻辑位于 `frontend/src/data/promptSorting.ts`：默认按当前浏览器成功复制次数降序，计数保存在 localStorage；本次打开使用进入时的计数快照，复制成功只累计次数，不立即改变位置，下次打开再重新排序；支持标题拼音 A–Z / Z–A 和最新排序。`frontend/public/data/prompts.json` 按加入顺序维护，新提示词追加在末尾，最新排序倒序读取；删除条目不影响其他记录的复制计数。
+
+AI Lab 的「执行过程可视化」由 `components/TraceWaterfallOverlay.tsx` 懒加载，Data Agent 模拟步骤及详情在 `data/traceWaterfall.ts`，调研依据和模拟边界见 `docs/datapilot-trace-demo.md`；`components/TraceNodeIcon.tsx` 仅在根节点使用放大的 DataPilot 标志，模型保留 DeepSeek、Claude 标志，其余节点使用面性智能体、数据库与工具图标；DataPilot Logo 来自官方文档，素材来源见 `docs/datapilot-trace-demo.md`，品牌图标许可保留。样式在 `styles/components/trace-waterfall.css`。参考 Kobra Trace Waterfall 公开演示独立实现，使用本地模拟数据；支持搜索、树形折叠、智能体派发与返回连线、点击节点后在光标旁展开详情浮层、顶部步骤搜索、播放暂停与重播，继承全站深浅主题和 TokenHub 色板。
+
+AI Editor 卡片懒加载 `components/ai-editor/AIEditorOverlay.tsx`，样式位于 `styles/components/ai-editor.css`。参考 Kobra AI Editor 的公开交互独立实现可编辑文档、选择工具栏、格式操作与渐进回复；当前为明确标注的本地演示，不发送文档或指令到模型服务。
+
+排序菜单与 DataPilot 分组菜单共用 `components/DropdownMenu.tsx` 和 `styles/components/dropdown-menu.css`。Trace Waterfall 时间轴默认自适应（至少 10 秒，预留 20% 时间余量），支持在时间轴拖选范围放大、双击恢复自适应；左侧步骤列可拖动分隔线调整宽度、双击恢复，分隔线两侧各 3px 为透明热区，悬停或拖动时仅中间 1px 线条高亮（浅色黑线、深色白线）；行尾不显示耗时费用，点击详情保留完整指标。
+
+Trace Waterfall 卡片封面使用实际演示完成后的暗黑模式界面截图 `frontend/public/images/trace-waterfall-dark-preview.jpg`，展示统计、折叠后的完整流程与时间轴，沿用 TokenHub 的 16:9 封面比例。
+
+照片转插画提示词追加在 `frontend/public/data/prompts.json`，使用「插画」「设计」标签。`source` 保存小红书作者、原笔记链接、2026-11-30 可见点赞数及检索口径；按「照片转插画 提示词」的最多点赞搜索结果选取五条，非全站榜单。内容为依据原笔记整理的中文操作模板，不是逐字转载；旅行明信片保留原作者归属。

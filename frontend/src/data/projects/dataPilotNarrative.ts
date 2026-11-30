@@ -136,6 +136,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
       }),
     section('diagnosis', '异常问题排查',
       '在核查或修改应用时，用户可能发现结果不对、执行失败，或迟迟没有返回。除了提示异常，还需要让用户知道问题出在哪一步。因此，先从执行回放入手，帮助用户核对分析过程；再提供工程师需要的调用记录、耗时和日志等，帮助继续排查。', {
+        prototypeLink: { label: '体验原型', href: 'https://aiops-phi.vercel.app/' },
         images: ['agent-replay', 'agent-evidence', 'agent-latency'].flatMap(id => find(id).images.map(image => ({ ...image, display: 'image' as const }))),
         bullets: [
           '分析过程回放：按执行步骤查看需求、数据源和计算口径，选中有疑问的结果，核对查询与返回数据；仍找不到原因时，再交由工程师排查。',

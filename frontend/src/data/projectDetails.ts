@@ -44,7 +44,7 @@ export type ProjectDetailResponsibilities = {
 }
 
 /** 正文片段，支持加粗、主题适配的警示色与外部参考链接。 */
-export type ProjectDetailParagraphRun = { text: string; bold?: boolean; tone?: 'danger'; href?: string; definition?: string; definitionTitle?: string }
+export type ProjectDetailParagraphRun = { text: string; bold?: boolean; tone?: 'danger'; href?: string; appearance?: 'button'; definition?: string; definitionTitle?: string }
 
 /** 普通字符串整段，或由片段拼接（用于段内局部强调） */
 export type ProjectDetailParagraph = string | ProjectDetailParagraphRun[]
@@ -1079,7 +1079,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
               title: '智能辅助',
               paragraphs: [
                 '将 AI 辅助融入 SQL 编辑场景，通过自然语言表达需求，辅助 SQL 编写与修改。设计围绕就近发起、任务指令和生成结果的处理展开，具体方案在独立案例中介绍。',
-                [{ text: '查看 Text2SQL 项目', href: '/project/text2sql' }],
+                [{ text: '查看 Text2SQL 项目', href: '/project/text2sql', appearance: 'button' }],
               ],
             },
           ],
