@@ -51,3 +51,25 @@
 @container site-main (max-width: 500px) {
   .playground-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.playground-card--interactive{display:block;width:100%;text-align:left;color:var(--text);background:var(--surface);font:inherit;cursor:pointer;transition:border-color .2s,background-color .2s}
+.playground-card--interactive:hover{border-color:var(--control-border);background:var(--hover-bg)}
+.playground-card--interactive:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.tokenhub-dialog{position:fixed;inset:0;width:min(1440px,calc(100vw - 48px));height:calc(100dvh - 48px);max-width:none;max-height:none;margin:auto;padding:0;border:1px solid var(--rule);border-radius:24px;background:var(--page-bg);color:var(--text);overflow:hidden;box-shadow:0 24px 100px #0003}
+.tokenhub-dialog[open]{display:flex;flex-direction:column}
+.tokenhub-dialog::backdrop{background:var(--overlay-bg);backdrop-filter:blur(12px)}
+.tokenhub-dialog-heading{display:flex;align-items:center;justify-content:space-between;padding:16px 28px 4px;flex-shrink:0}
+.tokenhub-dialog-heading h2{font-size:16px;font-weight:500;margin:0}
+.tokenhub-dialog-heading button{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+.tokenhub-dialog-heading button:hover{background:var(--hover-bg);color:var(--text)}
+.tokenhub-dialog-heading svg{width:20px;height:20px}
+.tokenhub-dialog iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:var(--page-bg)}
+@media(max-width:650px){.tokenhub-dialog{width:calc(100vw - 16px);height:calc(100dvh - 24px);border-radius:20px}.tokenhub-dialog-heading{padding:12px 16px 0}}
+
+/* Viewport-sized preview with generous inner spacing. */
+.tokenhub-dialog{width:calc(100vw - 64px);height:calc(100dvh - 64px);padding:32px}
+.tokenhub-dialog-heading{padding:0 8px 20px}
+.tokenhub-dialog-heading h2{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600;letter-spacing:-.5px}
+.tokenhub-dialog-heading .tokenhub-title-mark{width:24px;height:24px;flex-shrink:0}
+@media(max-width:650px){.tokenhub-dialog{width:calc(100vw - 24px);height:calc(100dvh - 24px);padding:16px}.tokenhub-dialog-heading{padding:0 0 12px}.tokenhub-dialog-heading h2{font-size:18px}}
+@media(max-height:600px){.tokenhub-dialog{height:calc(100dvh - 24px);padding:16px}.tokenhub-dialog-heading{padding-bottom:8px}}

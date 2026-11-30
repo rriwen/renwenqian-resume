@@ -1,0 +1,3 @@
+main{max-width:none;padding:16px 28px 64px;min-height:0}.summary strong{font-size:clamp(28px,4.5vw,52px)}#legend:not(.daily){padding:10px 20px;gap:4px 12px}.visual:not(:has(.daily)){padding-top:16px}.summary .viewer-label{font-size:12px}@media(max-width:650px){main{padding:12px 16px 108px}main>header{flex-direction:column;gap:12px}.controls{width:100%;justify-content:flex-end}#legend:not(.daily) .legend-row{font-size:10px;gap:5px}#legend:not(.daily) .legend-row span:last-child{font-size:9px}.visual:not(:has(.daily)){padding-top:8px}}
+
+main{padding:8px 8px 64px}#legend:not(.daily){padding:16px 12px}@media(max-width:650px){main{padding:4px 0 108px}#legend:not(.daily){padding:12px 4px}}

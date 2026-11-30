@@ -1,3 +1,4 @@
+import { tokenHub } from '../data/playground'
 import { WRITING_URL } from '../data/siteLinks'
 import { projectDescriptions } from '../data/homeProjects'
 import { getProjectTitle, projects } from '../data/projects'
@@ -271,6 +272,8 @@ export function buildSiteCorpus(locale: Locale): string {
     lines.push(`${getProjectTitle(project, locale)}：${description} (/project/${slug})`)
   }
   lines.push('')
+
+  lines.push('## Playground (/playground)', tokenHub.title, tokenHub.description, tokenHub.details, '')
 
   lines.push(`## ${'联系'}`)
   lines.push(m.contact.intro)

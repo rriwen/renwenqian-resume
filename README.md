@@ -296,3 +296,7 @@ Data Agent 当前仅展示对话体验设计，隐藏海外 SaaS 探索及正文
 Data Agent「成果可用」沿用「分析可信」的展开式 Tab 与圆角外框，复用已有正文和真实配图，缺少对应截图的条目保留占位；章节 ID `narrative-exploration` 保持不变。
 
 - PlayGround 菜单位于 AI 设计工程下方，桌面、收起栏与移动菜单均展示；`/playground` 复用 `pages/Experiments.tsx`，展示上图下文的作品卡片，默认两列、手机窄屏单列；首张为 TokenHub，截图区域为 16:9，样式位于 `styles/components/playground.css`，保留 `/experiments` 旧路由。
+
+### TokenHub 交互预览
+
+PlayGround 的 TokenHub 卡片打开 `TokenHubOverlay` 大卡片；原生 dialog 支持 Escape、遮罩关闭与焦点恢复。图表资源在 `frontend/public/tokenhub/`，仅打开时加载，包含年份、2D/3D、配色和悬浮详情。通过同源、校验来源的消息同步作品集主题。数据为已有公开用量快照 `usage.json`，不是实时账号同步；更新时仅复制统计数据，不复制登录凭据或本地后端。预览无需 localhost 服务。
