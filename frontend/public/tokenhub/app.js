@@ -1,3 +1,4 @@
+function noteIndex(group){return group==='empty'?5:group==='future'?6:/^[0-4]$/.test(group)?Number(group):-1}
 const $=id=>document.getElementById(id),compact=n=>n>0&&n<10000?'<0.01M':new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(n/1e6)+'M',full=n=>new Intl.NumberFormat('en-US').format(n);
 let colors=['#bed5ed','#92b9df','#699dce','#437eb7','#225f9d'];
 const thresholds=[10e6,50e6,100e6,300e6,Infinity];
@@ -43,7 +44,7 @@ function render(){
 }
  else if(mode==='2d'&&rangeType!=='day'){for(let col=0;col<7;col++)html+=`<text x="${69+col*step}" y="30" text-anchor="middle">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][col]}</text>`}
  for(const [index,item] of [...days.entries()].sort((a,b)=>mode==='2d'?0:project(annual?a[1].d-1:(a[0]+offset)%cols,annual?a[1].m:Math.floor((a[0]+offset)/cols))[1]-project(annual?b[1].d-1:(b[0]+offset)%cols,annual?b[1].m:Math.floor((b[0]+offset)/cols))[1])){const {m,d,key,record,group,future}=item,n=record?.total||0,color=record?colors[category(n)]:getComputedStyle(document.documentElement).getPropertyValue('--empty-cell').trim(),label=`${key} · ${future?'Future date':group==='unavailable'?'Hourly breakdown unavailable':record?full(n)+' tokens':'No records'}`;
- html+=`<g class="tile ${group==='empty'?'empty':''} ${group==='unavailable'?'unavailable':''} ${future?'future':''} ${filter!==null&&filter!==group?'dim':''} ${selected===key?'selected':''}" data-date="${key}" tabindex="0" role="button" aria-label="${label}" aria-pressed="${selected===key}">`;
+ html+=`<g class="tile ${group==='empty'?'empty':''} ${group==='unavailable'?'unavailable':''} ${future?'future':''} ${filter!==null&&filter!==group?'dim':''} ${selected===key?'selected':''}" data-date="${key}" data-note="${noteIndex(group)}" tabindex="0" role="button" aria-label="${label}" aria-pressed="${selected===key}">`;
  const col=annual?d-1:(index+offset)%cols,row=annual?m:Math.floor((index+offset)/cols);
  if(mode==='2d'){const x=49+col*step,y=49+row*(annual?25:step),size=annual?20:40;html+=`<rect class="top" x="${x}" y="${y}" width="${size}" height="${size}" fill="${color}"/>`;if(!annual)html+=`<text pointer-events="none" x="${x+20}" y="${y+53}" text-anchor="middle" style="font-size:9px">${rangeType==='day'?key.slice(11):rangeType==='month'?d:key.slice(5)}</text>`}
 

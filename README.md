@@ -72,7 +72,7 @@ npm run dev
 | 关于页文案与解析 | [`content/about/zh.md`](frontend/src/content/about/)、[`parseAboutContent.ts`](frontend/src/content/about/parseAboutContent.ts)；[`content/about.ts`](frontend/src/content/about.ts) 负责加载与缓存 |
 | 关于页布局与时间线 | [`About.tsx`](frontend/src/pages/About.tsx) 组合 [`components/about/`](frontend/src/components/about/) 中的经历、项目卡片与时间线 |
 | 外部 Notion 博客入口 | [`WritingLink.tsx`](frontend/src/components/WritingLink.tsx) 展示「随便写写」链接与 Notion 图标；地址由 `data/siteLinks.ts` 与聊天语料共用，当前不在导航中展示 |
-| PlayGround 作品卡片 | [`frontend/src/pages/Experiments.tsx`](frontend/src/pages/Experiments.tsx)，导航入口 `/playground`，兼容旧路由 `/experiments`；展示上图下文的作品卡片，默认两列、手机窄屏单列；首张为 TokenHub，截图区域为 16:9，样式位于 `styles/components/playground.css` |
+| PlayGround 作品卡片 | [`frontend/src/pages/Experiments.tsx`](frontend/src/pages/Experiments.tsx)，导航入口 `/playground`，兼容旧路由 `/experiments`；展示上图下文的作品卡片，每行三列；首张为 TokenHub，截图区域为 16:9，样式位于 `styles/components/playground.css` |
 | 个人 PDF 简历归档 | `output/pdf/`：主版本、历史版本与 Qoder 副本集中保存，内容完全相同的原网站附件已去重；网站不再提供 PDF 下载 |
 | 摄影内容 | [`frontend/src/pages/Photography.tsx`](frontend/src/pages/Photography.tsx)、[`frontend/public/data/instagram.json`](frontend/public/data/instagram.json) |
 | 分组侧栏与移动端抽屉 | [`SiteSidebar.tsx`](frontend/src/components/SiteSidebar.tsx)；[`SidebarRail.tsx`](frontend/src/components/SidebarRail.tsx) 提供收起后的图标导航与项目分类浮层；[`Header.tsx`](frontend/src/components/Header.tsx) 管理导航开关与焦点；「摄影记录」下方提供带文字的「联系我」菜单，与前一项额外间隔 16px；收起侧栏时使用对应图标入口，移动端抽屉保持相同顺序；[`PageToolbar.tsx`](frontend/src/components/PageToolbar.tsx) 在所有页面右上角提供主题按钮，仅在首页对话入口及聊天界面且存在非空历史对话时展示历史按钮，使用无边框图标 |
@@ -295,8 +295,12 @@ Data Agent 当前仅展示对话体验设计，隐藏海外 SaaS 探索及正文
 
 Data Agent「成果可用」沿用「分析可信」的展开式 Tab 与圆角外框，复用已有正文和真实配图，缺少对应截图的条目保留占位；章节 ID `narrative-exploration` 保持不变。
 
-- PlayGround 菜单位于 AI 设计工程下方，桌面、收起栏与移动菜单均展示；`/playground` 复用 `pages/Experiments.tsx`，展示上图下文的作品卡片，默认两列、手机窄屏单列；首张为 TokenHub，截图区域为 16:9，样式位于 `styles/components/playground.css`，保留 `/experiments` 旧路由。
+- PlayGround 菜单位于 AI 设计工程下方，桌面、收起栏与移动菜单均展示；`/playground` 复用 `pages/Experiments.tsx`，展示上图下文的作品卡片，每行三列；首张为 TokenHub，截图区域为 16:9，样式位于 `styles/components/playground.css`，保留 `/experiments` 旧路由。
 
 ### TokenHub 交互预览
 
 PlayGround 的 TokenHub 卡片打开 `TokenHubOverlay` 大卡片；原生 dialog 支持 Escape、遮罩关闭与焦点恢复。图表资源在 `frontend/public/tokenhub/`，仅打开时加载，包含年份、2D/3D、配色和悬浮详情。通过同源、校验来源的消息同步作品集主题。数据为已有公开用量快照 `usage.json`，不是实时账号同步；更新时仅复制统计数据，不复制登录凭据或本地后端。预览无需 localhost 服务。
+
+TokenHub 工具栏提供刷新按钮：本机 `npm run dev` 通过 `frontend/dev/tokenHubUsage.ts` 调用当前已登录 Codex 的 `account/usage/read`，仅返回每日 Token 汇总，不返回凭据或对话内容。接口仅接受本机同源 POST；并发刷新共用请求，超时或失败保留原图表。线上刷新只重新读取已发布快照，不代表实时账号同步。账号接口存在统计延迟；开发机需要可执行的 `codex`，可用 `TOKEN_CODEX_BIN` 指定路径。
+
+TokenHub 音量按钮默认静音，可开启七音阶悬停音效；刷新按钮位于工具栏最右侧。本地刷新成功的每日汇总仅缓存于当前浏览会话，重新打开图表时复用，不自动写入公开快照。

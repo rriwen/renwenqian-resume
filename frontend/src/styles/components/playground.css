@@ -1,6 +1,6 @@
 .playground-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-6);
   margin-top: var(--space-10);
 }
@@ -49,11 +49,14 @@
 .playground-card--placeholder p { margin: 0; }
 
 @container site-main (max-width: 500px) {
-  .playground-grid { grid-template-columns: minmax(0, 1fr); }
+  .playground-grid { gap: var(--space-3); }
+  .playground-card h2 { margin-inline: var(--space-3); }
+  .playground-card p { margin-inline: var(--space-3); overflow-wrap: anywhere; }
+  .playground-card--placeholder { min-height: 0; padding: var(--space-3); }
 }
 
-.playground-card--interactive{display:block;width:100%;text-align:left;color:var(--text);background:var(--surface);font:inherit;cursor:pointer;transition:border-color .2s,background-color .2s}
-.playground-card--interactive:hover{border-color:var(--control-border);background:var(--hover-bg)}
+.playground-card--interactive{display:block;width:100%;text-align:left;color:var(--text);background:var(--surface);font:inherit;cursor:pointer;transition:box-shadow .2s}
+.playground-card--interactive:hover{box-shadow:var(--shadow-sm)}
 .playground-card--interactive:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .tokenhub-dialog{position:fixed;inset:0;width:min(1440px,calc(100vw - 48px));height:calc(100dvh - 48px);max-width:none;max-height:none;margin:auto;padding:0;border:1px solid var(--rule);border-radius:24px;background:var(--page-bg);color:var(--text);overflow:hidden;box-shadow:0 24px 100px #0003}
 .tokenhub-dialog[open]{display:flex;flex-direction:column}
