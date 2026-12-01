@@ -27,14 +27,14 @@
 }
 .playground-card h2 {
   margin: var(--space-4) var(--space-4) var(--space-2);
-  font-size: var(--text-lg);
+  font-size: 16px;
   font-weight: var(--weight-medium);
   letter-spacing: .04em;
 }
 .playground-card p {
   margin: 0 var(--space-4);
   color: var(--muted);
-  font-size: var(--text-sm);
+  font-size: 13px;
   line-height: var(--leading-body);
 }
 .playground-card--placeholder {
@@ -96,3 +96,5 @@
 .trace-cover img{position:absolute;left:calc(-32 / 1216 * 100%);top:calc(-68 / 620 * 100%);width:calc(1280 / 1216 * 100%);max-width:none;height:calc(720 / 620 * 100%);aspect-ratio:auto;object-fit:fill}
 
 .ai-editor-cover{justify-content:center;background:#000;color:#ededed;--surface:#171717;--rule:#333;--control-border:#484848;--accent:#70b0ff}.ai-editor-cover>div{width:65%;position:relative;padding-top:35px}.ae-cover-line{display:block;height:5px;margin:10px 0;border-radius:2px;background:var(--control-border)}.ae-cover-line.selected{height:12px;background:color-mix(in srgb,var(--accent) 24%,transparent)}.ae-cover-line.short{width:65%}.ae-cover-toolbar{position:absolute;top:0;left:12%;white-space:pre;letter-spacing:4px;background:var(--surface);border:1px solid var(--rule);border-radius:20px;padding:6px 12px;font-size:12px;box-shadow:0 3px 8px #0001}
+
+.replay-cover img { height: 100%; object-fit: cover; }

@@ -11,8 +11,12 @@ const TraceWaterfallOverlay = lazy(() => import('../components/TraceWaterfallOve
 
 const PromptStudioOverlay = lazy(() => import('../components/PromptStudioOverlay').then(module => ({ default: module.PromptStudioOverlay })))
 
+const AgentReplayOverlay = lazy(() => import('../components/agent-replay/AgentReplayOverlay').then(module => ({ default: module.AgentReplayOverlay })))
+
 export function Experiments() {
   const { locale, m } = useLanguage()
+  const [replayOpen, setReplayOpen] = useState(false)
+  const closeReplay = useCallback(() => setReplayOpen(false), [])
   const [editorOpen, setEditorOpen] = useState(false)
   const closeEditor = useCallback(() => setEditorOpen(false), [])
   const [traceOpen, setTraceOpen] = useState(false)
@@ -52,10 +56,15 @@ export function Experiments() {
           <h2>{promptSquare.title}</h2>
           <p>{promptSquare.description}</p>
         </button>
+        <button type="button" className="playground-card playground-card--interactive" onClick={event => { event.currentTarget.focus(); setReplayOpen(true) }} aria-haspopup="dialog" aria-label="打开智能体回放">
+          <div className="playground-card-image replay-cover"><img src="/images/agent-replay-cover.png" alt="智能体回放暗色界面：执行步骤、分层数据关系与工具调用结果" loading="lazy" /></div>
+          <h2>智能体回放</h2><p>回看多轮对话，沿着数据关系核对每一步的依据</p>
+        </button>
         <div className="playground-card playground-card--placeholder">
           <p>🚧 To Be Continue...</p>
         </div>
       </div>
+      {replayOpen && <Suspense fallback={null}><AgentReplayOverlay close={closeReplay} /></Suspense>}
       {promptStudioOpen && <Suspense fallback={null}><PromptStudioOverlay close={closePromptStudio} /></Suspense>}
       {editorOpen && <Suspense fallback={null}><AIEditorOverlay close={closeEditor}/></Suspense>}
       {traceOpen && <Suspense fallback={null}><TraceWaterfallOverlay close={closeTrace} /></Suspense>}

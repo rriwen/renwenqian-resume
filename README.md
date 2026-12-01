@@ -319,3 +319,9 @@ AI Editor 卡片懒加载 `components/ai-editor/AIEditorOverlay.tsx`，样式位
 Trace Waterfall 卡片封面使用实际演示完成后的暗黑模式界面截图 `frontend/public/images/trace-waterfall-dark-preview.jpg`，展示统计、折叠后的完整流程与时间轴，沿用 TokenHub 的 16:9 封面比例。
 
 照片转插画提示词追加在 `frontend/public/data/prompts.json`，使用「插画」「设计」标签。`source` 保存小红书作者、原笔记链接、2026-11-30 可见点赞数及检索口径；按「照片转插画 提示词」的最多点赞搜索结果选取五条，非全站榜单。内容为依据原笔记整理的中文操作模板，不是逐字转载；旅行明信片保留原作者归属。
+
+Data Agent「异常问题排查」由 `components/project/DataPilotDiagnosis.tsx` 将描边序号与标题合为三个 Tab，切换时同步更新说明与演示：流程概览、按耗时定位步骤、失败调用证据详情；支持方向键与 Home / End。布局复用「核心体验问题」的描边卡片与顶部步骤栏，正文描述在上、全宽演示在下。首个演示复用 AI Lab 的 `AgentReplayOverlay`（`embedded` 模式），默认第 2 轮设备日志查询步骤；其余两个演示继续复用 `TraceWaterfallOverlay`。两者与 AI Lab 共用数据、渲染和交互逻辑，不复制实现。嵌入回放按容器等比缩放，隐藏标题与关闭按钮，不锁定页面滚动；展示高度与 Trace 一致（桌面 450px、窄屏 420px）。嵌入模式默认展示完整执行记录且不自动播放，点击播放或重播后才开始演示；使用紧凑高度、隐藏标题，不锁定页面滚动、不显示弹窗关闭按钮，离屏时暂停播放；该节不再展示下方图片轮播；样式仍统一维护在 `styles/components/trace-waterfall.css`。
+
+AI Lab「智能体回放」由 `components/agent-replay/AgentReplayOverlay.tsx` 懒加载，模拟历史记录统一维护在 `data/agentReplay.ts`，样式在 `styles/components/agent-replay.css`。顶部以箭头连接三轮对话卡片，下方以可拖动旋转的分层关系图与执行步骤联动，关系图与右侧详情合并为等高面板，底部每轮五个步骤；详情以聊天气泡展示输入和输出；保留失败记录与证据边界，手动选择历史步骤，不重新执行工具。沿用全站主题变量，窄屏纵向排列；弹窗支持 Escape、焦点恢复和页面滚动锁定。
+
+智能体回放的连续执行对话由 `data/replayConversation.ts` 提供模拟工具／Skill、SQL、表格和图表记录，`components/agent-replay/ReplayConversation.tsx` 按所选步骤展示历史并定位当前记录；执行中到结果的变化仅为本地回放，不发送工具请求。

@@ -50,3 +50,21 @@ test('self execution segments exclude overlapping child tasks and future time',(
  assert.deepEqual(traceSelfIntervals(parent,children,7),[{start:0,duration:2}])
  assert.deepEqual(traceSelfIntervals(parent,children,11),[{start:0,duration:2},{start:10,duration:1}])
 })
+
+
+test('token sorting uses input plus output tokens and preserves hierarchy and filters',()=>{
+ const rows=visibleTraceSpans('',[],'tokens')
+ for(const parent of traceSpans){
+  const children=rows.filter(s=>s.parent===parent.id)
+  const totals=children.map(s=>(s.tokensIn??0)+(s.tokensOut??0))
+  assert.deepEqual(totals,[...totals].sort((a,b)=>b-a))
+  for(const child of children)assert.ok(rows.indexOf(parent)<rows.indexOf(child))
+ }
+ const queryIndex=rows.findIndex(s=>s.id==='query')
+ const children=rows.filter(s=>s.parent==='query')
+ assert.deepEqual(rows.slice(queryIndex+1,queryIndex+1+children.length),children)
+ const zeroTokens=children.filter(s=>!s.tokensIn&&!s.tokensOut)
+ assert.deepEqual(zeroTokens,traceSpans.filter(s=>s.parent==='query'&&!s.tokensIn&&!s.tokensOut))
+ assert.ok(!visibleTraceSpans('', ['query'],'tokens').some(s=>s.id==='query-retry'))
+ assert.deepEqual(visibleTraceSpans('模拟查询超时',[],'tokens').map(s=>s.id),['query-error'])
+})

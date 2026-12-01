@@ -20,7 +20,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           rows: [
             { id: 'responsibilities', cells: ['我的职责', '负责整体产品设计和客户场景验证\n重点包括对话问答体验和应用生成交互'] },
             { id: 'stage', cells: ['产品当前阶段', '已在多家企业完成私有化部署\n海外 SaaS 市场和云端版本推进中'] },
-            { id: 'results', cells: ['成果', `应用生成采纳率\n${results.adoptionResult!.before}% → ${results.adoptionResult!.after}%`] },
+            { id: 'results', cells: ['成果', `应用生成采纳率 ${results.adoptionResult!.before}% → ${results.adoptionResult!.after}%`] },
           ],
         },
       }),
@@ -135,13 +135,13 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         ],
       }),
     section('diagnosis', '异常问题排查',
-      '在核查或修改应用时，用户可能发现结果不对、执行失败，或迟迟没有返回。除了提示异常，还需要让用户知道问题出在哪一步。因此，先从执行回放入手，帮助用户核对分析过程；再提供工程师需要的调用记录、耗时和日志等，帮助继续排查。', {
-        prototypeLink: { label: '体验原型', href: 'https://aiops-phi.vercel.app/' },
+      '用户发现数据不准确、执行等待过久或任务报错时，往往不知道该从哪里查起。我将排查路径设计为「从问题进入 → 定位可疑步骤 → 核对证据并判断下一步」，让用户从结果中的疑点逐步追溯到具体调用。', {
+        bodyEmphasis: ['从问题进入 → 定位可疑步骤 → 核对证据并判断下一步'],
         images: ['agent-replay', 'agent-evidence', 'agent-latency'].flatMap(id => find(id).images.map(image => ({ ...image, display: 'image' as const }))),
         bullets: [
-          '分析过程回放：按执行步骤查看需求、数据源和计算口径，选中有疑问的结果，核对查询与返回数据；仍找不到原因时，再交由工程师排查。',
-          '找到失败步骤：工程师通过报错中的 Trace ID 找到对应调用，在拓扑图中查看前后步骤，选中失败节点后展开错误信息、堆栈和日志。',
-          '查看耗时去向：先按耗时找出较慢的调用，再用 Trace 图查看执行顺序、火焰图查看各步骤耗时，点开具体节点继续核查。',
+          '从问题进入回放：提供多轮次对话回放，数据有疑点时回看生成过程、等待过久查找对应任务节点、执行失败时查询相关记录。',
+          '沿 Trace 定位步骤：按顺序展示 Agent 步骤、工具调用、耗时与状态。用户先看执行停在哪一步，再按耗时查找较慢调用，或选中失败节点。',
+          '核对证据，判断下一步：选中具体步骤，查看输入输出与异常记录，核对数据口径，再判断是补充条件发起新任务，还是交由工程师排查。',
         ],
       }),
     section('delivery', '具体设计交付', '我负责 Data Agent 的需求分析，并利用 AI 工具完成产品设计和部分前端实现。', {

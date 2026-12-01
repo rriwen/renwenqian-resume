@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { DropdownMenu } from './DropdownMenu'
 import { TraceNodeIcon } from './TraceNodeIcon'
@@ -6,16 +6,25 @@ import { IconClose } from './Icons'
 import { traceDuration, traceSpans, traceSelfIntervals, visibleTraceSpans, type TraceSort } from '../data/traceWaterfall'
 import '../styles/components/trace-waterfall.css'
 
-export function TraceWaterfallOverlay({ close }: { close: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
+export function TraceWaterfallOverlay({ close, embedded = false, initialView = 'trace' }: { close?: () => void; embedded?: boolean; initialView?: 'overview' | 'trace' | 'evidence' }) {
+  const dialog = useRef<HTMLElement | null>(null)
+  const titleId = useId()
+  const Shell = embedded ? 'div' : 'dialog'
+  const [inView, setInView] = useState(!embedded)
+  useEffect(() => {
+    if (!embedded || !dialog.current) return
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting))
+    observer.observe(dialog.current)
+    return () => observer.disconnect()
+  }, [embedded])
   const connections = useRef<HTMLDivElement>(null)
   const table = useRef<HTMLDivElement>(null)
   const [stepWidth, setStepWidth] = useState<number | null>(null)
   const [resizing, setResizing] = useState(false)
-  const resizeOrigin = useRef<{x:number;width:number;max:number} | null>(null)
+  const resizeOrigin = useRef<{x:number;width:number;max:number;scale:number} | null>(null)
   const resizeSteps = (event:ReactPointerEvent<HTMLDivElement>) => {
     const origin = resizeOrigin.current
-    if (origin) setStepWidth(Math.max(180, Math.min(origin.max, origin.width + event.clientX - origin.x)))
+    if (origin) setStepWidth(Math.max(180, Math.min(origin.max, origin.width + (event.clientX - origin.x) / origin.scale)))
   }
   const [timelineWidth, setTimelineWidth] = useState(1000)
   const [scrollTop, setScrollTop] = useState(0)
@@ -29,15 +38,15 @@ export function TraceWaterfallOverlay({ close }: { close: () => void }) {
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
-  const [now, setNow] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches ? traceDuration : 0)
-  const [playing, setPlaying] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [now, setNow] = useState(() => embedded || matchMedia('(prefers-reduced-motion: reduce)').matches ? traceDuration : 0)
+  const [playing, setPlaying] = useState(() => !embedded && !matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [query, setQuery] = useState('')
   const [legendFilter, setLegendFilter] = useState<'llm' | 'tool' | 'skill' | 'waiting' | 'error' | null>(null)
   const toggleLegend = (filter: NonNullable<typeof legendFilter>) => {
     setLegendFilter(current => current === filter ? null : filter)
     setSelected(null)
   }
-  const [sort, setSort] = useState<TraceSort>('default')
+  const [sort, setSort] = useState<TraceSort>(embedded && initialView === 'trace' ? 'duration' : 'default')
   const [zoom, setZoom] = useState<number | null>(null)
   const [windowStart, setWindowStart] = useState(0)
   const domain = zoom ?? Math.min(traceDuration, Math.max(20, Math.ceil(now / 20) * 20))
@@ -71,7 +80,7 @@ export function TraceWaterfallOverlay({ close }: { close: () => void }) {
     const g=gesture.current;gesture.current=null;setBrush(null)
     if(g&&suppressClick.current){setWindowStart(g.offset+Math.min(g.start,g.end)*g.domain);setZoom(Math.max(.1,Math.abs(g.end-g.start)*g.domain))}
   }
-  const [collapsed, setCollapsed] = useState<string[]>([])
+  const [collapsed, setCollapsed] = useState<string[]>(initialView === 'overview' ? traceSpans.filter(span => span.kind === 'agent' && span.parent).map(span => span.id) : [])
   const [selected, setSelected] = useState<string | null>(null)
   const [tip, setTip] = useState<{left:number;top:number;maxHeight?:number}>({left:0,top:0})
   const detailPanel = useRef<HTMLDivElement>(null)
@@ -82,13 +91,14 @@ export function TraceWaterfallOverlay({ close }: { close: () => void }) {
     const place=()=>{
       const row=dialog.current?.querySelector<HTMLElement>('.trace-row.is-selected') || anchor.element.closest('.trace-row') || anchor.element
       const r=row.getBoundingClientRect(), d=host.getBoundingClientRect()
+      const scale=d.width / host.offsetWidth
       const gap=8, margin=16
-      const below=Math.max(0,d.bottom-margin-r.bottom-gap), above=Math.max(0,r.top-d.top-margin-gap)
+      const below=Math.max(0,(d.bottom-r.bottom)/scale-margin-gap), above=Math.max(0,(r.top-d.top)/scale-margin-gap)
       const height=Math.min(panel.scrollHeight+2,400)
       const useBelow=below>=height || below>=above
       const maxHeight=Math.min(400,useBelow?below:above)
-      const top=useBelow?r.bottom-d.top+gap:r.top-d.top-gap-Math.min(height,maxHeight)
-      const left=Math.max(margin,Math.min(anchor.x-d.left,d.width-panel.offsetWidth-margin))
+      const top=useBelow?(r.bottom-d.top)/scale+gap:(r.top-d.top)/scale-gap-Math.min(height,maxHeight)
+      const left=Math.max(margin,Math.min((anchor.x-d.left)/scale,host.offsetWidth-panel.offsetWidth-margin))
       setTip(previous=>previous.left===left&&previous.top===top&&previous.maxHeight===maxHeight?previous:{left,top,maxHeight})
     }
     place()
@@ -110,6 +120,8 @@ export function TraceWaterfallOverlay({ close }: { close: () => void }) {
       const view=viewport.current
       // Preserve ordinary vertical scrolling; only consume timeline gestures.
       event.preventDefault()
+      // The default fitted view cannot pan; incidental horizontal gestures must not freeze playback or its scale.
+      if (!pinch && view.domain >= view.full) return
       const unit=event.deltaMode===1?16:event.deltaMode===2?axis.width:1
       const anchor=Math.max(0,Math.min(1,(event.clientX-axis.left)/axis.width))
       const nextDomain=pinch?Math.max(.1,Math.min(view.full,view.domain*Math.exp(Math.max(-1,Math.min(1,event.deltaY*unit*.01))))):view.domain
@@ -126,15 +138,29 @@ export function TraceWaterfallOverlay({ close }: { close: () => void }) {
     detailAnchor.current={element,x:(point?.clientX ?? r.left)+16}
     setSelected(id)
   }
+  useLayoutEffect(() => {
+    if (!embedded || initialView !== 'evidence') return
+    const element = table.current?.querySelector<HTMLElement>('[data-span-id="query-error"] .trace-name-button')
+    if (!element) return
+    const row = element.closest<HTMLElement>('.trace-row')
+    const scroller = table.current?.closest<HTMLElement>('.trace-scroll')
+    if (row && scroller) {
+      const scale = scroller.getBoundingClientRect().height / scroller.offsetHeight
+      scroller.scrollTop += (row.getBoundingClientRect().top - scroller.getBoundingClientRect().top) / scale - 140
+    }
+    const frame = requestAnimationFrame(() => showDetail('query-error', element))
+    return () => cancelAnimationFrame(frame)
+  }, [embedded, initialView])
   useEffect(() => {
+    if (embedded) return
     const previous = document.activeElement as HTMLElement | null
     const overflow = document.body.style.overflow
-    const element = dialog.current
+    const element = dialog.current as HTMLDialogElement | null
     element?.showModal(); document.body.style.overflow = 'hidden'
     return () => { element?.close(); document.body.style.overflow = overflow; previous?.focus({ preventScroll:true }) }
-  }, [])
+  }, [embedded])
   useEffect(() => {
-    if (!playing) return
+    if (!playing || !inView) return
     let last = performance.now()
     let frame = 0
     const tick = () => {
@@ -144,7 +170,7 @@ export function TraceWaterfallOverlay({ close }: { close: () => void }) {
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [playing])
+  }, [playing, inView])
   useEffect(() => { if (now >= traceDuration) setPlaying(false) }, [now])
   const branchColor = (span: typeof traceSpans[number]):string => { const branch=span.kind==='agent'?span.id:span.parent; return branch==='semantic'?'var(--trace-green)':branch==='query'?'var(--trace-purple)':branch==='application'?'var(--trace-yellow)':branch==='modify'?'var(--trace-blue)':'var(--trace-blue)' }
   const completed = traceSpans.filter(span => span.start + span.duration <= now)
@@ -155,8 +181,8 @@ export function TraceWaterfallOverlay({ close }: { close: () => void }) {
       span.kind === legendFilter)
   const rows = visibleTraceSpans(query, collapsed, sort).filter(span => span.start <= now)
   const stats = [['总耗时', `${now.toFixed(1)}s`], ['费用', `$${completed.reduce((sum,s) => sum+(s.cost || 0),0).toFixed(2)}`], ['Tokens', `${(completed.filter(s=>s.kind==='llm').reduce((sum,s)=>sum+(s.tokensIn||0)+(s.tokensOut||0),0)/1000).toFixed(1)}k`], ['异常', completed.filter(s=>s.error).length]]
-  return createPortal(<dialog ref={dialog} className="trace-dialog" aria-labelledby="trace-title" onCancel={e=>{e.preventDefault();if(selected)setSelected(null);else close()}} onClick={e=>{if(!(e.target as Element).closest('.trace-name-button,.trace-track,.trace-hover-detail'))setSelected(null);if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}}}>
-    <header className="trace-header"><div><h2 id="trace-title">Trace Waterfall</h2></div><button className="trace-icon" aria-label="关闭执行过程可视化" onClick={close}><IconClose /></button></header>
+  const content = <Shell ref={(element: HTMLDivElement | HTMLDialogElement | null) => { dialog.current = element }} className={`trace-dialog${embedded ? ' trace-embedded' : ''}`} aria-labelledby={titleId} onCancel={e=>{e.preventDefault();if(selected)setSelected(null);else close?.()}} onClick={e=>{if(!(e.target as Element).closest('.trace-name-button,.trace-track,.trace-hover-detail'))setSelected(null);if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close?.()}}}>
+    <header className="trace-header"><div><h2 id={titleId}>Trace Waterfall</h2></div>{!embedded && <button className="trace-icon" aria-label="关闭执行过程可视化" onClick={close}><IconClose /></button>}</header>
     <div className="trace-toolbar">
       <div className="trace-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" aria-label="搜索执行步骤" placeholder="搜索执行步骤…" value={query} onChange={e=>{setQuery(e.target.value);setSelected(null)}} /></div>
       <div className="trace-toolbar-actions">
@@ -171,8 +197,8 @@ export function TraceWaterfallOverlay({ close }: { close: () => void }) {
         onPointerDown={event=>{
           if(event.button!==0)return
           event.preventDefault();event.stopPropagation()
-          const table=event.currentTarget.parentElement!, name=table.querySelector('.trace-step-heading')!
-          resizeOrigin.current={x:event.clientX,width:name.getBoundingClientRect().width,max:table.clientWidth-280}
+          const table=event.currentTarget.parentElement!, name=table.querySelector<HTMLElement>('.trace-step-heading')!
+          resizeOrigin.current={x:event.clientX,width:name.offsetWidth,max:table.clientWidth-280,scale:table.getBoundingClientRect().width/table.offsetWidth}
           event.currentTarget.setPointerCapture(event.pointerId);setResizing(true);setSelected(null)
         }}
         onPointerMove={resizeSteps}
@@ -183,12 +209,12 @@ export function TraceWaterfallOverlay({ close }: { close: () => void }) {
           if(event.key==='Home'){event.preventDefault();setStepWidth(null)}
           if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
             event.preventDefault()
-            const table=event.currentTarget.parentElement!, width=table.querySelector('.trace-step-heading')!.getBoundingClientRect().width
+            const table=event.currentTarget.parentElement!, width=table.querySelector<HTMLElement>('.trace-step-heading')!.offsetWidth
             setStepWidth(Math.max(180,Math.min(table.clientWidth-280,width+(event.key==='ArrowRight'?16:-16))))
             setSelected(null)
           }
         }}/>
-      <div className="trace-axis"><span className="trace-step-heading">执行步骤<DropdownMenu label="执行步骤排序" value={sort} options={[{value:'default',label:'默认排序'},{value:'duration',label:'按耗时排序'}]} onSelect={value=>{setSort(value);setSelected(null)}} triggerClassName="trace-sort-trigger" icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 20V4m-4 4 4-4 4 4M16 4v16m-4-4 4 4 4-4"/></svg>}/></span><div className="trace-axis-scale" tabIndex={0} aria-label="时间轴：触控板捏合缩放、横向滑动平移；拖选放大，双击或 Escape 恢复" title="触控板捏合缩放 · 横向滑动平移 · 拖选放大 · 双击恢复" onKeyDown={e=>{if(e.key==='Escape'||e.key==='Home'){e.preventDefault();e.stopPropagation();resetZoom()}}}>{position(now)>=0&&position(now)<=100&&<i className="trace-playhead-dot" style={{left:`${position(now)}%`}} aria-hidden="true"/>}{brush&&<i className="trace-brush" style={{left:`${brush.start}%`,width:`${brush.end-brush.start}%`}}/>}{(zoom===null?[...Array.from({length:Math.ceil(domain/20)},(_,i)=>i*20),domain]:Array.from({length:5},(_,i)=>viewStart+domain*i/4)).map(t=><span key={t} style={{left:`${position(t)}%`}}>{Number(t.toFixed(1))}s</span>)}</div></div>
+      <div className="trace-axis"><span className="trace-step-heading">执行步骤<DropdownMenu label="执行步骤排序" value={sort} options={[{value:'default',label:'默认排序'},{value:'duration',label:'按耗时排序'},{value:'tokens',label:'按 Token 消耗排序'}]} onSelect={value=>{setSort(value);setSelected(null)}} triggerClassName="trace-sort-trigger" icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 20V4m-4 4 4-4 4 4M16 4v16m-4-4 4 4 4-4"/></svg>}/></span><div className="trace-axis-scale" tabIndex={0} aria-label="时间轴：触控板捏合缩放、横向滑动平移；拖选放大，双击或 Escape 恢复" title="触控板捏合缩放 · 横向滑动平移 · 拖选放大 · 双击恢复" onKeyDown={e=>{if(e.key==='Escape'||e.key==='Home'){e.preventDefault();e.stopPropagation();resetZoom()}}}>{position(now)>=0&&position(now)<=100&&<i className="trace-playhead-dot" style={{left:`${position(now)}%`}} aria-hidden="true"/>}{brush&&<i className="trace-brush" style={{left:`${brush.start}%`,width:`${brush.end-brush.start}%`}}/>}{(zoom===null?[...Array.from({length:Math.ceil(domain/20)},(_,i)=>i*20),domain]:Array.from({length:5},(_,i)=>viewStart+domain*i/4)).map(t=><span key={t} style={{left:`${position(t)}%`}}>{Number(t.toFixed(1))}s</span>)}</div></div>
       <div className="trace-rows">{brush&&<div className="trace-brush-region"><i className="trace-brush" style={{left:`${brush.start}%`,width:`${brush.end-brush.start}%`}}/></div>}
       {position(now)>=0&&position(now)<=100&&<div className="trace-playhead-region" aria-hidden="true"><span className="trace-playhead" style={{left:`${position(now)}%`}}/></div>}
       <div ref={connections} className={`trace-connections${isScrolling?' is-scrolling':''}`} aria-hidden="true"><svg viewBox={`0 0 ${timelineWidth} ${rows.length*36}`} preserveAspectRatio="none">{rows.filter(s=>s.parent&&s.kind==='agent').map(span=>{
@@ -209,7 +235,7 @@ export function TraceWaterfallOverlay({ close }: { close: () => void }) {
         const started=now>=span.start, done=now>=span.start+span.duration
         const children=traceSpans.filter(s=>s.parent===span.id)
         const width=Math.max(0,Math.min(span.duration,now-span.start))/domain*100
-        return <div key={span.id} style={{'--trace-branch':branchColor(span)} as CSSProperties} className={`trace-row${span.id==='application'||span.parent==='application'?' trace-warm':''}${legendFilter?(matchesLegend(span)?' is-legend-match':' is-legend-muted'):''}${selected===span.id?' is-selected':''}${hasChildren?' trace-parent':''}${!span.parent?' trace-root':''}${span.error&&done?' is-error-highlight':''}`}>
+        return <div key={span.id} data-span-id={span.id} style={{'--trace-branch':branchColor(span)} as CSSProperties} className={`trace-row${span.id==='application'||span.parent==='application'?' trace-warm':''}${legendFilter?(matchesLegend(span)?' is-legend-match':' is-legend-muted'):''}${selected===span.id?' is-selected':''}${hasChildren?' trace-parent':''}${!span.parent?' trace-root':''}${span.error&&done?' is-error-highlight':''}`}>
           <div className="trace-name" style={{paddingLeft:12+depth*18}}>{Array.from({length:depth},(_,i)=><i key={i} className="trace-tree-guide" style={{left:20+i*18}}/>)}{hasChildren?<button className="trace-fold" aria-label={`${collapsed.includes(span.id)?'展开':'收起'}${span.name}`} aria-expanded={!collapsed.includes(span.id)} onClick={()=>setCollapsed(ids=>ids.includes(span.id)?ids.filter(id=>id!==span.id):[...ids,span.id])}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 6 3 3 3-3"/></svg></button>:<span className="trace-fold-space"/>}<span className={`trace-node-icon trace-${span.kind}`} aria-hidden="true"><TraceNodeIcon span={span}/></span><button className="trace-name-button" aria-describedby={selected===span.id?'trace-hover-detail':undefined} onClick={e=>showDetail(span.id,e.currentTarget,e.detail?e:undefined)}>{span.name}</button>{span.error&&done&&<svg className="trace-failed-icon" viewBox="0 0 24 24" role="img" aria-label="Failed"><path d="M12 3 2 21h20Z"/><path d="M12 9v5m0 3v.1"/></svg>}</div>
           <div className="trace-track"><button className="trace-track-target" aria-label={`查看${span.name}详情，${span.duration}秒${span.error?'，异常':''}`} aria-describedby={selected===span.id?'trace-hover-detail':undefined} onClick={e=>showDetail(span.id,e.currentTarget,e.detail?e:undefined)}>
             {hasChildren?traceSelfIntervals(span,children,now).map(part=><span key={part.start} className="trace-bar trace-summary-bar" style={{left:`calc(${position(part.start)}% + 1px)`,width:`max(0px, calc(${part.duration/domain*100}% - 2px))`}}/>):<span className={`trace-bar trace-${span.kind}${hasChildren?' trace-summary-bar':''}${!done?' is-running':''}${span.error&&done?' trace-error':''}`} style={{left:`${position(span.start)}%`,width:`${width}%`,opacity:started?1:0}} >{!hasChildren && !done && <span className="trace-bar-pulse" />}{span.error&&done?<svg viewBox="0 0 24 24"><path d="m8 8 8 8m0-8-8 8"/></svg>:span.retryOf?<svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg>:''}</span>}
@@ -237,7 +263,7 @@ export function TraceWaterfallOverlay({ close }: { close: () => void }) {
         {detail.tokensOut!==undefined&&<div><dt>输出 Tokens</dt><dd>{detail.tokensOut.toLocaleString('zh-CN')}</dd></div>}
       </dl>
       {detail.kind==='skill'&&<h4>Skill 调用</h4>}
-      {detail.error&&now>=detail.start+detail.duration&&<p className="trace-failure-message">{detail.error}</p>}
+      {detail.error&&now>=detail.start+detail.duration&&<TraceFailureMessage key={detail.id} spanId={detail.spanId ?? detail.id} message={detail.error} />}
       {detail.input&&<><h4>输入</h4><p>{detail.input}</p></>}{detail.output&&now>=detail.start+detail.duration&&<><h4>输出</h4><p>{detail.output}</p></>}
     </div>}
     <div className="trace-legend" aria-label="时间轴图例">
@@ -249,5 +275,19 @@ export function TraceWaterfallOverlay({ close }: { close: () => void }) {
         <button type="button" aria-pressed={legendFilter==='error'} onClick={()=>toggleLegend('error')} title="红色叉号表示该次调用失败。"><i className="trace-legend-sample trace-legend-error" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 8 8 8m0-8-8 8"/></svg></i>异常</button>
       </div>
     </div>
-  </dialog>, document.body)
+  </Shell>
+  return embedded ? content : createPortal(content, document.body)
+}
+
+function TraceFailureMessage({ spanId, message }: { spanId: string; message: string }) {
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  async function copySpanId() {
+    try {
+      await navigator.clipboard.writeText(spanId)
+      setCopyState('copied')
+    } catch {
+      setCopyState('failed')
+    }
+  }
+  return <div className="trace-failure-message"><p>{message}</p><div className="trace-span-id"><span>SpanID：<code>{spanId}</code></span><button type="button" onClick={copySpanId} aria-label="复制 SpanID" title={copyState === 'copied' ? '已复制' : '复制 SpanID'}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{copyState === 'copied' ? <path d="m5 12 4 4L19 6"/> : <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></>}</svg></button></div><span className="trace-copy-feedback" role="status">{copyState === 'copied' ? '已复制' : copyState === 'failed' ? '复制失败，请手动选择 SpanID 复制' : ''}</span></div>
 }

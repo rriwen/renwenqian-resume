@@ -1,4 +1,4 @@
-export type TraceSpan = { id: string; parent?: string; name: string; kind: 'agent' | 'llm' | 'tool' | 'skill'; start: number; duration: number; tokens?: number; tokensIn?: number; tokensOut?: number; cost?: number; error?: string; retryOf?: string; input?: string; output?: string }
+export type TraceSpan = { id: string; spanId?: string; parent?: string; name: string; kind: 'agent' | 'llm' | 'tool' | 'skill'; start: number; duration: number; tokens?: number; tokensIn?: number; tokensOut?: number; cost?: number; error?: string; retryOf?: string; input?: string; output?: string }
 // Illustrative DataPilot workflow, not a captured production trace.
 // Public capability sources and simulation boundaries: docs/datapilot-trace-demo.md.
 export const traceDuration = 92
@@ -139,6 +139,7 @@ export const traceSpans: TraceSpan[] = [
   },
   {
     "id": "query-error",
+    "spanId": "1234567",
     "name": "执行销售聚合查询",
     "kind": "tool",
     "start": 29.2,
@@ -353,12 +354,13 @@ export const traceSpans: TraceSpan[] = [
   }
 ]
 
-export type TraceSort = 'default' | 'duration'
+export type TraceSort = 'default' | 'duration' | 'tokens'
 export function visibleTraceSpans(query: string, collapsed: string[], sort: TraceSort = 'default') {
   const ordered: TraceSpan[] = []
   const visit = (parent?: string) => {
     const siblings = traceSpans.filter(span => span.parent === parent)
     if (sort === 'duration') siblings.sort((a,b) => b.duration - a.duration)
+    if (sort === 'tokens') siblings.sort((a,b) => ((b.tokensIn ?? 0) + (b.tokensOut ?? 0)) - ((a.tokensIn ?? 0) + (a.tokensOut ?? 0)))
     for (const span of siblings) { ordered.push(span); visit(span.id) }
   }
   visit()

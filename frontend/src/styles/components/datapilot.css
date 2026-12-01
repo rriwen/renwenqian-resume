@@ -1320,3 +1320,38 @@
 
 .datapilot-prototype-action{list-style:none;margin-left:-24px}
 .datapilot-prototype-action .case-study-demo{margin-top:8px}
+
+
+/* Diagnosis: overview, three parallel points, then full-width evidence. */
+#narrative-diagnosis .datapilot-decision-layout { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+#narrative-diagnosis .project-detail-subsection-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding: 0; margin: 0; list-style: none; }
+#narrative-diagnosis .project-detail-subsection-list > li { min-width: 0; margin: 0; }
+#narrative-diagnosis .project-detail-subsection-list strong { display: block; margin-bottom: 12px; }
+#narrative-diagnosis .datapilot-decision-layout > .datapilot-evidence { grid-column: 1; margin-top: 32px; }
+@container site-main (max-width: 700px) {
+  #narrative-diagnosis .project-detail-subsection-list { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  #narrative-diagnosis .datapilot-decision-layout > p { margin-bottom: 24px; }
+}
+
+.datapilot-trace-frame { grid-column: 1 / -1; min-width: 0; margin-top: 32px; }
+.datapilot-trace-frame .trace-dialog.trace-embedded { zoom: .75; width: 100%; margin: 0 auto; border: 0; }
+
+#narrative-diagnosis .datapilot-decision-description { display: block; font-size: var(--text-sm); line-height: 1.8; color: var(--muted); }
+.datapilot-diagnosis-step { position: relative; display: flex; align-items: center; height: 28px; margin-bottom: 16px; }
+.datapilot-diagnosis-step > span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--control-border); background: transparent; color: var(--text); font-size: 12px; font-weight: 500; }
+#narrative-diagnosis .project-detail-subsection-list > li:not(:last-child) .datapilot-diagnosis-step::after { content: ''; position: absolute; left: 40px; right: -20px; height: 1px; background: var(--rule); }
+@container site-main (max-width: 700px) {
+  #narrative-diagnosis .project-detail-subsection-list > li { position: relative; padding-left: 44px; }
+  .datapilot-diagnosis-step { position: absolute; left: 0; top: 0; margin: 0; }
+  #narrative-diagnosis .project-detail-subsection-list > li:not(:last-child) .datapilot-diagnosis-step::after { display: none; }
+  #narrative-diagnosis .project-detail-subsection-list > li:not(:last-child)::after { content: ''; position: absolute; left: 14px; top: 40px; bottom: -12px; width: 1px; background: var(--rule); }
+}
+
+/* Core-experience step tabs with prose above the full-width demonstration. */
+.datapilot-diagnosis-tabs { grid-column: 1 / -1; min-width: 0; }
+.datapilot-diagnosis-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.case-study-page .datapilot-diagnosis-description { margin: 0; color: var(--text); font-size: var(--text-base); line-height: 1.75; }
+.datapilot-diagnosis-panel .datapilot-trace-frame { grid-column: auto; margin: 0; }
+@container site-main (max-width: 700px) {
+  .datapilot-diagnosis-tabs .scenario-step-label { white-space: normal; }
+}

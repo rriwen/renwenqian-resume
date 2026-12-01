@@ -242,3 +242,9 @@ Data Agent 用户使用场景由 `data/projects/dataPilotScenario.ts` 维护，`
 - PlayGround 菜单位于 AI 设计工程下方，桌面、收起栏与移动菜单均展示；`/playground` 复用 `pages/Experiments.tsx`，展示上图下文的作品卡片，默认两列、手机窄屏单列；首张为 TokenHub，截图区域为 16:9，样式位于 `styles/components/playground.css`，保留 `/experiments` 旧路由。
 
 - AI Editor 由 `components/ai-editor/AIEditorOverlay.tsx` 维护，问 AI 支持修改文字与提问；修改文字使用本地随机模拟文本，重试不连续重复，提问复用现有服务端聊天接口，不注入个人面试语料。修改结果须预览后替换原选区，并保持新文本选中；不展示撤销修改按钮；关闭取消请求并清理高亮。界面动效参考 Kobra AI Editor，支持减少动态效果。
+
+Data Agent「异常问题排查」由 `components/project/DataPilotDiagnosis.tsx` 将描边序号与标题合为三个 Tab，切换时同步更新说明与演示：流程概览、按耗时定位步骤、失败调用证据详情；支持方向键与 Home / End。布局复用「核心体验问题」的描边卡片与顶部步骤栏，正文描述在上、全宽演示在下。首个演示复用 AI Lab 的 `AgentReplayOverlay`（`embedded` 模式），默认第 2 轮设备日志查询步骤；其余两个演示继续复用 `TraceWaterfallOverlay`。两者与 AI Lab 共用数据、渲染和交互逻辑，不复制实现。嵌入回放按容器等比缩放，隐藏标题与关闭按钮，不锁定页面滚动；展示高度与 Trace 一致（桌面 450px、窄屏 420px）。嵌入模式默认展示完整执行记录且不自动播放，点击播放或重播后才开始演示；使用紧凑高度、隐藏标题，不锁定页面滚动、不显示弹窗关闭按钮，离屏时暂停播放；该节不再展示下方图片轮播；样式仍统一维护在 `styles/components/trace-waterfall.css`。
+
+AI Lab「智能体回放」由 `components/agent-replay/AgentReplayOverlay.tsx` 懒加载，模拟历史记录统一维护在 `data/agentReplay.ts`，样式在 `styles/components/agent-replay.css`。顶部以箭头连接三轮对话卡片，下方以可拖动旋转的分层关系图与执行步骤联动，关系图与右侧详情合并为等高面板，底部每轮五个步骤；详情以聊天气泡展示输入和输出；保留失败记录与证据边界，手动选择历史步骤，不重新执行工具。沿用全站主题变量，窄屏纵向排列；弹窗支持 Escape、焦点恢复和页面滚动锁定。
+
+智能体回放连续对话数据维护在 `frontend/src/data/replayConversation.ts`，由 `ReplayConversation.tsx` 渲染各轮截至当前步骤的工具／Skill 调用、SQL、表格和图表。切步定位当前记录，历史可滚动查看；执行中到结果仅为本地回放动画，不发送真实请求，减少动态效果时直接展示结果。
