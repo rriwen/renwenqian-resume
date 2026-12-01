@@ -14,13 +14,13 @@ export const getCaseStudyIntroduction = (slug: string, locale: Locale) => introd
 
 /** Methods shown in the case header, independent of project categories. */
 const methods: Record<string, string[]> = {
-  dataagent: ['AI Native', '产品规划', '智能交互', '场景验证'],
-  databaseops: ['复杂系统', '用户旅程', '埋点分析', '原型验证'],
+  dataagent: ['AI Native', '产品判断', '智能交互', '场景验证'],
+  databaseops: ['复杂系统', '问题诊断', '流程重构', '体验度量'],
   agentops: ['产品孵化', '场景分析', '原型设计'],
-  text2sql: ['产品设计', 'AI 交互', '复杂流程设计'],
+  text2sql: ['产品设计', 'AI 交互', '专业工具'],
   datadevelop: ['用户访谈', '可用性测试', '设计规范'],
   'workflow-editor': ['流程梳理', '交互设计', '方案对比'],
-  aidesignsystem: ['Agent Ready', '设计系统建设', '设计工程落地'],
+  aidesignsystem: ['Agent Ready', '规则沉淀', '工程协作', '规模化复用'],
   Memory: ['产品设计', '交互设计', 'AI 辅助开发'],
   'design-token': ['Design Token'],
   skills: ['Skill 编写', '组件复用', 'AI 辅助开发'],

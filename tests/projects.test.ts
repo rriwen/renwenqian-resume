@@ -351,10 +351,10 @@ test('chat uses current case headers and the edited project narrative', () => {
   const corpus = buildSiteCorpus('zh')
   const projectText = (slug: string) => corpus.split('(slug: ' + slug + ')')[1].split('\n### ')[0]
   const databaseops = projectText('databaseops')
-  assert.ok(databaseops.includes('Tags: 复杂系统, 用户旅程, 埋点分析, 原型验证'))
+  assert.ok(databaseops.includes('Tags: 复杂系统, 问题诊断, 流程重构, 体验度量'))
   const text2sql = projectText('text2sql')
   assert.ok(text2sql.includes('用自然语言辅助 SQL 编写与修改'))
-  assert.ok(text2sql.includes('Tags: 产品设计, AI 交互, 复杂流程设计'))
+  assert.ok(text2sql.includes('Tags: 产品设计, AI 交互, 专业工具'))
   assert.ok(text2sql.includes('我主导产品设计'))
   assert.ok(text2sql.includes('- 就近编辑：'))
   assert.ok(!text2sql.includes('交付与回顾'))
@@ -362,6 +362,8 @@ test('chat uses current case headers and the edited project narrative', () => {
   assert.ok(!engineering.includes('#### 全局架构'))
   assert.ok(!engineering.includes('体系从上到下分为'))
   assert.ok(engineering.includes('Agent Ready 设计系统'))
+  assert.ok(engineering.includes('Tags: Agent Ready, 规则沉淀, 工程协作, 规模化复用'))
+  assert.ok(projectText('dataagent').includes('Tags: AI Native, 产品判断, 智能交互, 场景验证'))
 })
 
 test('Text2SQL workflow exploration and its branches remain in the shared corpus', () => {

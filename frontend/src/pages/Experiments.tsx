@@ -34,6 +34,13 @@ export function Experiments() {
     <main className="page-shell">
       <h1 className="page-title">{m.experiments.title}</h1>
       <div className="playground-grid">
+        <button type="button" className="playground-card playground-card--interactive playground-card--prompts" onClick={event => { event.currentTarget.focus(); setPromptStudioOpen(true) }} aria-haspopup="dialog" aria-label={`打开 ${promptSquare.title}`}>
+          <div className="playground-card-image prompt-studio-logo-cover">
+            <PromptStudioLogo />
+          </div>
+          <h2>{promptSquare.title}</h2>
+          <p>{promptSquare.description}</p>
+        </button>
         <button type="button" className="playground-card playground-card--interactive" onClick={() => setTokenHubOpen(true)} aria-haspopup="dialog" aria-label="打开 TokenHub 交互图表">
           <div className="playground-card-image">
             <img src="/images/tokenhub-preview.png" alt="TokenHub 的 AI Token 消耗统计与年度热力图" />
@@ -41,20 +48,13 @@ export function Experiments() {
           <h2>{tokenHub.title}</h2>
           <p>{tokenHub.description}</p>
         </button>
-        <button type="button" className="playground-card playground-card--interactive" onClick={event => { event.currentTarget.focus(); setTraceOpen(true) }} aria-haspopup="dialog" aria-label="打开 Trace Waterfall">
-          <div className="playground-card-image trace-cover"><img src="/images/trace-waterfall-dark-preview.jpg" alt="Trace Waterfall 暗黑模式完整执行界面：统计概览、步骤树与执行时间轴" /></div>
-          <h2>Trace Waterfall</h2><p>沿着时间线，看看 AI 的每一步执行、耗时与结果</p>
-        </button>
         <button type="button" className="playground-card playground-card--interactive" onClick={event=>{event.currentTarget.focus();setEditorOpen(true)}} aria-haspopup="dialog" aria-label="打开 AI Editor">
           <div className="playground-card-image ai-editor-cover" aria-hidden="true"><div><span className="ae-cover-toolbar">✦ <b>B</b> <i>I</i> <u>U</u> ↗</span><span className="ae-cover-line"/><span className="ae-cover-line selected"/><span className="ae-cover-line short"/></div></div>
           <h2>AI Editor</h2><p>选中一段文字，整理表达，让 AI 与你一起编辑</p>
         </button>
-        <button type="button" className="playground-card playground-card--interactive playground-card--prompts" onClick={event => { event.currentTarget.focus(); setPromptStudioOpen(true) }} aria-haspopup="dialog" aria-label={`打开 ${promptSquare.title}`}>
-          <div className="playground-card-image prompt-studio-logo-cover">
-            <PromptStudioLogo />
-          </div>
-          <h2>{promptSquare.title}</h2>
-          <p>{promptSquare.description}</p>
+        <button type="button" className="playground-card playground-card--interactive" onClick={event => { event.currentTarget.focus(); setTraceOpen(true) }} aria-haspopup="dialog" aria-label="打开 Trace Waterfall">
+          <div className="playground-card-image trace-cover"><img src="/images/trace-waterfall-dark-preview.jpg" alt="Trace Waterfall 暗黑模式完整执行界面：统计概览、步骤树与执行时间轴" /></div>
+          <h2>Trace Waterfall</h2><p>沿着时间线，看看 AI 的每一步执行、耗时与结果</p>
         </button>
         <button type="button" className="playground-card playground-card--interactive" onClick={event => { event.currentTarget.focus(); setReplayOpen(true) }} aria-haspopup="dialog" aria-label="打开智能体回放">
           <div className="playground-card-image replay-cover"><img src="/images/agent-replay-cover.png" alt="智能体回放暗色界面：执行步骤、分层数据关系与工具调用结果" loading="lazy" /></div>

@@ -295,6 +295,7 @@ export function buildSiteCorpus(locale: Locale): string {
     const detail = getProjectDetail(p.slug, locale)
     lines.push(`### ${getProjectTitle(p, locale)} (slug: ${p.slug})`)
     if (p.slug === 'dataagent') {
+      lines.push(`Tags: ${getCaseStudyMethods(p.slug, locale).join(', ')}`)
       lines.push(serializeDataPilot(locale))
     } else if (detail) {
       const introduction = getCaseStudyIntroduction(p.slug, locale)
