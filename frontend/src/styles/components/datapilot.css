@@ -1285,6 +1285,9 @@
   border-radius: var(--radius-md);
   background: var(--subtle);
 }
+#narrative-delivery .project-detail-subsection-list > li:first-child {
+  grid-column: 1 / -1;
+}
 #narrative-delivery .project-detail-subsection-list strong {
   display: block;
   margin-bottom: 12px;

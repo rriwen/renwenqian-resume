@@ -10,6 +10,15 @@ export function DataPilotEvolution({ section }: { section: DataPilotSection }) {
   const lightboxItems = media.filter(item => item.src).map(item => ({ src: item.src!, caption: item.caption }))
   const [selected, setSelected] = useState(0)
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
+  const preloaded = useRef(new Map<string, HTMLImageElement>())
+  const preload = (index: number) => {
+    const src = media[index]?.previewSrc ?? media[index]?.src
+    if (!src || preloaded.current.has(src)) return
+    const image = new Image()
+    image.decoding = 'async'
+    image.src = src
+    preloaded.current.set(src, image)
+  }
   return <div className="datapilot-evolution">
     <div role="tablist" aria-label={section.title} aria-orientation="vertical">
       {media.map((item, index) => {
@@ -20,6 +29,7 @@ export function DataPilotEvolution({ section }: { section: DataPilotSection }) {
         return <button key={item.caption} type="button" role="tab" style={{ order: index * 2 }}
           id={`${instanceId}-tab-${index}`} aria-controls={`${instanceId}-panel`} aria-selected={selected === index}
           tabIndex={selected === index ? 0 : -1} ref={node => { buttons.current[index] = node }}
+          onPointerEnter={() => preload(index)} onFocus={() => preload(index)}
           onClick={() => setSelected(index)} onKeyDown={event => {
             const next = event.key === 'ArrowDown' ? (index + 1) % media.length
               : event.key === 'ArrowUp' ? (index + media.length - 1) % media.length
@@ -44,7 +54,7 @@ export function DataPilotEvolution({ section }: { section: DataPilotSection }) {
     </div>
     <div id={`${instanceId}-panel`} style={{ order: selected * 2 + 1 }} data-stage={media[selected]?.title?.startsWith('当前') ? 2 : media[selected]?.title?.startsWith('探索') ? 1 : 0} role="tabpanel" aria-labelledby={`${instanceId}-tab-${selected}`} tabIndex={0}>
       {media[selected]?.src
-        ? <CaseStudyGallery lightboxItems={lightboxItems} items={[{ src: media[selected].src!, caption: media[selected].caption, hideCaption: true }]} />
+        ? <CaseStudyGallery lightboxItems={lightboxItems} items={[{ src: media[selected].src!, previewSrc: media[selected].previewSrc, caption: media[selected].caption, hideCaption: true }]} />
         : <CaseStudyPlaceholder title={section.designPlaceholder ?? media[selected]?.caption} />}
     </div>
   </div>

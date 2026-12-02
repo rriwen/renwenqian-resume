@@ -26,7 +26,7 @@ const body: CSSProperties = {
 function renderParagraphContent(para: ProjectDetailParagraph) {
   if (typeof para === 'string') return para
   return para.map((run, j) =>
-    run.definition ? <TermTooltip key={j} text={run.text} definition={run.definition} title={run.definitionTitle} /> : createElement(
+    run.definition ? <TermTooltip key={j} text={run.text} definition={run.definition} title={run.definitionTitle} format={run.definitionFormat} /> : createElement(
       run.href ? 'a' : run.bold ? 'strong' : 'span',
       {
         key: j,

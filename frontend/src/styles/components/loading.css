@@ -40,8 +40,8 @@
 }
 
 .media-frame { position: relative; }
-.media-image { opacity: 0; transition: opacity 320ms ease; }
-.media-image.is-ready { opacity: 1; }
+.media-image { opacity: 0; visibility: hidden; }
+.media-image.is-ready { opacity: 1; visibility: visible; transition: opacity 180ms ease; }
 .media-loading {
   position: absolute;
   inset: 0;
@@ -71,6 +71,7 @@
   border-radius: 50%;
   animation: media-spin 900ms linear infinite;
 }
+.media-loading-label { position: relative; }
 .media-load-error {
   position: absolute;
   inset: 0;
@@ -84,7 +85,7 @@
 @keyframes media-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes media-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .media-image { transition: none; }
+  .media-image.is-ready { transition: none; }
   .media-loading::before, .media-loading-dot { animation: none; }
 }
 

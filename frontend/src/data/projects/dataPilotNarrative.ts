@@ -25,9 +25,9 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         },
       }),
     section('overview', '从问数到报告的需求发现',
-      '最初，我们希望用自然语言问数来减少找表和写 SQL 的工作。访谈内部 BI 用户后发现，用户除了拿到数据，还要在 Excel 中绘图、整理成 PPT 或大屏，用于更进一步的汇报。'),
+      '最初，我们希望用自然语言问数来减少找表和写 SQL 的工作。访谈内部 BI 用户后发现，用户除了拿到数据，还要在 Excel 中绘图、整理成 PPT 或大屏，用于更进一步的汇报。单次问答只解决了取数，后续工作仍在其他工具中完成。'),
     section('problem', '从问数到报告的需求发现',
-      '单次问答只解决了取数，后续工作仍在其他工具中完成。因此，产品定位从把企业数据问出答案变成做出智能分析应用，让用户围绕应用不断追问和修改，减少反复整理分析结果的工作，甚至可以分享给其他角色共同使用。', {
+      '因此，产品定位从把企业数据问出答案变成做出智能分析应用，让用户围绕应用不断追问和修改，减少反复整理分析结果的工作，甚至可以分享给其他角色共同使用。', {
         continuationOf: 'narrative-overview',
         bodyEmphasis: ['问出答案', '智能分析应用'],
         diagram: {
@@ -77,11 +77,11 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           '区分事实、推测与原因：原因分析按“已观察到的事实—可能解释—待验证事项”组织；每个解释关联证据和缺失信息。同时变化只能支持相关性；证据不足时不能直接标成“根因”。',
         ],
         evolutionMedia: [
-          { src: '/images/dataagent-clarification-plan-v4.jpg', caption: '交互式澄清', title: '澄清关键歧义' },
-          { src: '/images/dataagent-clarification-result-v2.jpg', caption: '说清结果的计算过程', title: '数据结论可核查' },
-          { src: '/images/dataagent-clarification-followup-v3.jpg', caption: '只改用户指定部分', title: '上下文继承可见' },
-          { src: '/images/dataagent-clarification-failure.jpg', caption: '保留已完成结果，补查失败步骤', title: '区分失败与结果' },
-          { src: '/images/dataagent-clarification-evidence-v2.jpg', caption: '区分已确认事实、可能解释与待核对事项', title: '区分事实、推测与原因' },
+          { src: '/images/dataagent-clarification-plan-v4.jpg', previewSrc: '/images/dataagent-previews/dataagent-clarification-plan-v4.jpg', caption: '交互式澄清', title: '澄清关键歧义' },
+          { src: '/images/dataagent-clarification-result-v2.jpg', previewSrc: '/images/dataagent-previews/dataagent-clarification-result-v2.jpg', caption: '说清结果的计算过程', title: '数据结论可核查' },
+          { src: '/images/dataagent-clarification-followup-v3.jpg', previewSrc: '/images/dataagent-previews/dataagent-clarification-followup-v3.jpg', caption: '只改用户指定部分', title: '上下文继承可见' },
+          { src: '/images/dataagent-clarification-failure.jpg', previewSrc: '/images/dataagent-previews/dataagent-clarification-failure.jpg', caption: '保留已完成结果，补查失败步骤', title: '区分失败与结果' },
+          { src: '/images/dataagent-clarification-evidence-v2.jpg', previewSrc: '/images/dataagent-previews/dataagent-clarification-evidence-v2.jpg', caption: '区分已确认事实、可能解释与待核对事项', title: '区分事实、推测与原因' },
         ],
         images: [
           { src: '/images/dataagent-clarification-plan-v4.jpg', caption: '交互式澄清', display: 'image' },
@@ -101,10 +101,10 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           '生成后先核查再发布：预览应用时，可对照原分析结果查看指标、图表与计算口径；提示缺失数据、未完成内容和核查事项。明确标示草稿、待核查、已发布等应用状态，说明是否已可供他人使用。',
       ],
         evolutionMedia: [
-          { src: '/images/dataagent-application-content-v2.jpg', title: '明确采用哪些分析成果', caption: '说明应用采用的分析成果与计算口径' },
-          { src: '/images/dataagent-application-parameters.jpg', title: '区分固定条件与可变参数', caption: '说明固定计算规则与可切换的日期、产线条件' },
-          { src: '/images/dataagent-application-refresh.jpg', title: '支持数据周期更新', caption: '手动刷新、定时刷新入口与最近更新时间' },
-          { src: '/images/dataagent-application-refresh.jpg', title: '生成后先核查再发布', caption: '应用预览、未保存状态与发布入口' },
+          { src: '/images/dataagent-application-content-v2.jpg', previewSrc: '/images/dataagent-previews/dataagent-application-content-v2.jpg', title: '明确采用哪些分析成果', caption: '说明应用采用的分析成果与计算口径' },
+          { src: '/images/dataagent-application-parameters.jpg', previewSrc: '/images/dataagent-previews/dataagent-application-parameters.jpg', title: '区分固定条件与可变参数', caption: '说明固定计算规则与可切换的日期、产线条件' },
+          { src: '/images/dataagent-application-refresh.jpg', previewSrc: '/images/dataagent-previews/dataagent-application-refresh.jpg', title: '支持数据周期更新', caption: '手动刷新、定时刷新入口与最近更新时间' },
+          { src: '/images/dataagent-application-refresh.jpg', previewSrc: '/images/dataagent-previews/dataagent-application-refresh.jpg', title: '生成后先核查再发布', caption: '应用预览、未保存状态与发布入口' },
         ],
         images: [
           { src: '/images/dataagent-application-content-v2.jpg', caption: '说明应用采用的分析成果与计算口径', display: 'image' },
@@ -122,9 +122,9 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           '支持版本回滚：保留版本记录与变更摘要，支持预览历史版本；恢复前说明影响范围，确认后反馈恢复结果。',
         ],
         evolutionMedia: [
-          { src: '/images/dataagent-followup-vs-edit.jpg', title: '区分追问与修改', caption: '追问结果在对话中展示，已有看板保持不变' },
-          { src: '/images/dataagent-edit-target.jpg', title: '明确修改对象', caption: '选中指标卡发起修改，展示修改对象与执行状态' },
-          { src: '/images/dataagent-edit-scope.jpg', title: '展示影响范围', caption: '说明图表与计算口径的变化，以及草稿修改对已发布版本的影响' },
+          { src: '/images/dataagent-followup-vs-edit.jpg', previewSrc: '/images/dataagent-previews/dataagent-followup-vs-edit.jpg', title: '区分追问与修改', caption: '追问结果在对话中展示，已有看板保持不变' },
+          { src: '/images/dataagent-edit-target.jpg', previewSrc: '/images/dataagent-previews/dataagent-edit-target.jpg', title: '明确修改对象', caption: '选中指标卡发起修改，展示修改对象与执行状态' },
+          { src: '/images/dataagent-edit-scope.jpg', previewSrc: '/images/dataagent-previews/dataagent-edit-scope.jpg', title: '展示影响范围', caption: '说明图表与计算口径的变化，以及草稿修改对已发布版本的影响' },
           { ...find('report-editing').images[0], title: '支持版本回滚' },
         ],
         images: [
@@ -144,8 +144,9 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           '核对证据，判断下一步：选中具体步骤，查看输入输出与异常记录，核对数据口径，再判断是补充条件发起新任务，还是交由工程师排查。',
         ],
       }),
-    section('delivery', '具体设计交付', '我负责 Data Agent 的需求分析，并利用 AI 工具完成产品设计和部分前端实现。', {
+    section('delivery', '具体设计交付', '我负责 Data Agent 的需求分析与客户场景验证，并利用 AI 工具完成产品设计和部分前端实现。', {
         bullets: [
+          '客户场景验证：围绕不同业务场景，模拟对话与分析流程，生成结果用于客户演示；邀请客户补充实际场景、确认分析结果，收集产品反馈与建议，整理为后续迭代的需求输入',
           '对话流程定义：问数、连续追问、应用生成与修改的流程图；待确认、执行中、完成与失败的状态流转说明',
           'Agent 行为规则：澄清与工具调用时机、追问条件继承规则；应用修改的对象范围、确认与恢复规则',
           '关键交互组件：用户操作：超级输入框、结果反馈；Agent 反馈：澄清卡片、加载状态、思考过程与工具调用展示，以及文本、表格、图片和数据图表的流式呈现',

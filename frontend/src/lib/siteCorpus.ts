@@ -12,7 +12,9 @@ import resumeSupplement from '../content/resume.md?raw'
 
 function paragraphToText(p: ProjectDetailParagraph): string {
   if (typeof p === 'string') return p
-  return p.map((r) => r.href ? `${r.text} (${r.href})` : r.text).join('')
+  const text = p.map((r) => r.href ? `${r.text} (${r.href})` : r.text).join('')
+  const definitions = p.filter((r) => r.definition).map((r) => `${r.definitionTitle ?? r.text}：${r.definition}`)
+  return [text, ...definitions].join('\n')
 }
 
 function serializeResponsibilities(r: NonNullable<ProjectDetailBlock['responsibilities']>): string {

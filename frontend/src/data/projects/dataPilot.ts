@@ -69,7 +69,7 @@ export type DataPilotSection = {
   afterTable?: string
   steps?: { title: string; detail: string }[]
   bullets?: string[]
-  evolutionMedia?: { src?: string; caption: string; title?: string; description?: string; tradeoffs?: { kind: 'advantage' | 'problem'; text: string }[] }[]
+  evolutionMedia?: { src?: string; previewSrc?: string; caption: string; title?: string; description?: string; tradeoffs?: { kind: 'advantage' | 'problem'; text: string }[] }[]
   adoptionResult?: { before: number; after: number; label: string; beforeLabel: string; afterLabel: string; changeLabel: string }
   stats?: string[]
   references?: { label: string; href: string }[]

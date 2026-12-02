@@ -57,7 +57,7 @@ export function ProjectGallery({ items, lightboxItems = items, layout = 'grid', 
                 }}
               >
                 <LoadingImage
-                  src={item.src}
+                  src={item.previewSrc ?? item.src}
                   alt=""
                   loading={isGifSrc(item.src) ? 'eager' : undefined}
                   decoding="async"

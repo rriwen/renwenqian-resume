@@ -13,6 +13,8 @@ export type ProjectDetailHighlight = {
 export type ProjectGalleryItem = {
   /** 配图 URL（如 `/images/xxx.gif`）；支持 jpg/webp/png 及 **GIF 动图** */
   src: string
+  /** 正文使用的轻量预览图；全屏查看仍使用 src 原图。 */
+  previewSrc?: string
   /** 配图下方说明（与 locale 一致的语言） */
   caption: string
   /** 在正文画廊中隐藏图注，仍保留图片按钮与全屏预览的说明。 */
@@ -44,7 +46,7 @@ export type ProjectDetailResponsibilities = {
 }
 
 /** 正文片段，支持加粗、主题适配的警示色与外部参考链接。 */
-export type ProjectDetailParagraphRun = { text: string; bold?: boolean; tone?: 'danger'; href?: string; appearance?: 'button'; definition?: string; definitionTitle?: string }
+export type ProjectDetailParagraphRun = { text: string; bold?: boolean; tone?: 'danger'; href?: string; appearance?: 'button'; definition?: string; definitionTitle?: string; definitionFormat?: 'formula' }
 
 /** 普通字符串整段，或由片段拼接（用于段内局部强调） */
 export type ProjectDetailParagraph = string | ProjectDetailParagraphRun[]
@@ -212,7 +214,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
           "title": "项目背景",
           "paragraphs": [
             "Text2SQL 面向在编辑器中编写和修改 SQL 的数据库开发者，通过自然语言辅助生成、纠错、改写与格式化，目标是降低将查询需求转成代码、再反复调整的成本。",
-            "我主导产品设计，并通过 Dify 搭建工作流，完成技术实现探索。设计将 AI 融入原有编辑流程，以光标和选区明确操作对象，串联需求表达、生成控制与结果审阅。"
+            "我主导产品设计，通过 Dify 搭建工作流，探索技术实现；同时基于 BIRD 用例评估候选模型的 SQL 与执行结果，结合效果和成本完成选型。设计将 AI 融入原有编辑流程，以光标和选区明确操作对象，串联需求表达、生成控制与结果审阅。"
           ],
           "images": []
         },
@@ -366,6 +368,46 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
                   },
                   "hideCaption": true
                 }
+              ]
+            }
+          ],
+          "images": []
+        },
+        {
+          "id": "model-evaluation",
+          "title": "模型评估选型",
+          "paragraphs": [
+            "我基于 BIRD 用例评估候选模型，从生成 SQL 与实际执行结果两个维度计分，结合模型效果与成本，为 Text2SQL 选型提供依据。"
+          ],
+          "subsections": [
+            {
+              "id": "evaluation-conditions",
+              "title": "建立可比较的评估条件",
+              "paragraphs": [
+                [
+                  { "text": "使用同一批 500 条用例，分别评估 SQL 是否符合查询要求、执行结果是否正确，以两个维度的" },
+                  {
+                    "text": "得分",
+                    "definitionTitle": "计分规则",
+                    "definitionFormat": "formula",
+                    "definition": "单例得分 = SQL 质量分 + 结果分\n\nSQL 质量分 = 满足项数 × 10\n检查项：表字段、关联关系、筛选条件、聚合与排序，共 4 项，按逻辑判断，不要求写法一致。\n\n结果分 = 60（与参考结果一致）\n结果分 = 0（不一致或执行失败）\n\n综合得分 = ∑ 单例得分 ÷ 500\n结果准确率 = 正确用例数 ÷ 500 × 100%"
+                  },
+                  { "text": "比较候选模型。" }
+                ]
+              ]
+            },
+            {
+              "id": "evaluation-failures",
+              "title": "从失败用例判断能力边界",
+              "paragraphs": [
+                "对照问题、SQL 与执行结果，区分语句错误和结果偏差，判断需要人工核查的场景与后续优化方向。"
+              ]
+            },
+            {
+              "id": "evaluation-selection",
+              "title": "综合效果和成本进行选型",
+              "paragraphs": [
+                "综合评估表现与调用成本，最终选择 Qwen-Max，实际业务场景中的效果继续验证。"
               ]
             }
           ],
