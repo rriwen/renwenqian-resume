@@ -264,7 +264,7 @@ export function TraceWaterfallOverlay({ close, embedded = false, initialView = '
         {detail.tokensOut!==undefined&&<div><dt>输出 Tokens</dt><dd>{detail.tokensOut.toLocaleString('zh-CN')}</dd></div>}
       </dl>
       {detail.kind==='skill'&&<h4>Skill 调用</h4>}
-      {detail.error&&now>=detail.start+detail.duration&&<TraceFailureMessage key={detail.id} spanId={detail.spanId ?? detail.id} message={detail.error} />}
+      {detail.error&&now>=detail.start+detail.duration&&<TraceFailureMessage key={detail.id} errorCode={detail.errorCode ?? detail.id} message={detail.error} />}
       {detail.input&&<><h4>输入</h4><p>{detail.input}</p></>}{detail.output&&now>=detail.start+detail.duration&&<><h4>输出</h4><p>{detail.output}</p></>}
     </div>}
     <div className="trace-legend" aria-label="时间轴图例">
@@ -280,15 +280,15 @@ export function TraceWaterfallOverlay({ close, embedded = false, initialView = '
   return embedded ? content : createPortal(content, document.body)
 }
 
-function TraceFailureMessage({ spanId, message }: { spanId: string; message: string }) {
+function TraceFailureMessage({ errorCode, message }: { errorCode: string; message: string }) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
-  async function copySpanId() {
+  async function copyErrorCode() {
     try {
-      await navigator.clipboard.writeText(spanId)
+      await navigator.clipboard.writeText(errorCode)
       setCopyState('copied')
     } catch {
       setCopyState('failed')
     }
   }
-  return <div className="trace-failure-message"><p>{message}</p><div className="trace-span-id"><span>SpanID：<code>{spanId}</code></span><button type="button" onClick={copySpanId} aria-label="复制 SpanID" title={copyState === 'copied' ? '已复制' : '复制 SpanID'}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{copyState === 'copied' ? <path d="m5 12 4 4L19 6"/> : <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></>}</svg></button></div><span className="trace-copy-feedback" role="status">{copyState === 'copied' ? '已复制' : copyState === 'failed' ? '复制失败，请手动选择 SpanID 复制' : ''}</span></div>
+  return <div className="trace-failure-message"><p>{message}</p><div className="trace-span-id"><span>Error Code：<code>{errorCode}</code></span><button type="button" onClick={copyErrorCode} aria-label="复制 Error Code" title={copyState === 'copied' ? '已复制' : '复制 Error Code'}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{copyState === 'copied' ? <path d="m5 12 4 4L19 6"/> : <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></>}</svg></button></div><span className="trace-copy-feedback" role="status">{copyState === 'copied' ? '已复制' : copyState === 'failed' ? '复制失败，请手动选择 Error Code 复制' : ''}</span></div>
 }

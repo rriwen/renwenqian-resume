@@ -1,4 +1,4 @@
-export type TraceSpan = { id: string; spanId?: string; parent?: string; name: string; kind: 'agent' | 'llm' | 'tool' | 'skill'; start: number; duration: number; tokens?: number; tokensIn?: number; tokensOut?: number; cost?: number; error?: string; retryOf?: string; input?: string; output?: string }
+export type TraceSpan = { id: string; errorCode?: string; parent?: string; name: string; kind: 'agent' | 'llm' | 'tool' | 'skill'; start: number; duration: number; tokens?: number; tokensIn?: number; tokensOut?: number; cost?: number; error?: string; retryOf?: string; input?: string; output?: string }
 // Illustrative DataPilot workflow, not a captured production trace.
 // Public capability sources and simulation boundaries: docs/datapilot-trace-demo.md.
 export const traceDuration = 92
@@ -139,7 +139,7 @@ export const traceSpans: TraceSpan[] = [
   },
   {
     "id": "query-error",
-    "spanId": "1234567",
+    "errorCode": "1234567",
     "name": "执行销售聚合查询",
     "kind": "tool",
     "start": 29.2,
