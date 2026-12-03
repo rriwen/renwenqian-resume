@@ -1092,7 +1092,7 @@
 :is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-decision-layout > p { grid-column: 1; grid-row: 2; margin-bottom: 0; }
 :is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-decision-layout > .project-detail-subsection-list { grid-row: 3; }
 :is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-decision-layout > .datapilot-evidence { grid-row: 2 / 4; }
-:is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-decision-layout > p { grid-column: 1 / -1; grid-row: 2; margin: 0 0 24px; color: var(--text); font-size: var(--text-base); }
+:is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-decision-layout > p { grid-column: 1 / -1; grid-row: auto; margin: 0 0 24px; color: var(--text); font-size: var(--text-base); }
 :is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-decision-layout > h2 { margin-bottom: 28px; }
 #narrative-clarification .datapilot-decision-layout > .datapilot-evidence { grid-row: 3; }
 @container site-main (max-width: 700px) {
@@ -1175,7 +1175,8 @@
 .scenario-analysis dd { margin: 0; font-size: var(--text-sm); line-height: 1.8; }
 .case-study-page .scenario-analysis dd p { margin: 0; font-size: inherit; line-height: inherit; }
 .scenario-analysis strong { font-weight: 600; }
-.scenario-design-focus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 48px 0; padding-top: 0; }
+.case-study-page .datapilot-scenario .scenario-design-focus-intro { margin-top: 32px; font-size: var(--text-base); }
+.scenario-design-focus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 20px 0 48px; padding-top: 0; }
 .scenario-design-focus > div { min-width: 0; padding: 24px; border-radius: var(--radius-md); background: var(--subtle); }
 .scenario-design-focus dt { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: var(--text-base); font-weight: 600; white-space: nowrap; }
 .scenario-design-focus dd { margin: 8px 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.8; }
@@ -1227,7 +1228,7 @@
 
 #narrative-clarification .datapilot-decision-layout > .project-detail-subsection-list { grid-row: 2 / 4; }
 
-:is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-decision-layout > .datapilot-evolution { grid-column: 1 / -1; grid-row: 3; margin-top: 0; padding: 0; overflow: hidden; border: 1px solid var(--rule); border-radius: 12px; }
+:is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-decision-layout > .datapilot-evolution { grid-column: 1 / -1; grid-row: auto; margin-top: 0; padding: 0; overflow: hidden; border: 1px solid var(--rule); border-radius: 12px; }
 :is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-evolution [role="tab"][aria-selected="true"] { flex: 1; padding-bottom: 24px; }
 :is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-evolution-tradeoffs:empty { display: none; }
 :is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-evolution [role="tablist"] { height: 480px; min-height: 0; }
@@ -1284,9 +1285,6 @@
   padding: 24px;
   border-radius: var(--radius-md);
   background: var(--subtle);
-}
-#narrative-delivery .project-detail-subsection-list > li:first-child {
-  grid-column: 1 / -1;
 }
 #narrative-delivery .project-detail-subsection-list strong {
   display: block;
@@ -1358,3 +1356,6 @@
 @container site-main (max-width: 700px) {
   .datapilot-diagnosis-tabs .scenario-step-label { white-space: normal; }
 }
+
+:is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-decision-layout > .case-study-introduction { grid-column: 1 / -1; margin-top: 24px; }
+:is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-decision-layout > .case-study-introduction p { margin: 0; color: var(--muted); font-size: var(--text-sm); }

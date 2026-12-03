@@ -55,6 +55,7 @@ export function DataPilotScenario({ scenario }: { scenario: Scenario }) {
       </div>
     </div>
     </div>
+    <p className="scenario-design-focus-intro">{scenario.designFocusIntro}</p>
     <dl className="scenario-design-focus">{scenario.designFocus.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.body}</dd></div>)}</dl>
     {preview && <ProjectLightbox items={[preview]} index={0} onChange={() => {}} onClose={closePreview} returnFocusTo={imageTrigger.current} />}
   </div>

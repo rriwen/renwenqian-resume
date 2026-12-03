@@ -69,7 +69,7 @@ export type DataPilotSection = {
   afterTable?: string
   steps?: { title: string; detail: string }[]
   bullets?: string[]
-  evolutionMedia?: { src?: string; previewSrc?: string; caption: string; title?: string; description?: string; tradeoffs?: { kind: 'advantage' | 'problem'; text: string }[] }[]
+  evolutionMedia?: { src?: string; previewSrc?: string; caption: string; title?: string; description?: string; additionalImages?: ProjectGalleryItem[]; comparison?: { label: string; body: string }[]; tradeoffs?: { kind: 'advantage' | 'problem'; text: string }[] }[]
   adoptionResult?: { before: number; after: number; label: string; beforeLabel: string; afterLabel: string; changeLabel: string }
   stats?: string[]
   references?: { label: string; href: string }[]
@@ -246,8 +246,8 @@ function createDataPilotContent(locale: Locale) {
         title: '当前 · 多栏工作台',
         description: '数据、应用和对话各有固定位置，让分析过程与可交付成果同时保留。',
         tradeoffs: [
-          { kind: 'advantage', text: '满足稳定和灵活' },
-          { kind: 'advantage', text: '方便同屏对话/核查/阅读/追问' },
+          { kind: 'advantage', text: '区域位置固定，支持展开收起' },
+          { kind: 'advantage', text: '可同屏阅读、核查和追问' },
           { kind: 'problem', text: '页面信息量大' },
         ],
       },
@@ -269,7 +269,7 @@ function createDataPilotContent(locale: Locale) {
         description: '以对话作为统一入口，将查询结果直接返回到消息中，支持侧栏展开查看执行过程。',
         tradeoffs: [
           { kind: 'advantage', text: '上手简单' },
-          { kind: 'problem', text: '数据对照麻烦' },
+          { kind: 'problem', text: '数据不便对照' },
           { kind: 'problem', text: '分析结果分散' },
         ],
       }

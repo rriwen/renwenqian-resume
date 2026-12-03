@@ -329,3 +329,5 @@ AI Lab「智能体回放」由 `components/agent-replay/AgentReplayOverlay.tsx` 
 Data Agent「分析可信」「成果可用」「修改可控」Tab 正文通过 `evolutionMedia.previewSrc` 使用 `frontend/public/images/dataagent-previews/` 中最长边 1200px、JPEG 质量 75 的轻量预览；`src` 保留原图用于全屏与聊天媒体。悬停或键盘聚焦 Tab 时预加载对应图片。`LoadingImage.tsx` 在解码完成前隐藏图片并显示「图片加载中…」，切换资源清理旧回调，失败显示提示；样式在 `styles/components/loading.css`。
 
 Text2SQL 的「模型评估选型」维护于 `projectDetails.ts` 的 `model-evaluation`，桌面三列、窄屏纵排；「得分」通过 `definition` / `definitionTitle` / `definitionFormat` 展示分组公式 Tooltip，支持聚焦与屏幕边缘避让。`siteCorpus.ts` 同步读取正文与术语定义，评估用例、计分规则和选型结论共用内容源。
+
+Data Agent 的「分析可信」「成果可用」「修改可控」恢复使用 `components/project/DataPilotEvolution.tsx` 的左侧展开 Tab、右侧配图布局；分析可信保留三个设计要点，成果可用与修改可控恢复原有正文及四个 Tab；保留原章节 ID、目录名称，以及正文自动分行避免重叠的修复。

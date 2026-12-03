@@ -6,6 +6,7 @@ export type DataPilotScenario = {
   summary: string
   note: string
   preparation: { title: string; body: string }[]
+  designFocusIntro: string
   designFocus: { title: string; body: string }[]
   riskNote: string
   steps: {
@@ -36,6 +37,7 @@ export const productionMorningScenario: DataPilotScenario = {
     { title: '按岗位授权', body: '管理员配置数据权限：工厂分析师看本厂各产线，班组长只看本班组。能打开同一个 Agent，不代表能查到相同的数据。' },
   ],
   riskNote: '上述体验问题为场景推演中的潜在风险，不代表客户现场观察。',
+  designFocusIntro: '设计需要解决三个连续的问题：',
   designFocus: [
     { title: '分析是否可信', body: 'Agent 是否理解正确，结论是否有依据' },
     { title: '成果是否可用', body: '分析能否转化为可持续使用的应用' },

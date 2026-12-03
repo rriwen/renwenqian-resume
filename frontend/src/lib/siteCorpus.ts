@@ -193,6 +193,9 @@ function serializeDataPilot(locale: Locale): string {
           lines.push(...(item.tradeoffs ?? []).map(point => `${point.kind === 'advantage' ? '优势' : '问题'}：${point.text}`))
         }
       } else lines.push(...(section.bullets ?? []).map((bullet) => `- ${bullet}`))
+      for (const item of section.evolutionMedia ?? []) {
+        lines.push(...(item.comparison ?? []).map(point => `${point.label}：${point.body}`))
+      }
       lines.push(...(section.evolutionRationale ?? []))
       lines.push(...section.images.filter(image => image.display === 'image').map(image => image.caption).filter(Boolean))
     }
