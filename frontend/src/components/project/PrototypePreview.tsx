@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 
 /** Keep page scrolling available until the reader deliberately dwells on the demo. */
-export function PrototypePreview({ url, title, viewportWidth }: { url: string; title: string; viewportWidth?: number }) {
+export function PrototypePreview({ url, title, viewportWidth, interactive = true }: { url: string; title: string; viewportWidth?: number; interactive?: boolean }) {
   const container = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
   useEffect(() => {
@@ -65,18 +65,18 @@ export function PrototypePreview({ url, title, viewportWidth }: { url: string; t
   }, [url])
 
   return (
-    <div ref={container} className={`project-detail-prototype-preview${active ? ' is-interactive' : ''}`} onPointerLeave={reset} onKeyDown={event => { if (event.key === 'Escape') reset() }}>
+    <div ref={container} {...(!interactive ? { inert: '' } : {})} className={`project-detail-prototype-preview${active ? ' is-interactive' : ''}`} onPointerLeave={reset} onKeyDown={event => { if (event.key === 'Escape') reset() }}>
       <iframe key={url} ref={frame} className={`media-image${loading ? '' : ' is-ready'}`} onLoad={() => setLoadedUrl(url)} style={viewportWidth ? { position: 'absolute', width: viewportWidth, height: viewportWidth * 9 / 16, transform: `scale(${scale})`, transformOrigin: 'top left' } : undefined} src={url} title={title} loading="lazy" allowFullScreen tabIndex={active ? 0 : -1} />
       {loading && <span className="media-loading" role="status" aria-label="Demo 加载中"><span className="media-loading-dot" aria-hidden="true" /></span>}
       {loading && slow && <a className="media-load-fallback" href={url} target="_blank" rel="noopener noreferrer">加载较慢，单独打开 Demo ↗</a>}
-      {!active && <button type="button" disabled={loading} className="project-detail-prototype-gate"
+      {interactive && !active && <button type="button" disabled={loading} className="project-detail-prototype-gate"
         aria-label={`启用${title}，鼠标停留两秒或按 Enter`}
         onPointerEnter={start} onPointerMove={trackPointer}
         onPointerDown={event => { if (event.pointerType !== 'mouse') activate() }}
         onClick={event => { if (event.detail === 0) activate(true) }}>
         {remaining !== null && <span className="project-detail-prototype-countdown" style={{ left: position.x, top: position.y }} aria-hidden="true">{`${remaining} 秒后可交互`}</span>}
       </button>}
-      {active && <button type="button" className="project-detail-prototype-exit" onClick={reset}>{'退出交互'}</button>}
+      {interactive && active && <button type="button" className="project-detail-prototype-exit" onClick={reset}>{'退出交互'}</button>}
     </div>
   )
 }

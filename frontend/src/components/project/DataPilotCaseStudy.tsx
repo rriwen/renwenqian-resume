@@ -15,10 +15,11 @@ import { DataPilotPartMenu } from './DataPilotPartMenu'
 import { getDataPilotContent, DATA_PILOT_VISIBLE_PARTS, type DataPilotPart, type DataPilotSection } from '../../data/projects/dataPilot'
 import type { Locale } from '../../i18n/translations'
 import { ReadingPageHeader } from '../ReadingPageHeader'
-import { CaseStudyHeroPalette, CaseStudyGallery, CaseStudyPlaceholder } from './CaseStudyMedia'
+import { CaseStudyHeroPalette, CaseStudyMediaFrame, CaseStudyGallery, CaseStudyPlaceholder } from './CaseStudyMedia'
 import { DataPilotPocSection } from './DataPilotPocSection'
 import { DetailTable } from './DetailTable'
 import { ScreenshotCarousel } from './ScreenshotCarousel'
+import { PrototypePreview } from './PrototypePreview'
 
 function emphasizeBody(text: string, emphasis: string | string[]) {
   const words = Array.isArray(emphasis) ? emphasis : [emphasis]
@@ -81,7 +82,7 @@ export function DataPilotCaseStudy({ locale }: Props) {
           <h1 ref={titleRef}>{content.title}</h1>
           <p className="case-study-lead">{content.lead}</p>
           <div className="datapilot-meta project-case-tags project-case-tags--filled">{getCaseStudyMethods('dataagent', locale).map(tag => <span className="project-case-tag" key={tag}>{tag}</span>)}</div>
-          <div className="project-case-cover"><CaseStudyHeroPalette slug="dataagent"><CaseStudyGallery items={[{ src: content.heroImage, caption: content.title, hideCaption: true }]} /></CaseStudyHeroPalette></div>
+          <div className="project-case-cover dataagent-prototype-cover"><CaseStudyHeroPalette slug="dataagent"><CaseStudyMediaFrame><PrototypePreview url="/prototype/dataagent/index.html?embed=1" title="Data Agent 界面预览" viewportWidth={1440} interactive={false} /></CaseStudyMediaFrame></CaseStudyHeroPalette></div>
         </header>
         {navigationParts.length > 1 && <div className="datapilot-part-tabs" role="tablist" aria-label={content.labels.tabs}>
           {navigationParts.map((part, index) => (

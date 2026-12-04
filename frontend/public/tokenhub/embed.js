@@ -44,27 +44,56 @@ parent.postMessage({type:'tokenhub-ready'},location.origin);
 
 // A short C-major tone per entered tile; pointer movement within a tile stays quiet.
 const noteFrequencies=[261.63,293.66,329.63,349.23,392,440,493.88];
-let noteAudio, lastNoteAt=0, soundEnabled=true;
+let noteAudio, pianoLoading, soundEnabled=true;
+const pianoSamples=new Map();
+const pianoKeys=[['C4',0],['Ds4',3],['Fs4',6],['A4',9]];
+const noteSemitones=[0,2,4,5,7,9,11];
+function preparePiano(){
+ if(pianoLoading)return pianoLoading;
+ try{noteAudio??=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{return Promise.resolve()}
+ pianoLoading=Promise.all(pianoKeys.map(async ([name,semitone])=>{
+  if(pianoSamples.has(semitone))return;
+  const response=await fetch(`./audio/${name}.mp3`);
+  if(!response.ok)throw Error('Piano sample unavailable');
+  const buffer=await noteAudio.decodeAudioData(await response.arrayBuffer());
+  // Skip recording silence so the hammer attack follows the pointer immediately.
+  const channel=buffer.getChannelData(0);
+  let onset=0;
+  while(onset<Math.min(channel.length,buffer.sampleRate*.1)&&Math.abs(channel[onset])<.001)onset++;
+  pianoSamples.set(semitone,{buffer,offset:Math.max(0,onset/buffer.sampleRate-.002)});
+ })).catch(()=>{pianoLoading=null});
+ return pianoLoading;
+}
+const activeNotes=new Set();
+function stopNotes(){for(const voice of activeNotes)voice.stop();}
 function unlockNotes(){
  if(!soundEnabled)return;
- try{noteAudio??=new (window.AudioContext||window.webkitAudioContext)();if(noteAudio.state==='suspended')void noteAudio.resume().catch(()=>{})}catch{}
+ void preparePiano();
+ try{if(noteAudio?.state==='suspended')void noteAudio.resume().catch(()=>{})}catch{}
 }
 function soundNote(index){
  if(!soundEnabled||index<0||index>=noteFrequencies.length||document.hidden)return;
  unlockNotes();
  if(!noteAudio||noteAudio.state!=='running')return;
- const t=noteAudio.currentTime;if(t-lastNoteAt<.06)return;lastNoteAt=t;
- const oscillator=noteAudio.createOscillator(),gain=noteAudio.createGain();
- oscillator.type='sine';oscillator.frequency.value=noteFrequencies[index];
- gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.33,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+.22);
- oscillator.connect(gain);gain.connect(noteAudio.destination);oscillator.start(t);oscillator.stop(t+.24);
- oscillator.onended=()=>{oscillator.disconnect();gain.disconnect()};
+ const semitone=noteSemitones[index],root=pianoKeys.reduce((best,key)=>Math.abs(key[1]-semitone)<Math.abs(best[1]-semitone)?key:best)[1];
+ const sample=pianoSamples.get(root);
+ if(!sample)return; // Never replay an old hover after loading finishes.
+ // Trigger every entered column immediately, including the first audio frame.
+ const t=noteAudio.currentTime;
+ if(activeNotes.size>=8)activeNotes.values().next().value.stop();
+ const source=noteAudio.createBufferSource(),gain=noteAudio.createGain();
+ source.buffer=sample.buffer;source.playbackRate.value=2**((semitone-root)/12);
+ gain.gain.setValueAtTime(.99,t);gain.gain.setValueAtTime(.99,t+.18);gain.gain.exponentialRampToValueAtTime(.0001,t+.85);
+ const voice={stop(){source.stop();source.disconnect();gain.disconnect();activeNotes.delete(voice)}};
+ activeNotes.add(voice);
+ source.onended=()=>{source.disconnect();gain.disconnect();activeNotes.delete(voice)};
+ source.connect(gain);gain.connect(noteAudio.destination);source.start(t,sample.offset);source.stop(t+.87);
 }
 $('sound-toggle').addEventListener('click',()=>{
  soundEnabled=!soundEnabled;
  const button=$('sound-toggle'),label=soundEnabled?'关闭音效':'开启音效';
  button.setAttribute('aria-pressed',String(soundEnabled));button.setAttribute('aria-label',label);button.title=label;
- if(soundEnabled)unlockNotes();else if(noteAudio)void noteAudio.suspend().catch(()=>{});
+ if(soundEnabled)unlockNotes();else stopNotes();
 });
 for(const host of [$('chart'),$('legend')]){
  const soundTarget=event=>{
@@ -76,7 +105,9 @@ for(const host of [$('chart'),$('legend')]){
  host.addEventListener('pointerover',soundTarget);
  host.addEventListener('focusin',soundTarget);
 }
+void preparePiano();
 // Resume the enabled audio context on the first permitted user gesture.
 document.addEventListener('pointerdown',unlockNotes);
 document.addEventListener('keydown',unlockNotes);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopNotes()});
 window.addEventListener('pagehide',()=>{introCancelled=true;clearTimeout(introTimer);cancelAnimationFrame(introFrame);cancelAnimationFrame(modeFrame);if(noteAudio)void noteAudio.close()});

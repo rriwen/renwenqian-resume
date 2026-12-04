@@ -15,6 +15,7 @@
     "@paper-design/shaders": "0.0.82",
     "@phosphor-icons/react": "^2.1.10",
     "@vercel/analytics": "^2.0.1",
+    "echarts": "^6.1.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",

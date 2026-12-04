@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { handleTokenHubUsage } from './dev/tokenHubUsage'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
@@ -15,6 +16,6 @@ export default defineConfig(({ mode }) => {
         server.middlewares.use('/api/chat', (req, res) => { void handleChat(req, res, deepseekKey) })
       },
     }],
-    build: { outDir: '../dist', emptyOutDir: true },
+    build: { outDir: '../dist', emptyOutDir: true, rollupOptions: { input: { main: fileURLToPath(new URL('./index.html', import.meta.url)), dataagent: fileURLToPath(new URL('./prototype/dataagent/index.html', import.meta.url)) } } },
   }
 })

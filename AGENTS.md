@@ -254,3 +254,13 @@ Data Agent「分析可信」「成果可用」「修改可控」Tab 正文通过
 Text2SQL 的「模型评估选型」维护于 `projectDetails.ts` 的 `model-evaluation`，桌面三列、窄屏纵排；「得分」通过 `definition` / `definitionTitle` / `definitionFormat` 展示分组公式 Tooltip，支持聚焦与屏幕边缘避让。`siteCorpus.ts` 同步读取正文与术语定义，评估用例、计分规则和选型结论共用内容源。
 
 Data Agent 的「分析可信」「成果可用」「修改可控」恢复使用 `components/project/DataPilotEvolution.tsx` 的左侧展开 Tab、右侧配图布局；分析可信保留三个设计要点，成果可用与修改可控恢复原有正文及四个 Tab；保留原章节 ID、目录名称，以及正文自动分行避免重叠的修复。
+
+TokenHub 悬停音效使用 `frontend/public/tokenhub/audio/` 的 Salamander Grand Piano 真实钢琴采样；保留原始说明及 CC BY 3.0 署名。`embed.js` 在打开时预加载、解码并跳过起始静音，未就绪的悬停不补播；七音阶使用相邻采样变调，保留静音、后台停止与并发限制，不恢复合成提示音。
+
+
+Data Agent 首屏通过 `PrototypePreview` 按 1440 × 810 缩放嵌入 `frontend/prototype/dataagent/index.html`，保留渐变展板；嵌入区域仅供展示，禁用交互。独立地址保留。`style.css`、`app.js` 维护三栏工作台、资源树、图表切换、表格排序、草稿保存与示例对话；不请求真实模型或数据库，模拟指标与对话不进入聊天语料，原封面资源保留。
+
+Data Agent 原型由 Vite 多页面入口 `frontend/prototype/dataagent/index.html` 构建。图表使用 `frontend/src/components/dataagent-prototype/DataAgentChart.ts` 的 ECharts 组件，按需引入柱图、折线图、提示与 SVG 渲染器，支持容器自适应、键盘查看数据及销毁清理。
+
+
+Data Agent 原型右侧恢复销量监控与经营分析示例，对话及图表切换由 `frontend/prototype/dataagent/app.js` 管理，均为本地模拟。

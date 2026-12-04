@@ -309,3 +309,6 @@
 }
 
 .case-study-page .project-detail-link-button { border-radius: var(--radius-pill); text-decoration: none; }
+
+/* Live Data Agent cover keeps the existing gradient exhibition frame. */
+.dataagent-prototype-cover .project-detail-prototype-preview { position: relative; z-index: 1; margin: 0; border: 0; border-radius: 5px 5px 0 0; }
