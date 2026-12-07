@@ -1,0 +1,21 @@
+# 搜索爬虫需要读取页面与响应头中的 noindex，才能移除已有收录。
+User-agent: *
+Allow: /
+
+# 禁止已知 AI 搜索、训练及代理抓取；这不是访问控制。
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Amazonbot
+User-agent: Meta-ExternalAgent
+User-agent: Meta-ExternalFetcher
+User-agent: Bytespider
+Disallow: /
