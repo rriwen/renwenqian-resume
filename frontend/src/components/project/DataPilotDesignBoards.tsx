@@ -66,7 +66,7 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
       ['#c9eee7', '#d6eaff', '#e4defb'],
     ]
     return <div className="datapilot-design-boards datapilot-design-boards--stacked">
-      {boards.map((item, index) => <section className="datapilot-board-section" key={item.title} aria-labelledby={`${id}-heading-${index}`}>
+      {boards.map((item, index) => <section className="datapilot-board-section" data-board-title={item.title} key={item.title} aria-labelledby={`${id}-heading-${index}`}>
         <p className="datapilot-board-description"><strong id={`${id}-heading-${index}`}>{item.title}：</strong>{item.description}</p>
         {item.followingParagraphs?.map(paragraph => <p className="datapilot-board-description" key={paragraph.title}><strong>{paragraph.title}：</strong>{paragraph.body}</p>)}
         {item.verificationPaths ? <div className="datapilot-verification-board" style={{ background: `linear-gradient(135deg, ${palettes[index % palettes.length].join(', ')})` }}>
@@ -101,7 +101,7 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
           })}
         </div> : item.screenshotColumns ? (() => {
           const featuredColumn = item.screenshotColumns.find(column => column.featured)
-            const thumbColumns = featuredColumn ? item.screenshotColumns.filter(column => !column.featured && column.solutionDemos?.[0] && /clarification-(chart|missing)/.test(column.solutionDemos[0].url)) : null
+            const thumbColumns = featuredColumn ? item.screenshotColumns.filter(column => !column.featured && column.solutionDemos?.[0] && /clarification-(chart|missing)|report-(followup|impact)/.test(column.solutionDemos[0].url)) : null
             if (featuredColumn?.solutionDemos?.[0] && thumbColumns?.length) {
             return <div className="datapilot-board-feature-demo" style={{ background: `linear-gradient(135deg, ${palettes[index % palettes.length].join(', ')})` }} aria-label={`${featuredColumn.solutions[0]}演示区`}>
               <div className="datapilot-board-feature-demo-layout">
@@ -119,9 +119,9 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
                 {thumbColumns.map(column => {
                   const demo = column.solutionDemos?.[0]
                   const processOnly = Boolean(demo && demo.url.includes('clarification-chart'))
-                  const compact = Boolean(demo && demo.url.includes('clarification-missing'))
+                  const compact = Boolean(demo && /clarification-missing|report-(followup|impact)/.test(demo.url))
                   const viewportHeight = processOnly ? 660 : 460
-                  return <div className={`datapilot-board-feature-demo-thumb${processOnly ? ' is-process-only' : ''}${compact ? ' is-compact' : ''}`} key={column.title}>
+                  return <div className={`datapilot-board-feature-demo-thumb${processOnly ? ' is-process-only' : ''}${compact ? ' is-compact' : ''}`} key={column.title || column.solutions[0]}>
                   {column.callouts?.map(callout => <span key={callout.text} className="datapilot-board-callout is-right" style={{ top: `${callout.top}%` }}><span className="datapilot-board-callout-number">{processOnly ? 3 : 4}</span>{callout.text}</span>)}
                   {demo ? <div className="datapilot-board-portrait datapilot-board-portrait--demo">
                     <PrototypePreview url={demo.url} title={demo.title} viewportWidth={540} viewportHeight={viewportHeight} interactive={false} fitHeight />

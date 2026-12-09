@@ -1633,12 +1633,12 @@
 .datapilot-board-portrait--demo { display:block; border:0; overflow:hidden; background:transparent; mask-image:linear-gradient(to bottom,#000 85%,transparent 100%); }
 .datapilot-board-portrait--demo .project-detail-prototype-preview { width:100%; margin:0; border:0; border-radius:0; }
 
-#narrative-clarification .datapilot-board-section:nth-child(-n+2) .datapilot-board-column > .datapilot-board-column-label {
+#narrative-clarification .datapilot-board-section:is([data-board-title="输入引导"], [data-board-title="澄清歧义"]) .datapilot-board-column > .datapilot-board-column-label {
   background: rgb(255 255 255 / .55);
   color: #202831;
   border-color: rgb(255 255 255 / .85);
 }
-#narrative-clarification .datapilot-board-section:first-child .datapilot-board-column > .datapilot-board-column-solution {
+#narrative-clarification .datapilot-board-section[data-board-title="输入引导"] .datapilot-board-column > .datapilot-board-column-solution {
   background: #171717;
   color: #fff;
   border-color: #171717;
@@ -1647,7 +1647,7 @@
   padding: 8px 12px;
   gap: 4px;
 }
-#narrative-clarification .datapilot-board-section:first-child .datapilot-board-column-solution.has-description span {
+#narrative-clarification .datapilot-board-section[data-board-title="输入引导"] .datapilot-board-column-solution.has-description span {
   white-space: nowrap;
   color: rgb(255 255 255 / .78);
   line-height: 1.4;
@@ -1664,17 +1664,17 @@
 @media (max-width: 700px) {
   .datapilot-board-intent-scale { inset-inline: 16px; }
 }
-#narrative-clarification .datapilot-board-section:nth-child(-n+2) .datapilot-board-column > :is(.datapilot-board-column-label, .datapilot-board-column-solution) { font-size: 12px; }
-#narrative-clarification .datapilot-board-section:nth-child(-n+2) .datapilot-board-column-solution.has-description span { font-size: 11px; }
+#narrative-clarification .datapilot-board-section:is([data-board-title="输入引导"], [data-board-title="澄清歧义"]) .datapilot-board-column > :is(.datapilot-board-column-label, .datapilot-board-column-solution) { font-size: 12px; }
+#narrative-clarification .datapilot-board-section:is([data-board-title="输入引导"], [data-board-title="澄清歧义"]) .datapilot-board-column-solution.has-description span { font-size: 11px; }
 
-#narrative-clarification .datapilot-board-section:nth-child(-n+2) .datapilot-board-column { grid-row:span 3; }
-#narrative-clarification .datapilot-board-section:nth-child(-n+2) :is(.datapilot-board-column-arrow,.datapilot-board-column-branches) { display:none; }
-#narrative-clarification .datapilot-board-section:nth-child(-n+2) .datapilot-board-column-solution { grid-row:2; }
-#narrative-clarification .datapilot-board-section:nth-child(-n+2) .datapilot-board-portrait { grid-row:3; margin-top:0; border-radius:6px; }
+#narrative-clarification .datapilot-board-section:is([data-board-title="输入引导"], [data-board-title="澄清歧义"]) .datapilot-board-column { grid-row:span 3; }
+#narrative-clarification .datapilot-board-section:is([data-board-title="输入引导"], [data-board-title="澄清歧义"]) :is(.datapilot-board-column-arrow,.datapilot-board-column-branches) { display:none; }
+#narrative-clarification .datapilot-board-section:is([data-board-title="输入引导"], [data-board-title="澄清歧义"]) .datapilot-board-column-solution { grid-row:2; }
+#narrative-clarification .datapilot-board-section:is([data-board-title="输入引导"], [data-board-title="澄清歧义"]) .datapilot-board-portrait { grid-row:3; margin-top:0; border-radius:6px; }
 
 @media (min-width: 701px) {
- #narrative-clarification .datapilot-board-section:nth-child(2) .datapilot-board-columns { container-type:inline-size; column-gap:28px; padding-inline:40px; }
- #narrative-clarification .datapilot-board-section:nth-child(2) .datapilot-board-columns .datapilot-board-portrait { aspect-ratio:auto; height:calc((100cqw - 4px) / 3); }
+ #narrative-clarification .datapilot-board-section[data-board-title="澄清歧义"] .datapilot-board-columns { container-type:inline-size; column-gap:28px; padding-inline:40px; }
+ #narrative-clarification .datapilot-board-section[data-board-title="澄清歧义"] .datapilot-board-columns .datapilot-board-portrait { aspect-ratio:auto; height:calc((100cqw - 4px) / 3); }
 }
 
 .datapilot-board-feature-demo {
@@ -1742,6 +1742,10 @@
   gap: 16px;
   width: 100%;
 }
+#narrative-publishing .datapilot-board-feature-demo-thumbs {
+  justify-content: flex-start;
+  gap: 12px;
+}
 .datapilot-board-feature-demo-thumb {
   flex: none;
   width: 100%;
@@ -1755,14 +1759,14 @@
   font-weight: 600;
   line-height: 1.4;
 }
-#narrative-clarification .datapilot-board-section .datapilot-board-feature-demo .datapilot-board-portrait {
+:is(#narrative-clarification, #narrative-publishing) .datapilot-board-section .datapilot-board-feature-demo .datapilot-board-portrait {
   border-radius: 16px;
   mask-image: none;
   -webkit-mask-image: none;
   filter: none;
   box-shadow: none;
 }
-#narrative-clarification .datapilot-board-section .datapilot-board-feature-demo-main .datapilot-board-portrait {
+:is(#narrative-clarification, #narrative-publishing) .datapilot-board-section .datapilot-board-feature-demo-main .datapilot-board-portrait {
   flex: none;
   margin-top: 0;
   width: 100%;
@@ -1809,13 +1813,13 @@
     grid-column: 1;
     width: 100%;
   }
-  #narrative-clarification .datapilot-board-section .datapilot-board-feature-demo-main .datapilot-board-portrait {
+  :is(#narrative-clarification, #narrative-publishing) .datapilot-board-section .datapilot-board-feature-demo-main .datapilot-board-portrait {
     min-height: 420px;
     aspect-ratio: 480 / 780;
   }
 }
 
-.datapilot-verification-board { container-type:inline-size; display:grid; grid-template-columns:minmax(0,.78fr) minmax(0,2fr); gap:16px; padding:48px 40px; border-radius:24px; align-items:start; }
+.datapilot-verification-board { container-type:inline-size; display:grid; grid-template-columns:minmax(0,.78fr) minmax(0,2fr); gap:32px; padding:48px 40px; border-radius:24px; align-items:start; }
 .datapilot-verification-path { min-width:0; }
 .datapilot-verification-path > h4 { margin:0 0 8px; font-size:18px; color:#202831; }
 .datapilot-verification-path > p { margin:0 0 24px; font-size:12px; line-height:1.8; color:#566575; }
@@ -1933,9 +1937,9 @@
   .datapilot-verification-board .datapilot-board-intent-scale { inset-inline: 40px; }
 }
 
-:is(#narrative-exploration, #narrative-publishing) { margin-top: 96px; }
+:is(#narrative-exploration, #narrative-publishing) { margin-top: 160px; }
 @media (max-width: 700px) {
-  :is(#narrative-exploration, #narrative-publishing) { margin-top: 72px; }
+  :is(#narrative-exploration, #narrative-publishing) { margin-top: 96px; }
 }
 
 #narrative-exploration .datapilot-board-section:first-child .datapilot-board-columns { row-gap: 12px; }
