@@ -1843,13 +1843,13 @@
   min-width:0;
   text-align:left;
 }
-.datapilot-verification-callout-copy strong {
+.datapilot-verification-callout-label {
   font-size:14px;
-  font-weight:600;
+  font-weight:400;
   line-height:1.45;
-  color:inherit;
+  color:var(--text);
 }
-.datapilot-verification-callout-copy > span {
+.datapilot-verification-callout-copy > span:not(.datapilot-verification-callout-label) {
   font-size:12px;
   line-height:1.5;
   color:var(--muted);
@@ -1879,7 +1879,11 @@
 }
 
 /* Keep numbered topics above their board subheadings. */
-:is(#narrative-clarification, #narrative-exploration, #narrative-publishing) > .project-detail-section-copy > :is(h1, h2) { font-size:20px; }
+:is(#narrative-clarification-title, #narrative-exploration-title, #narrative-publishing-title) {
+  font-size: 20px;
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+}
 :is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-board-section > h3 { font-size:18px; }
 
 .datapilot-board-description strong { font-weight: 600; color: var(--text); }

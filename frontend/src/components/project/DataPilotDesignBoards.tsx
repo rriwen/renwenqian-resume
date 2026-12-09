@@ -90,7 +90,7 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
                   >
                     <span className="datapilot-board-callout-number">{captionIndex + 1}</span>
                     <span className="datapilot-verification-callout-copy">
-                      <strong>{caption.label}</strong>
+                      <span className="datapilot-verification-callout-label">{caption.label}</span>
                       <span>{caption.path}</span>
                     </span>
                   </span>)}

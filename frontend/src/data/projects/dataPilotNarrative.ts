@@ -94,7 +94,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           ], problem: '反复确认打断思路，等待时缺少进展反馈。', designRule: '减少无效打断，让等待有反馈、异常可继续。', summary: '在必要确认与直接执行之间取得平衡', visual: '口径选项 / 执行进度 / 异常反馈', rule: '影响计算结果时确认，展示偏好采用默认值' },
           { title: '数据核查', verificationPaths: [
             { title: 'Before', demos: [{ url: '/prototype/dataagent/?view=verification-reason', title: '原因判断 → 支持证据' }] },
-            { title: 'After', captions: [{ label: '展示计算规则，定位口径来源', path: '结果 → 计算规则说明 → 定位口径' }, { label: '区分事实和待核对解释，给出支持证据', path: '原因判断 → 支持证据' }], demos: [{ url: '/prototype/dataagent/?view=verification-number', title: '结果 → 计算规则说明 → 定位口径' }] },
+            { title: 'After', captions: [{ label: '展示计算规则，定位口径来源', path: '结果 → 计算规则说明 → 定位口径' }, { label: '区分事实和待核实，给出支持证据', path: '原因判断 → 支持证据' }], demos: [{ url: '/prototype/dataagent/?view=verification-number', title: '结果 → 计算规则说明 → 定位口径' }] },
           ], description: '帮助用户快速判断「数字是否正确」和「解释是否成立」两个问题', problem: '结论难读，依据难查。', designRule: '优先满足阅读，再按需提供核查深度。', summary: '建立从结论、图表到明细的阅读层级', visual: '结论层级 / 图表表达 / 来源展开', rule: '保留本轮口径与来源，区分事实和待核查解释' },
         ],
         bullets: [
@@ -175,35 +175,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
             "summary": "从零散结果形成完整表达",
             "visual": "结论优先 / 图文对应 / 口径可查",
             "rule": "从零散结果形成完整表达",
-            "screenshotColumns": [
-              {
-                "title": "快速了解情况",
-                "solutions": [
-                  "结论优先"
-                ],
-                "solutionDescriptions": [
-                  "摘要与关键指标突出重点\n先回答本次汇报的核心问题"
-                ]
-              },
-              {
-                "title": "理解变化与原因",
-                "solutions": [
-                  "图文对应"
-                ],
-                "solutionDescriptions": [
-                  "图表与解读按主题组织\n区分事实与待验证的解释"
-                ]
-              },
-              {
-                "title": "核对结果适用范围",
-                "solutions": [
-                  "口径可查"
-                ],
-                "solutionDescriptions": [
-                  "保留口径与明细入口\n区分固定条件和可变参数"
-                ]
-              }
-            ],
+            "screenshotColumns": [],
             "sharedDemo": {
               "url": "/prototype/dataagent/?view=application",
               "title": "冰箱生产日报 · 应用区展示",
