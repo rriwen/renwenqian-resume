@@ -97,7 +97,8 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
                 </figure>
               })}
             </div>
-          </div> })}
+          </div>
+          })}
         </div> : item.screenshotColumns ? (() => {
           const featuredColumn = item.screenshotColumns.find(column => column.featured)
             const thumbColumns = featuredColumn ? item.screenshotColumns.filter(column => !column.featured && column.solutionDemos?.[0] && /clarification-(chart|missing)/.test(column.solutionDemos[0].url)) : null
@@ -135,13 +136,16 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
           {item.dimension && <div className="datapilot-board-intent-scale">
             <span>{item.dimension.start}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.label}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.end}</span>
           </div>}
-          {item.screenshotColumns.map(({ title, solutions, solutionDescriptions, solutionImages, solutionDemos }) => <div className="datapilot-board-column" key={title} style={{ gridColumn: `span ${solutions.length}` }}>
-            <p className="datapilot-board-column-label">{title}</p>
-            {solutions.length > 1 ? <svg className="datapilot-board-column-branches" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
+          {item.screenshotColumns.map(({ title, solutions, solutionDescriptions, solutionImages, solutionDemos }, columnIndex) => {
+            const showLabels = Boolean(solutionDescriptions?.length)
+            const showColumnTitle = showLabels && Boolean(title)
+            return <div className={`datapilot-board-column${showLabels ? '' : ' is-demo-only'}`} key={title || solutions.join('-') || columnIndex} style={{ gridColumn: `span ${solutions.length}` }}>
+            {showColumnTitle && <p className="datapilot-board-column-label">{title}</p>}
+            {showColumnTitle && (solutions.length > 1 ? <svg className="datapilot-board-column-branches" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
               <path d="M100 0 C100 20 47 20 47 40" />
               <path d="M100 0 C100 20 153 20 153 40" />
-            </svg> : <span className="datapilot-board-column-arrow" aria-hidden="true" />}
-            {solutions.map((solution, solutionIndex) => <p key={solution} className={`datapilot-board-column-solution${solutionDescriptions ? " has-description" : ""}`}>
+            </svg> : <span className="datapilot-board-column-arrow" aria-hidden="true" />)}
+            {showLabels && solutions.map((solution, solutionIndex) => <p key={solution} className={`datapilot-board-column-solution${solutionDescriptions ? " has-description" : ""}`}>
               {solutionDescriptions ? <><strong>{solution}</strong><span>{solutionDescriptions[solutionIndex]}</span></> : solution}
             </p>)}
             {!item.sharedDemo && solutions.map((solution, solutionIndex) => solutionDemos?.[solutionIndex] ? <div key={solution} className="datapilot-board-portrait datapilot-board-portrait--demo">
@@ -149,8 +153,24 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
             </div> : solutionImages?.[solutionIndex] ? <BoardScreenshot key={solution} src={solutionImages[solutionIndex].src} alt={solutionImages[solutionIndex].alt} /> : <div key={solution} className="datapilot-board-portrait" role="img" aria-label={`${solution}：3:4 截图占位，待补截图`}>
               <span>截图占位</span><small>3:4</small>
             </div>)}
-          </div>)}
-          {item.sharedDemo && <div className="datapilot-board-shared-demo"><PrototypePreview {...item.sharedDemo} interactive={false} fitHeight /></div>}
+          </div>
+          })}
+          {item.sharedDemo && <div className={`datapilot-board-shared-demo${item.callouts?.length || item.sideBands?.length ? ' datapilot-board-shared-demo--bubbles' : ''}${item.sideBands?.length ? ' datapilot-board-shared-demo--bands' : ''}`}>
+            {item.sideBands?.length ? <div className="datapilot-board-side-bands" aria-hidden="true">
+              {item.sideBands.map(band => <span key={band.label} className={`datapilot-board-side-band is-${band.tone ?? 'blue'}`}>{band.label}</span>)}
+            </div> : null}
+            {item.callouts?.map(callout => <span
+              key={callout.text}
+              className={`datapilot-board-callout datapilot-verification-callout is-${callout.side ?? 'left'}`}
+              style={{ top: `${callout.top}%` }}
+            >
+              {callout.detail ? <span className="datapilot-verification-callout-copy">
+                <span className="datapilot-verification-callout-label">{callout.text}</span>
+                <span>{callout.detail}</span>
+              </span> : callout.text}
+            </span>)}
+            <PrototypePreview {...item.sharedDemo} interactive={false} fitHeight />
+          </div>}
         </div>
         })() : <picture>
           <source media="(max-width: 700px)" srcSet={boardImage(item, true, palettes[index % palettes.length])} />

@@ -327,6 +327,19 @@ function renderDailyReport(day) {
   const below=day.lines.filter(line=>line.rate<98);
   $('#report-metadata').textContent=`统计期间：${day.date} 08:00—${nextDate} 07:59`;
   const weakest=below.length?below.reduce((lowest,line)=>line.rate<lowest.rate?line:lowest):null;
+  const overview=$('#report-overview');
+  const overviewBody=$('#report-overview-body');
+  if(overview&&overviewBody){
+    const showOverview=document.body.classList.contains('content-selection-embed')||document.body.classList.contains('application-embed');
+    overview.hidden=!showOverview;
+    if(showOverview){
+      const gapText=day.gap?`距 98% 达标线还差 ${count(day.gap)} 台`:'已达到 98% 达标线';
+      const yieldGap=count(day.output-day.qualified);
+      overviewBody.textContent=day.rate>=98
+        ?`当日计划达成率 ${day.rate.toFixed(1)}%，已达 98% 达标线；合格产量 ${count(day.qualified)} 台，生产合格率 ${day.yield.toFixed(1)}%。各产线整体稳定，建议继续关注质量波动，并核对次日排程与备料交接。`
+        :`当日计划达成率 ${day.rate.toFixed(1)}%，未达 98% 达标线${shortfall?`，距完成计划还差 ${count(shortfall)} 台`:''}；${gapText}。合格产量 ${count(day.qualified)} 台，生产合格率 ${day.yield.toFixed(1)}%，实际与合格相差 ${yieldGap} 台。${weakest?`${below.map(line=>line.name.replace(' 产线','')).join('、')}产线偏低，其中 ${weakest.name.replace(' 产线','')} 最低（${weakest.rate.toFixed(1)}%），建议优先核查停机、缺料与返修记录，并结合分时段产量核对缺口集中班次。`:'建议继续核对产线明细与异常原因。'}`;
+    }
+  }
   $('#report-supplement').innerHTML=`
     <section class="report-section"><h2>报告解读</h2>
       <p>当日计划达成率 ${day.rate.toFixed(1)}%，${shortfall?`距完成计划还差 ${count(shortfall)} 台`:'已完成计划'}；${day.gap?`距 98% 达标线还差 ${count(day.gap)} 台`:'已达到 98% 达标线'}。</p>
@@ -855,4 +868,67 @@ if (reportDemoViews.includes(reportView)) {
 if (new URLSearchParams(location.search).get('view') === 'application') {
  document.body.classList.add('application-embed');
  openDashboard();
+ renderDailyReport(productionDay);
+}
+
+// First-screen workbench copy for「选对内容」; keep content editable without changing the hero embed.
+if (new URLSearchParams(location.search).get('view') === 'content-selection') {
+ document.body.classList.add('content-selection-embed', 'assets-collapsed');
+ openDashboard();
+ renderDailyReport(productionDay);
+ const salesPanel = $('#sales-chart')?.closest('.chart-panel');
+ if (salesPanel) {
+  salesPanel.classList.add('content-selection-insert-card');
+  const insertButton = document.createElement('button');
+  insertButton.type = 'button';
+  insertButton.className = 'content-selection-insert-btn';
+  insertButton.setAttribute('aria-label', '插入图表');
+  insertButton.title = '插入图表';
+  insertButton.innerHTML = ICONS.Insert;
+  salesPanel.append(insertButton);
+ }
+ const selectionDemo = document.createElement('section');
+ selectionDemo.className = 'content-selection-demo';
+ selectionDemo.setAttribute('aria-label', '生成冰箱生产日报对话示例');
+ selectionDemo.innerHTML = `<div class="user-message">生成一份冰箱生产日报</div>
+<details class="thinking" open><summary><span>处理完成</span><span class="execution-duration">（38秒）</span><span class="execution-chevron" data-icon="CaretRight"></span></summary><p>已汇总当日产量、达成率与产线对比，准备生成报告草稿供确认。</p>
+<div class="tool tool-call"><span data-icon="Skill"></span><span class="tool-name">创建报告</span><span class="tool-detail">skill.call("生成生产日报", { factory: "冰箱工厂", date: "${productionDate}" })</span></div></details>
+<p>即将生成报告，报告包含：</p>
+<form class="content-selection-report-form" id="content-selection-report">
+<table class="content-selection-report-table" aria-label="报告内容确认">
+<thead><tr><th scope="col" aria-label="选择"></th><th scope="col">图表名称</th><th scope="col">说明</th></tr></thead>
+<tbody>
+<tr><td><input type="checkbox" name="report-item" value="overview" checked aria-label="选择概览"></td><td>概览</td><td>当日达成结论与风险提示</td></tr>
+<tr><td><input type="checkbox" name="report-item" value="hourly" checked aria-label="选择分时段实际产量"></td><td>分时段实际产量</td><td>按小时展示产量波动</td></tr>
+<tr><td><input type="checkbox" name="report-item" value="lines" checked aria-label="选择各产线计划达成率"></td><td>各产线计划达成率</td><td>对比各产线达标情况</td></tr>
+<tr><td><input type="checkbox" name="report-item" value="detail" checked aria-label="选择产线生产明细"></td><td>产线生产明细</td><td>计划、合格与达成率明细</td></tr>
+</tbody>
+</table>
+<button type="submit">确认并继续</button>
+<p class="plan-feedback" role="status" hidden></p>
+</form>`;
+ selectionDemo.querySelectorAll('[data-icon]').forEach(node => {
+  node.innerHTML = node.dataset.icon === 'Skill' ? RESOURCE_ICONS.Skill : ICONS[node.dataset.icon] || '';
+ });
+ const reportForm = selectionDemo.querySelector('#content-selection-report');
+ reportForm?.addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const count = form.querySelectorAll('input[name="report-item"]:checked').length;
+  const feedback = form.querySelector('.plan-feedback');
+  feedback.textContent = count ? `已确认 ${count} 项内容，正在生成报告草稿。` : '请至少选择一项报告内容。';
+  feedback.hidden = false;
+  if (count) form.querySelector('button[type="submit"]').textContent = '已确认';
+ });
+ reportForm?.addEventListener('change', event => {
+  const form = event.currentTarget;
+  form.querySelector('.plan-feedback').hidden = true;
+  form.querySelector('button[type="submit"]').textContent = '确认并继续';
+ });
+ $('#messages').replaceChildren(selectionDemo);
+ activeChat.nodes = [selectionDemo];
+ activeChat.title = '生产日报';
+ activeChat.scroll = 0;
+ renderChats();
+ $('#messages').scrollTop = 0;
 }

@@ -23,6 +23,7 @@ const paths = {
   ClockCounterClockwise:'<path d="M4 8a9 9 0 1 1-1 8M3 3v5h5M12 7v5l4 2"/>',
   X:'<path d="m6 6 12 12M18 6 6 18"/>',
   Plus:'<path d="M12 4v16M4 12h16"/>',
+  Insert:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8m-4-4h8"/>',
   ArrowUp:'<path d="M12 21V3m-7 7 7-7 7 7"/>',
   ArrowUpRight:'<path d="M5 19 19 5M5 5h14v14"/>',
   CaretLeft:'<path d="m15 6-6 6 6 6"/>',

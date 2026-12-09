@@ -85,8 +85,8 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         designBoardsLayout: 'stacked',
         hideDesignBoardContext: true,
         designBoards: [
-          { title: '输入引导', dimension: { label: '用户意图', start: '模糊', end: '明确' }, description: '根据用户能够表达的完整程度提供不同体验。', screenshotColumns: [{ title: '不知道问什么', solutions: ['新对话示例'], solutionDemos: [{ url: '/prototype/dataagent/?view=welcome', title: '新对话交互示例' }], solutionImages: [{ src: '/images/dataagent-new-conversation.png', alt: '新对话界面：任务选择、对象引用、快捷问题与示例对话' }], solutionDescriptions: ['快捷问题展示和切换\n提供示例对话参考'] }, { title: '知道要什么，但表达不完整', solutions: ['智能联想', '「/」选择任务'], solutionDemos: [{ url: '/prototype/dataagent/?view=follow-up', title: '生产日报对话与智能联想输入框' }, { url: '/prototype/dataagent/?view=slash-menu', title: '输入斜杠后的任务选择菜单' }], solutionDescriptions: ['根据上下文联想下个问题\n可 TAB 接受并修改问题', '输入 / 可选择或搜索\n任务类型、技能、MCP等'] }, { title: '知道用什么数据', solutions: ['「@」引用对象'], solutionDemos: [{ url: '/prototype/dataagent/?view=reference-menu', title: '输入 @ 引用数据、指标与知识' }], solutionDescriptions: ['输入 @ 可选择或搜索\n数据、指标、口径、知识等'] }], problem: '不知道怎么问，也不清楚可用的数据范围。', designRule: '降低表达门槛，允许先提问、再补充。', summary: '帮助用户表达分析对象、时间与指标', visual: '输入提示 / 示例回填 / 已知条件', rule: '沿用已知条件，必要信息缺失时再澄清' },
-          { title: '澄清歧义', description: '用户表达模糊的情况下，Agent 问太少容易出错、问太多会打断，因此根据对结果准确性的影响判断是否需要澄清。影响结果时先确认，已知条件沿用上下文，不影响结果的默认生成并支持调整，找不到数据时说明缺失并引导补充。', screenshotColumns: [
+          { title: '输入引导', dimension: { label: '用户意图', start: '模糊', end: '明确' }, description: '根据用户能够表达的完整程度提供不同体验。', screenshotColumns: [{ title: '不知道问什么', solutions: ['新对话示例'], solutionDemos: [{ url: '/prototype/dataagent/?view=welcome', title: '新对话交互示例' }], solutionImages: [{ src: '/images/dataagent-new-conversation.png', alt: '新对话界面：任务选择、对象引用、快捷问题与示例对话' }], solutionDescriptions: ['快捷问题与示例对话'] }, { title: '知道要什么，但表达不完整', solutions: ['智能联想', '「/」选择任务'], solutionDemos: [{ url: '/prototype/dataagent/?view=follow-up', title: '生产日报对话与智能联想输入框' }, { url: '/prototype/dataagent/?view=slash-menu', title: '输入斜杠后的任务选择菜单' }], solutionDescriptions: ['TAB 接受联想问题', '搜索任务、技能与 MCP'] }, { title: '知道用什么数据', solutions: ['「@」引用对象'], solutionDemos: [{ url: '/prototype/dataagent/?view=reference-menu', title: '输入 @ 引用数据、指标与知识' }], solutionDescriptions: ['搜索数据、指标与知识'] }], problem: '不知道怎么问，也不清楚可用的数据范围。', designRule: '降低表达门槛，允许先提问、再补充。', summary: '帮助用户表达分析对象、时间与指标', visual: '输入提示 / 示例回填 / 已知条件', rule: '沿用已知条件，必要信息缺失时再澄清' },
+          { title: '澄清歧义', description: '用户表达模糊的情况下，Agent 问太少容易出错、问太多会打断，因此根据对结果准确性的影响判断是否需要澄清。', screenshotColumns: [
             { title: '数据口径明确', solutions: ['直接分析'], solutionDescriptions: ['沿用上下文已知条件\n（时间/数据范围）'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-direct', title: '明确口径后直接分析 Demo' }] },
             { title: '未指定图表', callouts: [{ text: '自动生成图表，可切换', top: 40 }], solutions: ['自动选图'], solutionDescriptions: ['按分析目标自动生成图表\n支持切换类型、不打断问答'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-chart', title: '自动生成与切换图表 Demo' }] },
             { title: '口径有歧义', featured: true, callouts: [{ text: '沿用上下文已知条件', top: 27 }, { text: '关键歧义澄清', top: 62 }], solutions: ['必要澄清'], solutionDescriptions: ['向用户确认必要指标口径\n说明不同含义的影响'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-clarify', title: '选择生产计划版本 Demo' }] },
@@ -122,58 +122,32 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         hideDesignBoardContext: true,
         designBoards: [
           {
-            "title": "选择结果",
-            "description": "让用户决定哪些内容进入报告。多轮分析中会产生临时探索、重复图表和不同口径的结论。用户可以选择需要保留的结果，由 Agent 整理成报告，并明确展示采用了哪些内容。遇到口径冲突时先确认，避免将未经取舍的对话结果直接变成正式成果。",
+            "title": "选对内容",
+            "description": "多轮分析中会产生临时探索和不同口径的结论。用户可以决定哪些内容进入报告，也可由 Agent 汇总后由用户确认。",
             "problem": "临时探索与有效结论混杂，报告内容难以预期。",
             "designRule": "让用户决定哪些内容进入报告",
             "summary": "让用户决定哪些内容进入报告",
             "visual": "Agent 汇总内容 / 用户选择结果",
             "rule": "让用户决定哪些内容进入报告",
-            "screenshotColumns": [
-              {
-                "title": "不确定采用了什么",
-                "solutions": [
-                  "Agent 汇总内容"
-                ],
-                "solutionDescriptions": [
-                  "集中查看并支持移除\n可回到原分析核查"
-                ],
-                "solutionDemos": [
-                  {
-                    "url": "/prototype/dataagent/?view=report-summary",
-                    "title": "Agent 汇总内容 · 本地交互演示"
-                  }
-                ]
-              },
-              {
-                "title": "结果散落在对话中",
-                "solutions": [
-                  "用户选择结果"
-                ],
-                "solutionDescriptions": [
-                  "选择结论、图表或明细\n加入报告，保留分析来源"
-                ],
-                "solutionDemos": [
-                  {
-                    "url": "/prototype/dataagent/?view=report-selection",
-                    "title": "用户选择结果 · 本地交互演示"
-                  }
-                ]
-              }
-            ]
+            "screenshotColumns": [],
+            "callouts": [
+              { text: '用户手动添加', top: 78, side: 'left' },
+              { text: 'Agent 汇总报告内容', detail: '由用户确认', top: 34, side: 'right' },
+            ],
+            "sharedDemo": {
+              "url": "/prototype/dataagent/index.html?embed=1&view=content-selection",
+              "title": "选对内容 · 本地交互演示",
+              "viewportWidth": 1320,
+              "viewportHeight": 810
+            }
           },
           {
             "title": "报告组织",
-            "dimension": {
-              "label": "阅读深度",
-              "start": "概览",
-              "end": "细查"
-            },
-            "description": "从零散结果形成完整表达。围绕汇报目的组织信息：先呈现核心结论，再用指标与图表展开说明，明细和依据按需查看。图表与解读保持对应，同时标明时间范围、统计口径和可切换条件，让读者既能快速抓住重点，也能理解结果成立的范围。",
+            "description": "围绕汇报目的组织信息，同时图表与解读保持对应，标明时间范围、口径和可切换条件。",
             "problem": "结果零散，仍需重新整理才能汇报。",
             "designRule": "从零散结果形成完整表达",
             "summary": "从零散结果形成完整表达",
-            "visual": "结论优先 / 图文对应 / 口径可查",
+            "visual": "结论优先 / 图文对应 / 详细解读",
             "rule": "从零散结果形成完整表达",
             "screenshotColumns": [],
             "sharedDemo": {
@@ -186,11 +160,11 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           {
             "title": "预览发布",
             "dimension": {
-              "label": "发布准备",
-              "start": "草稿",
-              "end": "可共享"
+              "label": "用户修改确认",
+              "start": "草稿态",
+              "end": "可发布"
             },
-            "description": "对话完成生成，界面确认发布。Agent 根据对话中的目标与已选结果生成报告草稿，用户在应用区预览内容、试用筛选条件，核对图表与解读。界面明确展示数据更新时间、刷新异常和待发布状态，并提供发布入口，由用户确认内容与可见范围后主动发布，避免将生成完成直接视为对外可用。",
+            "description": "Agent 负责生成，用户负责发布。界面明确展示数据更新时间、刷新异常和待发布状态，并提供发布入口，由用户确认，避免将 Agent 完成的直接对外发布。",
             "problem": "分不清草稿与对外可见版本，担心数据与解读不同步。",
             "designRule": "把生成完成与对外可用分开",
             "summary": "把生成完成与对外可用分开",
@@ -198,7 +172,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
             "rule": "把生成完成与对外可用分开",
             "screenshotColumns": [
               {
-                "title": "生成完成，尚未发布",
+                "title": "",
                 "solutions": [
                   "读者视角预览"
                 ],
@@ -213,7 +187,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
                 ]
               },
               {
-                "title": "条件变化，需要核查",
+                "title": "",
                 "solutions": [
                   "检查数据联动"
                 ],
@@ -228,7 +202,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
                 ]
               },
               {
-                "title": "核查完成，准备共享",
+                "title": "",
                 "solutions": [
                   "确认发布"
                 ],
@@ -282,7 +256,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
             "rule": "指向内容，也明确修改意图",
             "screenshotColumns": [
               {
-                "title": "难以描述具体位置",
+                "title": "",
                 "solutions": [
                   "明确操作对象"
                 ],
@@ -297,7 +271,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
                 ]
               },
               {
-                "title": "引用后继续提问",
+                "title": "",
                 "solutions": [
                   "区分追问与修改"
                 ],
@@ -312,7 +286,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
                 ]
               },
               {
-                "title": "改动可能影响其他内容",
+                "title": "",
                 "solutions": [
                   "确认影响范围"
                 ],
@@ -343,7 +317,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
             "rule": "让用户看得见变化，也知道何时生效",
             "screenshotColumns": [
               {
-                "title": "正在执行修改",
+                "title": "",
                 "solutions": [
                   "进度可见"
                 ],
@@ -358,7 +332,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
                 ]
               },
               {
-                "title": "需要检查修改结果",
+                "title": "",
                 "solutions": [
                   "变化可对照"
                 ],
@@ -373,7 +347,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
                 ]
               },
               {
-                "title": "确认修改何时生效",
+                "title": "",
                 "solutions": [
                   "区分草稿与发布"
                 ],
