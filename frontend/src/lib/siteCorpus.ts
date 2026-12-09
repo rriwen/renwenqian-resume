@@ -163,6 +163,18 @@ function serializeDataPilot(locale: Locale): string {
       if (section.beforeTable) lines.push(section.beforeTable)
       if (section.table && section.id !== 'overview') lines.push(...serializeTable(section.table))
       if (section.afterTable) lines.push(section.afterTable)
+      if (section.designBoards?.length) {
+        lines.push('以下为交互设计规则方案，不代表单项设计已验证或全部上线。')
+        for (const board of section.designBoards) {
+          if (board.description) lines.push(board.description)
+          for (const paragraph of board.followingParagraphs ?? []) lines.push(`${paragraph.title}：${paragraph.body}`)
+          if (board.dimension) lines.push(`${board.dimension.label}：${board.dimension.start} → ${board.dimension.end}`)
+          for (const column of board.screenshotColumns ?? []) {
+            column.solutionDescriptions?.forEach((description, index) => lines.push(`${column.solutions[index]}：${description}`))
+          }
+          lines.push(`${board.title}：用户问题：${board.problem}`, `设计规则：${board.designRule}`)
+        }
+      }
       for (const step of section.steps ?? []) lines.push(`${step.title}: ${step.detail}`)
       if (section.diagram) {
         lines.push(section.diagram.caption)
@@ -258,10 +270,15 @@ function serializeAbout(locale: Locale): string {
   return lines.join('\n')
 }
 
+const corpusCache = new Map<Locale, string>()
+
 /**
  * 将当前语言下站内展示文案汇总为纯文本，供对话 API 作为事实来源注入。
  */
 export function buildSiteCorpus(locale: Locale): string {
+  const cached = corpusCache.get(locale)
+  if (cached) return cached
+
   const m = translations[locale]
   const lines: string[] = []
 
@@ -318,5 +335,7 @@ export function buildSiteCorpus(locale: Locale): string {
     lines.push(`- ${image.projectTitle} | ${image.caption} | ${image.src} | ${image.projectPath}`)
   }
 
-  return lines.join('\n').trim()
+  const corpus = lines.join('\n').trim()
+  corpusCache.set(locale, corpus)
+  return corpus
 }

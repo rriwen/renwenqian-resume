@@ -1,7 +1,10 @@
+import { ProjectLightbox } from './ProjectLightbox'
+import type { ProjectGalleryItem } from '../../data/projectDetails'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
 /** Inline definition available on hover, keyboard focus and touch. */
-export function TermTooltip({ text, definition, title, format }: { text: string; definition: string; title?: string; format?: 'formula' }) {
+export function TermTooltip({ text, definition, title, format, image }: { text: string; definition: string; title?: string; format?: 'formula'; image?: ProjectGalleryItem }) {
+  const [expanded, setExpanded] = useState(false)
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)
   const tooltip = useRef<HTMLSpanElement>(null)
@@ -36,8 +39,9 @@ export function TermTooltip({ text, definition, title, format }: { text: string;
   }, [position])
   return <span className="project-term" onMouseEnter={show} onMouseLeave={() => setPosition(null)}>
     <button ref={trigger} type="button" className="project-term-trigger" aria-describedby={position ? id : undefined}
-      onFocus={show} onBlur={() => setPosition(null)} onClick={show}>{text}</button>
+      onFocus={show} onBlur={() => setPosition(null)} onClick={() => { if (image) { setPosition(null); setExpanded(true) } else show() }}>{text}</button>
     {position && <span ref={tooltip} id={id} role="tooltip" className={`project-term-tooltip${format === 'formula' ? ' project-term-tooltip--formula' : ''}`} style={position}>
+      {image && <img className="project-term-thumbnail" src={image.src} alt={image.caption} />}
       {title && <strong className="project-term-tooltip-title">{title}</strong>}
       {format === 'formula' ? definition.split('\n\n').map((group, index) => <span className="project-term-formula-group" key={index}>
         {group.split('\n').map((line, lineIndex) => {
@@ -48,5 +52,6 @@ export function TermTooltip({ text, definition, title, format }: { text: string;
         })}
       </span>) : definition}
     </span>}
+    {expanded && image && <ProjectLightbox items={[image]} index={0} onChange={() => {}} onClose={() => setExpanded(false)} returnFocusTo={trigger.current} />}
   </span>
 }

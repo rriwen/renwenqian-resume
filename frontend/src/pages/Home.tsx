@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpIcon, ArrowUpRightIcon } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import { projectDescriptions } from "../data/homeProjects";
@@ -6,8 +6,6 @@ import { projects } from "../data/projects";
 import { useLanguage } from "../i18n/LanguageContext";
 
 type Props = { onAsk: (text: string) => void; dark: boolean; onToggleTheme: () => void };
-
-const MeshGradientBackground = lazy(() => import("../components/project/MeshGradientBackground").then(module => ({ default: module.MeshGradientBackground })));
 
 const featuredProjects = [
   "dataagent", "aidesignsystem", "databaseops", "datadevelop",
@@ -106,7 +104,6 @@ export function Home({ onAsk, dark, onToggleTheme }: Props) {
         {featuredProjects.map((project) => (
           <Link key={project.slug} to={`/project/${project.slug}`} className="home-project-card">
             <div className={`home-project-media home-project-media--${project.slug}`}>
-              <Suspense fallback={null}><MeshGradientBackground speed={0.6} /></Suspense>
               <img className="home-project-image" src={project.slug === "dataagent" ? "/images/datapilot-application-dialogue.png" : project.image} alt="" loading="lazy" decoding="async" />
             </div>
             <span className="home-project-title">

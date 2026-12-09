@@ -1,10 +1,15 @@
-import { productionDates, productionHours, getProductionDay as getDemoProductionDay } from './production-data.js';
+import { reportDemoViews, createReportDemo } from './report-demo.js';
+import { verificationMode, createVerificationDemo } from './verification.js';
+import { clarificationMode, createClarificationDemo } from './clarification.js';
+import { GENERATION_ICONS } from './generation-icons.js';
+import { startReportSelection } from './report-selection.js';
+import { productionDates, productionHours, getProductionInsights, getProductionDay as getDemoProductionDay } from './production-data.js';
 import { RESOURCE_ICONS } from './resource-icons.js';
 import { ICONS } from './icons.js';
 import { DataAgentChart } from '../../src/components/dataagent-prototype/DataAgentChart';
 // Standalone UI prototype. All records and replies are local demonstration data.
 const $ = selector => document.querySelector(selector);
-document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = node.dataset.icon==='Skill' ? RESOURCE_ICONS.Sparkle : ICONS[node.dataset.icon] || ''; });
+document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = node.dataset.icon==='Skill' ? RESOURCE_ICONS.Skill : ICONS[node.dataset.icon] || ''; });
 document.querySelectorAll('button[aria-label]').forEach(button => { button.title = button.getAttribute('aria-label'); });
 const assetPanel = $('.assets');
 assetPanel.id='asset-sidebar';
@@ -25,7 +30,8 @@ assetResizer.setAttribute('aria-orientation','vertical');
 assetResizer.setAttribute('aria-controls','asset-sidebar');
 assetResizer.title='拖动调整宽度，双击恢复默认';
 assetPanel.append(assetResizer);
-let assetWidth=260;
+const defaultAssetWidth=266;
+let assetWidth=defaultAssetWidth;
 function resizeAssets(value){
   const max=Math.max(220,Math.min(380,window.innerWidth-680));
   assetWidth=Math.round(Math.max(220,Math.min(max,value)));
@@ -37,7 +43,7 @@ assetResizer.onpointerdown=event=>{if(event.button!==0)return;event.preventDefau
 assetResizer.onpointermove=event=>{if(resizeStart)resizeAssets(resizeStart.width+event.clientX-resizeStart.x);};
 const endResize=()=>{resizeStart=null;document.body.classList.remove('resizing-assets');};
 assetResizer.onpointerup=endResize;assetResizer.onpointercancel=endResize;assetResizer.onlostpointercapture=endResize;
-assetResizer.ondblclick=()=>resizeAssets(260);
+assetResizer.ondblclick=()=>resizeAssets(defaultAssetWidth);
 assetResizer.onkeydown=event=>{let width;if(event.key==='ArrowLeft')width=assetWidth-10;else if(event.key==='ArrowRight')width=assetWidth+10;else if(event.key==='Home')width=220;else if(event.key==='End')width=380;else return;event.preventDefault();resizeAssets(width);};
 window.addEventListener('resize',()=>resizeAssets(assetWidth));
 resizeAssets(assetWidth);
@@ -68,23 +74,23 @@ function syncReportVersion() {
   const isDashboard=activeResource?.id==='dashboard';
   $('#report-version').hidden=!isDashboard;
   if(!isDashboard)return;
-  $('#report-version').classList.toggle('is-unsaved',reportVersion==='draft');
-  $('#report-version-label').textContent=reportVersion==='draft'?'（未命名）':reportVersions.find(v=>v.id===reportVersion).label;
   const currentVersion=reportVersions.find(v=>v.id===reportVersion);
-  const status=reportVersion==='draft'?'未保存':currentVersion.status==='published'?'已发布':'草稿';
-  $('#report-version-status').textContent=status;
-  $('#report-version').dataset.status=status;
-  $('#save').textContent='保存草稿';
-  $('#report-version-menu').replaceChildren(...[{id:'draft',label:'（未命名）'},...reportVersions].map(version=>{
+  $('#save').textContent='发 布';
+  $('#report-version-menu').replaceChildren(...[{id:'draft',label:'未保存'},...reportVersions].map(version=>{
     const option=document.createElement('button');option.type='button';option.className='version-option';option.tabIndex=-1;
-    option.classList.toggle('is-unsaved',version.id==='draft');
     option.setAttribute('role','menuitemradio');option.setAttribute('aria-checked',String(version.id===reportVersion));
-    const label=document.createElement('span');label.className='version-option-label';label.textContent=version.label;
-    {const status=document.createElement('small');status.className='version-draft-status';status.textContent=version.id==='draft'?'未保存':version.status==='published'?'已发布':'草稿';status.dataset.status=status.textContent;label.append(status);}
-    option.append(label);
+    const label=document.createElement('span');label.className='version-history-label';
+    const title=document.createElement('span');title.className='version-history-title';
+    title.textContent=`${version.id==='draft'?'未保存':version.label.replace('v ','V')} · ${version.title||'冰箱生产日报'}`;title.title=title.textContent;
+    const time=document.createElement('small');
+    time.textContent=version.id==='draft'?'尚未保存':new Date(version.savedAt||`${version.date}T08:00:00+08:00`).toLocaleString('zh-CN',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'});
+    label.append(title,time);option.append(label);
+    if(version.id===reportVersion){const badge=document.createElement('span');badge.className='version-current';badge.textContent='已发布';option.append(badge);}
     option.onclick=()=>{selectReportVersion(version.id);closeVersionMenu(true);};return option;
   }));
-  $('#save').disabled=reportVersion!=='draft';
+  const hint=document.createElement('p');hint.className='version-history-hint';hint.textContent='仅支持保留最近 50 个版本。';$('#report-version-menu').append(hint);
+  $('#save').disabled=currentVersion?.status==='published';
+  $('#save-draft').disabled=reportVersion!=='draft';
   activeResource.dirty=reportVersion==='draft';
 }
 function markReportDraft() {
@@ -106,7 +112,7 @@ function closeVersionMenu(restoreFocus=false) {
 function openVersionMenu() {
   const menu=$('#report-version-menu'),rect=$('#report-version').getBoundingClientRect();
   menu.style.top=`${rect.bottom+6}px`;
-  menu.style.left=`${Math.max(8,Math.min(rect.right-180,window.innerWidth-188))}px`;
+  menu.style.left=`${Math.max(8,Math.min(rect.right-Math.min(360,window.innerWidth-16),window.innerWidth-Math.min(360,window.innerWidth-16)-8))}px`;
   menu.showPopover();menu.querySelector('[aria-checked="true"]').focus();
 }
 $('#report-version').onclick=()=>$('#report-version-menu').matches(':popover-open')?closeVersionMenu():openVersionMenu();
@@ -152,7 +158,7 @@ $('#redo-report').onclick=()=>navigateReportHistory(1);
 
 
 const salesChart = new DataAgentChart($('#sales-chart'), { name: '实际产量', values: productionDay.hourly, labels: productionHours, colorToken: '--chart-sales', max: 2500, unit: '台', type: 'bar' });
-const shareChart = new DataAgentChart($('#share-chart'), { name: '计划达成率', values: productionDay.lines.map(line=>Number(line.rate.toFixed(1))), labels: productionDay.lines.map(line=>line.name), colorToken: '--chart-share', max: 110, unit: '%', type: 'bar', target: 98 });
+const shareChart = new DataAgentChart($('#share-chart'), { name: '计划达成率', values: productionDay.lines.map(line=>Number(line.rate.toFixed(1))), labels: productionDay.lines.map(line=>line.name.replace(' 产线','')), colorToken: '--chart-share', max: 110, unit: '%', type: 'bar', target: 98 });
 let detailChart;
 function renderCharts() {
   $('.detail table').hidden=detailType!=='table';
@@ -162,7 +168,19 @@ function renderCharts() {
     detailChart.updateData(productionDay.lines.map(line=>line.qualified),productionDay.lines.map(line=>line.name),Math.ceil(Math.max(...productionDay.lines.map(line=>line.qualified))/500)*500);
     detailChart.setType(detailType);
   }
-  salesChart.setType(chartType); shareChart.setType(shareType);
+  for(const [key,type,chart] of [['sales',chartType,salesChart],['share',shareType,shareChart]]){
+    const isTable=type==='table';
+    $(`#${key}-chart`).hidden=isTable;
+    const view=$(`#${key}-table-view`);view.hidden=!isTable;
+    if(isTable){
+      const headers=key==='sales'?['时段','实际产量（台）']:['产线','计划达成率','状态'];
+      const rows=key==='sales'?productionDay.hourly.map((value,i)=>[productionHours[i],value.toLocaleString()]):productionDay.lines.map(line=>[line.name.replace(' 产线',''),`${line.rate.toFixed(1)}%`,line.rate>=98?'合格':'不合格']);
+      const table=document.createElement('table');table.setAttribute('aria-label',key==='sales'?'分时段实际产量数据表':'各产线计划达成率数据表');
+      const head=table.createTHead().insertRow();headers.forEach(text=>{const th=document.createElement('th');th.scope='col';th.textContent=text;head.append(th);});
+      const body=table.createTBody();rows.forEach(values=>{const row=body.insertRow();values.forEach((text,index)=>{const cell=index===0?document.createElement('th'):document.createElement('td');if(index===0)cell.scope='row';cell.textContent=text;if(index===2)cell.className=text==='合格'?'production-pass':'production-miss';row.append(cell);});});
+      view.replaceChildren(table);
+    }else chart.setType(type);
+  }
   document.querySelectorAll('[data-chart-type]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.chartType===(button.dataset.chart==='sales'?chartType:button.dataset.chart==='share'?shareType:detailType))));
 }
 document.querySelectorAll('[data-chart-type]').forEach(button=>{
@@ -185,9 +203,9 @@ function renderAssets() {
     trigger.setAttribute('aria-haspopup','menu');actions.append(trigger,menu);return actions;
   };
   const makeLabel=(icon,title)=>{const label=document.createElement('span');label.className='resource-tree-label';const badge=document.createElement('span');badge.className='resource-icon';badge.innerHTML=RESOURCE_ICONS[icon] || ICONS[icon] || '';if(icon)label.append(badge);const text=document.createElement('span');text.textContent=title;label.append(text);return label;};
-  const leaf=(title,icon,description)=>{const button=document.createElement('button');button.className='resource-leaf';button.title=description;button.append(makeLabel(icon,title));button.onclick=()=>{list.querySelectorAll('.resource-leaf').forEach(node=>node.classList.toggle('selected',node===button));$('#prompt').value=`查看${title}`;$('#prompt').focus();};if(!isAssets)return button;const row=document.createElement('div');row.className='resource-leaf-row';row.append(button,moreActions(title));return row;};
+  const leaf=(title,icon,description)=>{const button=document.createElement('button');button.className='resource-leaf';button.dataset.resourceKey=title;button.title=description;button.append(makeLabel(icon,title));button.onclick=()=>{list.querySelectorAll('.resource-leaf').forEach(node=>node.classList.toggle('selected',node===button));$('#prompt').value=`查看${title}`;$('#prompt').focus();};if(!isAssets)return button;const row=document.createElement('div');row.className='resource-leaf-row';row.append(button,moreActions(title));return row;};
   if(isAssets) {
-    const groups=[{title:'数据源',icon:'Database',items:tables}, {title:'知识库',icon:'FileText',items:['生产指标口径说明','生产晨会业务规则']}, {title:'技能',icon:'Sparkle',items:['生产缺口分析','生成晨会看板','核查异常原因']}];
+    const groups=[{title:'数据源',icon:'Database',items:[...tables,'MES 报工','晨会冻结计划','设备停机日志']}, {title:'知识库',icon:'FileText',items:['生产指标口径说明','生产晨会业务规则']}, {title:'技能',icon:'Skill',items:['生产缺口分析','生成晨会看板','核查异常原因']}];
     groups.forEach(group=>{
       const items=group.items.filter(name=>group.title.includes(query)||name.toLowerCase().includes(query));
       if(!items.length)return;
@@ -219,24 +237,24 @@ function renderAssets() {
       items.forEach(name=>{
         if(group.title!=='数据源'){children.append(leaf(name,group.icon,'本地示例资源 · 点击添加到提问'));return;}
         const detail=document.createElement('details');detail.className='table-item';detail.open=expandedAssets.get(name)||false;
-        const row=document.createElement('summary');row.innerHTML=ICONS.CaretRight;row.append(makeLabel('Table',name));row.title=name;detail.append(row);
+        const row=document.createElement('summary');row.innerHTML=ICONS.CaretRight;row.append(makeLabel('Table',name));row.title=name;row.dataset.resourceKey=name;detail.append(row);
         row.append(moreActions(name));
         detail.addEventListener('toggle',()=>expandedAssets.set(name,detail.open));
-        ['id','merchant_id','created_at',name==='payments'?'amount':'name'].forEach((field,index)=>{const value=document.createElement('div');value.className='field';value.innerHTML=`<span>${field}</span><span>${['bigint','varchar','timestamp','varchar'][index]}</span>`;detail.append(value);});children.append(detail);
+        (name==='MES 报工'?['生产日期','产线','合格产量']:name==='晨会冻结计划'?['生产日期','产线','冻结计划产量']:name==='设备停机日志'?['设备','开始时间','结束时间','报警原因']:['id','merchant_id','created_at',name==='payments'?'amount':'name']).forEach((field,index)=>{const value=document.createElement('div');value.className='field';value.innerHTML=`<span>${field}</span><span>${['bigint','varchar','timestamp','varchar'][index]}</span>`;detail.append(value);});children.append(detail);
       });branch.append(children);list.append(branch);
     });
     if(!list.childElementCount){const empty=document.createElement('p');empty.className='empty';empty.textContent='没有匹配的资源';list.append(empty);}
   } else if(section==='智能生成') {
     const kinds=[{name:'多维表格',icon:'Table',tone:'green'},{name:'仪表盘',icon:'SquaresFour',tone:'blue'},{name:'报告',icon:'BookOpen',tone:'purple'},{name:'工作流',icon:'TreeStructure',tone:'orange'}];
-    const badge=kind=>`<span class="generation-icon ${kind.tone}">${ICONS[kind.icon]}<span class="generation-spark">${ICONS.Sparkle}</span></span>`;
+    const badge=kind=>`<span class="generation-icon ${kind.tone}">${GENERATION_ICONS[kind.icon]}</span>`;
     const start=document.createElement('h3');start.textContent='开始生成';list.append(start);
     const grid=document.createElement('div');grid.className='generation-grid';
     kinds.forEach(kind=>{const button=document.createElement('button');button.type='button';button.className='generation-create';button.innerHTML=`${badge(kind)}<span>${kind.name}</span>`;button.onclick=()=>{document.body.classList.remove('conversation-collapsed');syncConversationToggle();$('#prompt').value=`帮我生成${kind.name}：`;$('#prompt').focus();};grid.append(button);});list.append(grid);
     const heading=document.createElement('h3');heading.textContent='我的构建';list.append(heading);
-    const builds=[{kind:0,title:'基于 fee_rules 的多维表格',description:'按卡组织与月交易量档位透视'}, {kind:1,title:'冰箱工厂生产日报',description:'每日产量、计划达成与质量表现'}, {kind:2,title:'2022年各月销售业绩分析报告',description:'含 KPI 卡片与各月销量图表'}, {kind:3,title:'每日销售数据同步',description:'拉取、清洗并合并多源销售明细'}];
+    const builds=[{kind:0,title:'基于 fee_rules 的多维表格',description:'按卡组织与月交易量档位透视'}, {kind:1,title:'冰箱生产日报',description:'每日产量、计划达成与质量表现'}, {kind:2,title:'2022年各月销售业绩分析报告',description:'含 KPI 卡片与各月销量图表'}, {kind:3,title:'每日销售数据同步',description:'拉取、清洗并合并多源销售明细'}];
     builds.forEach(build=>{const button=document.createElement('button');button.type='button';button.className='generation-build';button.title=build.title;button.innerHTML=`${badge(kinds[build.kind])}<span class="generation-build-copy"><strong>${build.title}</strong><small>${build.description}</small></span>`;button.onclick=()=>{if(build.kind===1){openDashboard();return;}document.body.classList.remove('conversation-collapsed');syncConversationToggle();$('#prompt').value=`查看${build.title}`;$('#prompt').focus();};list.append(button);});
   } else {
-    const records=section==='语义加工'?[['业务指标','总销量、新能源占比、月均销量'],['实体关系','商户、支付与收单机构'],['语义校验','查看字段与业务口径映射']]:[['冰箱工厂生产日报','仪表盘 · 4 个 KPI 与 2 张图表'],['创建分析报告','描述需求，生成结构化报告']];
+    const records=section==='语义加工'?[['计划达成率','合格产量 ÷ 晨会冻结计划产量 × 100%'],['生产合格率','合格产量 ÷ 实际产量 × 100%'],['业务指标','总销量、新能源占比、月均销量'],['实体关系','商户、支付与收单机构'],['语义校验','查看字段与业务口径映射']]:[['冰箱生产日报','仪表盘 · 4 个 KPI 与 2 张图表'],['创建分析报告','描述需求，生成结构化报告']];
     records.forEach(([title,desc])=>{const button=leaf(title,'SquaresFour',desc);list.append(button);});
   }
 }
@@ -255,10 +273,12 @@ sectionTabs.forEach((button,index)=>{
 });
 selectSection(section);
 let productionSort={key:null,direction:0};
-const sortKeys=['name','planned','output','qualified','rate','status'];
+const sortKeys=[null,'planned','output','qualified','rate',null];
 document.querySelectorAll('.detail table thead th').forEach((header,index)=>{
   const label=header.textContent;
-  header.scope='col';header.setAttribute('aria-sort','none');
+  header.scope='col';
+  if(!sortKeys[index])return;
+  header.setAttribute('aria-sort','none');
   const button=document.createElement('button');button.type='button';button.className='table-sort';button.dataset.sortKey=sortKeys[index];
   button.innerHTML=`<span>${label}</span><span class="sort-indicator" aria-hidden="true">↕</span>`;
   button.title=`按${label}排序`;
@@ -272,7 +292,7 @@ document.querySelectorAll('.detail table thead th').forEach((header,index)=>{
 function renderProductionTable(){
   const {key,direction}=productionSort;
   const lines=productionDay.lines.map((line,index)=>({...line,index}));
-  const value=line=>key==='name'?line.index:key==='status'?Number(line.rate>=98):line[key];
+  const value=line=>line[key];
   if(direction)lines.sort((a,b)=>direction*(value(a)-value(b))||a.index-b.index);
   $('#sales-table').innerHTML=lines.map(line=>`<tr><td>${line.name}</td><td>${line.planned.toLocaleString()}</td><td>${line.output.toLocaleString()}</td><td>${line.qualified.toLocaleString()}</td><td>${line.rate.toFixed(1)}%</td><td class="${line.rate>=98?'production-pass':'production-miss'}"><span class="production-status-chip">${line.rate>=98?'达标':'未达标'}</span></td></tr>`).join('');
   document.querySelectorAll('.table-sort').forEach(button=>{
@@ -288,22 +308,32 @@ function renderProductionDay(date) {
   productionDate=date;productionDay=next;
   $('#production-date-label').textContent=date.replaceAll('-','/');
   $('#previous-day').disabled=date===productionDates[0];$('#next-day').disabled=date===productionDates.at(-1);
-  $('#metric-planned').textContent=next.planned.toLocaleString();$('#metric-qualified').textContent=next.qualified.toLocaleString();
+  $('#metric-qualified').textContent=next.qualified.toLocaleString();
   $('#metric-rate').textContent=next.rate.toFixed(1)+'%';$('#metric-yield').textContent=next.yield.toFixed(1)+'%';
   $('.dashboard-sheet').dataset.productionStatus=next.rate>=98?'pass':'miss';
-  $('#metric-status').textContent=next.rate>=98?'已达标':'未达标';
-  $('#metric-yield-status').textContent=next.yield>=98?'已达标':'未达标';
-  const summary=$('#production-summary');
-  summary.textContent=`${date}，计划达成率 ${next.rate.toFixed(1)}%，`;
-  const conclusion=document.createElement('span');
-  conclusion.textContent=next.rate>=98?'已达到当日目标。':'未达到当日目标。';
-  if(next.rate<98)conclusion.className='summary-miss';
-  summary.append(conclusion);
-  const below=next.lines.filter(line=>line.rate<98).map(line=>line.name);
-  $('#production-detail').textContent=`实际产量 ${next.output.toLocaleString()} 台，合格产量 ${next.qualified.toLocaleString()} 台。${next.gap?`距 98% 达标线还差 ${next.gap} 台合格产品。`:''}${below.length?`${below.join('、')}未达标，建议进一步核查生产与质量记录。`:'各产线均达到目标。'}`;
+  const insights=getProductionInsights(next);
+  $('#sales-insight').textContent=insights.hourly;
+  $('#share-insight').textContent=insights.lines;
+  renderDailyReport(next);
   renderProductionTable();
   salesChart.updateData(next.hourly,productionHours,Math.ceil(Math.max(...next.hourly)/500)*500);
-  shareChart.updateData(next.lines.map(line=>Number(line.rate.toFixed(1))),next.lines.map(line=>line.name),110);
+  shareChart.updateData(next.lines.map(line=>Number(line.rate.toFixed(1))),next.lines.map(line=>line.name.replace(' 产线','')),110);
+}
+function renderDailyReport(day) {
+  const count=value=>value.toLocaleString('zh-CN');
+  const end=new Date(`${day.date}T12:00:00Z`);end.setUTCDate(end.getUTCDate()+1);
+  const nextDate=end.toISOString().slice(0,10);
+  const shortfall=Math.max(0,day.planned-day.qualified);
+  const below=day.lines.filter(line=>line.rate<98);
+  $('#report-metadata').textContent=`统计期间：${day.date} 08:00—${nextDate} 07:59`;
+  const weakest=below.length?below.reduce((lowest,line)=>line.rate<lowest.rate?line:lowest):null;
+  $('#report-supplement').innerHTML=`
+    <section class="report-section"><h2>报告解读</h2>
+      <p>当日计划达成率 ${day.rate.toFixed(1)}%，${shortfall?`距完成计划还差 ${count(shortfall)} 台`:'已完成计划'}；${day.gap?`距 98% 达标线还差 ${count(day.gap)} 台`:'已达到 98% 达标线'}。</p>
+      <p>${weakest?`${below.map(line=>line.name).join('、')}未达标，其中 ${weakest.name}达成率最低，为 ${weakest.rate.toFixed(1)}%。建议优先核查停机、缺料及返修记录。`:'各产线均已达标，建议继续关注产量与质量波动。'}</p>
+      <p>生产合格率 ${day.yield.toFixed(1)}%，实际产量与合格产量相差 ${count(day.output-day.qualified)} 台，待核对待检、返修及报废明细。</p>
+      <p>后续建议：${shortfall?'结合订单交期与可用产能安排补产，并跟进异常处理结果。':'核对次日排程与备料，做好质量交接。'}</p>
+    </section>`;
 }
 let calendarMonth=productionDate.slice(0,7);
 function closeCalendar(){ $('#date-calendar').hidePopover(); $('#production-date').focus(); }
@@ -347,21 +377,46 @@ window.addEventListener('resize',()=>$('#date-calendar').hidePopover());
 $('#previous-day').onclick=()=>setReportState(productionDates[productionDates.indexOf(productionDate)-1]);
 $('#next-day').onclick=()=>setReportState(productionDates[productionDates.indexOf(productionDate)+1]);
 renderProductionDay(productionDate);
-$('#save').onclick=()=>{
+function saveReportVersion(status){
   if(activeResource?.id==='dashboard'){
-    const number=reportVersions.length+1;
+    const current=reportVersions.find(version=>version.id===reportVersion);
+    if(status==='published'&&current?.status==='draft'){current.status='published';syncReportVersion();return;}
+    const number=Math.max(0,...reportVersions.map(version=>Number(version.id.slice(1))))+1;
     const version={id:`v${number}`,label:`v ${number}.0`,date:productionDate,type:chartType,shareType,detailType,records:editedRecords};
-    version.status='draft';reportVersions.unshift(version);reportVersion=version.id;syncReportVersion();
+    version.status=status;version.savedAt=new Date().toISOString();version.title=activeResource.title;reportVersions.unshift(version);reportVersions.splice(50);reportVersion=version.id;syncReportVersion();
   }else{$('#save').disabled=true;activeResource.dirty=false;}
-};
+}
+$('#save').onclick=()=>saveReportVersion('published');
+$('#save-draft').onclick=()=>{saveReportVersion('draft');$('#save-menu').hidePopover();$('#save-options').focus();};
+$('#save-options').addEventListener('click',()=>{
+  const rect=$('#save-options').getBoundingClientRect(),menu=$('#save-menu');
+  menu.style.top=`${rect.bottom+6}px`;menu.style.left=`${Math.max(8,rect.right-140)}px`;
+});
+$('#save-menu').addEventListener('toggle',event=>{
+  $('#save-options').setAttribute('aria-expanded',String(event.newState==='open'));
+  if(event.newState==='open')$('#save-draft').focus();
+});
 $('#reset').onclick=()=>{setReportState(productionDates.at(-1),'bar','bar','table');};
 function setContextLabel(title) { $('#context-label').textContent=title.split(' · ').at(-1); $('#context-chip').title=title; }
 $('#context').onclick=()=>{setContextLabel(activeResource.title);$('#context-chip').hidden=false;activeChat.contextTitle=activeResource.title;$('#prompt').focus();};
-$('#report-note').onclick=()=>{ $('#context').click(); if(!$('#prompt').value.trim())$('#prompt').value='备注：'; $('#prompt').focus(); };
+let closeReportSelection;
+$('#report-note').onclick=()=>{
+  if($('#report-note').getAttribute('aria-pressed')==='true'){closeReportSelection?.();return;}
+  closeReportSelection?.();
+  closeReportSelection=startReportSelection($('.dashboard:not([hidden])') || $('.dashboard'), $('#report-note'), ({request,content})=>{
+    const title=`${activeResource.title} · ${productionDate} · 框选内容`;
+    activeChat.context=true;activeChat.contextTitle=title;
+    setContextLabel(title);$('#context-chip').hidden=false;
+    document.body.classList.remove('conversation-collapsed');syncConversationToggle();
+    const selection=`针对报告选中内容：\n${content}\n\n修改要求：${request}`;
+    $('#prompt').value=[$('#prompt').value.trim(),selection].filter(Boolean).join('\n\n');
+    $('#prompt').focus();
+  });
+};
 $('#context-chip button').onclick=()=>$('#context-chip').hidden=true;
-function message(text,cls){const p=document.createElement('div');p.className=cls;p.textContent=text;$('#messages').append(p);$('#messages').scrollTop=$('#messages').scrollHeight;}
+function message(text,cls){const p=document.createElement('div');p.className=cls;p.textContent=text;$('#messages').append(p);syncChatWelcome();$('#messages').scrollTop=$('#messages').scrollHeight;}
 $('#prompt').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();$('#chat-form').requestSubmit();}});
-$('#chat-form').onsubmit=event=>{event.preventDefault();const text=$('#prompt').value.trim();if(!text)return;message(text,'user-message');$('#prompt').value='';let reply=`${productionDate} 的模拟数据：计划 ${productionDay.planned.toLocaleString()} 台，合格 ${productionDay.qualified.toLocaleString()} 台，计划达成率 ${productionDay.rate.toFixed(1)}%。可继续核对产线明细与统计口径。`;if(/折线|柱状/.test(text)){openDashboard();setReportState(productionDate,text.includes('折线')?'line':'bar');reply=`已将 ${productionDate} 的分时段产量切换为${chartType==='line'?'折线图':'柱状图'}。`;}else if(/口径|来源/.test(text)){reply='本报告使用本地模拟数据。计划达成率 = 合格产量 ÷ 晨会冻结计划产量，达标线为 98%；生产合格率 = 合格产量 ÷ 实际产量。';}message(reply,'assistant-reply');};
+$('#chat-form').onsubmit=event=>{event.preventDefault();const text=$('#prompt').value.trim();if(!text)return;const verification=verificationMode(text);if(verification){$('#messages').append(createVerificationDemo(verification,productionDay));$('#prompt').value='';syncChatWelcome();$('#messages').scrollTop=$('#messages').scrollHeight;return;}const clarification=clarificationMode(text);if(clarification){$('#messages').append(createClarificationDemo(clarification,productionDay,text));$('#prompt').value='';syncChatWelcome();$('#messages').scrollTop=$('#messages').scrollHeight;return;}message(text,'user-message');$('#prompt').value='';let reply=`${productionDate} 的模拟数据：计划 ${productionDay.planned.toLocaleString()} 台，合格 ${productionDay.qualified.toLocaleString()} 台，计划达成率 ${productionDay.rate.toFixed(1)}%。可继续核对产线明细与统计口径。`;if(/折线|柱状/.test(text)){openDashboard();setReportState(productionDate,text.includes('折线')?'line':'bar');reply=`已将 ${productionDate} 的分时段产量切换为${chartType==='line'?'折线图':'柱状图'}。`;}else if(/口径|来源/.test(text)){reply='本报告使用本地模拟数据。计划达成率 = 合格产量 ÷ 晨会冻结计划产量，达标线为 98%；生产合格率 = 合格产量 ÷ 实际产量。';}message(reply,'assistant-reply');};
 $('#open-dashboard').onclick=()=>{openDashboard();document.body.classList.remove('preview-mode');$('.dashboard').scrollTo({top:0});};
 renderCharts();renderAssets();
 
@@ -369,7 +424,7 @@ renderCharts();renderAssets();
 let nextTabId = 2;
 const dashboardPanel = $('.dashboard');
 dashboardPanel.id = 'resource-panel-dashboard';
-const resources = [{id:'dashboard', title:'冰箱工厂生产日报', panel:dashboardPanel, description:'每日产量、达成率与质量表现', dirty:false}];
+const resources = [{id:'dashboard', title:'冰箱生产日报', panel:dashboardPanel, description:'每日产量、达成率与质量表现', dirty:false}];
 let activeResource = resources[0];
 const initialMessages=[...$('#messages').childNodes];
 const factoryExample=$('.factory-example');
@@ -378,12 +433,19 @@ const resultNumber=value=>value.toLocaleString('zh-CN');
 const factoryResult=document.createElement('section');
 factoryResult.className='factory-result';
 factoryResult.setAttribute('aria-label','冰箱工厂达标结论');
-factoryResult.innerHTML=`<p>昨天冰箱工厂<strong>未达标</strong>。合格产量 <strong>${resultNumber(resultDay.qualified)} 台</strong>，按晨会冻结版计划 <strong>${resultNumber(resultDay.planned)} 台</strong>计算，达成率 <strong>${resultDay.rate.toFixed(1)}%</strong>，低于达标线 <strong>${(98-resultDay.rate).toFixed(1)} 个百分点</strong>。</p>
-<ul><li>离完成计划还差 <strong>${resultNumber(resultDay.planned-resultDay.qualified)} 台</strong>，目标为 ${resultNumber(resultDay.planned)} 台。</li><li>离达标还差 <strong>${resultNumber(resultDay.gap)} 台</strong>，达标线为 98%，目标为 ${resultNumber(Math.ceil(resultDay.planned*.98))} 台。</li></ul>
-<div class="factory-result-card"><h3>冰箱工厂产量</h3><p class="factory-result-period">2026/12/03 08:00 ～ 12/04 07:59</p><div class="factory-result-metrics"><div><span>合格产量</span><strong>${resultNumber(resultDay.qualified)}</strong><small>离达标差 ${resultDay.gap} 台</small></div><div><span class="metric-label">计划达成率<span class="metric-info"><button type="button" class="metric-info-button" aria-label="查看回复指标计算公式" aria-describedby="factory-result-formula">${ICONS.Info}</button><span class="metric-formula" id="factory-result-formula" role="tooltip">计划达成率 = 合格产量 ÷ 晨会冻结计划产量 × 100%</span></span></span><strong>${resultDay.rate.toFixed(1)}%</strong><small>未达标</small></div></div></div>`;
+factoryResult.innerHTML=`<div class="factory-result-card">
+<div class="factory-result-heading"><h3>冰箱工厂产量</h3><span class="factory-status">未达标</span></div>
+<p class="factory-result-period">2026/12/03 08:00 ～ 12/04 07:59</p>
+<div class="factory-result-metrics"><div><span class="metric-label">计划达成率<span class="metric-info"><button type="button" class="metric-info-button" aria-label="查看回复指标计算公式" aria-describedby="factory-result-formula">${ICONS.Info}</button><span class="metric-formula" id="factory-result-formula" role="tooltip">计划达成率 = 合格产量 ÷ 晨会冻结计划产量 × 100%</span></span></span><strong>${resultDay.rate.toFixed(1)}<em>%</em></strong></div><div><span>合格产量 / 台</span><strong>${resultNumber(resultDay.qualified)}</strong></div></div>
+<div class="factory-progress" role="meter" aria-label="计划达成率，达标线98%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${resultDay.rate}"><span style="width:${Math.min(100,resultDay.rate)}%"></span><i aria-hidden="true"></i></div>
+<div class="factory-progress-legend"><span>0</span><span>达标线 98% · 计划 100%</span></div>
+<p class="factory-result-insight">低于达标线 <strong>${(98-resultDay.rate).toFixed(1)} 个百分点</strong></p>
+<div class="factory-gap-grid"><div><span>距达标还差</span><strong>${resultNumber(resultDay.gap)}<small> 台</small></strong><p>达标目标 ${resultNumber(Math.ceil(resultDay.planned*.98))} 台</p></div><div><span>距完成计划还差</span><strong>${resultNumber(resultDay.planned-resultDay.qualified)}<small> 台</small></strong><p>计划产量 ${resultNumber(resultDay.planned)} 台</p></div></div>
+<div class="factory-result-basis">计算口径：合格产量 ÷ 晨会冻结计划产量</div>
+</div>`;
 factoryExample.append(factoryResult);
 const shiftOutputs=resultDay.lines.map((line,index)=>{
-  const day=Math.round(line.output*[.54,.52,.55,.53][index]);
+  const day=Math.round(line.output*[.54,.52,.55,.53][index%4]);
   return {name:line.name,day,night:line.output-day,total:line.output};
 });
 const dayOutput=shiftOutputs.reduce((sum,line)=>sum+line.day,0);
@@ -393,23 +455,23 @@ shiftConversation.setAttribute('aria-label','按产线和班次查看产量');
 shiftConversation.innerHTML=`<div class="user-message">看下不同产线不同班次的产量情况</div>
 <div class="assistant-reply"><p>继续看昨天冰箱工厂的<strong>实际产量</strong>，按产线和白班、夜班拆分如下。白班为 08:00–20:00，夜班为 20:00–次日 08:00。</p>
 <div class="shift-output-table"><table aria-label="各产线班次实际产量（台）"><thead><tr><th scope="col">产线</th><th scope="col">白班</th><th scope="col">夜班</th><th scope="col">合计 / 台</th></tr></thead><tbody>${shiftOutputs.map(line=>`<tr><th scope="row">${line.name}</th><td>${resultNumber(line.day)}</td><td>${resultNumber(line.night)}</td><td>${resultNumber(line.total)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">合计</th><td>${resultNumber(dayOutput)}</td><td>${resultNumber(resultDay.output-dayOutput)}</td><td>${resultNumber(resultDay.output)}</td></tr></tfoot></table></div>
-<p>白班产量 <strong>${resultNumber(dayOutput)} 台</strong>，夜班 <strong>${resultNumber(resultDay.output-dayOutput)} 台</strong>，合计 <strong>${resultNumber(resultDay.output)} 台</strong>。四号线产量最高；班次产量差异还需结合排班时长和计划量判断。</p>
+<p>白班产量 <strong>${resultNumber(dayOutput)} 台</strong>，夜班 <strong>${resultNumber(resultDay.output-dayOutput)} 台</strong>，合计 <strong>${resultNumber(resultDay.output)} 台</strong>。${[...resultDay.lines].sort((a,b)=>b.output-a.output)[0].name}产量最高；班次产量差异还需结合排班时长和计划量判断。</p>
 </div>`;
 factoryExample.append(shiftConversation);
 const equipmentConversation=document.createElement('section');
 equipmentConversation.className='factory-shift-conversation';
 equipmentConversation.setAttribute('aria-label','未达标产线班次与设备异常分析');
 equipmentConversation.innerHTML=`<div class="user-message">看下产量未达标的产线在不同班次的情况，和设备异常有关系吗？</div>
-<div class="assistant-reply"><p>继续按昨天的<strong>晨会冻结版计划</strong>、<strong>98% 达标线</strong>看二号线和四号线。这里按合格产量计算达成率，两条产线的缺口都集中在<strong>夜班</strong>。</p>
+<div class="assistant-reply"><p>继续按昨天的<strong>晨会冻结版计划</strong>、<strong>98% 达标线</strong>先看 B 产线和 D 产线。这里按合格产量计算达成率，两条产线的缺口都集中在<strong>夜班</strong>。</p>
 <div class="shift-output-table"><table aria-label="未达标产线各班次计划与合格产量"><thead><tr><th scope="col">产线 / 班次</th><th scope="col">计划 / 台</th><th scope="col">合格 / 台</th><th scope="col">达成率</th></tr></thead><tbody>
-<tr><th scope="row">二号线 · 白班</th><td>1,000</td><td>980</td><td>98.0%</td></tr>
-<tr><th scope="row">二号线 · 夜班</th><td>1,000</td><td>890</td><td class="shift-miss">89.0%</td></tr>
-<tr><th scope="row">四号线 · 白班</th><td>1,200</td><td>1,233</td><td>102.8%</td></tr>
-<tr><th scope="row">四号线 · 夜班</th><td>1,200</td><td>1,100</td><td class="shift-miss">91.7%</td></tr>
+<tr><th scope="row">B 产线 · 白班</th><td>1,000</td><td>980</td><td>98.0%</td></tr>
+<tr><th scope="row">B 产线 · 夜班</th><td>1,000</td><td>890</td><td class="shift-miss">89.0%</td></tr>
+<tr><th scope="row">D 产线 · 白班</th><td>1,200</td><td>1,233</td><td>102.8%</td></tr>
+<tr><th scope="row">D 产线 · 夜班</th><td>1,200</td><td>1,100</td><td class="shift-miss">91.7%</td></tr>
 </tbody></table></div>
-<p>二号线夜班距达标差 <strong>90 台</strong>，四号线夜班差 <strong>76 台</strong>。四号线白班超额完成，抵消了部分夜班缺口，因此整线缺口与夜班缺口不同。</p>
+<p>B 产线夜班距达标差 <strong>90 台</strong>，D 产线夜班差 <strong>76 台</strong>。D 产线白班超额完成，抵消了部分夜班缺口，因此整线缺口与夜班缺口不同。</p>
 <p>对照同一时段的设备异常记录：</p>
-<ul><li><strong>二号线夜班：</strong>21:10–21:58，灌注设备报警停机 48 分钟，对应时段产出下降。</li><li><strong>四号线夜班：</strong>次日 02:15–02:47，输送设备卡料停机 32 分钟，恢复后产出回升。</li></ul>
+<ul><li><strong>B 产线夜班：</strong>21:10–21:58，灌注设备报警停机 48 分钟，对应时段产出下降。</li><li><strong>D 产线夜班：</strong>次日 02:15–02:47，输送设备卡料停机 32 分钟，恢复后产出回升。</li></ul>
 <p><strong>设备异常与夜班减产存在时间上的关联，可能是影响因素。</strong>但仅凭停机记录还不能确认全部缺口由设备造成，建议继续核对停机前后小时产量、标准节拍、缺料和不良品记录。</p></div>`;
 factoryExample.append(equipmentConversation);
 const factoryEnd=initialMessages.indexOf(factoryExample)+1;
@@ -420,7 +482,7 @@ function renderTabStrip(target, items, active, select, close, add, label, icon) 
   const list=document.createElement('div');list.className='tab-list';list.setAttribute('role','tablist');list.setAttribute('aria-label',label);
   items.forEach(item=>{
     const group=document.createElement('div');group.className='tab-item'+(item===active?' is-active':'');
-    const tab=document.createElement('button');tab.className='tab-select';tab.type='button';tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(item===active));tab.tabIndex=item===active?0:-1;tab.id=`tab-${item.id}`;tab.setAttribute('aria-controls',item.panel?.id || 'messages');tab.innerHTML=ICONS[icon];const name=document.createElement('span');name.textContent=item.title;tab.append(name);tab.title=item.title;
+    const tab=document.createElement('button');tab.className='tab-select';tab.type='button';tab.setAttribute('role','tab');tab.setAttribute('aria-selected',String(item===active));tab.tabIndex=item===active?0:-1;tab.id=`tab-${item.id}`;tab.setAttribute('aria-controls',item.panel?.id || 'messages');tab.innerHTML=icon==='SmartReport'?GENERATION_ICONS.BookOpen:ICONS[icon];const name=document.createElement('span');name.textContent=item.title;tab.append(name);tab.title=item.title;
     tab.onclick=()=>select(item);
     tab.onkeydown=event=>{const index=items.indexOf(item);let next;if(event.key==='ArrowRight')next=(index+1)%items.length;else if(event.key==='ArrowLeft')next=(index-1+items.length)%items.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=items.length-1;else if(event.key==='Delete'){event.preventDefault();close(item);return;}else return;event.preventDefault();select(items[next]);$(`#tab-${items[next].id}`).focus();};
     const remove=document.createElement('button');remove.className='tab-close';remove.innerHTML=ICONS.X;remove.setAttribute('aria-label',`关闭${label}：${item.title}`);remove.onclick=()=>close(item);
@@ -439,7 +501,7 @@ function renderResources() {
   syncReportHistory();
   document.body.classList.toggle('conversation-only',resources.length===0);
   if(!resources.length){document.body.classList.remove('conversation-collapsed','preview-mode');}
-  renderTabStrip('#resource-tabs',resources,activeResource,selectResource,closeResource,null,'应用','SquaresFour');
+  renderTabStrip('#resource-tabs',resources,activeResource,selectResource,closeResource,null,'应用','SmartReport');
   syncConversationToggle();syncAssetToggle();
 }
 function selectResource(item) {rememberResource();activeResource=item;renderResources();}
@@ -448,11 +510,119 @@ function addResource() {
   $('.resource').append(panel);const item={id,title:`新建报告 ${nextTabId}`,panel,description:'新的分析报告',dirty:false};resources.push(item);activeResource=item;renderResources();panel.querySelector('[contenteditable]').focus();
 }
 function closeResource(item) {rememberResource();const index=resources.indexOf(item);resources.splice(index,1);item.panel.hidden=true;if(item.id!=='dashboard')item.panel.remove();if(item===activeResource)activeResource=resources[Math.min(index,resources.length-1)] || null;renderResources();if(activeResource)$(`#tab-${activeResource.id}`).focus();else $('#prompt').focus();}
-function openDashboard() {if(!resources.some(item=>item.id==='dashboard'))resources.unshift({id:'dashboard',title:'冰箱工厂生产日报',panel:dashboardPanel,description:'每日产量、达成率与质量表现',dirty:false});selectResource(resources.find(item=>item.id==='dashboard'));}
+function openDashboard() {if(!resources.some(item=>item.id==='dashboard'))resources.unshift({id:'dashboard',title:'冰箱生产日报',panel:dashboardPanel,description:'每日产量、达成率与质量表现',dirty:false});selectResource(resources.find(item=>item.id==='dashboard'));}
+const toolboxButton=document.createElement('button');
+toolboxButton.type='button';toolboxButton.className='composer-toolbox';
+toolboxButton.setAttribute('aria-label','工具箱');toolboxButton.title='工具箱';
+toolboxButton.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12a22 22 0 0 0 18 0M9 12v3M15 12v3"/></svg>';
+const toolboxPanel=document.createElement('div');
+toolboxPanel.id='composer-toolbox-panel';toolboxPanel.className='composer-toolbox-panel';toolboxPanel.setAttribute('popover','auto');
+const toolboxHeading=document.createElement('strong');toolboxHeading.textContent='选择分析任务';toolboxPanel.append(toolboxHeading);
+['查看生产达标情况','对比各产线表现','核查指标计算口径'].forEach(task=>{
+ const button=document.createElement('button');button.type='button';button.textContent=task;
+ button.onclick=()=>{$('#prompt').value=task;activeChat.draft=task;toolboxPanel.hidePopover();$('#prompt').focus();};
+ toolboxPanel.append(button);
+});
+document.body.append(toolboxPanel);
+toolboxButton.setAttribute('popovertarget',toolboxPanel.id);
+toolboxButton.setAttribute('aria-controls',toolboxPanel.id);
+toolboxPanel.addEventListener('toggle',event=>{toolboxButton.setAttribute('aria-expanded',String(event.newState==='open'));if(event.newState==='open'){const rect=toolboxButton.getBoundingClientRect();toolboxPanel.style.left=`${Math.max(12,Math.min(rect.left,window.innerWidth-244))}px`;toolboxPanel.style.top=`${Math.max(12,rect.top-toolboxPanel.offsetHeight-8)}px`;}});
+toolboxButton.setAttribute('aria-expanded','false');
+const composerActions=$('#chat-form > div:last-child');composerActions.classList.add('composer-actions');
+
+const addButton=document.createElement('button');addButton.type='button';addButton.className='composer-add';addButton.setAttribute('aria-label','添加');addButton.innerHTML=ICONS.Plus;addButton.title='添加';
+const addPanel=document.createElement('div');addPanel.id='composer-add-panel';addPanel.className='composer-toolbox-panel';addPanel.setAttribute('popover','auto');
+[['引用当前应用',()=>{if(activeResource){setContextLabel(activeResource.title);$('#context-chip').hidden=false;activeChat.contextTitle=activeResource.title;}}],['引用数据或知识',()=>{$('#prompt').value+='@';activeChat.draft=$('#prompt').value;$('#prompt').dispatchEvent(new Event('input',{bubbles:true}));}]].forEach(([label,action])=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=()=>{action();addPanel.hidePopover();$('#prompt').focus();};addPanel.append(button);});
+document.body.append(addPanel);addButton.setAttribute('popovertarget',addPanel.id);addButton.setAttribute('aria-expanded','false');
+addPanel.addEventListener('toggle',event=>{addButton.setAttribute('aria-expanded',String(event.newState==='open'));if(event.newState==='open'){const rect=addButton.getBoundingClientRect();addPanel.style.left=`${Math.max(12,Math.min(rect.left,window.innerWidth-244))}px`;addPanel.style.top=`${Math.max(12,rect.top-addPanel.offsetHeight-8)}px`;}});
+const modelSelect=document.createElement('select');modelSelect.className='composer-model';modelSelect.setAttribute('aria-label','模型选择');modelSelect.title='模型选择 · 本地交互演示';
+[['deepseek-v3','DeepSeek V3'],['deepseek-r1','DeepSeek R1']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;modelSelect.append(option);});
+composerActions.prepend(addButton,toolboxButton,modelSelect);
+const welcomeTitle=document.createElement('h2');
+welcomeTitle.className='chat-welcome-title';
+welcomeTitle.innerHTML='<span>有什么能帮你<span class="welcome-cursor">_</span></span>';
+welcomeTitle.hidden=true;
+$('#chat-form').before(welcomeTitle);
+const welcomeQuestions=document.createElement('div');
+welcomeQuestions.className='chat-welcome-questions';
+welcomeQuestions.setAttribute('aria-label','快捷问题');
+welcomeQuestions.hidden=true;
+const quickQuestionGroups=[
+ ['昨天冰箱工厂达标了吗？','哪些产线没有完成生产计划？','生产达成率是怎么计算的？'],
+ ['哪个时段的实际产量最高？','F 产线离达标还差多少台？','实际产量和合格产量有什么区别？'],
+ ['昨天的生产合格率是多少？','对比各产线的计划与实际产量','完成生产计划还需要补产多少台？']
+];
+let quickQuestionGroup=0;
+const quickQuestionButtons=[];
+const questionTrack=document.createElement('div');questionTrack.className='chat-question-track';welcomeQuestions.append(questionTrack);
+quickQuestionGroups[0].forEach(question=>{
+  const button=document.createElement('button');
+  button.type='button';
+  const returnSymbol=document.createElement('span');
+  returnSymbol.className='chat-welcome-return';returnSymbol.setAttribute('aria-hidden','true');returnSymbol.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5v10H5m5-5-5 5 5 5"/></svg>';
+  const label=document.createElement('span');label.textContent=question;
+  button.append(label,returnSymbol);
+  button.className='chat-quick-question';
+  button.onclick=()=>{const value=label.textContent;$('#prompt').value=value;activeChat.draft=value;$('#prompt').focus();};
+  quickQuestionButtons.push(label);
+  questionTrack.append(button);
+});
+const refreshQuestions=document.createElement('button');
+refreshQuestions.type='button';refreshQuestions.className='chat-questions-refresh';refreshQuestions.title='换一换';refreshQuestions.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4v6h-6M4 20v-6h6"/><path d="M4.5 9a8 8 0 0 1 13.2-3L20 10M4 14l2.3 4A8 8 0 0 0 19.5 15"/></svg>';refreshQuestions.setAttribute('aria-label','换一换快捷问题');
+refreshQuestions.onclick=()=>{questionTrack.scrollLeft=0;quickQuestionGroup=(quickQuestionGroup+1)%quickQuestionGroups.length;quickQuestionButtons.forEach((label,index)=>{label.textContent=quickQuestionGroups[quickQuestionGroup][index];});};
+const questionControls=document.createElement('div');questionControls.className='chat-question-controls';
+[-1,1].forEach(direction=>{const button=document.createElement('button');button.type='button';button.className='chat-question-nav';button.title=direction<0?'上一条':'下一条';button.setAttribute('aria-label',button.title+'快捷问题');button.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(direction<0?'m14 6-6 6 6 6':'m10 6 6 6-6 6')+'"/></svg>';button.onclick=()=>{questionTrack.scrollBy({left:direction*questionTrack.clientWidth,behavior:'smooth'});};questionControls.append(button);});
+questionControls.append(refreshQuestions);welcomeQuestions.append(questionControls);
+$('#chat-form').after(welcomeQuestions);
+const welcomeExamples=document.createElement('section');
+welcomeExamples.className='chat-welcome-examples';welcomeExamples.hidden=true;
+welcomeExamples.setAttribute('aria-label','对话示例');
+const examplesHeader=document.createElement('div');examplesHeader.className='chat-examples-header';
+examplesHeader.innerHTML='<h3>看看可以怎么问</h3>';welcomeExamples.append(examplesHeader);
+const exampleConversations=[
+ {title:'从达标判断到异常核查',tag:'生产分析',summary:'判断达标 → 拆分产线 → 核查异常',turns:[['昨天冰箱工厂达标了吗？','按晨会冻结计划计算，计划达成率为 97.5%，低于 98% 达标线。'],['哪些产线没有达标？','B、D、F 产线未达标，可继续按班次查看缺口分布。'],['和设备异常有关系吗？','可对照同一时段的停机记录与产量变化。时间上的关联还需结合缺料、返修等记录核查。']]},
+ {title:'从指标定义到明细核对',tag:'数据核查',summary:'理解指标 → 确认口径 → 查看明细',turns:[['生产达成率是怎么计算的？','本示例按合格产量 ÷ 晨会冻结计划产量计算，达标线为 98%。'],['这里的昨天是哪段时间？','本示例使用生产日：12 月 3 日 08:00 至 12 月 4 日 07:59。'],['查看各产线的计算明细','按产线展开计划量、合格产量与达成率，逐项核对汇总依据。']]}
+];
+exampleConversations.forEach((example,index)=>{
+ const card=document.createElement('details');card.className='chat-example-card';
+ const summary=document.createElement('summary');
+ const text=document.createElement('span');text.className='chat-example-copy';
+ const title=document.createElement('strong');title.textContent=index===0?'双周服务绩效报告':'游戏市场分析看板';
+ const caption=document.createElement('span');caption.className='chat-example-caption';const typeIcon=document.createElement('span');typeIcon.className='chat-example-type-icon';typeIcon.setAttribute('aria-hidden','true');
+ typeIcon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(index===0?'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>':'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12M13 17v-3M17 17v-5"/>')+'</svg>';
+ caption.append(typeIcon,document.createTextNode(index===0?'智能报告':'智能看板'));
+ text.append(title,caption);
+ const cover=document.createElement('span');cover.className='chat-example-cover';
+ const coverImage=document.createElement('img');coverImage.src=index===0?'/images/dataagent-report-slp.png':'/images/dataagent-report-gaming.png';coverImage.alt=index===0?'双周服务绩效报告封面':'游戏主机市场研究报告封面';coverImage.className='chat-example-cover-image';
+ cover.append(coverImage);summary.append(cover,text);card.append(summary);
+ const preview=document.createElement('div');preview.className='chat-example-preview';
+ const note=document.createElement('p');note.className='chat-example-note';note.textContent='模拟对话 · 仅供参考';preview.append(note);
+ example.turns.forEach(([question,answer])=>{const turn=document.createElement('div');turn.className='chat-example-turn';const q=document.createElement('p');q.className='chat-example-question';q.textContent=question;const a=document.createElement('p');a.className='chat-example-answer';a.textContent=answer;turn.append(q,a);preview.append(turn);});
+ const use=document.createElement('button');use.type='button';use.className='chat-example-use';use.textContent='试试这个问题';use.onclick=()=>{$('#prompt').value=example.turns[0][0];activeChat.draft=example.turns[0][0];$('#prompt').focus();};preview.append(use);card.append(preview);
+ card.addEventListener('toggle',()=>{if(card.open)welcomeExamples.querySelectorAll('details').forEach(other=>{if(other!==card)other.open=false;});});welcomeExamples.append(card);
+});
+welcomeQuestions.after(welcomeExamples);
+
+function syncChatWelcome(){
+  const empty=$('#messages').childElementCount===0;
+  $('.conversation').classList.toggle('is-new-chat',empty);
+  welcomeTitle.hidden=!empty;welcomeQuestions.hidden=!empty;welcomeExamples.hidden=!empty;
+  $('#messages').hidden=empty;
+  const latestDemo = [...$('#messages').querySelectorAll('.clarification-demo')].at(-1);
+  const recommendation = latestDemo?.dataset.recommendation || (!empty && $('#messages').textContent.includes('昨天冰箱工厂达标了吗') ? '哪些产线没有达标，主要差在哪里？' : '');
+  $('.composer-input').classList.toggle('has-follow-up',Boolean(recommendation));
+  $('#chat-form').classList.toggle('is-preview-active',document.body.classList.contains('clarification-embed') && latestDemo?.dataset.mode === 'missing');
+  $('#prompt').dataset.recommendation = recommendation;
+  $('#prompt').placeholder=recommendation || '/ 选择任务技能，@ 引用分析对象';
+  const hint=$('.composer-hint');
+  if(recommendation){hint.replaceChildren();const key=document.createElement('kbd');key.textContent='Tab';const text=document.createElement('span');text.textContent=recommendation;hint.append(key,text);}
+  else hint.innerHTML='<span><kbd>/</kbd> 选择任务技能</span><span><kbd>@</kbd> 引用分析对象</span>';
+
+}
 function rememberChat() {activeChat.nodes=[...$('#messages').childNodes];activeChat.draft=$('#prompt').value;activeChat.context=!$('#context-chip').hidden;activeChat.scroll=$('#messages').scrollTop;}
-function renderChats() {$('#messages').replaceChildren(...activeChat.nodes);$('#prompt').value=activeChat.draft;$('#context-chip').hidden=!activeChat.context;setContextLabel(activeChat.contextTitle || activeResource?.title || '未选择应用');$('#messages').scrollTop=activeChat.scroll;$('#messages').setAttribute('role','tabpanel');$('#messages').setAttribute('aria-labelledby',`tab-${activeChat.id}`);renderTabStrip('#conversation-tabs',chats,activeChat,selectChat,closeChat,addChat,'对话','ChatCenteredDots');syncConversationToggle();syncAssetToggle();}
+function renderChats() {$('#messages').replaceChildren(...activeChat.nodes);$('#prompt').value=activeChat.draft;$('#context-chip').hidden=!activeChat.context;setContextLabel(activeChat.contextTitle || activeResource?.title || '未选择应用');$('#messages').scrollTop=activeChat.scroll;$('#messages').setAttribute('role','tabpanel');$('#messages').setAttribute('aria-labelledby',`tab-${activeChat.id}`);renderTabStrip('#conversation-tabs',chats,activeChat,selectChat,closeChat,addChat,'对话','ChatCenteredDots');syncConversationToggle();syncAssetToggle();syncChatWelcome();}
 function selectChat(item) {rememberChat();activeChat=item;renderChats();}
-function addChat() {rememberChat();const id=++nextTabId;const item={id:`chat-${id}`,title:`新对话 ${id}`,nodes:[],draft:'',context:false,scroll:0};chats.push(item);activeChat=item;renderChats();message('新的对话已准备好。可以提问或描述你希望修改的内容。','assistant-reply');$('#prompt').focus();}
+function addChat() {rememberChat();const id=++nextTabId;const item={id:`chat-${id}`,title:`新对话 ${id}`,nodes:[],draft:'',context:false,scroll:0};chats.push(item);activeChat=item;renderChats();$('#prompt').focus();}
 function closeChat(item) {rememberChat();const index=chats.indexOf(item);chats.splice(index,1);if(item===activeChat){activeChat=chats[Math.min(index,chats.length-1)];if(!activeChat){activeChat=item;addChat();return;}}renderChats();$(`#tab-${activeChat.id}`).focus();}
 const conversationPanel=$('.conversation');
 conversationPanel.id='conversation-sidebar';
@@ -504,9 +674,178 @@ $('#plan-confirmation').addEventListener('change', event => {
 });
 
 document.querySelectorAll('[data-report-context]').forEach(button=>button.addEventListener('click',()=>{
-  const title=`冰箱工厂生产日报 · ${productionDate} · ${button.dataset.reportContext}`;
+  const title=`冰箱生产日报 · ${productionDate} · ${button.dataset.reportContext}`;
   activeChat.context=true;activeChat.contextTitle=title;
   setContextLabel(title);$('#context-chip').hidden=false;
   document.body.classList.remove('conversation-collapsed');syncConversationToggle();
   $('#prompt').focus();
 }));
+
+// Isolated welcome view shared by the portfolio and the full demo.
+if(new URLSearchParams(location.search).get('view')==='welcome'){
+ document.body.classList.add('welcome-embed');
+ addChat();
+ document.activeElement?.blur();
+}
+if(new URLSearchParams(location.search).get('view')==='follow-up'){
+ document.body.classList.add('welcome-embed','follow-up-embed');
+ selectChat(chats[0]);
+ $('#messages').scrollTop=0;
+}
+
+// Task and reference menus update the draft without submitting automatically.
+const slashPrompt=$('#prompt');
+const slashMenu=document.createElement('div');
+slashMenu.id='composer-slash-menu';slashMenu.className='composer-slash-menu';
+slashMenu.setAttribute('popover','manual');slashMenu.setAttribute('role','listbox');slashMenu.setAttribute('aria-label','选择任务');
+document.body.append(slashMenu);
+const generationCommands=[
+ {label:'创建报告',icon:GENERATION_ICONS.BookOpen,color:'purple'},
+ {label:'创建仪表盘',icon:GENERATION_ICONS.SquaresFour,color:'blue'},
+ {label:'创建数字大屏',icon:GENERATION_ICONS.Monitor,color:'green'},
+];
+const slashCommands=[
+ ...generationCommands.map(command=>({...command,group:'智能生成'})),
+ ...['生产缺口分析','生成晨会看板','核查异常原因'].map(label=>({label,group:'Skill',icon:ICONS.SkillOutline,color:'purple'})),
+ {label:'钉钉 MCP',group:'MCP',icon:ICONS.MessageSend,color:'blue',title:'钉钉 MCP · 本地模拟'},
+];
+const referenceCommands=[
+ ...tables.slice(0,2).map(label=>({label,group:'数据',icon:RESOURCE_ICONS.Table,color:'blue'})),
+ ...['计划达成率','生产合格率'].map(label=>({label,group:'指标',icon:GENERATION_ICONS.Gauge,color:'purple'})),
+ ...['生产指标口径说明','生产晨会业务规则'].map(label=>({label,group:'知识',icon:RESOURCE_ICONS.FileText,color:'green'})),
+];
+let slashMatches=[],slashIndex=0,slashRange=null,composerTrigger='/';
+function closeSlashMenu(){
+ if(slashMenu.matches(':popover-open'))slashMenu.hidePopover();
+ slashPrompt.removeAttribute('aria-controls');slashPrompt.removeAttribute('aria-activedescendant');
+ slashRange=null;
+}
+function positionSlashMenu(){
+ const rect=$('#chat-form').getBoundingClientRect();
+ slashMenu.style.width=`${Math.min(rect.width,innerWidth-24)}px`;
+ slashMenu.style.left=`${Math.max(12,Math.min(rect.left,innerWidth-slashMenu.offsetWidth-12))}px`;
+ slashMenu.style.top=`${Math.max(12,rect.top-slashMenu.offsetHeight-8)}px`;
+}
+function highlightSlashItem(){
+ [...slashMenu.querySelectorAll('[role="option"]')].forEach((button,index)=>button.setAttribute('aria-selected',String(index===slashIndex)));
+ slashPrompt.setAttribute('aria-activedescendant',`slash-option-${slashIndex}`);
+}
+function chooseSlashCommand(index){
+ if(!slashRange)return;
+ const command=slashMatches[index];
+ if(!command)return;
+ slashPrompt.setRangeText(`${composerTrigger==='@'?'@':''}${command.label} `,slashRange.start,slashRange.end,'end');
+ activeChat.draft=slashPrompt.value;closeSlashMenu();slashPrompt.focus();
+}
+function syncSlashMenu(){
+ const caret=slashPrompt.selectionStart;
+ const match=slashPrompt.value.slice(0,caret).match(/([/@])([^\s/@]*)$/);
+ if(!match||slashPrompt.selectionEnd!==caret){closeSlashMenu();return;}
+ composerTrigger=match[1];
+ slashMenu.setAttribute('aria-label',composerTrigger==='@'?'引用分析对象':'选择任务');
+ const commands=composerTrigger==='@'?referenceCommands:slashCommands;
+ slashMatches=commands.filter(command=>`${command.label} ${command.group}`.toLowerCase().includes(match[2].toLowerCase()));
+ slashRange={start:caret-match[2].length-1,end:caret};slashIndex=0;
+ renderSlashMenu();
+}
+function renderSlashMenu(){
+ slashMenu.replaceChildren();
+ const items=document.createElement('div');items.className='slash-menu-items';slashMenu.append(items);
+ if(!slashMatches.length){const empty=document.createElement('div');empty.className='slash-menu-empty';empty.textContent='未找到匹配项';items.append(empty);}
+ slashMatches.forEach((command,index)=>{
+  if(index===0||slashMatches[index-1].group!==command.group){const heading=document.createElement('div');heading.className='slash-menu-heading';heading.textContent=command.group;items.append(heading);}
+  const button=document.createElement('button');button.type='button';button.tabIndex=-1;
+  button.id=`slash-option-${index}`;button.setAttribute('role','option');
+  if(command.title)button.title=command.title;
+  button.innerHTML=`<span class="slash-menu-icon ${command.color}" aria-hidden="true">${command.icon}</span><span>${command.label}</span>`;
+  button.onpointerdown=event=>event.preventDefault();button.onclick=()=>chooseSlashCommand(index);
+  button.onpointermove=()=>{slashIndex=index;highlightSlashItem();};items.append(button);
+ });
+ slashPrompt.setAttribute('aria-controls',slashMenu.id);
+ if(slashMatches.length)highlightSlashItem();else slashPrompt.removeAttribute('aria-activedescendant');
+ if(!slashMenu.matches(':popover-open'))slashMenu.showPopover();positionSlashMenu();
+}
+slashPrompt.addEventListener('input',syncSlashMenu);
+slashPrompt.addEventListener('click',syncSlashMenu);
+slashPrompt.addEventListener('blur',closeSlashMenu);
+slashPrompt.addEventListener('keydown',event=>{
+ if(event.isComposing||!slashMenu.matches(':popover-open'))return;
+ if(['ArrowDown','ArrowUp','Enter','Escape','Tab'].includes(event.key)){
+  event.preventDefault();event.stopImmediatePropagation();
+  if(event.key==='Escape'||event.key==='Tab'){closeSlashMenu();return;}
+  if(!slashMatches.length)return;
+  if(event.key==='Enter'){chooseSlashCommand(slashIndex);return;}
+  slashIndex=(slashIndex+(event.key==='ArrowDown'?1:-1)+slashMatches.length)%slashMatches.length;highlightSlashItem();
+  slashMenu.querySelector(`[id="slash-option-${slashIndex}"]`)?.scrollIntoView({block:'nearest'});
+ }
+},true);
+document.addEventListener('pointerdown',event=>{if(!slashMenu.contains(event.target)&&event.target!==slashPrompt)closeSlashMenu();});
+window.addEventListener('resize',()=>{if(slashMenu.matches(':popover-open'))positionSlashMenu();});
+new ResizeObserver(()=>{if(slashMenu.matches(':popover-open'))positionSlashMenu();}).observe($('#chat-form'));
+const composerDemoView=new URLSearchParams(location.search).get('view');
+if(composerDemoView==='slash-menu'||composerDemoView==='reference-menu'){
+ document.body.classList.add('welcome-embed','slash-menu-embed');
+ selectChat(chats[0]);
+ const previewMessages=$('#messages');
+ previewMessages.scrollTop+=equipmentConversation.getBoundingClientRect().top-previewMessages.getBoundingClientRect().top-16;
+ slashPrompt.value=composerDemoView==='reference-menu'?'@生产':'/';slashPrompt.setSelectionRange(slashPrompt.value.length,slashPrompt.value.length);
+ syncSlashMenu();
+}
+
+// Dedicated preview routes use the same interactive scenarios as the full composer.
+const clarificationView = new URLSearchParams(location.search).get('view');
+if (['direct', 'clarify', 'chart', 'missing'].some(mode => clarificationView === `clarification-${mode}`)) {
+ document.body.classList.add('welcome-embed', 'clarification-embed');
+ selectChat(chats[0]);
+ $('#messages').replaceChildren(createClarificationDemo(clarificationView.replace('clarification-', ''), resultDay));
+ if (clarificationView === 'clarification-chart') $('#messages .chart-type-dropdown').open = true;
+ syncChatWelcome();
+ $('#messages').scrollTop = 0;
+}
+
+$('#prompt').addEventListener('keydown',event=>{
+ if(event.key==='Tab'&&!event.shiftKey&&!event.isComposing&&!event.currentTarget.value&&event.currentTarget.dataset.recommendation){
+  event.preventDefault();event.currentTarget.value=event.currentTarget.dataset.recommendation;
+  activeChat.draft=event.currentTarget.value;event.currentTarget.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+});
+
+const verificationView = new URLSearchParams(location.search).get('view');
+if (['number', 'details', 'reason'].some(mode => verificationView === `verification-${mode}`)) {
+ document.body.classList.add('welcome-embed', 'verification-embed');
+ selectChat(chats[0]);
+ $('#messages').replaceChildren(createVerificationDemo(verificationView.replace('verification-', ''), resultDay));
+ syncChatWelcome();
+ $('#messages').scrollTop=0;
+}
+
+function locateVerificationResource(name) {
+ document.body.classList.remove('assets-collapsed');
+ if(document.body.classList.contains('verification-embed')) document.body.classList.add('verification-resource-embed');
+ selectSection(name==='计划达成率'||name==='生产合格率'?'语义加工':'资产接入');
+ syncAssetToggle();
+ const target=[...document.querySelectorAll('[data-resource-key]')].find(node=>node.dataset.resourceKey===name);
+ if(!target)return;
+ for(let node=target.parentElement;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
+ document.querySelectorAll('.verification-resource-selected').forEach(node=>node.classList.remove('verification-resource-selected'));
+ target.classList.add('verification-resource-selected');target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});
+}
+document.addEventListener('locate-verification-resource',event=>locateVerificationResource(event.detail));
+if(verificationView==='verification-number') document.body.classList.add('verification-number-embed');
+if(verificationView==='verification-details') locateVerificationResource('MES 报工');
+
+const reportView = new URLSearchParams(location.search).get('view')?.replace(/^report-/, '');
+if (reportDemoViews.includes(reportView)) {
+ document.body.classList.add('welcome-embed', 'clarification-embed', 'report-embed');
+ if (reportView === 'document') document.body.classList.add('report-document-embed');
+ selectChat(chats[0]);
+ $('#messages').replaceChildren(createReportDemo(reportView, resultDay, productionDates, getDemoProductionDay));
+ syncChatWelcome();
+ $('#messages').scrollTop = 0;
+}
+
+// Isolate the existing central application without recreating its report UI.
+if (new URLSearchParams(location.search).get('view') === 'application') {
+ document.body.classList.add('application-embed');
+ openDashboard();
+}

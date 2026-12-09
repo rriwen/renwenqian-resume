@@ -1,7 +1,8 @@
-import { createContext, useContext, type ReactNode } from 'react'
-import { MeshGradientBackground } from './MeshGradientBackground'
+import { createContext, lazy, Suspense, useContext, type ReactNode } from 'react'
 import type { ProjectGalleryItem } from '../../data/projectDetails'
 import { ProjectGallery } from './ProjectGallery'
+
+const MeshGradientBackground = lazy(() => import('./MeshGradientBackground').then(module => ({ default: module.MeshGradientBackground })))
 
 const HeroPaletteContext = createContext<string | undefined>(undefined)
 
@@ -10,10 +11,11 @@ export function CaseStudyHeroPalette({ slug, children }: { slug: string; childre
 }
 
 /** Shared exhibition frame; the original image remains available in the lightbox. */
-export function CaseStudyMediaFrame({ children, index = 0, item, animated = false }: { children: ReactNode; index?: number; item?: ProjectGalleryItem; animated?: boolean }) {
+export function CaseStudyMediaFrame({ children, index = 0, item, animated = false, mesh }: { children: ReactNode; index?: number; item?: ProjectGalleryItem; animated?: boolean; mesh?: boolean }) {
   const heroPalette = useContext(HeroPaletteContext)
   const palette = item ? Array.from(item.src).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 4 : index % 4
-  return <div className={`case-study-media case-study-media--${palette}${heroPalette || animated ? " project-hero-gradient" : ""}`} data-hero-palette={heroPalette}>{(heroPalette || animated) && <MeshGradientBackground />}{children}</div>
+  const showMesh = mesh ?? Boolean(heroPalette || animated)
+  return <div className={`case-study-media case-study-media--${palette}${heroPalette || animated ? " project-hero-gradient" : ""}`} data-hero-palette={heroPalette}>{showMesh && <Suspense fallback={null}><MeshGradientBackground /></Suspense>}{children}</div>
 }
 
 export function CaseStudyGallery({ items, lightboxItems }: { items: ProjectGalleryItem[]; lightboxItems?: ProjectGalleryItem[] }) {

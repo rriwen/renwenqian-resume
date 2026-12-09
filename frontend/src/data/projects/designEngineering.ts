@@ -41,7 +41,7 @@ export function getDesignEngineeringContent(_locale: Locale): ProjectDetailBlock
               ],
             },
             {
-              id: 'knowledge', title: '设计知识',
+              id: 'knowledge', title: '设计规则',
               nodes: [
                 { id: 'component-docs', title: '组件选择条件和用法', status: 'existing', description: '已有实践 · 用途、属性、状态与示例' },
                 { id: 'component-rules', title: '正反例', status: 'existing', description: '已有实践 · 使用限制与正反例' },
@@ -76,16 +76,36 @@ export function getDesignEngineeringContent(_locale: Locale): ProjectDetailBlock
         images: [],
       },
       {
+        id: 'skill-design',
+        legacyIds: ['guidance-component-skill-title', 'agent-access-component-skill-title'],
+        title: 'Skill 设计',
+        paragraphs: ['我将面向人和 AI 的设计规范与工程安装、实现要求整理为 Skill，让团队在使用 AI 开发和检查页面时，能够调用共同的设计依据。每个组件对应一份详细文档，补充 DESIGN.md 摘要中的使用条件与案例；在成熟设计系统中，重点衔接已有组件和工程约束。'],
+        subsections: [{
+          id: 'skill-package', title: '从设计规范到开发指引', hideTitle: true,
+          paragraphs: [],
+          listItems: [
+            [{ text: '实现前：', bold: true }, { text: '明确工程要求，读取样式规范、组件选择条件与布局模式；' }],
+            [{ text: '实现中：', bold: true }, { text: '复用已有组件与语义 Token，按照约定的 API 和交互规则完成页面；' }],
+            [{ text: '完成后：', bold: true }, { text: '检查全局样式硬编码、组件选择和布局模式，区分实现偏差与规则缺口，分别修正代码或补充规范。' }],
+          ],
+          images: [{
+            src: '/images/design-engineering-skill-structure.svg',
+            caption: 'Skill 文件结构：skill 下包含 skill.md 与 reference 文件夹；reference 下包含 Setup、General、Token、Component、Layout、Engineer 文件夹。',
+            hideCaption: true,
+          }],
+        }], images: [],
+      },
+      {
         id: 'foundations', legacyIds: ['design-highlights', 'project-gallery'],
         title: 'Design Token',
-        paragraphs: ['团队原有 Token 以基础值为主，缺少表达用途的语义层；Ant Design 的 Token 数量较多，设计师也难以直接理解其命名与使用场景。设计与前端缺少共同的引用约定，调整一个灰色色值时，往往仍需要逐处检查边框、分割线等使用位置。', '我引入「全局—语义—组件」三层 Token：全局层保留团队定义的品牌色与中性色，组件层沿用 Ant Design Token，通过中间的语义层连接设计意图与组件实现。这套映射已同时用于 Figma 和前端代码。'],
+        paragraphs: ['团队最初基于 Ant Design 组件库进行全局样式替换，但 Ant Design Token 数量多，设计师难以直接理解其命名与使用场景。同时，设计团队原有 Token 以基础色值为主，缺少表达用途的语义层。这导致设计与前端缺少共同的引用约定，比如调整一个灰色色值时，往往需要逐处检查边框、分割线等使用位置。', '因此，我引入「全局—语义—组件」三层 Token：全局层保留设计师定义的颜色、间距、文本等基础值，组件层沿用 Ant Design Token 并进行微调，通过中间的语义层连接设计意图与组件实现。'],
         subsections: [{
           id: 'design-tokens', title: 'Design Token', hideTitle: true,
           paragraphs: [],
           listItems: [
-            [{ text: '按用途定义：', bold: true }, { text: '文字、背景、边框及交互状态分别建立语义，让设计师、研发和 AI 根据使用场景选择 Token；' }],
+            [{ text: '按用途定义：', bold: true }, { text: '文字、背景、边框及交互态分别建立语义，可根据使用场景选择 Token；' }],
             [{ text: '同色不同义：', bold: true }, { text: '禁用与 hover 即使当前使用相同色值，也保留独立的语义 Token，支持后续分别调整；' }],
-            [{ text: '落实到使用：', bold: true }, { text: '标准组件预先绑定对应 Token，自定义界面按语义引用，结合规范与 Skill 检查硬编码和使用偏差。' }],
+            [{ text: '落实到使用：', bold: true }, { text: '标准组件沿用已有 Token，自定义界面按语义引用，Skill 审查硬编码和使用偏差。' }],
           ],
           mediaFirst: true,
           images: [{
@@ -96,17 +116,30 @@ export function getDesignEngineeringContent(_locale: Locale): ProjectDetailBlock
         }], images: [],
       },
       {
+        id: 'design-rule-consolidation',
+        title: '设计规则沉淀',
+        paragraphs: ['即使确定了 Token 和组件，不同人设计出的界面仍可能不同，因为大家对组件用法、组合模式和适用条件的理解并不一致。AI 生成页面时也会遇到同样的问题：选对组件，并不意味着能组织出合适的交互。', '因此，我将组件用法、组合模式与设计取舍整理为同时面向人和 AI 的设计规范，明确什么场景下使用、如何组合，以及哪些情况不适用。产品、设计和研发据此讨论与验收，AI 据此生成与检查界面，共用同一套设计依据。'],
+        subsections: [{
+          id: 'rule-practice', title: '从实际问题沉淀规则', hideTitle: true,
+          paragraphs: [],
+          listItems: [
+            [{ text: '组件用法：', bold: true }, { text: '说明组件适用的任务、状态及使用限制，减少同类问题采用不同交互方式；' }],
+            [{ text: '组合模式：', bold: true }, { text: '以应用工具栏为例，明确稳定展示、操作分组和交互方式，避免组件正确但组合关系混乱；' }],
+            [{ text: '规则表达：', bold: true }, { text: '结合适用条件、设计理由与正反例，让人能够理解取舍，也让 AI 获得明确的执行与检查依据。' }],
+          ],
+          images: [{ src: '/images/design-engineering-component-guide.svg', caption: 'Filter 筛选器 Markdown 文档示意（模拟界面）：依据 OceanBase Design 官方文档整理，包含适用场景、归纳的使用建议与关联组件', hideCaption: true }],
+        }], images: [],
+      },
+      {
         id: 'guidance',
         legacyIds: ['connections', 'foundations-composition-patterns-title', 'guidance-component-documentation-title', 'guidance-component-rules-title', 'guidance-composition-patterns-title'],
         title: 'DESIGN.md',
-        paragraphs: ['不同角色通过 AI 生成页面，容易出现样式和组件组合不一致。我通过 DESIGN.md 汇总全局样式、组件交互与布局模式，为产品、设计和研发提供共同依据；在尚未建立成熟设计系统的产品中，优先用它建立基础约定。', '组件规范和组合模式共用同一套内容：DESIGN.md 在一篇文档中维护摘要，Skill 按组件拆分为独立文档，详细说明属性、适用条件、状态与案例；CLI 查询 Skill 中的这些文档。摘要、详细规则与查询入口各有分工，保持设计依据一致。'],
+        paragraphs: ['我通过 DESIGN.md 汇总全局样式、组件交互与布局模式，将沉淀的设计规范整理为人和 AI 都可读取的共同依据；在尚未建立成熟设计系统的产品中，优先用它建立基础约定。', '组件规范和组合模式共用同一套内容：DESIGN.md 在一篇文档中维护摘要，Skill 按组件拆分为独立文档，详细说明属性、适用条件、状态与案例；CLI 查询 Skill 中的这些文档。摘要、详细规则与查询入口各有分工，保持设计依据一致。'],
         subsections: [
           {
             id: 'project-design-rules', title: '统一设计规则', hideTitle: true,
             paragraphs: [],
             listItems: [
-              [{ text: '组件用法：', bold: true }, { text: '说明组件适用的任务、状态及使用限制，减少同类问题采用不同交互方式；' }],
-              [{ text: '组合模式：', bold: true }, { text: '以应用工具栏为例，明确稳定展示、操作分组和交互方式，避免组件正确但组合关系混乱；' }],
               [{ text: '持续维护：', bold: true }, { text: '每周审查界面，将共性问题补入规范。团队共同维护代码仓库，涉及规则增删改时，我在 PR 合并前审核内容，合并后供团队读取。' }],
             ],
             images: [{ src: '/images/design-engineering-design-md.svg', caption: 'DESIGN.md 文档结构示意（模拟界面）：设计语法、全局样式、组件约束、布局模式', hideCaption: true }],
@@ -137,26 +170,6 @@ export function getDesignEngineeringContent(_locale: Locale): ProjectDetailBlock
             images: [],
           },
         ], images: [],
-      },
-      {
-        id: 'skill-design',
-        legacyIds: ['guidance-component-skill-title', 'agent-access-component-skill-title'],
-        title: 'Skill 设计',
-        paragraphs: ['我将设计约束、组件组合模式、工程安装与实现要求整理为 Skill，让设计规范进入 AI 开发和检查过程。每个组件对应一份详细文档，补充 DESIGN.md 摘要中的使用条件与案例；在成熟设计系统中，重点衔接已有组件和工程约束。'],
-        subsections: [{
-          id: 'skill-package', title: '从设计规范到开发指引', hideTitle: true,
-          paragraphs: ['规则持续从真实需求中完善。MaaS 开发时，AI 将 API Key 限速限流配置生成为弹窗编辑，不利于对照不同 Key 的配置。我依据「直截了当」的设计原则，补充原地编辑的适用条件与正反例，明确在阅读为主、编辑为辅的场景下使用单击编辑。重新生成后，页面基本符合要求，这条规则也纳入云控制台统一规范。'],
-          listItems: [
-            [{ text: '实现前：', bold: true }, { text: '明确工程要求，读取样式规范、组件选择条件与布局模式；' }],
-            [{ text: '实现中：', bold: true }, { text: '复用已有组件与语义 Token，按照约定的 API 和交互规则完成页面；' }],
-            [{ text: '完成后：', bold: true }, { text: '检查全局样式硬编码、组件选择和布局模式，区分实现偏差与规则缺口，分别修正代码或补充规范。' }],
-          ],
-          images: [{
-            src: '/images/design-engineering-skill-structure.svg',
-            caption: 'Skill 文件结构：skill 下包含 skill.md 与 reference 文件夹；reference 下包含 Setup、General、Token、Component、Layout、Engineer 文件夹。',
-            hideCaption: true,
-          }],
-        }], images: [],
       },
       {
         id: 'agent-access',

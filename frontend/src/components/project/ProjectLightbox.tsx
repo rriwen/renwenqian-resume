@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { ProjectGalleryItem } from '../../data/projectDetails'
 import { useLanguage } from '../../i18n/LanguageContext'
@@ -10,9 +10,10 @@ type Props = {
   onChange: (index: number) => void
   onClose: () => void
   returnFocusTo: HTMLElement | null
+  preview?: ReactNode
 }
 
-export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo }: Props) {
+export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo, preview }: Props) {
   const { m } = useLanguage()
   const galleryLen = items.length
   const region = items[index].sourceRegion
@@ -177,7 +178,7 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
           minHeight: 0,
         }}
       >
-        {region ? (
+        {preview ?? (region ? (
           <div style={{ position: 'relative', overflow: 'hidden', flexShrink: 0, width: `min(calc(100vw - 3rem), calc((100dvh - 9rem) * ${region.width / region.height}))`, aspectRatio: `${region.width} / ${region.height}`, borderRadius: 'var(--radius-sm)', background: '#fff' }}>
             <img src={items[index].src} alt={items[index].caption} style={{ position: 'absolute', display: 'block', maxWidth: 'none', width: `${100 * region.sourceWidth / region.width}%`, height: 'auto', left: `${-100 * region.x / region.width}%`, top: `${-100 * region.y / region.height}%` }} />
           </div>
@@ -211,7 +212,7 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
                 }
               : {}),
           }}
-        />}
+        />)}
         <p
           style={{
             margin: 0,

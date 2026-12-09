@@ -51,7 +51,7 @@ test('design engineering architecture shares stable identities and reaches the c
     assert.equal(new Set(ids).size, ids.length)
     assert.ok(['design-highlights', 'project-gallery', 'connections'].every(id => ids.includes(id)))
     const architecture = sections.find(({ architecture }) => architecture)!.architecture!
-    assert.deepEqual(architecture.layers.map(layer => layer.title), ['设计资产', '设计知识', '代码映射', 'Agent 可见', '质量评估'])
+    assert.deepEqual(architecture.layers.map(layer => layer.title), ['设计资产', '设计规则', '代码映射', 'Agent 可见', '质量评估'])
     assert.ok(corpus.includes(architecture.title))
     for (const layer of architecture.layers) {
       assert.ok(corpus.includes(layer.description ? `${layer.title}: ${layer.description}` : layer.title))
@@ -434,7 +434,8 @@ test('Data Agent narrative preserves original evidence and excludes editorial re
   const corpus = buildSiteCorpus('zh')
   for (const section of parts.narrative.sections) {
     assert.ok(!originalIds.has(section.id))
-    assert.ok(corpus.includes(section.title))
+    // Group intros and continuations reuse the group heading; they do not emit a separate title.
+    if (!section.continuationOf && !section.groupIntro) assert.ok(corpus.includes(section.title))
     for (const note of section.editorialNotes ?? []) assert.ok(!corpus.includes(note))
     for (const image of section.images) assert.ok(existsSync(`frontend/public${image.src.split(/[?#]/)[0]}`))
   }

@@ -1,5 +1,5 @@
 import { MeshGradientBackground } from './MeshGradientBackground'
-import { useCallback, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { ProjectLightbox } from './ProjectLightbox'
 import type { DataPilotScenario as Scenario } from '../../data/projects/dataPilotScenario'
 
@@ -15,9 +15,8 @@ export function DataPilotScenario({ scenario }: { scenario: Scenario }) {
   const selected = Math.min(selectedStep, scenario.steps.length - 1)
   const id = useId()
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
+  const [previewOpen, setPreviewOpen] = useState(false)
   const imageTrigger = useRef<HTMLButtonElement | null>(null)
-  const [preview, setPreview] = useState<{ src: string; caption: string } | null>(null)
-  const closePreview = useCallback(() => setPreview(null), [])
   const step = scenario.steps[selected]
   const background = scenarioBackgrounds[selected % scenarioBackgrounds.length]
   return <div className="datapilot-scenario">
@@ -40,9 +39,7 @@ export function DataPilotScenario({ scenario }: { scenario: Scenario }) {
       <div className="scenario-columns">
         <figure className="scenario-screenshot">
           <div className="scenario-screenshot-board" data-hero-palette={background.palette}><MeshGradientBackground key={step.id} speed={background.speed} />
-          {step.screenshot.src ? <button type="button" className="scenario-screenshot-trigger" ref={imageTrigger} aria-label={`全屏查看图片: ${step.screenshot.title}`} onClick={() => setPreview({ src: step.screenshot.src!, caption: step.screenshot.title })}><img className="scenario-screenshot-image" src={step.screenshot.src} alt={step.screenshot.title} loading="lazy" /></button> : <div className="scenario-screenshot-slot"><span>截图待补 · {String(selected + 1).padStart(2, '0')}</span><strong>{step.screenshot.title}</strong><span className="scenario-placeholder-cross" aria-hidden="true">＋</span><small>此处放置真实产品截图</small>
-            <div className="scenario-screenshot-hints"><span>建议截图内容</span><ul>{step.screenshot.requirements.map(item => <li key={item}>{item}</li>)}</ul></div>
-          </div>}
+          {step.screenshot.src ? <button type="button" className="scenario-screenshot-trigger" ref={imageTrigger} aria-label={`全屏查看图片: ${step.screenshot.title}`} onClick={() => setPreviewOpen(true)}><img className="scenario-screenshot-image" src={step.screenshot.src} alt={step.screenshot.title} loading="lazy" /></button> : <div className="scenario-screenshot-slot"><strong>{step.screenshot.title}</strong><small>截图待补</small></div>}
           </div>
         </figure>
         <div className="scenario-story">
@@ -57,6 +54,6 @@ export function DataPilotScenario({ scenario }: { scenario: Scenario }) {
     </div>
     <p className="scenario-design-focus-intro">{scenario.designFocusIntro}</p>
     <dl className="scenario-design-focus">{scenario.designFocus.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.body}</dd></div>)}</dl>
-    {preview && <ProjectLightbox items={[preview]} index={0} onChange={() => {}} onClose={closePreview} returnFocusTo={imageTrigger.current} />}
+    {previewOpen && step.screenshot.src && <ProjectLightbox items={[{ src: step.screenshot.src, caption: step.screenshot.title }]} index={0} onChange={() => {}} onClose={() => setPreviewOpen(false)} returnFocusTo={imageTrigger.current} />}
   </div>
 }

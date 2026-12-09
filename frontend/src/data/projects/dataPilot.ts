@@ -12,6 +12,10 @@ export type DataPilotSection = {
   id: string
   /** Editorial requests, excluded from chat facts and media. */
   editorialNotes?: string[]
+  /** Rules are design proposals; placeholder art direction is excluded from chat. */
+  designBoards?: { sharedDemo?: { url: string; title: string; viewportWidth: number; viewportHeight: number }; followingParagraphs?: { title: string; body: string }[]; verificationPaths?: { title: string; path: string; demos: { url: string; title: string }[] }[]; title: string; description?: string; dimension?: { label: string; start: string; end: string }; problem: string; designRule: string; summary: string; visual: string; rule: string; screenshotColumns?: { title: string; solutions: string[]; solutionDescriptions?: string[]; solutionDemos?: { url: string; title: string }[]; solutionImages?: { src: string; alt: string }[] }[] }[]
+  designBoardsLayout?: 'tabs' | 'stacked'
+  hideDesignBoardContext?: boolean
   legacyIds?: string[]
   group?: { id: string; title: string }
   groupIntro?: boolean
@@ -26,6 +30,7 @@ export type DataPilotSection = {
   /** Illustrative scenario, excluded from chat facts and screenshot media. */
   scenario?: DataPilotScenario
   bodyLink?: { label: string; href: string }
+  bodyDefinition?: { text: string; definition: string }
   prototypeLink?: { label: string; href: string }
   bodyEmphasis?: string | string[]
   afterDiagram?: string[]
@@ -122,7 +127,7 @@ function createDataPilotContent(locale: Locale) {
           "id": "evaluation",
           "cells": [
             "衡量标准",
-            "结果准确性\n应用生成采纳率"
+            "结果准确性\n应用发布转化率"
           ]
         },
         {
@@ -244,7 +249,7 @@ function createDataPilotContent(locale: Locale) {
         "src": "/images/datapilot-multicolumn-workbench.png",
         "caption": "持续对话：应用与 AI 对话并列展示",
         title: '当前 · 多栏工作台',
-        description: '数据、应用和对话各有固定位置，让分析过程与可交付成果同时保留。',
+        description: '数据、应用和对话各有固定位置，让用户可以边对话分析、边对照数据和修改应用。',
         tradeoffs: [
           { kind: 'advantage', text: '区域位置固定，支持展开收起' },
           { kind: 'advantage', text: '可同屏阅读、核查和追问' },
@@ -937,17 +942,17 @@ function createDataPilotContent(locale: Locale) {
     "adoptionResult": {
       "before": 15,
       "after": 60,
-      "label": "应用生成采纳率",
+      "label": "应用发布转化率",
       "beforeLabel": "早期",
       "afterLabel": "迭代后",
       "changeLabel": "提升 45 个百分点"
     },
     "intro": "",
-    "body": "我围绕问答体验与持续对话优化交互设计，明确指标如何确认、分析条件如何沿用，以及追问与报告更新如何衔接。随着产品整体逐步迭代，应用生成采纳率从 15% 逐步提升到 60%。",
+    "body": "我围绕问答体验与持续对话优化交互设计，明确指标如何确认、分析条件如何沿用，以及追问与报告更新如何衔接。随着产品整体逐步迭代，应用发布转化率从 15% 逐步提升到 60%。",
     "images": [],
     "bullets": [
-      "应用生成采纳率 = 用户发布应用数 / 创建应用数 × 100%",
-      "采纳率说明用户愿意使用生成的应用，但任务做得好不好，还要单独验证。"
+      "应用发布转化率 = 用户发布应用数 / 创建应用数 × 100%",
+      "发布转化率反映应用从创建到发布的转化，实际使用情况与任务效果还需单独验证。"
     ]
   }
 ]
@@ -1320,10 +1325,10 @@ function createDataPilotContent(locale: Locale) {
     paragraphs: [
       'Data Agent是一款面向业务分析场景的自然语言数据产品。产品将业务数据、指标口径与语义知识加工为 AI 可理解的上下文，提升问数结果的准确性，并支持从查询结果继续生成报表、仪表盘等数据应用。',
       '本案例重点呈现多轮对话、人机交互与智能体回放孵化。围绕客户与用户问题，通过具体示例说明交互方案，将条件继承、业务澄清、执行反馈和证据回查串成一条连续任务；POC 与海外 SaaS 探索作为补充材料。',
-      '核心负责 Agent 从问数到智能生成报告的完整链路体验，覆盖对客需求与场景梳理、产品需求规划、前端设计研发与验证，以及与后端研发的接口对接；以提升应用采纳率为核心目标。支持 4 家付费客户交付。',
+      '核心负责 Agent 从问数到智能生成报告的完整链路体验，覆盖对客需求与场景梳理、产品需求规划、前端设计研发与验证，以及与后端研发的接口对接；以提升应用发布转化率为核心目标。支持 4 家付费客户交付。',
     ],
-    metadata: ['职责：产品需求规划 · 前端设计研发与验证 · 接口协作', '场景：客户生产分析', '目标：提升应用采纳率'],
-    lead: '从业务场景出发，设计 AI 问答、应用生成与持续修改的完整体验，让分析可信、成果可用、修改可控',
+    metadata: ['职责：产品需求规划 · 前端设计研发与验证 · 接口协作', '场景：客户生产分析', '目标：提升应用发布转化率'],
+    lead: '从业务场景出发，设计 AI 问答、应用生成与持续使用的完整体验，让分析可信、成果可用、修改可控',
     parts: {
       experience: { title: '产品体验设计', sections },
       narrative: { title: '对话体验设计', sections: createDataPilotNarrative(sections) },

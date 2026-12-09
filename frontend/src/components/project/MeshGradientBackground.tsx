@@ -1,16 +1,55 @@
 import { useEffect, useRef, useState } from 'react'
 import { ShaderMount, ShaderFitOptions, getShaderColorFromString, meshGradientFragmentShader } from '@paper-design/shaders'
+import { useNearViewport } from '../../hooks/useNearViewport'
 
 const paletteTokens = ['--showcase-ice', '--showcase-sky', '--showcase-blue', '--showcase-lavender']
+
+/** Cap concurrent WebGL mounts so project pages with many boards stay responsive. */
+const ACTIVE_MOUNTS = new Set<object>()
+const MAX_ACTIVE_MOUNTS = 2
+const MAX_PIXEL_COUNT = 960 * 540
 
 /** Matches the mesh gradient and motion settings on oceanbase.com/product/datapilot. */
 export function MeshGradientBackground({ speed = 1 }: { speed?: number } = {}) {
   const hostRef = useRef<HTMLDivElement>(null)
+  const nearViewport = useNearViewport(hostRef, { rootMargin: '120px 0px' })
   const [generation, setGeneration] = useState(0)
+  const [slotReady, setSlotReady] = useState(false)
+  const tokenRef = useRef({})
+
+  useEffect(() => {
+    if (!nearViewport) {
+      setSlotReady(false)
+      return
+    }
+
+    const token = tokenRef.current
+    const tryAcquire = () => {
+      if (ACTIVE_MOUNTS.has(token)) {
+        setSlotReady(true)
+        return
+      }
+      if (ACTIVE_MOUNTS.size >= MAX_ACTIVE_MOUNTS) {
+        setSlotReady(false)
+        return
+      }
+      ACTIVE_MOUNTS.add(token)
+      setSlotReady(true)
+    }
+
+    tryAcquire()
+    const timer = window.setInterval(tryAcquire, 700)
+    return () => {
+      window.clearInterval(timer)
+      ACTIVE_MOUNTS.delete(token)
+      setSlotReady(false)
+    }
+  }, [nearViewport])
 
   useEffect(() => {
     const host = hostRef.current
-    if (!host) return
+    if (!host || !nearViewport || !slotReady) return
+
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let mount: ShaderMount | undefined
     let contextLost = false
@@ -25,7 +64,7 @@ export function MeshGradientBackground({ speed = 1 }: { speed?: number } = {}) {
       if (!mount) return
       const colors = readColors()
       if (colors) mount.setUniforms({ u_colors: colors })
-      mount.setSpeed(motion.matches ? 0 : speed)
+      mount.setSpeed(motion.matches || document.hidden ? 0 : speed)
     }
     const onLost = (event: Event) => {
       event.preventDefault()
@@ -55,24 +94,21 @@ export function MeshGradientBackground({ speed = 1 }: { speed?: number } = {}) {
           u_originY: 0.5,
           u_worldWidth: 1280,
           u_worldHeight: 720,
-        }, { powerPreference: 'low-power' }, motion.matches ? 0 : speed, 0, 1, 1920 * 1080)
+        }, { powerPreference: 'low-power', antialias: false }, motion.matches ? 0 : speed, 0, 1, MAX_PIXEL_COUNT)
         mount.canvasElement.addEventListener('webglcontextlost', onLost)
         mount.canvasElement.addEventListener('webglcontextrestored', onRestored)
       } catch {
         host.replaceChildren()
       }
     }
-    // Let the page's scoped CSS settle before reading its palette, including HMR.
+
     const frame = requestAnimationFrame(initialize)
-    // ShaderMount owns resize, offscreen/background pausing, and WebGL cleanup.
     motion.addEventListener('change', sync)
-    window.addEventListener('resize', sync)
     document.addEventListener('visibilitychange', sync)
     if (import.meta.hot) import.meta.hot.on('vite:afterUpdate', sync)
     return () => {
       cancelAnimationFrame(frame)
       motion.removeEventListener('change', sync)
-      window.removeEventListener('resize', sync)
       document.removeEventListener('visibilitychange', sync)
       if (import.meta.hot) import.meta.hot.off('vite:afterUpdate', sync)
       if (mount) {
@@ -81,7 +117,7 @@ export function MeshGradientBackground({ speed = 1 }: { speed?: number } = {}) {
         mount.dispose()
       }
     }
-  }, [generation, speed])
+  }, [generation, speed, nearViewport, slotReady])
 
   return <div ref={hostRef} className="dbv-mesh-gradient" aria-hidden="true" />
 }

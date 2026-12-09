@@ -1,19 +1,23 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { AgentReplayOverlay } from '../agent-replay/AgentReplayOverlay'
-import { TraceWaterfallOverlay } from '../TraceWaterfallOverlay'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { CaseStudyMediaFrame } from './CaseStudyMedia'
+import { useNearViewport } from '../../hooks/useNearViewport'
+
+const AgentReplayOverlay = lazy(() => import('../agent-replay/AgentReplayOverlay').then(module => ({ default: module.AgentReplayOverlay })))
+const TraceWaterfallOverlay = lazy(() => import('../TraceWaterfallOverlay').then(module => ({ default: module.TraceWaterfallOverlay })))
 
 const views = ['overview', 'trace', 'evidence'] as const
 
 export function DataPilotDiagnosis({ steps }: { steps: string[] }) {
   const [active, setActive] = useState(0)
   const id = useId()
+  const host = useRef<HTMLDivElement>(null)
+  const nearViewport = useNearViewport(host, { rootMargin: '200px 0px', once: true })
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   const items = steps.map(step => {
     const split = step.indexOf('：')
     return { title: step.slice(0, split), description: step.slice(split + 1) }
   })
-  return <div className="datapilot-diagnosis-tabs scenario-card">
+  return <div className="datapilot-diagnosis-tabs scenario-card" ref={host}>
     <div role="tablist" aria-label="异常排查路径" className="scenario-stepper">
       {items.map((item, index) => <button key={item.title} ref={element => { buttons.current[index] = element }} type="button" role="tab" id={`${id}-tab-${index}`} aria-selected={active === index} aria-controls={`${id}-panel`} tabIndex={active === index ? 0 : -1}
         onClick={() => setActive(index)} onKeyDown={event => {
@@ -26,7 +30,7 @@ export function DataPilotDiagnosis({ steps }: { steps: string[] }) {
     </div>
     <div className="datapilot-diagnosis-panel scenario-panel" tabIndex={0} role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`}>
       <p className="datapilot-diagnosis-description">{items[active]?.description}</p>
-      <div className="datapilot-trace-frame"><CaseStudyMediaFrame index={1}>{active === 0 ? <EmbeddedAgentReplay /> : <TraceWaterfallOverlay key={active} embedded initialView={views[active]} />}</CaseStudyMediaFrame></div>
+      <div className="datapilot-trace-frame"><CaseStudyMediaFrame index={1}>{nearViewport ? <Suspense fallback={<div className="media-loading" role="status" aria-label="演示加载中"><span className="media-loading-dot" aria-hidden="true" /></div>}>{active === 0 ? <EmbeddedAgentReplay /> : <TraceWaterfallOverlay key={active} embedded initialView={views[active]} />}</Suspense> : <div className="media-loading" role="status" aria-label="演示加载中"><span className="media-loading-dot" aria-hidden="true" /></div>}</CaseStudyMediaFrame></div>
     </div>
   </div>
 }

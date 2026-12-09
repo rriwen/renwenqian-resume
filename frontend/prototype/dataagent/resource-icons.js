@@ -1,6 +1,7 @@
 // Filled resource glyphs share a 24 × 24 canvas and inherit category color.
 const svg = paths => `<svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${paths}</svg>`;
 export const RESOURCE_ICONS = {
+  Skill: svg('<path d="M8 5H5a1 1 0 0 0-1 1v4h1a2.5 2.5 0 1 1 0 5H4v5a1 1 0 0 0 1 1h5v-1a2.5 2.5 0 1 1 5 0v1h4a1 1 0 0 0 1-1v-5h1a2.5 2.5 0 1 0 0-5h-1V6a1 1 0 0 0-1-1h-5V4a2.5 2.5 0 1 0-5 0v1Z" fill="currentColor"/>'),
   Folder: svg('<path d="M3 4h6l2 2h10a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1Z"/>'),
   FolderOpen: svg('<path d="M3 4h6l2 2h9a1 1 0 0 1 1 1v2H7a2 2 0 0 0-1.9 1.4L2 19V5a1 1 0 0 1 1-1Z"/><path d="M7 11h15a1 1 0 0 1 .94 1.34l-2.7 7.32A2 2 0 0 1 18.36 21H4l3-10Z"/>'),
   FileText: svg('<path fill-rule="evenodd" d="M5 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9h-7V2H5zm2 10h10v2H7v-2zm0 4h8v2H7v-2z"/><path d="M16 2.5V7h4.5L16 2.5Z"/>'),

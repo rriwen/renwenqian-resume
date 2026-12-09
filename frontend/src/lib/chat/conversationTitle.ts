@@ -30,7 +30,7 @@ export function conversationTitle(text: string): string {
       { pattern: /挑战|难点|困难|challenge|difficult/i, title: '挑战与解决思路' },
       { pattern: /职责|负责|分工|贡献|responsibilit|contribution|yourrole/i, title: '职责与贡献' },
       { pattern: /设计|决策|方案|design|decision/i, title: '设计思路' },
-      { pattern: /成果|指标|效果|增长|采纳率|result|outcome|impact|metric/i, title: '项目成果' },
+      { pattern: /成果|指标|效果|增长|采纳率|发布转化率|result|outcome|impact|metric/i, title: '项目成果' },
     ].filter(({ pattern }) => pattern.test(focus))
     return `${subject} · ${facets.length === 1 ? facets[0].title : facets.length > 1 ? '项目复盘' : '项目概览'}`
   }

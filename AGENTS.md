@@ -1,6 +1,6 @@
 # 项目工作指南
 
-设计工程正文最新章节顺序：项目背景、Design Token、Design.md、代码映射、CLI工具、项目应用。设计知识与 Skill 归入 Design.md，组件实现归入代码映射，项目应用仅保留实际案例；保留旧深链接，首屏五层架构不随正文重组改变。
+设计工程正文顺序：项目背景、Skill 设计、Design Token、设计规则沉淀、DESIGN.md、代码映射、CLI 工具、项目应用。「设计规则沉淀」（`design-rule-consolidation`）说明面向人和 AI 的组件用法、组合模式与规则案例；Skill 保留开发与审查流程，DESIGN.md 说明规范组织与维护。保留旧深链接，首屏五层架构不变。
 
 ## 文案语言偏好
 
@@ -203,11 +203,11 @@ Text2SQL 工作流按 OBCloud 技术文章（https://open.oceanbase.com/blog/177
 
 设计工程架构参照用户提供的 OAgent 截图：连续黑色层级栏与细分隔线，右侧连续虚线分区和半透明模块，恢复简短模块说明。补充组合模式、选择规则、API 契约、组件索引与项目上下文、检查反馈，新增内容明确为待建设；sharedPractices 展示贯穿机制并同步进入聊天语料。
 
-设计工程详情围绕跨角色 AI 开发的一致性更新，保留整体架构，正文按 Design Token、DESIGN.md、代码映射、Skill 设计、CLI 工具与项目应用组织。组件 API 已与前端确认，Code Connect 为映射方案阶段；CLI 规则内容和交互由设计负责，工具实现由研发负责。工具栏组合为规则示例，Astryx 查询范围为方法参考。`screenshotPlaceholder` 复用 `CaseStudyPlaceholder` 展示配图占位，仅供页面展示，不进入聊天语料或真实媒体清单；正文不再展示证据索取清单。
+设计工程详情围绕跨角色 AI 开发的一致性更新，保留整体架构，正文按 Skill 设计、Design Token、设计规则沉淀、DESIGN.md、代码映射、CLI 工具与项目应用组织。组件 API 已与前端确认，Code Connect 为映射方案阶段；CLI 规则内容和交互由设计负责，工具实现由研发负责。工具栏组合为规则示例，Astryx 查询范围为方法参考。`screenshotPlaceholder` 复用 `CaseStudyPlaceholder` 展示配图占位，仅供页面展示，不进入聊天语料或真实媒体清单；正文不再展示证据索取清单。
 
 设计工程正文布局由 `styles/components/design-engineering.css` 限定作用域：Token、DESIGN.md、Skill 与 CLI 使用通栏总述和图文并排，代码映射与项目应用双列对照；窄屏回到单列。工具栏规则表已移除，旧锚点保留；配图采用浅蓝、青蓝与淡紫渐变。保留截图占位和共享中文语料，正文总述使用正文字号，短描述使用次级文字且不加句号。
 
-设计工程在代码映射后新增独立「Skill 设计」（`skill-design`）章节，说明组件用法与约束、前端组件库和工程实现标准的封装；旧 Skill 小节锚点迁移至该节，正文与聊天共用，配图保留占位。
+设计工程在 Design Token 前展示独立「Skill 设计」（`skill-design`）章节，说明组件用法与约束、前端组件库和工程实现标准的封装；旧 Skill 小节锚点迁移至该节，正文与聊天共用，配图保留占位。
 
 设计工程 CLI 章节通过 `frontend/src/components/project/DesignCliDemo.tsx` 展示 OBDesign 本地交互模拟，`obdesign/help` 列出命令，采用 macOS 终端样式，初始为空，输入后回车返回六项指令（search、component、docs、theme、build、upgrade）；支持连续输出、上下键历史、Tab 补全、clear / Ctrl+L / Cmd+K 清屏与 Ctrl+C 取消输入，窗口按钮提供关闭重开、最小化恢复和高度切换。命令数据来自 `designEngineering.ts` 的 `designCliCommands`，不进入聊天事实；样式复用 `design-engineering.css` 与全站主题变量，不执行真实命令。
 
@@ -264,3 +264,31 @@ Data Agent 原型由 Vite 多页面入口 `frontend/prototype/dataagent/index.ht
 
 
 Data Agent 原型右侧恢复销量监控与经营分析示例，对话及图表切换由 `frontend/prototype/dataagent/app.js` 管理，均为本地模拟。
+
+Data Agent 报告工具栏「提出修改要求」由 `frontend/prototype/dataagent/report-selection.js` 管理框选、键盘选块、要求输入和取消；`app.js` 将选中报告内容及修改要求加入当前对话草稿，不自动发送，不调用真实模型。维护时保留 Escape、焦点恢复、草稿追加和选区边界。
+
+Data Agent 生成入口与构建列表的四类图标统一来自 `frontend/prototype/dataagent/generation-icons.js`，使用彩色细描边、浅色叠影和小圆角，不带四芒星点缀；保持 SVG 图形共用，尺寸配色由原型 `style.css` 维护。
+
+Data Agent 核心体验的五个 Tab 使用 `dataPilotScenario.ts` 中的原截图，由 `DataPilotScenario.tsx` 渲染渐变展板并支持全屏预览；已移除对话流 Demo。
+
+Data Agent 三段设计方案以 `DataPilotDesignBoards.tsx` 展示横向 Tab 与单张图片展板，替换原左侧展开式 Tab。`dataPilotNarrative.ts` 的 `designBoards` 仅保存展板占位说明，不进入聊天事实或真实配图；桌面左文右图，移动端上下排列，保留原章节 ID、正文及证据素材。
+
+
+Data Agent 三段设计方案 Tab 左对齐；插图上方随 Tab 切换显示「用户问题」「设计规则」，内容由 `dataPilotNarrative.ts` 的 `designBoards.problem` / `designRule` 维护并以方案性质同步聊天。输入、澄清、执行与输出等组件规则融入对应 Tab，不单独展示组件库章节；图片内的配图占位说明不进入聊天语料。
+
+Data Agent「分析可信」通过 `designBoardsLayout: stacked` 纵向平铺输入引导、澄清歧义、数据核查，每块使用小标题与彩色渐变占位展板；成果可用与修改可控继续使用 Tab。布局由 `DataPilotDesignBoards.tsx` 统一维护，保留占位说明与聊天语料边界。
+
+Data Agent「成果可用」「修改可控」与「分析可信」统一使用纵向展开的设计展板。成果可用包含选择结果、报告组织、预览发布；修改可控包含明确对象、变更反馈、版本回滚。正文及三列场景说明由 `dataPilotNarrative.ts` 的 `designBoards` 维护并同步聊天语料；每节首句突出核心判断，缺失界面明确显示截图占位，原章节 ID 与证据素材保留。
+
+Data Agent 三组设计展板均通过 `designBoards.dimension` 展示顶部维度与两端含义，并同步聊天语料。选择结果展板保留选择有效结果、汇总已选内容两列；其余成果与修改展板保持三列，数据核查沿用双路径布局。
+
+Data Agent 三组设计展板的小段标题与说明合并为一段正文，段首以圆点加加粗标题引出正文，不再单独显示标题；三部分间距增大，分组导语与首段展板说明间距收紧。
+
+选择结果展板不显示维度线与竖向连接线，左侧为「Agent 汇总内容」、右侧为「用户选择结果」，说明卡片与截图间距为 12px；其他展板维度保持不变。
+
+Data Agent 数据核查展板不显示维度线，右侧图注为归因分析；版本回滚正文通过 `followingParagraphs` 紧随变更反馈正文，并同步聊天，不再显示独立回滚展板。原型图表切换菜单提供带图标的柱状图、折线图和表格，切换按钮无下拉箭头；所有原型 Demo 的工具调用图标统一使用灰色。
+
+
+成果可用与修改可控的截图展板使用 `report-demo.js` 的独立场景，入口为 `/prototype/dataagent/?view=report-*`，通过 `solutionDemos` 复用现有原型外壳与本地生产数据。演示选择、报告组织、筛选发布、修改范围与前后对比，不再使用旧静态截图填充；模拟数据不进入聊天事实。
+
+报告组织保留上方三列说明，下方通过 `?view=application` 单幅展示现有 Demo 的中间应用区，复用生产日报、指标、图表和明细，不另造报告界面。

@@ -89,7 +89,7 @@
 .case-study-page[data-project-slug="aidesignsystem"] #code-mapping .project-detail-subsection-body { grid-template-columns: minmax(0, 1fr); }
 
 /* Token overview spans the page; its applications sit beside the media. */
-.case-study-page[data-project-slug="aidesignsystem"] .project-detail-section:is(#foundations, #guidance, #skill-design, #agent-access, #delivery, #code-mapping) .project-detail-section-copy > h2 + p {
+.case-study-page[data-project-slug="aidesignsystem"] .project-detail-section:is(#foundations, #design-rule-consolidation, #guidance, #skill-design, #agent-access, #delivery, #code-mapping) .project-detail-section-copy > h2 + p {
   max-width: none;
   margin-top: 28px;
   color: var(--text);
@@ -175,4 +175,13 @@
 .case-study-page[data-project-slug="aidesignsystem"] [data-subsection="skill-package"] .case-study-media > button {
   width: 85% !important;
   margin-inline: auto !important;
+}
+
+/* Component guideline example beside the shared design rules. */
+.case-study-page[data-project-slug="aidesignsystem"] [data-subsection="rule-practice"] .project-detail-subsection-body {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 36px;
+}
+@container site-main (max-width: 800px) {
+  .case-study-page[data-project-slug="aidesignsystem"] [data-subsection="rule-practice"] .project-detail-subsection-body { grid-template-columns: minmax(0, 1fr); }
 }

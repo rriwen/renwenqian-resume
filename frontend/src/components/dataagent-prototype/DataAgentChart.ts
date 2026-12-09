@@ -84,7 +84,7 @@ export class DataAgentChart {
       animationDurationUpdate: 180,
       textStyle: { fontFamily: styles.fontFamily },
       aria: { enabled: true },
-      grid: { left: 44, right: 12, top: 26, bottom: 28 },
+      grid: { left: 44, right: 12, top: 18, bottom: 28 },
       tooltip: {
         trigger: 'axis', confine: true,
         backgroundColor: '#fff', borderColor: '#eaeaea', borderWidth: 1,
@@ -108,12 +108,12 @@ export class DataAgentChart {
       series: [{
         name, type, data: values.map(value => ({ value, itemStyle: { color: target !== undefined && value < target ? styles.getPropertyValue('--chart-warning').trim() : color } })), color,
         barMaxWidth: 32, barWidth: '42%',
-        label: { show: type === 'bar', position: 'top', color: labelColor, fontSize, formatter: ({ value }: { value: number }) => `${value.toLocaleString()}${unit === '%' ? '%' : ''}` },
+        label: { show: false, position: 'top', color: labelColor, fontSize, formatter: ({ value }: { value: number }) => `${value.toLocaleString()}${unit === '%' ? '%' : ''}` },
         markLine: target === undefined ? undefined : { silent: true, symbol: 'none', label: { position: 'insideEndBottom', formatter: `目标 ${target}%`, color: axis, fontSize }, lineStyle: { color: '#8e9eb0', type: 'dashed', width: 1 }, data: [{ yAxis: target }] },
         symbol: 'circle', symbolSize: 5, showSymbol: true,
         lineStyle: { width: 2, color },
         itemStyle: { color, borderRadius: type === 'bar' ? [2, 2, 0, 0] : undefined },
-        emphasis: { itemStyle: { color, opacity: .8 }, scale: 1.5 },
+        emphasis: { itemStyle: { opacity: .8 }, scale: 1.5 },
       }],
     }, { notMerge: true })
     this.host.setAttribute('aria-label', `${name}${type === 'bar' ? '柱状图' : '折线图'}，方向键查看各项数据`)

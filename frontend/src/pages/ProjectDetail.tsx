@@ -1,14 +1,14 @@
-import { lazy, useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
-import { DataPilotCaseStudy } from '../components/project/DataPilotCaseStudy'
-import { DevelopmentEditorsCaseStudy } from '../components/project/DevelopmentEditorsCaseStudy'
-import { StandardProjectDetail } from '../components/project/StandardProjectDetail'
 import { getProjectDetail } from '../data/projectDetails'
 import { getProjectBySlug, getProjectTitle } from '../data/projects'
 import { getProjectViewBySlug } from '../data/projectViews'
 import { useLanguage } from '../i18n/LanguageContext'
 
+const DataPilotCaseStudy = lazy(() => import('../components/project/DataPilotCaseStudy').then(module => ({ default: module.DataPilotCaseStudy })))
+const DevelopmentEditorsCaseStudy = lazy(() => import('../components/project/DevelopmentEditorsCaseStudy').then(module => ({ default: module.DevelopmentEditorsCaseStudy })))
 const DatabaseOpsVisualCaseStudy = lazy(() => import('../components/project/DatabaseOpsVisualCaseStudy').then(module => ({ default: module.DatabaseOpsVisualCaseStudy })))
+const StandardProjectDetail = lazy(() => import('../components/project/StandardProjectDetail').then(module => ({ default: module.StandardProjectDetail })))
 
 export function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>()
@@ -43,15 +43,19 @@ export function ProjectDetail() {
     return <Navigate replace to={`/project/datadevelop?${search}${location.hash}`} />
   }
 
-  if (project.slug === 'datadevelop') return <DevelopmentEditorsCaseStudy />
+  const fallback = <main className="route-loading" aria-busy="true" aria-label="页面加载中" />
+
+  if (project.slug === 'datadevelop') {
+    return <Suspense fallback={fallback}><DevelopmentEditorsCaseStudy /></Suspense>
+  }
 
   if (project.slug === 'dataagent') {
-    return <DataPilotCaseStudy key={project.slug} locale={locale} />
+    return <Suspense fallback={fallback}><DataPilotCaseStudy key={project.slug} locale={locale} /></Suspense>
   }
 
   if (project.slug === 'databaseops') {
-    return <DatabaseOpsVisualCaseStudy key={project.slug} project={project} detail={detail} />
+    return <Suspense fallback={fallback}><DatabaseOpsVisualCaseStudy key={project.slug} project={project} detail={detail} /></Suspense>
   }
 
-  return <StandardProjectDetail key={project.slug} project={project} detail={detail} />
+  return <Suspense fallback={fallback}><StandardProjectDetail key={project.slug} project={project} detail={detail} /></Suspense>
 }

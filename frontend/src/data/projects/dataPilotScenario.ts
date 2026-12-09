@@ -39,9 +39,9 @@ export const productionMorningScenario: DataPilotScenario = {
   riskNote: '上述体验问题为场景推演中的潜在风险，不代表客户现场观察。',
   designFocusIntro: '设计需要解决三个连续的问题：',
   designFocus: [
-    { title: '分析是否可信', body: 'Agent 是否理解正确，结论是否有依据' },
-    { title: '成果是否可用', body: '分析能否转化为可持续使用的应用' },
-    { title: '修改是否可控', body: '改了什么、影响哪里、是否生效' },
+    { title: '分析是否可信', body: 'Agent 是否理解了我的问题，结果和解释是否有据可查？' },
+    { title: '成果是否可用', body: '多轮对话中，哪些结果可以进入应用，如何让应用可持续使用？' },
+    { title: '修改是否可控', body: '追问是否会改变应用，改动影响哪里、何时生效、能否恢复？' },
   ],
   steps: [
     {

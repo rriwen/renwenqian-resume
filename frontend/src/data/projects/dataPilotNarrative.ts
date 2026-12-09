@@ -14,71 +14,104 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
   const results = find('role')
   return [
     section('summary', '项目概览',
-      'Data Agent 面向有数据分析需求的用户，支持用自然语言查询和分析数据，也支持 AI 生成报告、数据大屏等智能分析应用，同时可对生成的应用进行定期数据更新和分享协作。', {
+      'Data Agent 早期基于 Text2SQL，支持自然语言问数和图表生成。'),
+    section('overview', '项目概览',
+      '我通过内部 BI 同学的试用与访谈发现，用户拿到结果后，仍需在 Excel、PPT 中整理分析和汇报，团队讨论又会产生新的取数需求。因此，我提出增加报告生成能力，将一次问数延伸为「分析—整理—分享—继续分析」的连续过程。', {
+        continuationOf: 'narrative-summary',
+        bodyEmphasis: ['我提出增加报告生成能力'],
         table: {
           columns: ['项目', '说明'],
           rows: [
-            { id: 'responsibilities', cells: ['我的职责', '负责 0-1 产品设计和客户场景验证\n重点包括对话问答体验和应用生成交互'] },
+            { id: 'responsibilities', cells: ['我的职责', '负责 0—1 产品设计与客户场景验证，重点设计对话问答与报告生成体验。'] },
             { id: 'stage', cells: ['产品当前阶段', '已在多家企业完成私有化部署\n海外 SaaS 市场和云端版本推进中'] },
-            { id: 'results', cells: ['成果', `应用生成采纳率 ${results.adoptionResult!.before}% → ${results.adoptionResult!.after}%`] },
+            { id: 'results', cells: ['成果', `应用发布转化率 ${results.adoptionResult!.before}% → ${results.adoptionResult!.after}%`] },
           ],
         },
       }),
-    section('overview', '从问数到报告的需求发现',
-      '产品早期基于 Text2SQL，支持问数和生成图表。我邀请内部 BI 同学试用 MVP 版本，并通过访谈发现：拿到结果后，他们仍需在 Excel 中整理数据和图表，再到 PPT 中补充分析说明，才能形成汇报材料。'),
-    section('problem', '从问数到报告的需求发现',
-      '因此，我提出在问数之外增加报告和应用生成能力，并结合竞品分析与团队讨论这一方向，希望将问数结果进一步组织成可汇报的应用（如报告、大屏、仪表盘等）。', {
-        continuationOf: 'narrative-overview',
-        bodyEmphasis: ['我提出在问数之外增加报告和应用生成能力'],
+    section('problem', '项目概览', '', {
+        continuationOf: 'narrative-summary',
         diagram: {
           kind: 'paths',
-          caption: '内部财务分析与汇报：原有流程与产品目标路径对比',
+          caption: '制造业生产日报示例：原有工作路径与产品目标路径对比',
           lanes: [
             {
               title: '原有工作路径',
-              processingLabel: '跨角色获取数据，在 SQL、Excel 与汇报工具之间切换',
+              summary: '制造业生产日报示例：查清昨天的生产情况，追问缺口与原因，再整理报告，供后续查看和更新。',
+              processingLabel: '取数、分析与报告整理分散在不同工具，后续更新需继续衔接',
               steps: [
-                { title: '产生需求', actor: 'requester', actorLabel: '财务同学' },
-                { title: '找数据研发', actor: 'requester', actorLabel: '财务同学' },
-                { title: '提供数据表与字段定义', actor: 'bi', actorLabel: '其他角色' },
-                { title: '写 SQL 计算数据', actor: 'requester', actorLabel: '财务同学' },
-                { title: 'Excel 绘制图表', actor: 'requester', actorLabel: '财务同学' },
-                { title: 'PPT 汇报或协作开发大屏', actor: 'bi', actorLabel: '其他角色' },
-                { title: '交付分析成果', actor: 'requester', actorLabel: '财务同学' },
+                { title: '了解昨日生产', actor: 'requester', actorLabel: '生产分析师' },
+                { title: '协调生产数据', actor: 'requester', actorLabel: '生产分析师' },
+                { title: '提供计划、产量与日志', actor: 'bi', actorLabel: '数据协作人员' },
+                { title: '查询产量与缺口', actor: 'requester', actorLabel: '生产分析师' },
+                { title: '分析缺口与原因', actor: 'requester', actorLabel: '生产分析师' },
+                { title: '整理图表与报告', actor: 'bi', actorLabel: '数据协作人员' },
+                { title: '分享并更新', actor: 'requester', actorLabel: '生产分析师' },
               ],
             },
             {
               title: '产品预设目标',
-              processingLabel: '从自然语言分析到生成报告，支持继续追问与更新',
+              processingLabel: '通过连续对话查数与分析，将有用结果整理成报告，供分享与后续更新',
               steps: [
-                { title: '产生需求', actor: 'requester', actorLabel: '财务同学' },
-                { title: '描述分析与汇报需求', actor: 'requester', actorLabel: '财务同学' },
-                { title: 'AI 分析并生成应用', detail: '获取数据 → 找到口径 → 查询计算 → 生成图表 → 制作报告', actor: 'ai', actorLabel: 'AI' },
-                { title: '使用和分享', actor: 'requester', actorLabel: '财务同学' },
+                { title: '了解昨日生产', actor: 'requester', actorLabel: '生产分析师' },
+                { title: '提问并追问缺口与原因', actor: 'requester', actorLabel: '生产分析师' },
+                { title: 'AI 分析并整理生产日报', detail: '查询生产情况 → 分析缺口与原因 → 选择有用结果 → 整理报告', actor: 'ai', actorLabel: 'AI' },
+                { title: '查看与更新', actor: 'requester', actorLabel: '生产分析师' },
               ],
             },
           ],
         },
       }),
+    section('experience-goals', '产品体验目标',
+      '明确分析应用并持续使用的方向后，产品需要进一步推动用户从「生成结果」走向「实际采用」。因此，我以应用发布转化率为业务目标，重点改善用户从分析、核查到调整和发布的体验，让生成的分析应用能够真正投入使用。', {
+        bodyEmphasis: ['应用发布转化率'],
+        table: {
+          columns: ['产品定位', '业务指标', '体验目标'],
+          rows: [
+            { id: 'adoption', cells: ['自然语言问数\n生成分析报告\n持续共享使用', '应用发布转化率\n（发布数/创建数）', '降低分析成果的\n核查、理解与使用成本'] },
+          ],
+        },
+      }),
     section('workspace', '产品形态的选择',
-      '随着产品从问数走向报告和应用生成，我也在探索相应的产品形态。无限画布方案内测中，我发现参与测试的 BI 用户较少接触画布工具，习惯一次提问对应一个结果，难以理解多节点关系，也没有意识到多次问答的图表可以汇总成报告。\n\n结合内测反馈，以及团队希望围绕报告持续对话的方向，我提出多栏工作台的方案：以应用为核心，两侧的数据管理和对话区可展开、收起，兼顾同屏对照与集中阅读。', {
-        bodyEmphasis: ['多栏工作台', '以应用为核心'],
+      '考虑到分析应用的数据多样性和灵活性，我曾尝试用无限画布承载连续分析和报告搭建，让用户通过对话生成图表、再自由组织成报告。内测发现，用户既难以判断多个分析结果该采用哪个、也不清楚如何将分析结果组织成报告。这意味着提供灵活搭建的空间还不够，产品还需要帮助用户区分探索过程与正式成果，并明确内容如何进入报告。\n\n因此，我将产品调整为多栏工作台：数据区提供分析依据，对话区承载探索过程，应用区保留报告成果，让用户可以边分析、边对照和修改报告，减少在过程与成果之间寻找和切换的负担。', {
+        bodyEmphasis: ['多栏工作台'],
         evolutionMedia: find('product-evolution').evolutionMedia,
       }),
-    section('focus', '核心体验问题', '工作台需要承载连续的分析任务。在客户 POC 中，我负责梳理业务场景、拆解任务并核对输出。以下以制造业晨会为例，说明从提问、追问、分析原因，到生成和修改应用的连续任务。', { scenario: productionMorningScenario, bodyEmphasis: ['梳理业务场景、拆解任务并核对输出'] }),
+    section('operation-boundaries', '对话与界面的操作分工',
+      '对话问答与界面操作的边界：对话承载意图驱动的分析与生成任务；界面承载对象明确、执行路径确定的编辑与配置操作，并由用户确认发布、回滚等状态变更。复杂修改通过「界面选择对象、对话表达意图」衔接，明确修改范围。', {
+        continuationOf: 'narrative-workspace',
+        bodyEmphasis: ['对话问答与界面操作的边界：'],
+      }),
+    section('focus', '核心问题', '确定工作台形态后，还需要解决连续任务中的交互问题。以制造业生产日报为例，用户从提问、追问到生成和修改报告，始终需要确认：分析是否可信、成果是否可用、修改是否可控。', { scenario: productionMorningScenario }),
     section('clarification', '分析可信',
-      '早期遇到指标歧义时，产品会生成多个结果，用户仍需判断哪个符合需求，也会产生额外的生成开销。我提出先确认关键指标，再生成结果。\n\n团队讨论过统一确认卡片，但每轮都核对全部条件，容易重复询问、打断追问。因此，我提出按需确认，并与研发明确规则：只确认会影响计算结果的歧义，沿用已知条件，展示项使用默认配置，保留必要核查，避免让连续问答变成逐项填表。', {
+      '从提问到核查的过程，帮助用户完成三次判断：我的问题是否明确、Agent 的理解是否一致、结果是否有据可查。', {
         anchorTitle: '分析可信',
-        bodyEmphasis: ['先确认关键指标，再生成结果', '按需确认'],
+        group: { id: 'narrative-core-experience', title: 'Agent 问答体验' },
+        designBoardsLayout: 'stacked',
+        hideDesignBoardContext: true,
+        designBoards: [
+          { title: '输入引导', dimension: { label: '用户意图的表达', start: '模糊', end: '明确' }, description: '根据用户表达的完整程度提供不同入口。', screenshotColumns: [{ title: '不知道问什么', solutions: ['新对话示例'], solutionDemos: [{ url: '/prototype/dataagent/?view=welcome', title: '新对话交互示例' }], solutionImages: [{ src: '/images/dataagent-new-conversation.png', alt: '新对话界面：任务选择、对象引用、快捷问题与示例对话' }], solutionDescriptions: ['快捷问题展示和切换\n提供示例对话参考'] }, { title: '知道要什么，但表达不完整', solutions: ['智能联想', '「/」选择任务'], solutionDemos: [{ url: '/prototype/dataagent/?view=follow-up', title: '生产日报对话与智能联想输入框' }, { url: '/prototype/dataagent/?view=slash-menu', title: '输入斜杠后的任务选择菜单' }], solutionDescriptions: ['根据上下文联想下个问题\n可 TAB 接受并修改问题', '输入 / 可选择或搜索\n任务类型、技能、MCP等'] }, { title: '知道用什么数据', solutions: ['「@」引用对象'], solutionDemos: [{ url: '/prototype/dataagent/?view=reference-menu', title: '输入 @ 引用数据、指标与知识' }], solutionDescriptions: ['输入 @ 可选择或搜索\n数据、指标、口径、知识等'] }], problem: '不知道怎么问，也不清楚可用的数据范围。', designRule: '降低表达门槛，允许先提问、再补充。', summary: '帮助用户表达分析对象、时间与指标', visual: '输入提示 / 示例回填 / 已知条件', rule: '沿用已知条件，必要信息缺失时再澄清' },
+          { title: '澄清歧义', dimension: { label: '对结果准确性的影响', start: '低', end: '高' }, description: '根据缺失信息对结果的影响决定是否澄清：数据口径明确时直接分析；未指定图表只影响呈现，可自动选图并支持调整；口径歧义会影响计算结果，需要先确认；找不到数据时说明缺失信息，引导用户补充，减少不必要的反复确认。', screenshotColumns: [
+            { title: '数据口径明确', solutions: ['直接分析'], solutionDescriptions: ['沿用上下文已知条件\n（时间/数据范围）'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-direct', title: '明确口径后直接分析 Demo' }] },
+            { title: '未指定图表', solutions: ['自动选图'], solutionDescriptions: ['按分析目标自动生成图表\n支持切换类型、不打断问答'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-chart', title: '自动生成与切换图表 Demo' }] },
+            { title: '口径有歧义', solutions: ['必要澄清'], solutionDescriptions: ['向用户确认必要指标口径\n说明不同含义的影响'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-clarify', title: '选择生产计划版本 Demo' }] },
+            { title: '找不到数据', solutions: ['引导补充'], solutionDescriptions: ['说明缺失的数据和指标\n用户补充后引导继续分析'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-missing', title: '缺少能耗数据时引导补充 Demo' }] },
+          ], problem: '反复确认打断思路，等待时缺少进展反馈。', designRule: '减少无效打断，让等待有反馈、异常可继续。', summary: '在必要确认与直接执行之间取得平衡', visual: '口径选项 / 执行进度 / 异常反馈', rule: '影响计算结果时确认，展示偏好采用默认值' },
+          { title: '数据核查', verificationPaths: [
+            { title: '数字是否正确', path: '结果数值 → 计算口径 → 对应明细', demos: [{ url: '/prototype/dataagent/?view=verification-number', title: '从结果数值查看计算口径' }, { url: '/prototype/dataagent/?view=verification-details', title: '对应明细与汇总核对' }] },
+            { title: '解释是否成立', path: '原因判断 → 支持证据 → 仍缺少的验证', demos: [{ url: '/prototype/dataagent/?view=verification-reason', title: '归因分析' }] },
+          ], description: '围绕两条路径核查结果：数字是否正确，从结果数值追溯计算口径与对应明细；解释是否成立，从原因判断查看支持证据与仍缺少的验证，区分已确认事实、可能解释和待核实事项。', problem: '结论难读，依据难查。', designRule: '优先满足阅读，再按需提供核查深度。', summary: '建立从结论、图表到明细的阅读层级', visual: '结论层级 / 图表表达 / 来源展开', rule: '保留本轮口径与来源，区分事实和待核查解释' },
+        ],
         bullets: [
-          '关键歧义确认：数据表、数据范围、指标口径或计算规则有歧义时先确认，已知条件沿用；图表类型和颜色采用默认配置，生成后可调整。',
-          '数据结论可查：结果展示统计范围与更新时间，支持展开公式、数据源和 SQL。',
-          '原因分析边界：区分事实、可能解释与待验证事项，标明证据和缺失信息，不把相关性当作因果。',
+          '输入引导：- 在输入框中提示描述分析对象、时间范围和关注指标，例如“查看昨天各产线的计划达成率，找出未达标的产线”；\n- 提供可点击的问题示例，填入后允许用户编辑，并按需补充希望看到的结果形式；\n- 已选择的数据范围与已知条件清晰可见，避免要求用户重复输入；引导作为提示，不强制填完所有条件才能提问。',
+          '用户意图明确：- 根据需求返回数据解读文本、分析图表或数据表格，可按任务组合呈现；\n- 看结论时突出数据解读，看趋势或对比时使用图表，核对明细时提供表格；\n- 结果保留本轮口径、数据来源与明细入口，便于用户核查。',
+          '歧义影响结果：- 只询问无法确定且会改变计算结果的条件，例如“达标”指计划达成率还是合格率；\n- 将可选口径及其含义直接呈现，帮助用户完成选择；\n- 沿用已知的数据范围、时间与业务口径，不反复确认，澄清后继续分析。',
+          '歧义不影响结果：- 对未指定且不改变计算结果的展示偏好，例如图表类型或排列方式，采用默认值直接生成；\n- 提供调整入口，用户可以在看到结果后修改展示形式；\n- 时间范围、指标口径等会影响结果的条件不归入此类，无法确定时仍需澄清。',
         ],
         evolutionMedia: [
-          { src: '/images/dataagent-clarification-plan-v4.jpg', previewSrc: '/images/dataagent-previews/dataagent-clarification-plan-v4.jpg', caption: '交互式澄清', title: '关键歧义确认' },
-          { src: '/images/dataagent-clarification-result-v2.jpg', previewSrc: '/images/dataagent-previews/dataagent-clarification-result-v2.jpg', caption: '说清结果的计算过程', title: '数据结论可查' },
-          { src: '/images/dataagent-clarification-evidence-v2.jpg', previewSrc: '/images/dataagent-previews/dataagent-clarification-evidence-v2.jpg', caption: '区分已确认事实、可能解释与待核对事项', title: '原因分析边界' },
+          { caption: '待补设计稿：输入框提示、可编辑的问题示例与已知条件展示', title: '输入引导' },
+          { src: '/images/dataagent-clarification-result-v2.jpg', previewSrc: '/images/dataagent-previews/dataagent-clarification-result-v2.jpg', caption: '结果呈现与计算依据核查', title: '按需返回' },
+          { src: '/images/dataagent-clarification-plan-v4.jpg', previewSrc: '/images/dataagent-previews/dataagent-clarification-plan-v4.jpg', caption: '影响结果的关键歧义确认', title: '必要澄清' },
+          { caption: '待补设计稿：默认生成结果与展示形式调整入口', title: '支持修改' },
         ],
         images: [
           { src: '/images/dataagent-clarification-plan-v4.jpg', caption: '交互式澄清', display: 'image' },
@@ -87,19 +120,172 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         ],
       }),
     section('exploration', '成果可用',
-      '分析结果需要进一步组织成报告。我将直接选择与对话生成结合起来：用户明确要用哪些图表时，可以直接操作；需要组织内容时，再交给 Agent 整理。内容取舍由用户决定。', {
+      '从分析结果到可分享的报告，关键在于选对内容、组织清楚、确认后发布。', {
         anchorTitle: '成果可用',
-        bodyEmphasis: ['直接选择与对话生成', '内容取舍由用户决定'],
+        group: { id: 'narrative-core-experience', title: 'Agent 问答体验' },
+        designBoardsLayout: 'stacked',
+        hideDesignBoardContext: true,
+        designBoards: [
+          {
+            "title": "选择结果",
+            "description": "让用户决定哪些内容进入报告。多轮分析中会产生临时探索、重复图表和不同口径的结论。用户可以选择需要保留的结果，由 Agent 整理成报告，并明确展示采用了哪些内容。遇到口径冲突时先确认，避免将未经取舍的对话结果直接变成正式成果。",
+            "problem": "临时探索与有效结论混杂，报告内容难以预期。",
+            "designRule": "让用户决定哪些内容进入报告",
+            "summary": "让用户决定哪些内容进入报告",
+            "visual": "Agent 汇总内容 / 用户选择结果",
+            "rule": "让用户决定哪些内容进入报告",
+            "screenshotColumns": [
+              {
+                "title": "不确定采用了什么",
+                "solutions": [
+                  "Agent 汇总内容"
+                ],
+                "solutionDescriptions": [
+                  "集中查看并支持移除\n可回到原分析核查"
+                ],
+                "solutionDemos": [
+                  {
+                    "url": "/prototype/dataagent/?view=report-summary",
+                    "title": "Agent 汇总内容 · 本地交互演示"
+                  }
+                ]
+              },
+              {
+                "title": "结果散落在对话中",
+                "solutions": [
+                  "用户选择结果"
+                ],
+                "solutionDescriptions": [
+                  "选择结论、图表或明细\n加入报告，保留分析来源"
+                ],
+                "solutionDemos": [
+                  {
+                    "url": "/prototype/dataagent/?view=report-selection",
+                    "title": "用户选择结果 · 本地交互演示"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "报告组织",
+            "dimension": {
+              "label": "阅读深度",
+              "start": "概览",
+              "end": "细查"
+            },
+            "description": "从零散结果形成完整表达。围绕汇报目的组织信息：先呈现核心结论，再用指标与图表展开说明，明细和依据按需查看。图表与解读保持对应，同时标明时间范围、统计口径和可切换条件，让读者既能快速抓住重点，也能理解结果成立的范围。",
+            "problem": "结果零散，仍需重新整理才能汇报。",
+            "designRule": "从零散结果形成完整表达",
+            "summary": "从零散结果形成完整表达",
+            "visual": "结论优先 / 图文对应 / 口径可查",
+            "rule": "从零散结果形成完整表达",
+            "screenshotColumns": [
+              {
+                "title": "快速了解情况",
+                "solutions": [
+                  "结论优先"
+                ],
+                "solutionDescriptions": [
+                  "摘要与关键指标突出重点\n先回答本次汇报的核心问题"
+                ]
+              },
+              {
+                "title": "理解变化与原因",
+                "solutions": [
+                  "图文对应"
+                ],
+                "solutionDescriptions": [
+                  "图表与解读按主题组织\n区分事实与待验证的解释"
+                ]
+              },
+              {
+                "title": "核对结果适用范围",
+                "solutions": [
+                  "口径可查"
+                ],
+                "solutionDescriptions": [
+                  "保留口径与明细入口\n区分固定条件和可变参数"
+                ]
+              }
+            ],
+            "sharedDemo": {
+              "url": "/prototype/dataagent/?view=application",
+              "title": "冰箱生产日报 · 应用区展示",
+              "viewportWidth": 1120,
+              "viewportHeight": 740
+            }
+          },
+          {
+            "title": "预览发布",
+            "dimension": {
+              "label": "发布准备",
+              "start": "草稿",
+              "end": "可共享"
+            },
+            "description": "对话完成生成，界面确认发布。Agent 根据对话中的目标与已选结果生成报告草稿，用户在应用区预览内容、试用筛选条件，核对图表与解读。界面明确展示数据更新时间、刷新异常和待发布状态，并提供发布入口，由用户确认内容与可见范围后主动发布，避免将生成完成直接视为对外可用。",
+            "problem": "分不清草稿与对外可见版本，担心数据与解读不同步。",
+            "designRule": "把生成完成与对外可用分开",
+            "summary": "把生成完成与对外可用分开",
+            "visual": "读者视角预览 / 检查数据联动 / 确认发布",
+            "rule": "把生成完成与对外可用分开",
+            "screenshotColumns": [
+              {
+                "title": "生成完成，尚未发布",
+                "solutions": [
+                  "读者视角预览"
+                ],
+                "solutionDescriptions": [
+                  "检查完整报告与阅读顺序\n明确当前内容为草稿"
+                ],
+                "solutionDemos": [
+                  {
+                    "url": "/prototype/dataagent/?view=report-preview",
+                    "title": "读者视角预览 · 本地交互演示"
+                  }
+                ]
+              },
+              {
+                "title": "条件变化，需要核查",
+                "solutions": [
+                  "检查数据联动"
+                ],
+                "solutionDescriptions": [
+                  "试用筛选，核对图表与解读\n展示更新时间与刷新异常"
+                ],
+                "solutionDemos": [
+                  {
+                    "url": "/prototype/dataagent/?view=report-filters",
+                    "title": "检查数据联动 · 本地交互演示"
+                  }
+                ]
+              },
+              {
+                "title": "核查完成，准备共享",
+                "solutions": [
+                  "确认发布"
+                ],
+                "solutionDescriptions": [
+                  "说明发布内容与可见范围\n反馈发布状态与访问入口"
+                ],
+                "solutionDemos": [
+                  {
+                    "url": "/prototype/dataagent/?view=report-publish",
+                    "title": "确认发布 · 本地交互演示"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
         bullets: [
-          '明确采用哪些分析成果：选择图表交给 Agent 生成报告、通过对话描述报告需求，或将图表直接插入已有报告。要求冲突时，以最新用户输入为准。',
-          '区分固定条件与可变参数：标明固定口径与可变条件，提供日期等筛选项，说明条件是否随访问变化。',
-          '支持数据周期更新：支持快照、手动刷新与定时更新，显示数据截至时间和最近刷新结果。',
-          '生成后先核查再发布：对照原分析核查指标、图表与口径，提示缺失内容，区分草稿、待核查和已发布状态。',
+          '明确采用哪些分析成果：- 用户可选择已生成的图表结论插入已有应用；\n- Agent 回复需明确采用的分析结果；冲突时确认，不默认纳入全部对话结果。',
+          '区分固定条件与可变参数：- 标明固定口径与可变条件，如区分固定日期与“昨日”等相对时间；\n- 说明可变参数的筛选影响哪些内容。',
+          '生成后先核查再发布：- Agent 回复已生成的内容和待审核的清单；\n- 用户需要对照原分析核查指标、图表与口径，试用数据筛选，手动发布或保存。',
         ],
         evolutionMedia: [
           { src: '/images/dataagent-application-content-v2.jpg', previewSrc: '/images/dataagent-previews/dataagent-application-content-v2.jpg', title: '明确采用哪些分析成果', caption: '说明应用采用的分析成果与计算口径' },
           { src: '/images/dataagent-application-parameters.jpg', previewSrc: '/images/dataagent-previews/dataagent-application-parameters.jpg', title: '区分固定条件与可变参数', caption: '说明固定计算规则与可切换的日期、产线条件' },
-          { src: '/images/dataagent-application-refresh.jpg', previewSrc: '/images/dataagent-previews/dataagent-application-refresh.jpg', title: '支持数据周期更新', caption: '手动刷新、定时刷新入口与最近更新时间' },
           { src: '/images/dataagent-application-refresh.jpg', previewSrc: '/images/dataagent-previews/dataagent-application-refresh.jpg', title: '生成后先核查再发布', caption: '应用预览、未保存状态与发布入口' },
         ],
         images: [
@@ -109,30 +295,159 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         ],
       }),
     section('publishing', '修改可控',
-      '报告生成后，用户问“B 产线的情况怎么样？”，可能只是想继续分析。我将这类未明确要求修改的追问默认在对话中回答，保持报告不变。引用图表用于明确对象，也不等于要求修改。\n\n用户明确要求修改后，改动先进入应用草稿，经用户核查后保存，只有发布才更新其他使用者看到的版本。我负责这套流程的规则、状态提示、操作入口和前端界面呈现，功能接口由研发实现。', {
+      '让每次调整都有明确边界：知道改哪里、看清改了什么、不满意能够恢复。', {
         anchorTitle: '修改可控',
-        bodyEmphasis: ['保持报告不变', '发布才更新其他使用者看到的版本'],
+        group: { id: 'narrative-core-experience', title: 'Agent 问答体验' },
+        designBoardsLayout: 'stacked',
+        hideDesignBoardContext: true,
+        designBoards: [
+          {
+            "title": "明确对象",
+            "dimension": {
+              "label": "修改边界",
+              "start": "操作对象",
+              "end": "影响范围"
+            },
+            "description": "简单属性直接编辑，复杂调整通过对话。名称、描述和已有模板选择由用户在界面直接操作；涉及报告结构、分析维度或内容重组时，用户可以先选中图表、框选区域或引用内容，再向 Agent 提出要求。引用用于明确讨论对象，追问只继续分析，明确修改才调整报告。对象不唯一或可能影响其他内容时，先说明范围，再确认操作。",
+            "problem": "难以准确描述位置，继续追问时担心已有报告被误改。",
+            "designRule": "指向内容，也明确修改意图",
+            "summary": "指向内容，也明确修改意图",
+            "visual": "明确操作对象 / 区分追问与修改 / 确认影响范围",
+            "rule": "指向内容，也明确修改意图",
+            "screenshotColumns": [
+              {
+                "title": "难以描述具体位置",
+                "solutions": [
+                  "明确操作对象"
+                ],
+                "solutionDescriptions": [
+                  "选中图表或框选内容\n对话中保留引用与对象高亮"
+                ],
+                "solutionDemos": [
+                  {
+                    "url": "/prototype/dataagent/?view=report-target",
+                    "title": "明确操作对象 · 本地交互演示"
+                  }
+                ]
+              },
+              {
+                "title": "引用后继续提问",
+                "solutions": [
+                  "区分追问与修改"
+                ],
+                "solutionDescriptions": [
+                  "追问只返回分析\n明确修改才调整报告草稿"
+                ],
+                "solutionDemos": [
+                  {
+                    "url": "/prototype/dataagent/?view=report-followup",
+                    "title": "区分追问与修改 · 本地交互演示"
+                  }
+                ]
+              },
+              {
+                "title": "改动可能影响其他内容",
+                "solutions": [
+                  "确认影响范围"
+                ],
+                "solutionDescriptions": [
+                  "局部修改直接执行\n范围不清或存在关联时确认"
+                ],
+                "solutionDemos": [
+                  {
+                    "url": "/prototype/dataagent/?view=report-impact",
+                    "title": "确认影响范围 · 本地交互演示"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "变更反馈",
+            "dimension": {
+              "label": "变更状态",
+              "start": "执行中",
+              "end": "待发布"
+            },
+            "description": "让用户看得见变化，也知道何时生效。执行过程中展示正在修改的对象；完成后定位变更区域，用简短摘要和必要的前后对比说明改了什么。改动先进入草稿，发布后才更新共享版本；执行失败时保留原内容，明确说明哪些修改尚未完成。",
+            "problem": "修改后难以判断结果是否符合预期，也不清楚是否已经生效。",
+            "designRule": "让用户看得见变化，也知道何时生效",
+            "summary": "让用户看得见变化，也知道何时生效",
+            "visual": "进度可见 / 变化可对照 / 区分草稿与发布",
+            "rule": "让用户看得见变化，也知道何时生效",
+            "screenshotColumns": [
+              {
+                "title": "正在执行修改",
+                "solutions": [
+                  "进度可见"
+                ],
+                "solutionDescriptions": [
+                  "展示处理对象与执行状态\n失败时保留原内容并说明"
+                ],
+                "solutionDemos": [
+                  {
+                    "url": "/prototype/dataagent/?view=report-progress",
+                    "title": "进度可见 · 本地交互演示"
+                  }
+                ]
+              },
+              {
+                "title": "需要检查修改结果",
+                "solutions": [
+                  "变化可对照"
+                ],
+                "solutionDescriptions": [
+                  "定位变更区域并概括改动\n必要时提供前后对比"
+                ],
+                "solutionDemos": [
+                  {
+                    "url": "/prototype/dataagent/?view=report-compare",
+                    "title": "变化可对照 · 本地交互演示"
+                  }
+                ]
+              },
+              {
+                "title": "确认修改何时生效",
+                "solutions": [
+                  "区分草稿与发布"
+                ],
+                "solutionDescriptions": [
+                  "修改先进入草稿\n核查并发布后更新共享版本"
+                ],
+                "solutionDemos": [
+                  {
+                    "url": "/prototype/dataagent/?view=report-draft",
+                    "title": "区分草稿与发布 · 本地交互演示"
+                  }
+                ]
+              }
+            ],
+            "followingParagraphs": [
+              {
+                "title": "版本回滚",
+                "body": "为尝试修改保留退路。刚完成的修改支持撤销，更早的调整可以通过历史版本预览和恢复。恢复前明确将替换的内容，并区分报告配置与历史数据，避免用户误以为回滚报告就能还原当时的数据。恢复后先核查草稿，再决定是否发布。"
+              }
+            ]
+          }
+        ],
         bullets: [
-          '区分追问与修改：“B 产线的情况怎么样？”只返回分析；“把这张图改成只看 B 产线”才修改报告。',
-          '明确修改对象：支持对话描述或引用图表；定位对象后，仍按用户意图区分分析与修改。',
-          '展示影响范围：说明涉及的图表、口径与筛选条件；对话提示改动仍在草稿中，保存不影响已发布版本。',
-          '支持版本回滚：保留版本与变更摘要，可预览历史版本；恢复前说明影响，确认后反馈结果。',
+          '明确修改对象：支持对话描述或引用图表；对象不唯一，或改动影响其他图表时，先确认范围。',
+          '区分追问与修改：追问只返回分析，明确修改才进入草稿；意图不清时先确认，明确的局部修改不重复确认。',
+          '支持版本回滚：预览历史版本，说明恢复范围是应用配置还是数据快照；恢复后先进入草稿，发布后才影响其他使用者。',
         ],
         evolutionMedia: [
-          { src: '/images/dataagent-followup-vs-edit.jpg', previewSrc: '/images/dataagent-previews/dataagent-followup-vs-edit.jpg', title: '区分追问与修改', caption: '追问结果在对话中展示，已有看板保持不变' },
           { src: '/images/dataagent-edit-target.jpg', previewSrc: '/images/dataagent-previews/dataagent-edit-target.jpg', title: '明确修改对象', caption: '选中指标卡发起修改，展示修改对象与执行状态' },
-          { src: '/images/dataagent-edit-scope.jpg', previewSrc: '/images/dataagent-previews/dataagent-edit-scope.jpg', title: '展示影响范围', caption: '说明图表与计算口径的变化，以及草稿修改对已发布版本的影响' },
+          { src: '/images/dataagent-followup-vs-edit.jpg', previewSrc: '/images/dataagent-previews/dataagent-followup-vs-edit.jpg', title: '区分追问与修改', caption: '追问结果在对话中展示，已有看板保持不变' },
           { ...find('report-editing').images[0], title: '支持版本回滚' },
         ],
         images: [
-          { src: '/images/dataagent-followup-vs-edit.jpg', caption: '追问结果在对话中展示，已有看板保持不变', display: 'image' },
           { src: '/images/dataagent-edit-target.jpg', caption: '选中指标卡发起修改，展示修改对象与执行状态', display: 'image' },
-          { src: '/images/dataagent-edit-scope.jpg', caption: '说明图表与计算口径的变化，以及草稿修改对已发布版本的影响', display: 'image' },
+          { src: '/images/dataagent-followup-vs-edit.jpg', caption: '追问结果在对话中展示，已有看板保持不变', display: 'image' },
           ...find('report-editing').images.map(image => ({ ...image, display: 'image' as const })),
         ],
       }),
     section('diagnosis', '异常问题排查',
-      '在制造业客户 POC 模拟中，遇到回答不准、执行过慢或报错时，仅看最终结果很难定位问题。我提出回放每轮执行过程，按「从问题进入 → 定位可疑步骤 → 核对证据并判断下一步」排查。\n\n回放最初供内部团队使用，后来开放给客户自助定位。我隐藏了部分技术异常堆栈，保留错误码和已有错误原因。客户仍无法定位时，线下发送截图和错误码，由内部团队继续排查。这些记录用于缩小排查范围，具体原因仍需核实。', {
+      '在制造业客户 POC 模拟中，遇到回答不准、执行过慢或报错时，仅看最终结果很难定位问题。我提出回放每轮执行过程，按「从问题进入 → 定位可疑步骤 → 核对证据并判断下一步」排查。\n\n智能体回放最初供内部团队使用，后来开放给客户自助定位。我隐藏了部分技术异常堆栈，保留错误码和已有错误原因。客户仍无法定位时，线下发送截图和错误码，由内部团队继续排查。这些记录用于缩小排查范围，具体原因仍需核实。', {
         bodyEmphasis: ['从问题进入 → 定位可疑步骤 → 核对证据并判断下一步'],
         images: ['agent-replay', 'agent-evidence', 'agent-latency'].flatMap(id => find(id).images.map(image => ({ ...image, display: 'image' as const }))),
         bullets: [
@@ -150,7 +465,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         ],
       }),
     section('results', '当前成果',
-      '随着产品整体迭代，应用生成采纳率逐步提升。该指标反映应用从创建到发布的转化，不代表单项设计效果。财务同学已在日常工作中持续使用 Data Agent 生成的营收分析应用，进行筛选和数据更新。在内部产品分享中，他们展示了该应用，并直接反馈：从取数、整理图表到分析汇报，整个过程节省了很多时间。', {
+      '随着产品整体迭代，应用发布转化率逐步提升。该指标反映应用从创建到发布的转化，不代表单项设计效果。财务同学已在日常工作中持续使用 Data Agent 生成的营收分析应用，进行筛选和数据更新。在内部产品分享中，他们展示了该应用，并直接反馈：从取数、整理图表到分析汇报，整个过程节省了很多时间。', {
         adoptionResult: results.adoptionResult,
         bullets: [
           ...(results.bullets?.slice(0, 1) ?? []),
