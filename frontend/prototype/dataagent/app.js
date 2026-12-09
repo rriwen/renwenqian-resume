@@ -796,6 +796,12 @@ if(composerDemoView==='slash-menu'||composerDemoView==='reference-menu'){
 const clarificationView = new URLSearchParams(location.search).get('view');
 if (['direct', 'clarify', 'chart', 'missing'].some(mode => clarificationView === `clarification-${mode}`)) {
  document.body.classList.add('welcome-embed', 'clarification-embed');
+ if (clarificationView === 'clarification-chart') {
+  document.body.classList.add('clarification-process-only');
+ }
+ if (clarificationView === 'clarification-missing') {
+  document.body.classList.add('clarification-hide-composer');
+ }
  selectChat(chats[0]);
  $('#messages').replaceChildren(createClarificationDemo(clarificationView.replace('clarification-', ''), resultDay));
  if (clarificationView === 'clarification-chart') $('#messages .chart-type-dropdown').open = true;

@@ -13,7 +13,7 @@ export type DataPilotSection = {
   /** Editorial requests, excluded from chat facts and media. */
   editorialNotes?: string[]
   /** Rules are design proposals; placeholder art direction is excluded from chat. */
-  designBoards?: { sharedDemo?: { url: string; title: string; viewportWidth: number; viewportHeight: number }; followingParagraphs?: { title: string; body: string }[]; verificationPaths?: { title: string; path: string; demos: { url: string; title: string }[] }[]; title: string; description?: string; dimension?: { label: string; start: string; end: string }; problem: string; designRule: string; summary: string; visual: string; rule: string; screenshotColumns?: { title: string; solutions: string[]; solutionDescriptions?: string[]; solutionDemos?: { url: string; title: string }[]; solutionImages?: { src: string; alt: string }[] }[] }[]
+  designBoards?: { sharedDemo?: { url: string; title: string; viewportWidth: number; viewportHeight: number }; followingParagraphs?: { title: string; body: string }[]; verificationPaths?: { title: string; path: string; demos: { url: string; title: string }[] }[]; title: string; description?: string; featureTitle?: string; featureDescription?: string; dimension?: { label: string; start: string; end: string }; problem: string; designRule: string; summary: string; visual: string; rule: string; screenshotColumns?: { title: string; featured?: boolean; featureLabel?: string; callouts?: { text: string; top: number }[]; solutions: string[]; solutionDescriptions?: string[]; solutionDemos?: { url: string; title: string }[]; solutionImages?: { src: string; alt: string }[] }[] }[]
   designBoardsLayout?: 'tabs' | 'stacked'
   hideDesignBoardContext?: boolean
   legacyIds?: string[]
@@ -68,7 +68,7 @@ export type DataPilotSection = {
     }
   }
   workflow?: { summary: string; caption: string; image: ProjectGalleryItem; stages: { title: string; steps: string[]; branch: string }[] }
-  diagram?: { kind: 'paths' | 'journey' | 'flow'; caption: string; lanes: { title: string; summary?: string; processingLabel?: string; steps: { title: string; detail?: string; response?: string; actor?: 'requester' | 'bi' | 'ai'; actorLabel?: string }[] }[] }
+  diagram?: { kind: 'paths' | 'journey' | 'flow'; caption: string; example?: string; lanes: { title: string; summary?: string; processingLabel?: string; loopBack?: boolean; steps: { title: string; detail?: string; response?: string; actor?: 'requester' | 'bi' | 'ai'; actorLabel?: string }[] }[] }
   table?: ProjectDetailTable
   beforeTable?: string
   afterTable?: string

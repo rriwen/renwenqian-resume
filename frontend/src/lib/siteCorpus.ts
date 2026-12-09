@@ -172,12 +172,14 @@ function serializeDataPilot(locale: Locale): string {
           for (const column of board.screenshotColumns ?? []) {
             column.solutionDescriptions?.forEach((description, index) => lines.push(`${column.solutions[index]}：${description}`))
           }
+          if (board.featureTitle) lines.push(`${board.featureTitle}${board.featureDescription ? `：${board.featureDescription}` : ''}`)
           lines.push(`${board.title}：用户问题：${board.problem}`, `设计规则：${board.designRule}`)
         }
       }
       for (const step of section.steps ?? []) lines.push(`${step.title}: ${step.detail}`)
       if (section.diagram) {
         lines.push(section.diagram.caption)
+        if (section.diagram.example) lines.push(section.diagram.example)
         for (const lane of section.diagram.lanes) {
           lines.push(lane.title)
           if (lane.summary) lines.push(lane.summary)

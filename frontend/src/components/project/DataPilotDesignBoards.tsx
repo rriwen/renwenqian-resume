@@ -79,7 +79,40 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
               {path.demos.map(demo => <figure key={demo.url}><figcaption>{demo.title}</figcaption><PrototypePreview url={demo.url} title={demo.title} viewportWidth={demo.url.includes('verification-details') ? 1080 : 540} viewportHeight={820} fitHeight interactive={false} /></figure>)}
             </div>
           </div>)}
-        </div> : item.screenshotColumns ? <div className={`datapilot-board-columns${item.screenshotColumns.reduce((count, column) => count + column.solutions.length, 0) === 3 ? ' datapilot-board-columns--three' : item.screenshotColumns.reduce((count, column) => count + column.solutions.length, 0) === 2 ? ' datapilot-board-columns--two' : ''}${item.sharedDemo ? ' datapilot-board-columns--shared' : ''}`} style={{ background: `linear-gradient(135deg, ${palettes[index % palettes.length].join(', ')})` }}>
+        </div> : item.screenshotColumns ? (() => {
+          const featuredColumn = item.screenshotColumns.find(column => column.featured)
+            const thumbColumns = featuredColumn ? item.screenshotColumns.filter(column => !column.featured && column.solutionDemos?.[0] && /clarification-(chart|missing)/.test(column.solutionDemos[0].url)) : null
+            if (featuredColumn?.solutionDemos?.[0] && thumbColumns?.length) {
+            return <div className="datapilot-board-feature-demo" style={{ background: `linear-gradient(135deg, ${palettes[index % palettes.length].join(', ')})` }} aria-label={`${featuredColumn.solutions[0]}演示区`}>
+              <div className="datapilot-board-feature-demo-layout">
+              {(item.featureTitle || item.featureDescription) && <div className="datapilot-board-feature-demo-intro">
+                {item.featureTitle && <h4>{item.featureTitle}</h4>}
+                {item.featureDescription && <p>{item.featureDescription}</p>}
+              </div>}
+              <div className="datapilot-board-feature-demo-main">
+                {featuredColumn.callouts?.map((callout, calloutIndex) => <span key={callout.text} className="datapilot-board-callout is-left" style={{ top: `${callout.top}%` }}><span className="datapilot-board-callout-number">{calloutIndex + 1}</span>{callout.text}</span>)}
+                <div className="datapilot-board-portrait datapilot-board-portrait--demo">
+                  <PrototypePreview url={featuredColumn.solutionDemos[0].url} title={featuredColumn.solutionDemos[0].title} viewportWidth={480} viewportHeight={780} interactive={false} fitHeight />
+                </div>
+              </div>
+              <div className="datapilot-board-feature-demo-thumbs">
+                {thumbColumns.map(column => {
+                  const demo = column.solutionDemos?.[0]
+                  const processOnly = Boolean(demo && demo.url.includes('clarification-chart'))
+                  const compact = Boolean(demo && demo.url.includes('clarification-missing'))
+                  const viewportHeight = processOnly ? 660 : 460
+                  return <div className={`datapilot-board-feature-demo-thumb${processOnly ? ' is-process-only' : ''}${compact ? ' is-compact' : ''}`} key={column.title}>
+                  {column.callouts?.map(callout => <span key={callout.text} className="datapilot-board-callout is-right" style={{ top: `${callout.top}%` }}><span className="datapilot-board-callout-number">{processOnly ? 3 : 4}</span>{callout.text}</span>)}
+                  {demo ? <div className="datapilot-board-portrait datapilot-board-portrait--demo">
+                    <PrototypePreview url={demo.url} title={demo.title} viewportWidth={540} viewportHeight={viewportHeight} interactive={false} fitHeight />
+                  </div> : column.solutionImages?.[0] ? <BoardScreenshot src={column.solutionImages[0].src} alt={column.solutionImages[0].alt} /> : <div className="datapilot-board-portrait" role="img" aria-label={`${column.solutions[0]}：截图占位`}><span>截图占位</span><small>3:4</small></div>}
+                </div>
+                })}
+              </div>
+              </div>
+            </div>
+          }
+          return <div className={`datapilot-board-columns${item.screenshotColumns.reduce((count, column) => count + column.solutions.length, 0) === 3 ? ' datapilot-board-columns--three' : item.screenshotColumns.reduce((count, column) => count + column.solutions.length, 0) === 2 ? ' datapilot-board-columns--two' : ''}${item.sharedDemo ? ' datapilot-board-columns--shared' : ''}`} style={{ background: `linear-gradient(135deg, ${palettes[index % palettes.length].join(', ')})` }}>
           {item.dimension && <div className="datapilot-board-intent-scale">
             <span>{item.dimension.start}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.label}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.end}</span>
           </div>}
@@ -99,7 +132,8 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
             </div>)}
           </div>)}
           {item.sharedDemo && <div className="datapilot-board-shared-demo"><PrototypePreview {...item.sharedDemo} interactive={false} fitHeight /></div>}
-        </div> : <picture>
+        </div>
+        })() : <picture>
           <source media="(max-width: 700px)" srcSet={boardImage(item, true, palettes[index % palettes.length])} />
           <img src={boardImage(item, false, palettes[index % palettes.length])} width={1200} height={640}
             alt={`${item.title}设计展板占位：${item.summary}。规则设计：${item.rule}。待补配图：${item.visual}。`} />

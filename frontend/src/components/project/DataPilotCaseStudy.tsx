@@ -10,7 +10,7 @@ import { DataPilotJourney } from './DataPilotJourney'
 import { DataPilotEvolution } from './DataPilotEvolution'
 import { DataPilotDesignBoards } from './DataPilotDesignBoards'
 import { getCaseStudyMethods } from '../../data/projects/caseStudyPresentation'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { ProjectAnchorNav } from './ProjectAnchorNav'
 import { DataPilotPartMenu } from './DataPilotPartMenu'
@@ -23,6 +23,8 @@ import { DetailTable } from './DetailTable'
 import { ScreenshotCarousel } from './ScreenshotCarousel'
 import { PrototypePreview } from './PrototypePreview'
 import { TermTooltip } from './TermTooltip'
+import { ProjectLightbox } from './ProjectLightbox'
+import { LoadingImage } from './LoadingImage'
 
 function defineBody(text: string, term: NonNullable<DataPilotSection['bodyDefinition']>) {
   const index = text.indexOf(term.text)
@@ -40,10 +42,30 @@ function emphasizeBody(text: string, emphasis: string | string[]) {
   }), [text])
 }
 
-const chapterNumber = (index: number) => {
-  const number = index + 1
-  const digits = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']
-  return number < 10 ? digits[number] : `${number < 20 ? '' : digits[Math.floor(number / 10)]}十${digits[number % 10]}`
+const canvasExploreQuotes = [
+  { avatar: '林', tone: 'a', text: '我忘记刚才要用哪个趋势图了？' },
+  { avatar: '周', tone: 'b', text: '这个结果不对，我要怎么改？' },
+  { avatar: '陈', tone: 'c', text: '我怎么把这几个图表变成一份报告？' },
+] as const
+
+function InfiniteCanvasBoard({ src, caption }: { src: string; caption: string }) {
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+  return <>
+    <figure className="datapilot-canvas-explore" aria-label={caption}>
+      <MeshGradientBackground speed={0.35} />
+      <ul className="datapilot-canvas-quotes" aria-label="用户问题示例">
+        {canvasExploreQuotes.map(quote => <li key={quote.text} data-tone={quote.tone}>
+          <span className="datapilot-canvas-quote-avatar" aria-hidden="true">{quote.avatar}</span>
+          <p>{quote.text}</p>
+        </li>)}
+      </ul>
+      <button ref={trigger} type="button" className="datapilot-canvas-explore-trigger" aria-label={`全屏查看：${caption}`} onClick={() => setOpen(true)}>
+        <LoadingImage src={src} alt="" className="datapilot-canvas-explore-image" />
+      </button>
+    </figure>
+    {open && <ProjectLightbox items={[{ src, caption }]} index={0} onChange={() => {}} onClose={() => setOpen(false)} returnFocusTo={trigger.current} />}
+  </>
 }
 
 type Props = { locale: Locale }
@@ -65,8 +87,7 @@ export function DataPilotCaseStudy({ locale }: Props) {
     else groups.push({ id, title: section.group?.title, sections: [section] })
     return groups
   }, [])
-  const chapterPrefix = (index: number) => activePart === 'narrative' ? `${chapterNumber(index)}.\u00a0\u00a0` : ''
-  const anchors = sectionGroups.map((group, index) => ({ id: group.id, title: chapterPrefix(index) + (group.title ?? group.sections[0].anchorTitle ?? group.sections[0].title) }))
+  const anchors = sectionGroups.map(group => ({ id: group.id, title: group.title ?? group.sections[0].anchorTitle ?? group.sections[0].title }))
 
   useEffect(() => {
     const id = location.hash.slice(1)
@@ -110,22 +131,28 @@ export function DataPilotCaseStudy({ locale }: Props) {
         </div>}
         <div className="datapilot-case-layout">
           <article className={`datapilot-case-content project-case-content${activePart === 'poc' ? ' datapilot-poc-content' : ''}`}>
-            {sectionGroups.map((group, groupIndex) => <section key={group.id} id={group.title ? group.id : undefined} className={group.title ? 'datapilot-content-group project-detail-section' : 'project-detail-section'} aria-labelledby={group.title ? `${group.id}-title` : undefined}>
-            {group.title && <h2 id={`${group.id}-title`}>{chapterPrefix(groupIndex)}{group.title}</h2>}
+            {sectionGroups.map(group => <section key={group.id} id={group.title ? group.id : undefined} className={group.title ? 'datapilot-content-group project-detail-section' : 'project-detail-section'} aria-labelledby={group.title ? `${group.id}-title` : undefined}>
+            {group.title && <h2 id={`${group.id}-title`}>{group.title}</h2>}
             {group.sections.map((section, sectionIndex) => activePart === 'poc' ? <DataPilotPocSection key={section.id} section={section} /> : section.dialogue && !section.groupIntro ? (section.id === group.sections.find(item => item.dialogue && !item.groupIntro)?.id ? <DataPilotDialogueTabs key="dialogue-tabs" sections={group.sections} locale={locale} /> : null) : section.qaExperience ? (section.id === group.sections.find(item => item.qaExperience)?.id ? <DataPilotQATabs key="qa-tabs" sections={group.sections} locale={locale} /> : null) : (
               <section className={`project-detail-section${section.continuationOf ? ' datapilot-section-continuation' : ''}`} id={section.id} key={section.id} aria-label={section.continuationOf || section.groupIntro ? section.title : undefined} aria-labelledby={section.continuationOf || section.groupIntro ? undefined : `${section.id}-title`}>
                 <div className={`project-detail-section-copy${['narrative-clarification', 'narrative-exploration', 'narrative-publishing', 'narrative-diagnosis'].includes(section.id) ? ' datapilot-decision-layout' : ''}`}>
-                {!section.continuationOf && !section.groupIntro && <HeadingTag id={`${section.id}-title`} grouped={Boolean(group.title)}>{!group.title && chapterPrefix(groupIndex)}{group.title ? `${group.sections.slice(0, sectionIndex).filter(item => !item.groupIntro).length + 1}.\u00a0\u00a0` : ''}{activePart === 'experience' || activePart === 'growth' ? section.title : section.intro || section.title}</HeadingTag>}
+                {!section.continuationOf && !section.groupIntro && <HeadingTag id={`${section.id}-title`} grouped={Boolean(group.title)}>{group.title ? `${['方向一', '方向二', '方向三'][group.sections.slice(0, sectionIndex).filter(item => !item.groupIntro).length] ?? `方向${group.sections.slice(0, sectionIndex).filter(item => !item.groupIntro).length + 1}`}：` : ''}{activePart === 'experience' || activePart === 'growth' ? section.title : section.intro || section.title}</HeadingTag>}
                 {activePart === 'growth' && section.intro && <p className="datapilot-section-subtitle">{section.intro}</p>}
                 {section.workflow && <DataPilotWorkflow workflow={section.workflow} />}
-                {section.adoptionResult ? <DataPilotResults result={section.adoptionResult} description={section.body} formula={section.bullets?.[0] ?? ''} /> : section.body.split('\n\n').filter(Boolean).map((paragraph) => <p key={paragraph}>{section.bodyLink ? paragraph.split(section.bodyLink.label).map((part, index) => <span key={index}>{index > 0 && <a className="datapilot-inline-link" href={section.bodyLink!.href} target="_blank" rel="noopener noreferrer">{section.bodyLink!.label}</a>}{part}</span>) : section.id === 'narrative-workspace' && paragraph.includes('无限画布') ? paragraph.split('无限画布').map((part, index) => <span key={index}>{index > 0 && <TermTooltip text="无限画布" definition="点击查看完整截图" image={section.evolutionMedia?.flatMap(item => item.src?.includes('infinite-canvas') ? [{ src: item.src, caption: item.caption }] : [])[0]} />}{part}</span>) : section.bodyDefinition ? defineBody(paragraph, section.bodyDefinition) : section.bodyEmphasis ? emphasizeBody(paragraph, section.bodyEmphasis) : paragraph}</p>)}
+                {section.adoptionResult ? <DataPilotResults result={section.adoptionResult} description={section.body} formula={section.bullets?.[0] ?? ''} /> : section.body.split('\n\n').filter(Boolean).map((paragraph) => {
+                  const canvasMedia = section.id === 'narrative-workspace' ? section.evolutionMedia?.find(item => item.src?.includes('infinite-canvas')) : undefined
+                  return <Fragment key={paragraph}>
+                    <p>{section.bodyLink ? paragraph.split(section.bodyLink.label).map((part, index) => <span key={index}>{index > 0 && <a className="datapilot-inline-link" href={section.bodyLink!.href} target="_blank" rel="noopener noreferrer">{section.bodyLink!.label}</a>}{part}</span>) : section.id === 'narrative-workspace' && paragraph.includes('无限画布') ? paragraph.split('无限画布').map((part, index) => <span key={index}>{index > 0 && <TermTooltip text="无限画布" definition="点击查看完整截图" image={canvasMedia?.src ? { src: canvasMedia.src, caption: canvasMedia.caption } : undefined} />}{part}</span>) : section.bodyDefinition ? defineBody(paragraph, section.bodyDefinition) : section.bodyEmphasis ? emphasizeBody(paragraph, section.bodyEmphasis) : paragraph}</p>
+                    {canvasMedia?.src && paragraph.includes('内测发现') ? <InfiniteCanvasBoard src={canvasMedia.src} caption={canvasMedia.caption} /> : null}
+                  </Fragment>
+                })}
                 {section.scenario && <DataPilotScenario scenario={section.scenario} />}
                 {section.adoptionResult && section.bullets?.slice(1).map(paragraph => <p key={paragraph}>{paragraph}</p>)}
                 {section.groupIntro && !['continuous-dialogue', 'agent-troubleshooting'].includes(section.group?.id ?? '') && section.steps && <ul className="qa-overview-labels">{section.steps.map(step => <li key={step.title}><strong>{step.title}{'：'}</strong><span>{step.detail}</span></li>)}</ul>}
                 {section.dialogue && !section.groupIntro && <DataPilotDialogue dialogue={section.dialogue} locale={locale} />}
                 {section.diagram && section.id === 'overview' ? <DataPilotJourney diagram={section.diagram} /> : null}
                 {section.afterDiagram && <div className="case-study-introduction">{section.afterDiagram.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>}
-                {section.table && !['narrative-experience-goals', 'overview', 'narrative-overview', 'narrative-problem', 'narrative-summary'].includes(section.id) ? <DetailTable table={section.table} titleId={`${section.groupIntro ? group.id : section.id}-title`} /> : null}
+                {section.table && !['narrative-experience-goals', 'overview', 'narrative-overview', 'narrative-summary'].includes(section.id) ? <DetailTable table={section.table} titleId={`${section.groupIntro ? group.id : section.id}-title`} /> : null}
                 {section.afterTable && <p>{section.afterTable}</p>}
                 {section.applicationTypes ? <div className="datapilot-application-types">{section.applicationTypes.map((item) => <section key={item.title}>
                   <h4>{item.title}</h4>
@@ -192,23 +219,20 @@ export function DataPilotCaseStudy({ locale }: Props) {
                 </figure>}
                 {section.designBoards ? <DataPilotDesignBoards section={section} /> : section.evolutionMedia && section.id !== 'narrative-workspace' ? <DataPilotEvolution section={section} /> : null}
                 {section.evolutionRationale && <div className="case-study-introduction">{section.evolutionRationale.map(paragraph => <p key={paragraph}>{section.evolutionRationaleEmphasis ? paragraph.split(section.evolutionRationaleEmphasis).map((part, index) => <span key={index}>{index > 0 && <strong>{section.evolutionRationaleEmphasis}</strong>}{part}</span>) : paragraph}</p>)}</div>}
-                {section.id === 'narrative-experience-goals' && section.table && <div className="datapilot-goal-derivation" aria-label="从采纳目标到体验目标的推导">
+                {section.beforeTable && <p className="datapilot-positioning-intro">{section.beforeTable}</p>}
+                {section.id === 'narrative-experience-goals' && section.steps && <div className="datapilot-goal-derivation" aria-label="从采纳目标到体验目标的推导">
                   <MeshGradientBackground speed={0.25} />
-                  {section.table.columns.map((column, index) => <div className={`datapilot-goal-column datapilot-goal-column--${index}`} key={column}>
-                    <h3>{column}</h3>
-                    <div className="datapilot-goal-nodes">{section.table!.rows.map(row => {
-                      const cell = row.cells[index]
-                      const text = typeof cell === 'string' ? cell : cell?.text ?? ''
-                      if (!text) return null
-                      if (index === 0) return text.split('\n').map((label, step) => <div className="datapilot-goal-node" key={`${row.id}-${step}`}><div className="datapilot-goal-body">{label}</div></div>)
-                      const [title, ...details] = index === 1 ? text.split('\n') : [text]
-                      return <div className="datapilot-goal-node" key={row.id}><div className="datapilot-goal-body">{title}</div>{details.length > 0 && <span>{details.join('\n')}</span>}</div>
-                    })}</div>
-                    {index === 0 ? <svg className="datapilot-goal-arrow datapilot-goal-arrow--merge" viewBox="0 0 80 140" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8C24 42 43 70 74 70M2 70H74M6 132C24 98 43 70 74 70" strokeDasharray="3 6" /><path d="m69 65 5 5-5 5" /></svg> : index < section.table!.columns.length - 1 && <svg className="datapilot-goal-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>}
+                  {section.steps.map((step, index) => <div className={`datapilot-goal-column datapilot-goal-column--${index}`} key={step.title}>
+                    <h3>{step.title}</h3>
+                    <div className="datapilot-goal-nodes">{(() => {
+                      if (index === 0) return step.detail.split('\n').map((label, node) => <div className="datapilot-goal-node" key={`${step.title}-${node}`}><div className="datapilot-goal-body">{label}</div></div>)
+                      const [title, ...details] = index === 1 ? step.detail.split('\n') : [step.detail]
+                      return <div className="datapilot-goal-node" key={step.title}><div className="datapilot-goal-body">{title}</div>{details.length > 0 && <span>{details.join('\n')}</span>}</div>
+                    })()}</div>
+                    {index === 0 ? <svg className="datapilot-goal-arrow datapilot-goal-arrow--merge" viewBox="0 0 80 140" fill="none" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8C24 42 43 70 74 70M2 70H74M6 132C24 98 43 70 74 70" strokeDasharray="3 6" /><path d="m69 65 5 5-5 5" /></svg> : index < section.steps!.length - 1 && <svg className="datapilot-goal-arrow" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>}
                   </div>)}
                 </div>}
-                {section.beforeTable && <p className="datapilot-positioning-intro">{section.beforeTable}</p>}
-                {section.table && ['overview', 'narrative-overview', 'narrative-problem', 'narrative-summary'].includes(section.id) ? <dl className="datapilot-background-facts">{section.table.rows.map(row => <div key={row.id}>{row.cells.map((cell, index) => {
+                {section.table && ['overview', 'narrative-overview', 'narrative-experience-goals', 'narrative-summary'].includes(section.id) ? <dl className="datapilot-background-facts">{section.table.rows.map(row => <div key={row.id}>{row.cells.map((cell, index) => {
                   const text = typeof cell === 'string' ? cell : cell?.text
                   return index === 0 ? <dt key={index}>{text}</dt> : <dd key={index}>{text}</dd>
                 })}</div>)}</dl> : null}

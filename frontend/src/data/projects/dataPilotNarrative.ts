@@ -13,48 +13,41 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
   })
   const results = find('role')
   return [
-    section('summary', '项目概览',
-      'Data Agent 早期基于 Text2SQL，支持自然语言问数和图表生成。'),
-    section('overview', '项目概览',
-      '我通过内部 BI 同学的试用与访谈发现，用户拿到结果后，仍需在 Excel、PPT 中整理分析和汇报，团队讨论又会产生新的取数需求。因此，我提出增加报告生成能力，将一次问数延伸为「分析—整理—分享—继续分析」的连续过程。', {
+    section('summary', '项目背景',
+      'Data Agent 面向有数据分析和汇报需求的企业用户，帮助企业分析人员通过对话查询和分析数据，将结果整理成可定期更新、可持续使用的智能分析应用（报告、数字大屏等）。'),
+    section('overview', '项目背景',
+      '产品早期基于 Text2SQL，支持自然语言问数和图表生成。我在客户试用与访谈发现：用户拿到结果后仍会在 Excel、PPT 中整理分析数据用于汇报，同时也可能持续产生新的取数需求。因此我提出增加报告智能生成能力，将一次问数延伸为「分析—整理—分享—继续分析」的过程，帮助分析师完成连续任务。', {
         continuationOf: 'narrative-summary',
-        bodyEmphasis: ['我提出增加报告生成能力'],
-        table: {
-          columns: ['项目', '说明'],
-          rows: [
-            { id: 'responsibilities', cells: ['我的职责', '负责 0—1 产品设计与客户场景验证，重点设计对话问答与报告生成体验。'] },
-            { id: 'stage', cells: ['产品当前阶段', '已在多家企业完成私有化部署\n海外 SaaS 市场和云端版本推进中'] },
-            { id: 'results', cells: ['成果', `应用发布转化率 ${results.adoptionResult!.before}% → ${results.adoptionResult!.after}%`] },
-          ],
-        },
+        bodyEmphasis: ['我提出增加报告智能生成能力'],
       }),
-    section('problem', '项目概览', '', {
+    section('problem', '项目背景', '', {
         continuationOf: 'narrative-summary',
         diagram: {
           kind: 'paths',
-          caption: '制造业生产日报示例：原有工作路径与产品目标路径对比',
+          caption: '以制造业生产分析为例：原有工作路径与产品目标路径对比',
+          example: '以制造业生产分析为例：需要了解昨天生产情况，追问缺口与原因，再整理报告供团队查看。',
           lanes: [
             {
               title: '原有工作路径',
-              summary: '制造业生产日报示例：查清昨天的生产情况，追问缺口与原因，再整理报告，供后续查看和更新。',
-              processingLabel: '取数、分析与报告整理分散在不同工具，后续更新需继续衔接',
+              loopBack: true,
+              processingLabel: '每天重复工作，同时依赖不同工具和不同角色',
               steps: [
                 { title: '了解昨日生产', actor: 'requester', actorLabel: '生产分析师' },
                 { title: '协调生产数据', actor: 'requester', actorLabel: '生产分析师' },
-                { title: '提供计划、产量与日志', actor: 'bi', actorLabel: '数据协作人员' },
-                { title: '查询产量与缺口', actor: 'requester', actorLabel: '生产分析师' },
+                { title: '提供产量和日志数据', actor: 'bi', actorLabel: '其他角色' },
+                { title: 'SQL 查询产量和缺口', actor: 'requester', actorLabel: '生产分析师' },
                 { title: '分析缺口与原因', actor: 'requester', actorLabel: '生产分析师' },
-                { title: '整理图表与报告', actor: 'bi', actorLabel: '数据协作人员' },
-                { title: '分享并更新', actor: 'requester', actorLabel: '生产分析师' },
+                { title: '整理图表与报告', actor: 'bi', actorLabel: '其他角色' },
+                { title: '汇报', actor: 'requester', actorLabel: '生产分析师' },
               ],
             },
             {
               title: '产品预设目标',
-              processingLabel: '通过连续对话查数与分析，将有用结果整理成报告，供分享与后续更新',
+              processingLabel: '多轮对话查数分析，并生成报告',
               steps: [
                 { title: '了解昨日生产', actor: 'requester', actorLabel: '生产分析师' },
                 { title: '提问并追问缺口与原因', actor: 'requester', actorLabel: '生产分析师' },
-                { title: 'AI 分析并整理生产日报', detail: '查询生产情况 → 分析缺口与原因 → 选择有用结果 → 整理报告', actor: 'ai', actorLabel: 'AI' },
+                { title: 'AI 分析并整理生产日报', detail: '查询数据 → 分析原因 → 汇总结论 → 生成报告', actor: 'ai', actorLabel: 'AI' },
                 { title: '查看与更新', actor: 'requester', actorLabel: '生产分析师' },
               ],
             },
@@ -62,26 +55,33 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         },
       }),
     section('experience-goals', '产品体验目标',
-      '明确分析应用并持续使用的方向后，产品需要进一步推动用户从「生成结果」走向「实际采用」。因此，我以应用发布转化率为业务目标，重点改善用户从分析、核查到调整和发布的体验，让生成的分析应用能够真正投入使用。', {
+      '明确 Data Agent 的定位后，产品需要进一步推动用户从「生成结果」走向「实际采用」。因此，我将应用发布转化率作为衡量指标，重点打磨用户从分析、核查到调整和发布的体验，让生成的分析应用能够真正投入使用。', {
         bodyEmphasis: ['应用发布转化率'],
         table: {
-          columns: ['产品定位', '业务指标', '体验目标'],
+          columns: ['项目', '说明'],
           rows: [
-            { id: 'adoption', cells: ['自然语言问数\n生成分析报告\n持续共享使用', '应用发布转化率\n（发布数/创建数）', '降低分析成果的\n核查、理解与使用成本'] },
+            { id: 'responsibilities', cells: ['我的职责', '负责 0—1 产品设计与客户场景验证\n重点设计对话问答与报告生成体验'] },
+            { id: 'stage', cells: ['产品当前阶段', '已在多家企业完成私有化部署\n海外 SaaS 市场和云端版本推进中'] },
+            { id: 'results', cells: ['成果', `应用发布转化率 ${results.adoptionResult!.before}% → ${results.adoptionResult!.after}%`] },
           ],
         },
+        steps: [
+          { title: '产品定位', detail: '自然语言问数\n生成分析报告\n持续共享使用' },
+          { title: '业务指标', detail: '应用发布转化率\n（发布数/创建数）' },
+          { title: '体验目标', detail: '降低分析成果的\n核查、理解与使用成本' },
+        ],
       }),
     section('workspace', '产品形态的选择',
-      '考虑到分析应用的数据多样性和灵活性，我曾尝试用无限画布承载连续分析和报告搭建，让用户通过对话生成图表、再自由组织成报告。内测发现，用户既难以判断多个分析结果该采用哪个、也不清楚如何将分析结果组织成报告。这意味着提供灵活搭建的空间还不够，产品还需要帮助用户区分探索过程与正式成果，并明确内容如何进入报告。\n\n因此，我将产品调整为多栏工作台：数据区提供分析依据，对话区承载探索过程，应用区保留报告成果，让用户可以边分析、边对照和修改报告，减少在过程与成果之间寻找和切换的负担。', {
+      '考虑到报告数据多样性和灵活性，我曾尝试用无限画布承载连续分析和搭建，让用户对话生成图表、再自由组织成报告。\n\n内测发现，画布让对话过程与正式成果混杂，用户既难判断采用哪个分析结果、也不清楚如何形成报告。这意味着产品形态需要帮助用户区分探索过程与正式成果，同时需要优化问答过程帮助明确内容如何进入报告。\n\n因此，我先将产品形态调整为多栏工作台：数据区提供分析依据，对话区承载探索过程，应用区保留报告成果，让用户可以边分析、边对照和修改报告，减少在过程与成果之间寻找和切换的负担。', {
         bodyEmphasis: ['多栏工作台'],
         evolutionMedia: find('product-evolution').evolutionMedia,
       }),
     section('operation-boundaries', '对话与界面的操作分工',
-      '对话问答与界面操作的边界：对话承载意图驱动的分析与生成任务；界面承载对象明确、执行路径确定的编辑与配置操作，并由用户确认发布、回滚等状态变更。复杂修改通过「界面选择对象、对话表达意图」衔接，明确修改范围。', {
+      '对话问答与界面操作的边界：对话承载分析与生成任务；界面承载对象明确、执行路径确定的编辑与配置操作，并由用户确认发布、回滚等状态变更。复杂修改通过「界面选择对象、对话表达意图」衔接，明确修改范围。', {
         continuationOf: 'narrative-workspace',
         bodyEmphasis: ['对话问答与界面操作的边界：'],
       }),
-    section('focus', '核心问题', '确定工作台形态后，还需要解决连续任务中的交互问题。以制造业生产日报为例，用户从提问、追问到生成和修改报告，始终需要确认：分析是否可信、成果是否可用、修改是否可控。', { scenario: productionMorningScenario }),
+    section('focus', '核心问题', '确定工作台形态后，还需要解决连续任务中的问答体验问题。以制造业生产日报为例，用户从提问、追问到生成和修改报告，始终需要确认：分析是否可信、成果是否可用、修改是否可控。', { scenario: productionMorningScenario }),
     section('clarification', '分析可信',
       '从提问到核查的过程，帮助用户完成三次判断：我的问题是否明确、Agent 的理解是否一致、结果是否有据可查。', {
         anchorTitle: '分析可信',
@@ -89,17 +89,17 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         designBoardsLayout: 'stacked',
         hideDesignBoardContext: true,
         designBoards: [
-          { title: '输入引导', dimension: { label: '用户意图的表达', start: '模糊', end: '明确' }, description: '根据用户表达的完整程度提供不同入口。', screenshotColumns: [{ title: '不知道问什么', solutions: ['新对话示例'], solutionDemos: [{ url: '/prototype/dataagent/?view=welcome', title: '新对话交互示例' }], solutionImages: [{ src: '/images/dataagent-new-conversation.png', alt: '新对话界面：任务选择、对象引用、快捷问题与示例对话' }], solutionDescriptions: ['快捷问题展示和切换\n提供示例对话参考'] }, { title: '知道要什么，但表达不完整', solutions: ['智能联想', '「/」选择任务'], solutionDemos: [{ url: '/prototype/dataagent/?view=follow-up', title: '生产日报对话与智能联想输入框' }, { url: '/prototype/dataagent/?view=slash-menu', title: '输入斜杠后的任务选择菜单' }], solutionDescriptions: ['根据上下文联想下个问题\n可 TAB 接受并修改问题', '输入 / 可选择或搜索\n任务类型、技能、MCP等'] }, { title: '知道用什么数据', solutions: ['「@」引用对象'], solutionDemos: [{ url: '/prototype/dataagent/?view=reference-menu', title: '输入 @ 引用数据、指标与知识' }], solutionDescriptions: ['输入 @ 可选择或搜索\n数据、指标、口径、知识等'] }], problem: '不知道怎么问，也不清楚可用的数据范围。', designRule: '降低表达门槛，允许先提问、再补充。', summary: '帮助用户表达分析对象、时间与指标', visual: '输入提示 / 示例回填 / 已知条件', rule: '沿用已知条件，必要信息缺失时再澄清' },
-          { title: '澄清歧义', dimension: { label: '对结果准确性的影响', start: '低', end: '高' }, description: '根据缺失信息对结果的影响决定是否澄清：数据口径明确时直接分析；未指定图表只影响呈现，可自动选图并支持调整；口径歧义会影响计算结果，需要先确认；找不到数据时说明缺失信息，引导用户补充，减少不必要的反复确认。', screenshotColumns: [
+          { title: '输入引导', dimension: { label: '用户意图', start: '模糊', end: '明确' }, description: '根据用户能够表达的完整程度提供不同体验。', screenshotColumns: [{ title: '计算规则说明', solutions: ['新对话示例'], solutionDemos: [{ url: '/prototype/dataagent/?view=welcome', title: '新对话交互示例' }], solutionImages: [{ src: '/images/dataagent-new-conversation.png', alt: '新对话界面：任务选择、对象引用、快捷问题与示例对话' }], solutionDescriptions: ['快捷问题展示和切换\n提供示例对话参考'] }, { title: '知道要什么，但表达不完整', solutions: ['智能联想', '「/」选择任务'], solutionDemos: [{ url: '/prototype/dataagent/?view=follow-up', title: '生产日报对话与智能联想输入框' }, { url: '/prototype/dataagent/?view=slash-menu', title: '输入斜杠后的任务选择菜单' }], solutionDescriptions: ['根据上下文联想下个问题\n可 TAB 接受并修改问题', '输入 / 可选择或搜索\n任务类型、技能、MCP等'] }, { title: '知道用什么数据', solutions: ['「@」引用对象'], solutionDemos: [{ url: '/prototype/dataagent/?view=reference-menu', title: '输入 @ 引用数据、指标与知识' }], solutionDescriptions: ['输入 @ 可选择或搜索\n数据、指标、口径、知识等'] }], problem: '不知道怎么问，也不清楚可用的数据范围。', designRule: '降低表达门槛，允许先提问、再补充。', summary: '帮助用户表达分析对象、时间与指标', visual: '输入提示 / 示例回填 / 已知条件', rule: '沿用已知条件，必要信息缺失时再澄清' },
+          { title: '澄清歧义', description: '用户表达模糊的情况下，Agent 问太少容易出错、问太多会打断，因此根据对结果准确性的影响判断是否需要澄清。影响结果时先确认，已知条件沿用上下文，不影响结果的默认生成并支持调整，找不到数据时说明缺失并引导补充。', screenshotColumns: [
             { title: '数据口径明确', solutions: ['直接分析'], solutionDescriptions: ['沿用上下文已知条件\n（时间/数据范围）'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-direct', title: '明确口径后直接分析 Demo' }] },
-            { title: '未指定图表', solutions: ['自动选图'], solutionDescriptions: ['按分析目标自动生成图表\n支持切换类型、不打断问答'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-chart', title: '自动生成与切换图表 Demo' }] },
-            { title: '口径有歧义', solutions: ['必要澄清'], solutionDescriptions: ['向用户确认必要指标口径\n说明不同含义的影响'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-clarify', title: '选择生产计划版本 Demo' }] },
-            { title: '找不到数据', solutions: ['引导补充'], solutionDescriptions: ['说明缺失的数据和指标\n用户补充后引导继续分析'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-missing', title: '缺少能耗数据时引导补充 Demo' }] },
+            { title: '未指定图表', callouts: [{ text: '自动生成图表，可切换', top: 40 }], solutions: ['自动选图'], solutionDescriptions: ['按分析目标自动生成图表\n支持切换类型、不打断问答'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-chart', title: '自动生成与切换图表 Demo' }] },
+            { title: '口径有歧义', featured: true, callouts: [{ text: '沿用上下文已知条件', top: 27 }, { text: '关键歧义澄清', top: 62 }], solutions: ['必要澄清'], solutionDescriptions: ['向用户确认必要指标口径\n说明不同含义的影响'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-clarify', title: '选择生产计划版本 Demo' }] },
+            { title: '找不到数据', callouts: [{ text: '引导补充缺失数据', top: 60 }], solutions: ['引导补充'], solutionDescriptions: ['说明缺失的数据和指标\n用户补充后引导继续分析'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-missing', title: '缺少能耗数据时引导补充 Demo' }] },
           ], problem: '反复确认打断思路，等待时缺少进展反馈。', designRule: '减少无效打断，让等待有反馈、异常可继续。', summary: '在必要确认与直接执行之间取得平衡', visual: '口径选项 / 执行进度 / 异常反馈', rule: '影响计算结果时确认，展示偏好采用默认值' },
           { title: '数据核查', verificationPaths: [
             { title: '数字是否正确', path: '结果数值 → 计算口径 → 对应明细', demos: [{ url: '/prototype/dataagent/?view=verification-number', title: '从结果数值查看计算口径' }, { url: '/prototype/dataagent/?view=verification-details', title: '对应明细与汇总核对' }] },
             { title: '解释是否成立', path: '原因判断 → 支持证据 → 仍缺少的验证', demos: [{ url: '/prototype/dataagent/?view=verification-reason', title: '归因分析' }] },
-          ], description: '围绕两条路径核查结果：数字是否正确，从结果数值追溯计算口径与对应明细；解释是否成立，从原因判断查看支持证据与仍缺少的验证，区分已确认事实、可能解释和待核实事项。', problem: '结论难读，依据难查。', designRule: '优先满足阅读，再按需提供核查深度。', summary: '建立从结论、图表到明细的阅读层级', visual: '结论层级 / 图表表达 / 来源展开', rule: '保留本轮口径与来源，区分事实和待核查解释' },
+          ], description: '围绕「数字是否正确」和「解释是否成立」两条路径帮助用户快速核查结果。', problem: '结论难读，依据难查。', designRule: '优先满足阅读，再按需提供核查深度。', summary: '建立从结论、图表到明细的阅读层级', visual: '结论层级 / 图表表达 / 来源展开', rule: '保留本轮口径与来源，区分事实和待核查解释' },
         ],
         bullets: [
           '输入引导：- 在输入框中提示描述分析对象、时间范围和关注指标，例如“查看昨天各产线的计划达成率，找出未达标的产线”；\n- 提供可点击的问题示例，填入后允许用户编辑，并按需补充希望看到的结果形式；\n- 已选择的数据范围与已知条件清晰可见，避免要求用户重复输入；引导作为提示，不强制填完所有条件才能提问。',

@@ -13,6 +13,7 @@ export function createClarificationDemo(mode, day, question) {
   const root = document.createElement('section');
   root.className = 'clarification-demo';
   root.dataset.mode = mode;
+  if (mode === 'clarify') root.dataset.recommendation = '用晨会冻结版的计划判断';
   if (mode === 'missing') root.dataset.recommendation = '需要补充哪些能耗数据，才能计算单位能耗？';
   root.setAttribute('aria-label', '分析与澄清交互演示');
   const prompts = {
@@ -27,30 +28,33 @@ export function createClarificationDemo(mode, day, question) {
   add('div', question || prompts[mode], 'user-message');
   const processing = {
     direct: [
+      { text: '问题已明确计划版本和达标线，可直接按晨会冻结口径计算，不再额外澄清。' },
       { icon: 'Code', tool: '执行 SQL · 读取昨日生产汇总', detail: `合格产量 ${day.qualified.toLocaleString('zh-CN')} 台，晨会冻结计划 ${day.planned.toLocaleString('zh-CN')} 台。` },
-      { text: '你已指定计划版本和达标线，可以直接计算，无需再次确认。' },
+      { text: '汇总结果与 98% 达标线可比对，随后给出工厂是否达标的结论。' },
     ],
     clarify: [
-      { text: '“达标”需要对应计划版本，先核对晨会考核规则。' },
-      { icon: 'SkillOutline', tool: '查询计算规则', detail: '达成率按合格产量 ÷ 计划产量计算，达标线为 98%。' },
-      { text: '规则一致，但发现冻结计划和调整计划并存。' },
-      { icon: 'MagnifyingGlass', tool: '核对计划版本', detail: '晨会冻结版用于考核；当日调整版用于调度。两者的计划台数可能不同，不能代替用户选择。' },
+      { text: '「昨天」按生产日 12/03 08:00 — 12/04 07:59；“达标”还需先确认用哪个计划版本。' },
+      { icon: 'SkillOutline', tool: '查询计算规则', detail: 'skill.call("生产指标口径", { metric: "产量达成率", factory: "冰箱工厂" })' },
+      { text: '规则本身一致，但仓库里同时存在冻结计划和调整计划，计划台数可能不同。' },
+      { icon: 'MagnifyingGlass', tool: '查询业务指标', detail: "SELECT metric_name, formula, plan_version FROM biz_metrics WHERE metric_name = '产量达成率'" },
     ],
     chart: [
-      { text: '这次关注产线之间的差异，沿用当前日期和晨会口径。' },
+      { text: '这次要看产线之间的差异，时间范围和晨会口径可沿用当前上下文。' },
       { icon: 'Code', tool: '执行 SQL · 按产线聚合', detail: `已返回 ${day.lines.length} 条产线，保留计划产量、合格产量和达成率。` },
-      { text: `共 ${day.lines.length} 个对比项，使用柱状图更容易看出高低，同时标出 98% 达标线。` },
+      { text: `共 ${day.lines.length} 个对比项，柱状图更易看出高低分布，并标出 98% 达标线；图表类型可稍后调整。` },
     ],
     missing: [
+      { text: '要计算单位能耗，需要产量与用电量都能对齐到同一产线和时段。' },
       { icon: 'MagnifyingGlass', tool: '检索能耗数据', detail: '检索“能耗”“用电量”“电表”相关表和字段，未找到可用记录。' },
-      { text: '没有找到用电量，再检查已有报工数据能否补齐。' },
+      { text: '产量侧有报工数据，再核对报工字段是否包含用电量。' },
       { icon: 'MagnifyingGlass', tool: '检查报工字段', detail: '报工记录包含日期、产线与合格产量，不包含用电量，无法计算单位能耗。' },
+      { text: '先说明缺失字段，引导用户补充后再继续分析。' },
     ],
   }[mode];
   const duration = { direct: '1分23秒', clarify: '46秒', chart: '1分08秒', missing: '32秒' }[mode];
   const process = add('details', '', 'thinking clarification-process');
   process.open = true;
-  process.innerHTML = `<summary><span>处理完成</span><span class="execution-duration">（${duration}）</span><span class="execution-chevron">${ICONS.CaretRight}</span></summary>${processing.map(item => item.tool ? `<details class="tool"><summary><span>${ICONS[item.icon]}</span><span>${item.tool}</span><span class="execution-chevron">${ICONS.CaretRight}</span></summary><p>${item.detail}</p></details>` : `<p>${item.text}</p>`).join('')}`;
+  process.innerHTML = `<summary><span>处理完成</span><span class="execution-duration">（${duration}）</span><span class="execution-chevron">${ICONS.CaretRight}</span></summary>${processing.map(item => item.tool ? `<div class="tool tool-call"><span>${ICONS[item.icon]}</span><span class="tool-name">${item.tool}</span><span class="tool-detail">${item.detail}</span></div>` : `<p>${item.text}</p>`).join('')}`;
   const result = () => {
     const card = add('div', '', 'factory-result-card');
     card.classList.add('clarification-result');
@@ -113,7 +117,11 @@ export function createClarificationDemo(mode, day, question) {
       });
       window.addEventListener('pagehide', () => chart.dispose(), { once: true });
     });
-    add('p', '可以继续追问未达标产线，也可以切换图表类型。');
+    const failed = day.lines.filter(line => line.rate < 98).map(line => line.name.replace(' 产线', ''));
+    const lowest = [...day.lines].sort((a, b) => a.rate - b.rate)[0];
+    add('p', failed.length
+      ? `${failed.join('、')} 产线未达 98% 达标线，其中 ${lowest.name.replace(' 产线', '')} 差距最大；其余产线均已达标。`
+      : '各产线均达到 98% 达标线，柱状图便于对比高低分布。');
   } else {
     const reply = add('p', '', 'clarification-missing-reply');
     reply.innerHTML = '已找到产量数据，但还缺少能耗记录。请补充包含 <span class="missing-field-tag">生产日期</span> <span class="missing-field-tag">产线</span> <span class="missing-field-tag">用电量（kWh）</span> 的数据，并确保 <span class="missing-field-tag">统计时段</span> 与产量一致。补齐后即可按用电量 ÷ 合格产量计算单位能耗。';
