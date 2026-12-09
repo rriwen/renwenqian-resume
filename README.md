@@ -363,7 +363,7 @@ Data Agent 原型输入 `@` 打开与任务菜单共用的对象引用菜单，�
 
 澄清歧义 Demo 的四种交互由 `frontend/prototype/dataagent/clarification.js` 维护，完整原型输入达标问题、各产线达成率或能耗问题时进入对应场景；`?view=clarification-direct`、`clarification-clarify`、`clarification-chart`、`clarification-missing` 复用相同实现供作品集嵌入。支持展开处理过程、选择计划版本、切换图表和补充数据来源；直接分析以指标与达成率进度条展示结果，均为本地模拟。
 
-数据核查演示由 `frontend/prototype/dataagent/verification.js` 提供：`?view=verification-number` 展示指标悬停公式浮层，`verification-details` 展示同源明细与左侧资源树定位，`verification-reason` 区分原因判断、支持证据和仍缺少的验证。作品集以数字核查两张、解释核查一张并排展示；完整 Demo 可输入“核查数字”“对应明细”“解释是否成立”进入，数据与原因线索均为本地演示。
+数据核查演示由 `frontend/prototype/dataagent/verification.js` 提供：`?view=verification-number` 展示对话 Tab、左侧资产接入与指标计算规则浮层，`verification-details` 展示同源明细与左侧资源树定位，`verification-reason` 模拟两轮对话：先交织思考与工具调用，返回文本和简单指标卡；再在设备日志调用失败后，把未达标归因于停机。作品集以解释核查一张、数字核查一张并排展示；完整 Demo 可输入“核查数字”“对应明细”“解释是否成立”进入，数据与原因线索均为本地演示。
 
 Data Agent「成果可用」「修改可控」与「分析可信」统一使用纵向展开的设计展板。成果可用包含选择结果、报告组织、预览发布；修改可控包含明确对象、变更反馈、版本回滚。正文及三列场景说明由 `dataPilotNarrative.ts` 的 `designBoards` 维护并同步聊天语料；每节首句突出核心判断，缺失界面明确显示截图占位，原章节 ID 与证据素材保留。
 
@@ -373,7 +373,7 @@ Data Agent 三组设计展板的小段标题与说明合并为一段正文，段
 
 选择结果展板不显示维度线与竖向连接线，左侧为「Agent 汇总内容」、右侧为「用户选择结果」，说明卡片与截图间距为 12px；其他展板维度保持不变。
 
-Data Agent 数据核查展板不显示维度线，右侧图注为归因分析；版本回滚正文通过 `followingParagraphs` 紧随变更反馈正文，并同步聊天，不再显示独立回滚展板。原型图表切换菜单提供带图标的柱状图、折线图和表格，切换按钮无下拉箭头；所有原型 Demo 的工具调用图标统一使用灰色。
+Data Agent 数据核查展板不显示维度线，两张说明方块都在 After 下方，左侧较宽的是数字是否正确、结果 → 计算规则说明 → 定位口径，右侧较窄的是解释是否成立、原因判断 → 支持证据；版本回滚正文通过 `followingParagraphs` 紧随变更反馈正文，并同步聊天，不再显示独立回滚展板。原型图表切换菜单提供带图标的柱状图、折线图和表格，切换按钮无下拉箭头；所有原型 Demo 的工具调用图标统一使用灰色。
 
 
 成果可用与修改可控的截图展板使用 `report-demo.js` 的独立场景，入口为 `/prototype/dataagent/?view=report-*`，通过 `solutionDemos` 复用现有原型外壳与本地生产数据。演示选择、报告组织、筛选发布、修改范围与前后对比，不再使用旧静态截图填充；模拟数据不进入聊天事实。

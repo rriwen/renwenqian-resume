@@ -13,7 +13,7 @@ export type DataPilotSection = {
   /** Editorial requests, excluded from chat facts and media. */
   editorialNotes?: string[]
   /** Rules are design proposals; placeholder art direction is excluded from chat. */
-  designBoards?: { sharedDemo?: { url: string; title: string; viewportWidth: number; viewportHeight: number }; followingParagraphs?: { title: string; body: string }[]; verificationPaths?: { title: string; path: string; demos: { url: string; title: string }[] }[]; title: string; description?: string; featureTitle?: string; featureDescription?: string; dimension?: { label: string; start: string; end: string }; problem: string; designRule: string; summary: string; visual: string; rule: string; screenshotColumns?: { title: string; featured?: boolean; featureLabel?: string; callouts?: { text: string; top: number }[]; solutions: string[]; solutionDescriptions?: string[]; solutionDemos?: { url: string; title: string }[]; solutionImages?: { src: string; alt: string }[] }[] }[]
+  designBoards?: { sharedDemo?: { url: string; title: string; viewportWidth: number; viewportHeight: number }; followingParagraphs?: { title: string; body: string }[]; verificationPaths?: { title: string; label?: string; path?: string; captions?: { label: string; path: string }[]; demos: { url: string; title: string }[] }[]; title: string; description?: string; featureTitle?: string; featureDescription?: string; dimension?: { label: string; start: string; end: string }; problem: string; designRule: string; summary: string; visual: string; rule: string; screenshotColumns?: { title: string; featured?: boolean; featureLabel?: string; callouts?: { text: string; top: number }[]; solutions: string[]; solutionDescriptions?: string[]; solutionDemos?: { url: string; title: string }[]; solutionImages?: { src: string; alt: string }[] }[] }[]
   designBoardsLayout?: 'tabs' | 'stacked'
   hideDesignBoardContext?: boolean
   legacyIds?: string[]
@@ -1328,7 +1328,7 @@ function createDataPilotContent(locale: Locale) {
       '核心负责 Agent 从问数到智能生成报告的完整链路体验，覆盖对客需求与场景梳理、产品需求规划、前端设计研发与验证，以及与后端研发的接口对接；以提升应用发布转化率为核心目标。支持 4 家付费客户交付。',
     ],
     metadata: ['职责：产品需求规划 · 前端设计研发与验证 · 接口协作', '场景：客户生产分析', '目标：提升应用发布转化率'],
-    lead: '从业务场景出发，设计 AI 问答、应用生成与持续使用的完整体验，让分析可信、成果可用、修改可控',
+    lead: '围绕连续分析任务，设计让分析可信、成果可用、修改可控的 AI 问答与应用生成的体验',
     parts: {
       experience: { title: '产品体验设计', sections },
       narrative: { title: '对话体验设计', sections: createDataPilotNarrative(sections) },

@@ -173,6 +173,10 @@ function serializeDataPilot(locale: Locale): string {
             column.solutionDescriptions?.forEach((description, index) => lines.push(`${column.solutions[index]}：${description}`))
           }
           if (board.featureTitle) lines.push(`${board.featureTitle}${board.featureDescription ? `：${board.featureDescription}` : ''}`)
+          for (const path of board.verificationPaths ?? []) {
+            for (const caption of path.captions ?? []) lines.push(`${caption.label}：${caption.path}`)
+            if (path.label && path.path) lines.push(`${path.label}：${path.path}`)
+          }
           lines.push(`${board.title}：用户问题：${board.problem}`, `设计规则：${board.designRule}`)
         }
       }

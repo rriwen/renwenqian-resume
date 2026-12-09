@@ -73,12 +73,31 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
           {item.dimension && <div className="datapilot-board-intent-scale">
             <span>{item.dimension.start}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.label}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.end}</span>
           </div>}
-          {item.verificationPaths.map(path => <div className="datapilot-verification-path" key={path.title} style={{ gridColumn: `span ${path.demos.length === 2 ? 3 : 1}` }}>
+          {item.verificationPaths.map(path => {
+            const captions = path.captions ?? (path.label && path.path ? [{ label: path.label, path: path.path }] : [])
+            return <div className={`datapilot-verification-path${path.title === 'After' ? ' is-after' : path.title === 'Before' ? ' is-before' : ''}`} key={path.title}>
             <h4>{path.title}</h4>
-            <div className="datapilot-verification-demos" style={{ gridTemplateColumns: path.demos.length === 2 ? 'minmax(0, 1fr) minmax(0, 2fr)' : 'minmax(0, 1fr)' }}>
-              {path.demos.map(demo => <figure key={demo.url}><figcaption>{demo.title}</figcaption><PrototypePreview url={demo.url} title={demo.title} viewportWidth={demo.url.includes('verification-details') ? 1080 : 540} viewportHeight={820} fitHeight interactive={false} /></figure>)}
+            <div className={`datapilot-verification-demos datapilot-verification-demos--shared-caption${path.title === 'Before' ? ' datapilot-verification-demos--before' : ''}`}>
+              {path.demos.map(demo => {
+                const isReason = demo.url.includes('verification-reason')
+                const isNumber = demo.url.includes('verification-number')
+                return <figure key={demo.url} className={captions.length ? 'datapilot-verification-figure--bubbles' : undefined}>
+                  <PrototypePreview url={demo.url} title={demo.title} viewportWidth={isReason ? 380 : isNumber ? 960 : 540} viewportHeight={820} fitHeight interactive={false} />
+                  {captions.map((caption, captionIndex) => <span
+                    key={caption.label}
+                    className="datapilot-board-callout datapilot-verification-callout is-right"
+                    style={{ top: `${32 + captionIndex * 50}%` }}
+                  >
+                    <span className="datapilot-board-callout-number">{captionIndex + 1}</span>
+                    <span className="datapilot-verification-callout-copy">
+                      <strong>{caption.label}</strong>
+                      <span>{caption.path}</span>
+                    </span>
+                  </span>)}
+                </figure>
+              })}
             </div>
-          </div>)}
+          </div> })}
         </div> : item.screenshotColumns ? (() => {
           const featuredColumn = item.screenshotColumns.find(column => column.featured)
             const thumbColumns = featuredColumn ? item.screenshotColumns.filter(column => !column.featured && column.solutionDemos?.[0] && /clarification-(chart|missing)/.test(column.solutionDemos[0].url)) : null

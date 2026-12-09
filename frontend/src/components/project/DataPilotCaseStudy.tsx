@@ -142,7 +142,7 @@ export function DataPilotCaseStudy({ locale }: Props) {
                 {section.adoptionResult ? <DataPilotResults result={section.adoptionResult} description={section.body} formula={section.bullets?.[0] ?? ''} /> : section.body.split('\n\n').filter(Boolean).map((paragraph) => {
                   const canvasMedia = section.id === 'narrative-workspace' ? section.evolutionMedia?.find(item => item.src?.includes('infinite-canvas')) : undefined
                   return <Fragment key={paragraph}>
-                    <p>{section.bodyLink ? paragraph.split(section.bodyLink.label).map((part, index) => <span key={index}>{index > 0 && <a className="datapilot-inline-link" href={section.bodyLink!.href} target="_blank" rel="noopener noreferrer">{section.bodyLink!.label}</a>}{part}</span>) : section.id === 'narrative-workspace' && paragraph.includes('无限画布') ? paragraph.split('无限画布').map((part, index) => <span key={index}>{index > 0 && <TermTooltip text="无限画布" definition="点击查看完整截图" image={canvasMedia?.src ? { src: canvasMedia.src, caption: canvasMedia.caption } : undefined} />}{part}</span>) : section.bodyDefinition ? defineBody(paragraph, section.bodyDefinition) : section.bodyEmphasis ? emphasizeBody(paragraph, section.bodyEmphasis) : paragraph}</p>
+                    <p>{section.bodyLink ? paragraph.split(section.bodyLink.label).map((part, index) => <span key={index}>{index > 0 && <a className="datapilot-inline-link" href={section.bodyLink!.href} target="_blank" rel="noopener noreferrer">{section.bodyLink!.label}</a>}{part}</span>) : section.bodyDefinition ? defineBody(paragraph, section.bodyDefinition) : section.bodyEmphasis ? emphasizeBody(paragraph, section.bodyEmphasis) : paragraph}</p>
                     {canvasMedia?.src && paragraph.includes('内测发现') ? <InfiniteCanvasBoard src={canvasMedia.src} caption={canvasMedia.caption} /> : null}
                   </Fragment>
                 })}
@@ -265,6 +265,8 @@ export function DataPilotCaseStudy({ locale }: Props) {
 }
 
 function HeadingTag({ grouped, children, id }: { grouped: boolean; children: React.ReactNode; id: string }) {
-  const Tag = grouped ? 'h3' : 'h2'
+  const Tag = ['narrative-clarification-title', 'narrative-exploration-title', 'narrative-publishing-title'].includes(id)
+    ? 'h1'
+    : grouped ? 'h3' : 'h2'
   return <Tag id={id}>{children}</Tag>
 }

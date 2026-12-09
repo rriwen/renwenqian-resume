@@ -205,7 +205,7 @@ function renderAssets() {
   const makeLabel=(icon,title)=>{const label=document.createElement('span');label.className='resource-tree-label';const badge=document.createElement('span');badge.className='resource-icon';badge.innerHTML=RESOURCE_ICONS[icon] || ICONS[icon] || '';if(icon)label.append(badge);const text=document.createElement('span');text.textContent=title;label.append(text);return label;};
   const leaf=(title,icon,description)=>{const button=document.createElement('button');button.className='resource-leaf';button.dataset.resourceKey=title;button.title=description;button.append(makeLabel(icon,title));button.onclick=()=>{list.querySelectorAll('.resource-leaf').forEach(node=>node.classList.toggle('selected',node===button));$('#prompt').value=`查看${title}`;$('#prompt').focus();};if(!isAssets)return button;const row=document.createElement('div');row.className='resource-leaf-row';row.append(button,moreActions(title));return row;};
   if(isAssets) {
-    const groups=[{title:'数据源',icon:'Database',items:[...tables,'MES 报工','晨会冻结计划','设备停机日志']}, {title:'知识库',icon:'FileText',items:['生产指标口径说明','生产晨会业务规则']}, {title:'技能',icon:'Skill',items:['生产缺口分析','生成晨会看板','核查异常原因']}];
+    const groups=[{title:'数据源',icon:'Database',items:[...tables,'MES Reporting','Frozen Morning Plan','Equipment Downtime Log']}, {title:'知识库',icon:'FileText',items:['生产指标口径说明','生产晨会业务规则']}, {title:'技能',icon:'Skill',items:['生产缺口分析','生成晨会看板','核查异常原因']}];
     groups.forEach(group=>{
       const items=group.items.filter(name=>group.title.includes(query)||name.toLowerCase().includes(query));
       if(!items.length)return;
@@ -240,7 +240,7 @@ function renderAssets() {
         const row=document.createElement('summary');row.innerHTML=ICONS.CaretRight;row.append(makeLabel('Table',name));row.title=name;row.dataset.resourceKey=name;detail.append(row);
         row.append(moreActions(name));
         detail.addEventListener('toggle',()=>expandedAssets.set(name,detail.open));
-        (name==='MES 报工'?['生产日期','产线','合格产量']:name==='晨会冻结计划'?['生产日期','产线','冻结计划产量']:name==='设备停机日志'?['设备','开始时间','结束时间','报警原因']:['id','merchant_id','created_at',name==='payments'?'amount':'name']).forEach((field,index)=>{const value=document.createElement('div');value.className='field';value.innerHTML=`<span>${field}</span><span>${['bigint','varchar','timestamp','varchar'][index]}</span>`;detail.append(value);});children.append(detail);
+        (name==='MES Reporting'?['Production Date','Production Line','Qualified Output']:name==='Frozen Morning Plan'?['Production Date','Production Line','Frozen Plan Qty']:name==='Equipment Downtime Log'?['Equipment','Start Time','End Time','Alarm Reason']:['id','merchant_id','created_at',name==='payments'?'amount':'name']).forEach((field,index)=>{const value=document.createElement('div');value.className='field';value.innerHTML=`<span>${field}</span><span>${['bigint','varchar','timestamp','varchar'][index]}</span>`;detail.append(value);});children.append(detail);
       });branch.append(children);list.append(branch);
     });
     if(!list.childElementCount){const empty=document.createElement('p');empty.className='empty';empty.textContent='没有匹配的资源';list.append(empty);}
@@ -819,6 +819,8 @@ $('#prompt').addEventListener('keydown',event=>{
 const verificationView = new URLSearchParams(location.search).get('view');
 if (['number', 'details', 'reason'].some(mode => verificationView === `verification-${mode}`)) {
  document.body.classList.add('welcome-embed', 'verification-embed');
+ if (verificationView === 'verification-number') document.body.classList.add('verification-number-embed');
+ if (verificationView === 'verification-reason') document.body.classList.add('verification-reason-embed');
  selectChat(chats[0]);
  $('#messages').replaceChildren(createVerificationDemo(verificationView.replace('verification-', ''), resultDay));
  syncChatWelcome();
@@ -837,8 +839,7 @@ function locateVerificationResource(name) {
  target.classList.add('verification-resource-selected');target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});
 }
 document.addEventListener('locate-verification-resource',event=>locateVerificationResource(event.detail));
-if(verificationView==='verification-number') document.body.classList.add('verification-number-embed');
-if(verificationView==='verification-details') locateVerificationResource('MES 报工');
+if(verificationView==='verification-details' || verificationView==='verification-number') locateVerificationResource('MES Reporting');
 
 const reportView = new URLSearchParams(location.search).get('view')?.replace(/^report-/, '');
 if (reportDemoViews.includes(reportView)) {
