@@ -15,6 +15,8 @@ type ChartProps = {
   unit: string
   type: ChartType
   target?: number
+  min?: number
+  signed?: boolean
 }
 
 /** Shared chart lifecycle for the standalone HTML workspace. */
@@ -52,6 +54,14 @@ export class DataAgentChart {
     this.render()
   }
 
+  /** Positive and negative bars around zero. Other charts keep a zero baseline. */
+  showSignedBars(name: string, values: number[], labels: string[], max: number) {
+    this.props = { ...this.props, name, values, labels, max, min: -max, signed: true, target: undefined, type: 'bar', unit: '台' }
+    this.selected = 0
+    this.status.textContent = ''
+    this.render()
+  }
+
   setType(type: ChartType) {
     this.props.type = type
     this.render()
@@ -71,9 +81,11 @@ export class DataAgentChart {
   private onBlur = () => { this.instance.dispatchAction({ type: 'hideTip' }) }
 
   private render = () => {
-    const { name, values, type, colorToken, unit, max, target } = this.props
+    const { name, values, type, colorToken, unit, max, target, signed } = this.props
     const styles = getComputedStyle(this.host)
     const color = styles.getPropertyValue(colorToken).trim()
+    const warning = styles.getPropertyValue('--chart-warning').trim()
+    const signedText = (value: number) => value > 0 ? `+${value.toLocaleString()}` : value < 0 ? `−${Math.abs(value).toLocaleString()}` : '0'
     const grid = styles.getPropertyValue('--chart-grid').trim()
     const axis = styles.getPropertyValue('--chart-axis').trim()
     const labelColor = styles.getPropertyValue('--chart-label').trim() || axis
@@ -90,7 +102,7 @@ export class DataAgentChart {
         backgroundColor: '#fff', borderColor: '#eaeaea', borderWidth: 1,
         textStyle: { color: '#252525', fontSize: 12 },
         extraCssText: 'border-radius:8px;box-shadow:0 4px 18px #00000012;',
-        valueFormatter: (value: unknown) => `${Number(value).toLocaleString()}${unit}`,
+        valueFormatter: (value: unknown) => `${signed ? signedText(Number(value)) : Number(value).toLocaleString()}${unit}`,
         axisPointer: { type: type === 'bar' ? 'shadow' : 'line', shadowStyle: { color: '#00000005' }, lineStyle: { color: '#a3a3a3', type: 'dashed' } },
       },
       xAxis: {
@@ -100,16 +112,16 @@ export class DataAgentChart {
         axisLabel: { color: axis, fontSize, hideOverlap: true, margin: 12 },
       },
       yAxis: {
-        type: 'value', min: 0, max, splitNumber: 4,
+        type: 'value', min: this.props.min ?? 0, max, splitNumber: 4,
         axisLine: { show: false }, axisTick: { show: false },
         axisLabel: { color: axis, fontSize, formatter: (value: number) => unit === '%' ? `${value}%` : value >= 1e6 ? `${(value / 1e6).toFixed(1)}M` : value.toLocaleString() },
         splitLine: { lineStyle: { color: grid, type: 'dashed' } },
       },
       series: [{
-        name, type, data: values.map(value => ({ value, itemStyle: { color: target !== undefined && value < target ? styles.getPropertyValue('--chart-warning').trim() : color } })), color,
+        name, type, data: values.map(value => ({ value, itemStyle: { color: signed ? (value < 0 ? warning : color) : target !== undefined && value < target ? warning : color, borderRadius: type !== 'bar' ? undefined : signed && value < 0 ? [0, 0, 2, 2] : [2, 2, 0, 0] } })), color,
         barMaxWidth: 32, barWidth: '42%',
-        label: { show: false, position: 'top', color: labelColor, fontSize, formatter: ({ value }: { value: number }) => `${value.toLocaleString()}${unit === '%' ? '%' : ''}` },
-        markLine: target === undefined ? undefined : { silent: true, symbol: 'none', label: { position: 'insideEndBottom', formatter: `目标 ${target}%`, color: axis, fontSize }, lineStyle: { color: '#8e9eb0', type: 'dashed', width: 1 }, data: [{ yAxis: target }] },
+        label: { show: Boolean(signed), position: signed ? ({ value }: { value: number }) => value < 0 ? 'bottom' : 'top' : 'top', color: labelColor, fontSize, formatter: ({ value }: { value: number }) => signed ? signedText(value) : `${value.toLocaleString()}${unit === '%' ? '%' : ''}` },
+        markLine: signed ? { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: '#8e9eb0', width: 1 }, data: [{ yAxis: 0 }] } : target === undefined ? undefined : { silent: true, symbol: 'none', label: { position: 'insideEndBottom', formatter: `目标 ${target}%`, color: axis, fontSize }, lineStyle: { color: '#8e9eb0', type: 'dashed', width: 1 }, data: [{ yAxis: target }] },
         symbol: 'circle', symbolSize: 5, showSymbol: true,
         lineStyle: { width: 2, color },
         itemStyle: { color, borderRadius: type === 'bar' ? [2, 2, 0, 0] : undefined },

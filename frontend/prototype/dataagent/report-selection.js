@@ -1,5 +1,5 @@
 // Selection captures report text locally; no screenshot or network request is made.
-export function startReportSelection(report, trigger, onConfirm) {
+export function startReportSelection(report, trigger, onConfirm, initial) {
   const bounds = report.getBoundingClientRect();
   const layer = document.createElement('div');
   layer.className = 'report-selection-layer';
@@ -13,14 +13,14 @@ export function startReportSelection(report, trigger, onConfirm) {
   const blocks = [...report.querySelectorAll('.summary, .metrics > section, .chart-panel, .detail, .report-section')].filter(el => {const r=el.getBoundingClientRect();return r.bottom>bounds.top && r.top<bounds.bottom;});
   let start = null, selected = [], chosenRect = null;
   const rectOf = el => {const r=el.getBoundingClientRect();return {x:r.left-bounds.left,y:r.top-bounds.top,w:r.width,h:r.height};};
-  const close = () => {layer.remove();trigger.setAttribute('aria-pressed','false');document.removeEventListener('keydown', onKey, true);window.removeEventListener('resize', close);report.removeEventListener('scroll', close);trigger.focus();};
+  const close = () => {layer.remove();trigger.setAttribute('aria-pressed','false');document.removeEventListener('keydown', onKey, true);window.removeEventListener('resize', close);report.removeEventListener('scroll', close);trigger.focus({preventScroll:true});};
   const onKey = event => {
     if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();}
     if(event.key==='Tab'){const focusable=[...layer.querySelectorAll('button, textarea')].filter(el=>!el.closest('[hidden]'));const first=focusable[0],last=focusable.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
   };
   const paint = r => {box.hidden=false;Object.assign(box.style,{left:`${r.x}px`,top:`${r.y}px`,width:`${r.w}px`,height:`${r.h}px`});};
   const resizeInput = () => {
-    const width=Math.min(360,bounds.width-24);
+    const width=Math.min(document.body.classList.contains('application-embed') ? 420 : 360,bounds.width-24);
     form.style.width=`${width}px`;
     input.style.height='auto';
     const maxHeight=Math.min(240, Math.max(80, window.innerHeight-48));
@@ -32,7 +32,8 @@ export function startReportSelection(report, trigger, onConfirm) {
     const below=bounds.top+chosenRect.y+chosenRect.h+8;
     const height=form.offsetHeight;
     form.style.left=`${left}px`;
-    form.style.top=`${below+height<=window.innerHeight-8?below:Math.max(8,Math.min(bounds.top+chosenRect.y-height-8,window.innerHeight-height-8))}px`;
+    const above = bounds.top + chosenRect.y - height - 8;
+    form.style.top=`${above >= 8 ? above : Math.max(8, Math.min(below, window.innerHeight-height-8))}px`;
   };
   input.addEventListener('input',resizeInput);
   input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();form.requestSubmit();}});
@@ -40,7 +41,7 @@ export function startReportSelection(report, trigger, onConfirm) {
     selected=blocks.filter(el=>{const b=rectOf(el);return b.x<r.x+r.w&&b.x+b.w>r.x&&b.y<r.y+r.h&&b.y+b.h>r.y;});
     if(!selected.length){box.hidden=true;return;}
     paint(r);chosenRect=r;form.hidden=false;resizeInput();
-    input.focus();
+    input.focus({preventScroll:true});
   };
   blocks.forEach(el=>{const b=rectOf(el);const button=document.createElement('button');button.type='button';button.className='report-selection-target';button.setAttribute('aria-label',`选择${el.querySelector('h2')?.textContent||el.innerText.split('\n')[0]}`);Object.assign(button.style,{left:`${b.x}px`,top:`${Math.max(0,b.y)}px`,width:`${b.w}px`,height:`${Math.min(b.y+b.h,bounds.height)-Math.max(0,b.y)}px`});button.onclick=event=>{if(event.detail===0)choose(b);};layer.append(button);});
   const point = e => ({x:Math.max(0,Math.min(bounds.width,e.clientX-bounds.left)),y:Math.max(0,Math.min(bounds.height,e.clientY-bounds.top))});
@@ -50,7 +51,10 @@ export function startReportSelection(report, trigger, onConfirm) {
   layer.onpointerup = event => {if(!start)return;const p=point(event),r=selectionRect(p);start=null;layer.releasePointerCapture(event.pointerId);if(r.w<5&&r.h<5){const el=blocks.find(el=>{const b=rectOf(el);return p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;});if(el)choose(rectOf(el));}else choose(r);};
   layer.onpointercancel = () => {start=null;box.hidden=true;};
   form.onsubmit=event=>{event.preventDefault();const request=input.value.trim();if(!request){input.focus();return;}const content=selected.map(el=>el.innerText.trim()).join('\n\n');close();onConfirm({request,content});};
-  document.body.append(layer);trigger.setAttribute('aria-pressed','true');layer.querySelector('.report-selection-target')?.focus({preventScroll:true});
+  document.body.append(layer);trigger.setAttribute('aria-pressed','true');
+  const initialBlock = typeof initial === 'string' ? report.querySelector(initial) : initial;
+  if (initialBlock) choose(rectOf(initialBlock));
+  else layer.querySelector('.report-selection-target')?.focus({preventScroll:true});
   document.addEventListener('keydown',onKey,true);window.addEventListener('resize',close);report.addEventListener('scroll',close,{passive:true});
   return close;
 }

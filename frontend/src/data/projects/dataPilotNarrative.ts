@@ -78,8 +78,8 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         evolutionMedia: find('product-evolution').evolutionMedia,
       }),
     section('focus', '核心问题', '确定工作台形态后，还需要解决连续任务中的问答体验问题。以制造业生产日报为例，用户从提问、追问到生成和修改报告，始终需要确认：分析是否可信、成果是否可用、修改是否可控。', { scenario: productionMorningScenario }),
-    section('clarification', '分析可信',
-      '同样问题由于不同的口径，可能得出相反的结论。这里有三个设计问题：AI 什么时候该追问、用户怎样在提问时说清条件、拿到结果后怎么核对。', {
+    section('clarification', '方向一：分析可信',
+      '同样的问题由于不同的数据和计算口径，可能得到相反结论。产品需要解决三个问题：AI 如何明确问题，用户怎么能说清条件、拿到结果后怎么核对。', {
         anchorTitle: '分析可信',
         legacyIds: ['narrative-core-experience'],
         designBoardsLayout: 'stacked',
@@ -115,15 +115,15 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           { src: '/images/dataagent-clarification-evidence-v2.jpg', caption: '区分已确认事实、可能解释与待核对事项', display: 'image' },
         ],
       }),
-    section('exploration', '成果可用',
-      '从分析结果到可分享的报告，关键在于选对内容、组织清楚、确认后发布。', {
+    section('exploration', '方向二：成果可用',
+      '从多轮分析探索到生成一份可用的报告，关键在于 Agent 要选对内容并组织清楚、由人来完成确认和发布。', {
         anchorTitle: '成果可用',
         designBoardsLayout: 'stacked',
         hideDesignBoardContext: true,
         designBoards: [
           {
             "title": "选对内容",
-            "description": "多轮分析会产生临时探索和不同结论。用户可以决定哪些内容进入报告，也可由 Agent 汇总后由用户确认。",
+            "description": "Agent 从多轮分析中汇总与任务相关的结果，由用户确认纳入哪些内容。用于汇报时，保留当次数据与结论；用于持续跟踪时，将日期等条件设为筛选项。",
             "problem": "临时探索与有效结论混杂，报告内容难以预期。",
             "designRule": "让用户决定哪些内容进入报告",
             "summary": "让用户决定哪些内容进入报告",
@@ -143,13 +143,19 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           },
           {
             "title": "报告组织",
-            "description": "围绕汇报目的组织信息，同时图表与解读保持对应，标明时间范围、口径和可切换条件。",
+            "description": "一份好的报告要让读者能够快速知道三件事，发生了什么、凭什么这么判断、接下来要做什么。用户可以提供模板，Agent 也可以按默认规则进行生成。",
             "problem": "结果零散，仍需重新整理才能汇报。",
             "designRule": "从零散结果形成完整表达",
             "summary": "从零散结果形成完整表达",
             "visual": "结论优先 / 图文对应 / 详细解读",
             "rule": "从零散结果形成完整表达",
             "screenshotColumns": [],
+            "sideBands": [
+              { "label": "数据范围" },
+              { "label": "核心结论" },
+              { "label": "数据分析" },
+              { "label": "下一步行动" }
+            ],
             "sharedDemo": {
               "url": "/prototype/dataagent/?view=application",
               "title": "冰箱生产日报 · 应用区展示",
@@ -168,51 +174,20 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
             "problem": "分不清草稿与对外可见版本，担心数据与解读不同步。",
             "designRule": "把生成完成与对外可用分开",
             "summary": "把生成完成与对外可用分开",
-            "visual": "读者视角预览 / 检查数据联动 / 确认发布",
+            "visual": "中间报告与右侧对话",
             "rule": "把生成完成与对外可用分开",
             "screenshotColumns": [
               {
                 "title": "",
                 "solutions": [
-                  "读者视角预览"
-                ],
-                "solutionDescriptions": [
-                  "检查完整报告与阅读顺序\n明确当前内容为草稿"
+                  "中间报告与右侧对话"
                 ],
                 "solutionDemos": [
                   {
-                    "url": "/prototype/dataagent/?view=report-preview",
-                    "title": "读者视角预览 · 本地交互演示"
-                  }
-                ]
-              },
-              {
-                "title": "",
-                "solutions": [
-                  "检查数据联动"
-                ],
-                "solutionDescriptions": [
-                  "试用筛选，核对图表与解读\n展示更新时间与刷新异常"
-                ],
-                "solutionDemos": [
-                  {
-                    "url": "/prototype/dataagent/?view=report-filters",
-                    "title": "检查数据联动 · 本地交互演示"
-                  }
-                ]
-              },
-              {
-                "title": "",
-                "solutions": [
-                  "确认发布"
-                ],
-                "solutionDescriptions": [
-                  "说明发布内容与可见范围\n反馈发布状态与访问入口"
-                ],
-                "solutionDemos": [
-                  {
-                    "url": "/prototype/dataagent/?view=report-publish",
-                    "title": "确认发布 · 本地交互演示"
+                    "url": "/prototype/dataagent/?view=report-chat",
+                    "title": "中间报告与右侧对话",
+                    "viewportWidth": 1280,
+                    "viewportHeight": 640
                   }
                 ]
               }
@@ -235,7 +210,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           { src: '/images/dataagent-application-refresh.jpg', caption: '手动刷新、定时刷新入口与最近更新时间，以及应用未保存状态与发布入口', display: 'image' },
         ],
       }),
-    section('publishing', '修改可控',
+    section('publishing', '方向三：修改可控',
       '追问只返回分析，不改报告；需要修改时，重点解决三个设计问题：先确定改哪里、让用户看见改了什么、由用户决定发布。', {
         anchorTitle: '修改可控',
         designBoardsLayout: 'stacked',
@@ -253,18 +228,22 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
               {
                 "title": "",
                 "featured": true,
+                "callouts": [{ "text": "选择修改对象", "detail": "可引用到对话，也可框选区域修改", "top": 20, "hideNumber": true }],
                 "solutions": [
                   "明确操作对象"
                 ],
                 "solutionDemos": [
                   {
-                    "url": "/prototype/dataagent/?view=report-target",
-                    "title": "明确操作对象 · 本地交互演示"
+                    "url": "/prototype/dataagent/?view=application&select=1",
+                    "title": "冰箱生产日报",
+                    "viewportWidth": 1024,
+                    "viewportHeight": 677
                   }
                 ]
               },
               {
                 "title": "",
+                "callouts": [{ "text": "追问只分析、不修改", "top": 8 }],
                 "solutions": [
                   "区分追问与修改"
                 ],
@@ -277,6 +256,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
               },
               {
                 "title": "",
+                "callouts": [{ "text": "明确选择对象", "top": 0 }],
                 "solutions": [
                   "确认影响范围"
                 ],
@@ -291,9 +271,10 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           },
           {
             "title": "变更反馈",
+            "showSolutionLabels": true,
             "dimension": {
               "label": "变更状态",
-              "start": "执行中",
+              "start": "修改中",
               "end": "待发布"
             },
             "description": "让用户看得见变化，也知道何时生效。执行过程中展示正在修改的对象；完成后定位变更区域，用简短摘要和必要的前后对比说明改了什么。改动先进入草稿，发布后才更新共享版本；执行失败时保留原内容，明确说明哪些修改尚未完成。",
@@ -306,45 +287,27 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
               {
                 "title": "",
                 "solutions": [
-                  "进度可见"
-                ],
-                "solutionDescriptions": [
-                  "展示处理对象与执行状态\n失败时保留原内容并说明"
-                ],
-                "solutionDemos": [
-                  {
-                    "url": "/prototype/dataagent/?view=report-progress",
-                    "title": "进度可见 · 本地交互演示"
-                  }
-                ]
-              },
-              {
-                "title": "",
-                "solutions": [
+                  "进度可见",
                   "变化可对照"
                 ],
-                "solutionDescriptions": [
-                  "定位变更区域并概括改动\n必要时提供前后对比"
-                ],
-                "solutionDemos": [
-                  {
-                    "url": "/prototype/dataagent/?view=report-compare",
-                    "title": "变化可对照 · 本地交互演示"
-                  }
-                ]
+                "combinedDemo": {
+                  "url": "/prototype/dataagent/?view=report-change-workspace",
+                  "title": "报告修改进度与变更对照",
+                  "viewportWidth": 1000,
+                  "viewportHeight": 640
+                }
               },
               {
                 "title": "",
                 "solutions": [
                   "区分草稿与发布"
                 ],
-                "solutionDescriptions": [
-                  "修改先进入草稿\n核查并发布后更新共享版本"
-                ],
                 "solutionDemos": [
                   {
-                    "url": "/prototype/dataagent/?view=report-draft",
-                    "title": "区分草稿与发布 · 本地交互演示"
+                    "url": "/prototype/dataagent/?view=report-version-preview",
+                    "title": "报告右上角：版本选择与发布",
+                    "viewportWidth": 400,
+                    "viewportHeight": 530
                   }
                 ]
               }

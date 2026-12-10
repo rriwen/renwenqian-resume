@@ -85,7 +85,7 @@ function syncReportVersion() {
     const time=document.createElement('small');
     time.textContent=version.id==='draft'?'尚未保存':new Date(version.savedAt||`${version.date}T08:00:00+08:00`).toLocaleString('zh-CN',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'});
     label.append(title,time);option.append(label);
-    if(version.id===reportVersion){const badge=document.createElement('span');badge.className='version-current';badge.textContent='已发布';option.append(badge);}
+    if(version.id===reportVersion){const badge=document.createElement('span');badge.className='version-current';badge.textContent=version.status==='published'?'已发布':'草稿';option.append(badge);}
     option.onclick=()=>{selectReportVersion(version.id);closeVersionMenu(true);};return option;
   }));
   const hint=document.createElement('p');hint.className='version-history-hint';hint.textContent='仅支持保留最近 50 个版本。';$('#report-version-menu').append(hint);
@@ -130,7 +130,9 @@ $('#report-version-menu').onkeydown=event=>{
   else return;
   event.preventDefault();options[next].focus();
 };
-window.addEventListener('resize',()=>closeVersionMenu());
+window.addEventListener('resize', () => {
+  if (!document.body.classList.contains('report-version-preview')) closeVersionMenu();
+});
 
 function syncReportHistory() {
   const enabled=activeResource?.id==='dashboard';
@@ -182,6 +184,7 @@ function renderCharts() {
     }else chart.setType(type);
   }
   document.querySelectorAll('[data-chart-type]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.chartType===(button.dataset.chart==='sales'?chartType:button.dataset.chart==='share'?shareType:detailType))));
+  if (document.body.classList.contains('application-embed')) applyApplicationReport();
 }
 document.querySelectorAll('[data-chart-type]').forEach(button=>{
   button.onclick=()=>{setReportState(productionDate,button.dataset.chart==='sales'?button.dataset.chartType:chartType,button.dataset.chart==='share'?button.dataset.chartType:shareType,button.dataset.chart==='detail'?button.dataset.chartType:detailType);const menu=button.closest('details');menu.open=false;menu.querySelector('summary').focus();};
@@ -862,13 +865,167 @@ if (reportDemoViews.includes(reportView)) {
  $('#messages').replaceChildren(createReportDemo(reportView, resultDay, productionDates, getDemoProductionDay));
  syncChatWelcome();
  $('#messages').scrollTop = 0;
+ if (reportView === 'followup') document.body.classList.add('report-followup-embed');
+ if (reportView === 'impact') {
+  document.body.classList.add('report-impact-embed');
+  const icon = $('#context-chip .context-icon');
+  if (icon) icon.innerHTML = ICONS.ChartBar;
+  setContextLabel('各产线计划达成率');
+  $('#context-chip').hidden = false;
+  $('#context-chip').classList.add('is-chart-reference');
+  activeChat.context = true;
+  activeChat.contextTitle = '各产线计划达成率';
+  $('#prompt').placeholder = '继续分析...';
+  const hint = $('.composer-hint');
+  hint.replaceChildren();
+  const text = document.createElement('span');
+  text.textContent = '继续分析...';
+  hint.append(text);
+ }
+}
+
+function applyApplicationReport() {
+  if (!document.body.classList.contains('application-embed')) return;
+  $('.dashboard-sheet').dataset.productionStatus = 'miss';
+  $('#production-date-label').textContent = '2026/12/03';
+  $('#report-metadata').textContent = '统计期间：2026-12-03 08:00—2026-12-04 07:59 · 晨会冻结计划';
+  const overview = $('#report-overview');
+  const overviewBody = $('#report-overview-body');
+  overview.hidden = true;
+  overviewBody.textContent = '昨天冰箱工厂按晨会冻结计划核算：合格产量 11,640 台，计划产量 12,000 台，达成率 97.0%，未到 98% 达标线。距达标还差 120 台，距完成计划还差 360 台。报告先给出这个结论，再说明缺口落在哪条产线，以及停机能不能解释 B 线夜班的少产。影响量尚未核验，不把停机直接写成原因。';
+  $('#metric-qualified').innerHTML = '11,640<small>计划 12,000 台</small>';
+  $('#metric-rate').textContent = '97.0%';
+  const gapLabel = $('#metric-yield').closest('section').querySelector('.metric-label');
+  const gapText = [...gapLabel.childNodes].find(node => node.nodeType === Node.TEXT_NODE);
+  if (gapText) gapText.textContent = '距完成计划';
+  $('#formula-yield').textContent = '距完成计划 = 计划产量 − 合格产量，为 360 台。98% 达标线对应 11,760 台，距达标还差 120 台。';
+  $('#metric-yield').innerHTML = '360<small>距达标 120 台</small>';
+  const rename = (button, label) => { if (!button) return; button.setAttribute('aria-label', label); button.title = label; };
+  rename($('#metric-yield').closest('section').querySelector('.card-context'), '将距完成计划添加到对话');
+  rename($('#metric-yield').closest('section').querySelector('.metric-info-button'), '距完成计划怎么计算');
+  $('#sales-insight').textContent = '14:00 产量最高，08:00 最低。上午起步偏低，午后升到高位，16:00 仍然接近峰值，18:00 略有回落。时段差异先对照排班、交接和停机记录，不把某一小时的高低直接写成原因。';
+  $('#share-insight').textContent = 'B、D、F 产线未达到 98% 达标线，其中 F 产线最低。A、C、E、G 已达标，全厂缺口主要落在这三条未达标产线。建议先核对 F 产线的产量与质量记录，再看 B、D 是否集中在同一班次。';
+  $('#report-supplement').innerHTML = `<section class="report-section"><h2>异常证据与下一步</h2><p>B 线夜班比计划少产了 <strong>320 台</strong>。晨会上可先请设备组核实这段停机，再请班组长对照工单报工核对。</p><ul><li><strong>已确认：</strong>生产记录显示 B 线夜班相对冻结计划少产 320 台；设备日志记录了 42 分钟停机。这两项分别来自生产记录和设备日志。</li><li><strong>可能解释：</strong>停机可能是夜班低产的原因之一。目前只知道停机与低产发生在同一时段；尚不清楚停机前产量是否已经偏低，或重启后是否恢复。</li><li><strong>还要核对：</strong>先确认停机起止时间与受影响工单，再对照该时段应产与实际报工。若停机前产量已下降，或重启后仍未恢复，还需继续排查缺料、换型或报工延迟等因素。</li></ul></section>`;
 }
 
 // Isolate the existing central application without recreating its report UI.
+if (new URLSearchParams(location.search).get('view') === 'report-workspace') {
+ document.body.classList.add('report-workspace-embed', 'assets-collapsed');
+ openDashboard();
+ renderDailyReport(productionDay);
+ $('#messages').scrollTop = 0;
+}
+if (new URLSearchParams(location.search).get('view') === 'report-version-preview') {
+ document.body.classList.add('application-embed', 'report-version-preview');
+ openDashboard();
+ renderDailyReport(productionDay);
+ openVersionMenu();
+}
+
+if (new URLSearchParams(location.search).get('view') === 'report-change-workspace') {
+ document.body.classList.add('report-chat-embed', 'report-change-embed', 'assets-collapsed');
+ openDashboard();
+ renderDailyReport(productionDay);
+ const target = $('#share-chart').closest('.chart-panel');
+ target.classList.add('report-change-target');
+ const changeStatus = document.createElement('span');
+ changeStatus.className = 'report-change-tooltip';
+ changeStatus.textContent = '修改中';
+ target.prepend(changeStatus);
+ const changeChat = document.createElement('section');
+ changeChat.className = 'report-chat-demo';
+ changeChat.setAttribute('aria-label', '报告修改与变更反馈');
+ changeChat.innerHTML = `<span class="report-change-reference"><span aria-hidden="true">${ICONS.ChartBar}</span>各产线计划达成率</span>
+<div class="user-message">把各产线计划达成率图改成折线图。</div>
+<details class="thinking" open><summary><span>处理完成<span class="execution-duration">(58秒)</span></span><span class="execution-chevron">${ICONS.CaretRight}</span></summary>
+<p>已定位「各产线计划达成率」，沿用原始数据和口径。</p></details>
+<article class="report-demo-surface report-change-summary">
+<header><h3>各产线计划达成率 折线图</h3></header>
+<div class="report-change-line-chart"></div>
+<button type="button" class="report-demo-primary report-change-confirm">确认并继续</button>
+<p class="report-change-confirmation" role="status"></p>
+</article>`;
+ $('#messages').replaceChildren(changeChat);
+ const confirmChange = changeChat.querySelector('.report-change-confirm');
+ confirmChange.addEventListener('click', () => {
+  setReportState(productionDate, chartType, 'line');
+  target.classList.remove('report-change-target');
+  changeStatus.remove();
+  confirmChange.disabled = true;
+  changeChat.querySelector('.report-change-confirmation').textContent = '已更新报告草稿，尚未发布。';
+ });
+ const previewChart = new DataAgentChart(changeChat.querySelector('.report-change-line-chart'), {
+  name: '各产线计划达成率',
+  values: productionDay.lines.map(line => Number(line.rate.toFixed(1))),
+  labels: productionDay.lines.map(line => line.name.replace(' 产线', '')),
+  colorToken: '--chart-share',
+  max: 110,
+  unit: '%',
+  type: 'line',
+  target: 98,
+ });
+ window.addEventListener('pagehide', () => previewChart.dispose(), { once: true });
+ $('#messages').scrollTop = 0;
+}
+
+if (new URLSearchParams(location.search).get('view') === 'report-chat') {
+ document.body.classList.add('report-chat-embed', 'assets-collapsed');
+ const publishCursor = document.createElement('span');
+ publishCursor.className = 'report-publish-cursor';
+ publishCursor.setAttribute('aria-hidden', 'true');
+ publishCursor.innerHTML = '<svg viewBox="0 0 32 40" fill="none"><path d="M3 2L27 23L16 24L22 36L16 39L10 27L3 35V2Z" fill="#202124" stroke="white" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+ $('.report-publish-actions').append(publishCursor);
+ openDashboard();
+ renderDailyReport(productionDay);
+ const reportChat = document.createElement('section');
+ reportChat.className = 'report-chat-demo';
+ reportChat.setAttribute('aria-label', '创建冰箱生产日报');
+ reportChat.innerHTML = `<div class="user-message">创建一个冰箱生产日报</div>
+<details class="thinking"><summary><span>处理完成</span><span class="execution-duration">（1分23秒）</span><span class="execution-chevron">${ICONS.CaretRight}</span></summary>
+<p>正在整理昨日产量、计划与产线对比，并生成报告草稿。</p>
+<div class="tool tool-call"><span>${RESOURCE_ICONS.Skill}</span><span class="tool-name">创建报告</span><span class="tool-detail">冰箱生产日报</span></div></details>
+<p>报告已创建，目前还是草稿。里面已经放好当日产量概览、合格产量和计划达成率等核心指标，以及分时段产量、各产线对照 98% 达标线的对比。请先核对内容和口径是否符合这次汇报；确认后可以发布给读者，也可以先保存，之后再改。</p>
+<div class="file-card report-chat-card"><span class="generation-icon purple">${GENERATION_ICONS.BookOpen}</span><span><strong>冰箱生产日报</strong><small>2026/12/03 08:00 - 2026/12/04 07:59</small></span></div>
+<p>报告中包含</p>
+<table class="report-chat-table" aria-label="报告中包含的内容"><thead><tr><th scope="col">内容</th><th scope="col">说明</th></tr></thead><tbody>
+<tr><td>概览</td><td>当日产量与达成结论</td></tr>
+<tr><td>核心指标</td><td>合格产量、计划达成率、生产合格率</td></tr>
+<tr><td>分时段实际产量</td><td>按小时查看产量波动</td></tr>
+<tr><td>各产线计划达成率</td><td>对照 98% 达标线</td></tr>
+</tbody></table>`;
+ $('#messages').replaceChildren(reportChat);
+ $('#messages').scrollTop = 0;
+}
+
 if (new URLSearchParams(location.search).get('view') === 'application') {
  document.body.classList.add('application-embed');
  openDashboard();
  renderDailyReport(productionDay);
+ applyApplicationReport();
+ if (new URLSearchParams(location.search).get('select') === '1') {
+  const presentSelection = () => {
+   const block = $('#share-chart')?.closest('.chart-panel');
+   const report = $('.dashboard:not([hidden])') || $('.dashboard');
+   if (!block || block.getBoundingClientRect().height < 20 || !report) return false;
+   closeReportSelection?.();
+   closeReportSelection = startReportSelection(report, $('#report-note'), () => {}, block);
+   return true;
+  };
+  const timer = window.setInterval(() => { if (presentSelection()) window.clearInterval(timer); }, 100);
+  window.setTimeout(() => window.clearInterval(timer), 1500);
+  let selectionFrame = 0;
+  const scheduleSelection = () => {
+   cancelAnimationFrame(selectionFrame);
+   selectionFrame = requestAnimationFrame(presentSelection);
+  };
+  // Recreate after existing resize/scroll close handlers finish.
+  window.addEventListener('resize', scheduleSelection);
+  ($('.dashboard:not([hidden])') || $('.dashboard'))?.addEventListener('scroll', scheduleSelection, { passive: true });
+  window.addEventListener('pagehide', () => {
+   window.clearInterval(timer);
+   cancelAnimationFrame(selectionFrame);
+  }, { once: true });
+ }
 }
 
 // First-screen workbench copy for「选对内容」; keep content editable without changing the hero embed.

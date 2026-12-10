@@ -170,6 +170,7 @@ function serializeDataPilot(locale: Locale): string {
           for (const paragraph of board.followingParagraphs ?? []) lines.push(`${paragraph.title}：${paragraph.body}`)
           if (board.dimension) lines.push(`${board.dimension.label}：${board.dimension.start} → ${board.dimension.end}`)
           for (const column of board.screenshotColumns ?? []) {
+            if (board.showSolutionLabels && !column.solutionDescriptions?.length) lines.push(...column.solutions)
             column.solutionDescriptions?.forEach((description, index) => lines.push(`${column.solutions[index]}：${description}`))
           }
           if (board.featureTitle) lines.push(`${board.featureTitle}${board.featureDescription ? `：${board.featureDescription}` : ''}`)

@@ -786,10 +786,10 @@
   .qa-start .qa-suggestions { grid-template-columns: minmax(0,1fr); }
 }
 
-/* Separate major reading chapters without changing other project pages. */
-.case-study-page .datapilot-case-content > .project-detail-section + .project-detail-section { margin-top: var(--space-40); }
+/* Keep every Data Agent chapter the same distance apart. */
+.case-study-page .datapilot-case-content > .project-detail-section + .project-detail-section { margin-top: 160px; }
 @container site-main (max-width: 700px) {
-  .case-study-page .datapilot-case-content > .project-detail-section + .project-detail-section { margin-top: var(--space-24); }
+  .case-study-page .datapilot-case-content > .project-detail-section + .project-detail-section { margin-top: 96px; }
 }
 
 /* Overview facts mirror the database operations case study. */
@@ -1216,7 +1216,6 @@
 .scenario-analysis strong { font-weight: 600; }
 .case-study-page .datapilot-scenario .scenario-design-focus-intro { margin-top: 32px; font-size: var(--text-base); }
 .scenario-design-focus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 20px 0 0; padding-top: 0; }
-.case-study-page .datapilot-case-content > .project-detail-section:has(#narrative-focus) + .project-detail-section { margin-top: clamp(96px, 12.5vw, 160px); }
 .scenario-design-focus > div { min-width: 0; padding: 24px; border-radius: var(--radius-md); background: var(--subtle); }
 .scenario-design-focus dt { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: var(--text-base); font-weight: 600; white-space: nowrap; }
 .scenario-design-focus dd { margin: 8px 0 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.8; }
@@ -1622,6 +1621,7 @@
 .datapilot-board-column-branches path { fill: none; stroke: #fff; stroke-width: 1; stroke-dasharray: 3 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
 .datapilot-board-section > .datapilot-board-description { margin: 0 0 28px; color: var(--text); font-size: 16px; line-height: 1.9; }
+.datapilot-board-section > .datapilot-board-description--after { margin: 28px 0 0; }
 
 .datapilot-board-column > .datapilot-board-column-solution.has-description { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 14px 12px; }
 .datapilot-board-column-solution.has-description strong { font-weight: 600; }
@@ -1660,6 +1660,14 @@
 }
 .datapilot-board-intent-scale { position: absolute; top: 56px; inset-inline: 24px; display: flex; align-items: center; gap: 12px; color: #566575; font-size: 11px; line-height: 18px; }
 .datapilot-board-intent-scale > span { flex-shrink: 0; }
+#narrative-publishing .datapilot-board-section[data-board-title="变更反馈"] .datapilot-board-columns { padding-top: 64px; }
+#narrative-publishing .datapilot-board-section[data-board-title="变更反馈"] .datapilot-board-portrait { margin-top: 8px; }
+#narrative-publishing .datapilot-board-section[data-board-title="变更反馈"] .datapilot-board-column-solution {
+  background: #171717;
+  border-color: #171717;
+  color: #fff;
+}
+#narrative-publishing .datapilot-board-section[data-board-title="变更反馈"] .datapilot-board-column-solution span { color: #ccc; }
 .datapilot-board-intent-scale > .datapilot-board-intent-line { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, #fff 0 8px, transparent 8px 13px); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
 @media (max-width: 700px) {
   .datapilot-board-intent-scale { inset-inline: 16px; }
@@ -1774,6 +1782,35 @@
   height: auto;
   aspect-ratio: 480 / 780;
 }
+#narrative-publishing .datapilot-board-section[data-board-title="明确对象"] .datapilot-board-feature-demo-layout {
+  width: 100%;
+  zoom: 1;
+}
+#narrative-publishing .datapilot-board-section[data-board-title="明确对象"] .datapilot-board-feature-demo-main .datapilot-board-portrait {
+  aspect-ratio: 1120 / 740;
+}
+@media (min-width: 701px) {
+  #narrative-publishing .datapilot-board-section[data-board-title="明确对象"] .datapilot-board-feature-demo {
+    padding-inline: 36px;
+  }
+  #narrative-publishing .datapilot-board-section[data-board-title="明确对象"] .datapilot-board-feature-demo-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 31%);
+    column-gap: 12px;
+  }
+  #narrative-publishing .datapilot-board-section[data-board-title="明确对象"] .datapilot-board-feature-demo-main {
+    align-self: stretch;
+    justify-self: end;
+    width: calc(100% - 16px);
+    min-height: 0;
+  }
+  #narrative-publishing .datapilot-board-section[data-board-title="明确对象"] .datapilot-board-feature-demo-thumb {
+    width: calc(100% - 14px);
+  }
+  #narrative-publishing .datapilot-board-section[data-board-title="明确对象"] .datapilot-board-feature-demo-main .datapilot-board-portrait {
+    flex: 1 1 0;
+    aspect-ratio: auto;
+  }
+}
 .datapilot-board-feature-demo-main .project-detail-prototype-preview {
   height: 100%;
 }
@@ -1816,6 +1853,10 @@
   :is(#narrative-clarification, #narrative-publishing) .datapilot-board-section .datapilot-board-feature-demo-main .datapilot-board-portrait {
     min-height: 420px;
     aspect-ratio: 480 / 780;
+  }
+  #narrative-publishing .datapilot-board-section[data-board-title="明确对象"] .datapilot-board-feature-demo-main .datapilot-board-portrait {
+    min-height: 0;
+    aspect-ratio: 1120 / 740;
   }
 }
 
@@ -1931,15 +1972,26 @@
 @media (min-width: 701px) {
   .datapilot-board-columns--two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 }
+#narrative-exploration .datapilot-board-section[data-board-title="预览发布"] .datapilot-board-columns {
+  display: block;
+}
+#narrative-exploration .datapilot-board-section[data-board-title="预览发布"] .datapilot-board-column.is-demo-only {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 0;
+  grid-row: auto;
+}
+#narrative-exploration .datapilot-board-section[data-board-title="预览发布"] .datapilot-board-portrait {
+  grid-row: auto;
+  margin-top: 0;
+  border-radius: 10px;
+  aspect-ratio: 2 / 1;
+}
 
 .datapilot-verification-board:has(.datapilot-board-intent-scale) { position: relative; padding-top: 96px; }
 @media (min-width: 701px) {
   .datapilot-verification-board .datapilot-board-intent-scale { inset-inline: 40px; }
-}
-
-:is(#narrative-exploration, #narrative-publishing) { margin-top: 160px; }
-@media (max-width: 700px) {
-  :is(#narrative-exploration, #narrative-publishing) { margin-top: 96px; }
 }
 
 #narrative-exploration .datapilot-board-section:first-child .datapilot-board-columns { row-gap: 12px; }
@@ -1990,6 +2042,89 @@
 }
 .datapilot-board-shared-demo { grid-column: 1 / -1; min-width: 0; margin-top: 12px; border-radius: 10px; overflow: hidden; }
 .datapilot-board-shared-demo .project-detail-prototype-preview { margin: 0; border: 0; border-radius: 0; }
+#narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-board-columns--shared {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 20px;
+  padding: 28px 24px;
+}
+#narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-report-steps {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) .5fr minmax(0, 1fr) .5fr minmax(0, 2.5fr) .5fr minmax(0, 1fr);
+  flex: 0 0 144px;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-report-steps li:not(.datapilot-report-step-link) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 8px 10px;
+  border: 1px solid #fff;
+  border-radius: 10px;
+  background: rgb(255 255 255 / .55);
+  color: #1d1d1f;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+}
+#narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-report-step-link {
+  justify-self: center;
+  margin-block: 8px;
+  width: 0;
+  border-left: 1px dashed #fff;
+}
+#narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-board-shared-demo {
+  width: min(100%, 640px);
+  margin: 0;
+}
+#narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .project-detail-prototype-preview {
+  aspect-ratio: 640 / 480;
+  border-radius: 10px;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+}
+@media (max-width: 700px) {
+  #narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-board-columns--shared {
+    flex-direction: column;
+    justify-content: stretch;
+    padding: 20px 16px 28px;
+  }
+  #narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-report-steps {
+    position: static;
+    display: flex;
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: auto;
+  }
+  #narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-report-steps li:not(.datapilot-report-step-link) {
+    position: static;
+    flex: 1 1 0;
+    height: auto;
+    min-height: 56px;
+  }
+  #narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-report-step-link,
+  #narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-report-step-link:nth-child(2),
+  #narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-report-step-link:nth-child(4),
+  #narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-report-step-link:nth-child(6) {
+    position: static;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 0;
+    border-left: 0;
+    border-top: 1px dashed #fff;
+  }
+  #narrative-exploration .datapilot-board-section[data-board-title="报告组织"] .datapilot-board-shared-demo { width: 100%; }
+}
 .datapilot-board-shared-demo--bubbles {
   position: relative;
   overflow: visible;
@@ -2219,4 +2354,37 @@
   .datapilot-board-callout.is-left { left: auto; }
   .datapilot-board-callout.is-right { right: auto; }
   .datapilot-board-callout::after { display: none; }
+}
+
+#narrative-publishing .datapilot-board-feature-demo-thumb.is-compact .datapilot-board-portrait { height: calc(100cqw * 650 / 540); }
+#narrative-publishing .datapilot-board-feature-demo-thumb.is-input-only .datapilot-board-portrait { height: calc(100cqw * 210 / 540); background: #fff; }
+
+#narrative-publishing .datapilot-board-section[data-board-title="明确对象"] .datapilot-board-feature-demo-main > .datapilot-board-callout { left: -28px; }
+@media (max-width: 700px) {
+  #narrative-publishing .datapilot-board-section[data-board-title="明确对象"] .datapilot-board-feature-demo-main > .datapilot-board-callout { left: auto; }
+}
+
+
+#narrative-publishing .datapilot-board-section[data-board-title="明确对象"] .datapilot-board-feature-demo-thumb > .datapilot-board-callout {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+@media (min-width: 701px) {
+  #narrative-publishing .datapilot-board-section[data-board-title="明确对象"] .datapilot-board-feature-demo-thumb > .datapilot-board-callout {
+    right: -24px;
+  }
+}
+
+
+.datapilot-board-portrait--combined {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  align-self: stretch;
+  mask-image: none;
+}
+@media (max-width: 700px) {
+  .datapilot-board-column:has(.datapilot-board-portrait--combined) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .datapilot-board-portrait--combined { aspect-ratio: 1000 / 640; }
 }

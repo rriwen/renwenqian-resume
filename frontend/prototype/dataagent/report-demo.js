@@ -20,8 +20,33 @@ const scenarios = {
  compare: ['让我核对这次修改。','已将柱状图改为折线图。统计数据与计算口径保持不变。'],
  draft: ['这个改动团队现在能看到吗？','当前改动仍在草稿中，团队继续查看已发布版本。确认后再发布。'],
 };
+function createFollowupConversation(root, day) {
+ const line = day.lines.find(item => item.name.startsWith('B')) ?? day.lines[1];
+ const index = Math.max(0, day.lines.indexOf(line));
+ const dayOutput = Math.round(line.output * [0.54, 0.52, 0.55, 0.53][index % 4]);
+ const nightOutput = line.output - dayOutput;
+ root.classList.add('report-followup-demo');
+ root.setAttribute('aria-label', '追问 B 产线班次产量');
+ root.innerHTML = `<div class="user-message">B 产线哪个班次产量更低？</div>
+<details class="thinking"><summary><span>处理完成</span><span class="execution-duration">· 耗时 18 秒</span><span class="execution-chevron">${ICONS.CaretRight}</span></summary>
+<p>按白班、夜班汇总 B 产线实际产量。白班为 08:00–20:00，夜班为 20:00–次日 08:00。</p>
+<div class="tool tool-call"><span>${ICONS.ChartBar}</span><span class="tool-name">查询产量</span><span class="tool-detail">B 产线 · 白班 / 夜班</span></div></details>
+<p class="report-followup-answer">夜班产量更低。我按日报中的生产日期，汇总了 B 产线白班（08:00–20:00）和夜班（20:00–次日 08:00）的实际产量。</p>
+<article class="report-followup-chart"><h3>B 产线各班次产量</h3><div class="report-demo-chart"></div></article>
+<p class="report-followup-answer">白班产量为 <strong>${dayOutput.toLocaleString()} 台</strong>，夜班为 <strong>${nightOutput.toLocaleString()} 台</strong>，夜班少 <strong>${(dayOutput - nightOutput).toLocaleString()} 台</strong>。</p>
+<p class="report-followup-answer">如果要判断哪个班次拖低了达成率，可以接着核对各班的计划产量和合格产量，分别计算达成率。</p>`;
+ const host = root.querySelector('.report-demo-chart');
+ requestAnimationFrame(() => {
+  if (!host?.isConnected) return;
+  const max = Math.ceil(Math.max(dayOutput, nightOutput) / 200) * 200;
+  const instance = new DataAgentChart(host, { name: '实际产量', values: [dayOutput, nightOutput], labels: ['白班', '夜班'], colorToken: '--chart-sales', max, unit: '台', type: 'bar' });
+  window.addEventListener('pagehide', () => instance.dispose(), { once: true });
+ });
+ return root;
+}
 export function createReportDemo(mode, day, dates, getDay) {
  const root=document.createElement('section'); root.className='report-demo';root.setAttribute('aria-label','报告与修改 · 本地交互演示');
+ if (mode === 'followup') return createFollowupConversation(root, day);
  const [question,answer]=scenarios[mode];
  root.innerHTML=`<div class="user-message">${question}</div><p>${answer}</p><div class="report-demo-surface"></div><p class="report-demo-feedback" aria-live="polite"></p>`;
  const surface=root.querySelector('.report-demo-surface');const feedback=root.querySelector('.report-demo-feedback');
@@ -52,8 +77,6 @@ export function createReportDemo(mode, day, dates, getDay) {
  } else if(mode==='publish'||mode==='draft'){
   heading('生产日报',mode==='draft'?'有未发布修改':'待发布');note(mode==='draft'?'草稿 V2：图表已调整；团队仍查看 V1。':'核查清单：报告内容、日期范围、计算口径。');surface.innerHTML+='<label class="report-demo-filter">可见范围 <select><option>当前工作空间成员</option><option>仅自己</option></select></label>';
   surface.append(button(mode==='draft'?'发布新版本':'确认发布',()=>{surface.querySelector('header span').textContent='已发布';feedback.textContent='本地演示：发布成功，当前版本已标记为团队可见。';},true));if(mode==='draft')surface.append(button('撤销本次修改',()=>{surface.querySelector('header span').textContent='已恢复 V1';feedback.textContent='本地草稿已恢复，已发布版本未改变。';}));
- } else if(mode==='followup'){
-  heading('继续分析 · B 线','报告未修改');note('B 线计划达成率低于目标，需要进一步核查排产、质量与停机记录。');chart();note('当前数据可确认产量缺口；仅凭产量不能确定停机是原因。');surface.append(button('补查停机记录',()=>{feedback.textContent='模拟查询：需要同一生产日与班次的设备日志，报告仍保持不变。';}));
  } else if(mode==='impact'){
   heading('确认修改范围','局部修改');surface.innerHTML+='<dl><dt>修改对象</dt><dd>全厂产量趋势图</dd><dt>拟调整</dt><dd>按日汇总 → 按周汇总</dd><dt>保持不变</dt><dd>顶部指标、产线对比、全局日期筛选</dd><dt>生效范围</dt><dd>先更新草稿，发布后影响共享版本</dd></dl>';surface.append(button('确认修改',()=>{feedback.textContent='本地演示：仅选中趋势图进入修改，其他内容保持不变。';},true));
  } else if(mode==='progress'){

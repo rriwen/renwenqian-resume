@@ -175,7 +175,7 @@
 .dbv-pro-icon { color: var(--success); }
 .dbv-con-icon { color: var(--danger); }
 
-.dbv-selection-switcher { display: grid; grid-template-columns: minmax(240px,.8fr) minmax(0,1.2fr); gap: 32px; align-items: start; margin-top: 36px; }
+.dbv-selection-switcher { display: grid; grid-template-columns: minmax(240px,.8fr) minmax(0,1.2fr); gap: 32px; align-items: start; margin-top: 36px; padding: 20px; border: 1px solid var(--rule); border-radius: var(--radius-lg); }
 .dbv-selection-tab { position: relative; width: 100%; text-align: left; padding: 24px 0; border: 0; border-bottom: 1px solid var(--rule); background: transparent; color: var(--text); cursor: pointer; }
 .dbv-selection-name { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: var(--text-base); font-weight: var(--weight-medium); }
 .dbv-selection-tab[aria-selected="true"] .dbv-selection-name svg { transform: rotate(180deg); }

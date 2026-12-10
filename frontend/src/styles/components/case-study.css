@@ -95,7 +95,10 @@
 }
 .case-study-page .datapilot-case-layout { padding-top: 0; }
 .case-study-page .datapilot-case-hero + .datapilot-case-layout { padding-top: var(--space-10); }
-.case-study-page .datapilot-case-content > .project-detail-section:first-child { margin-top: 80px; }
+.case-study-page .datapilot-case-content > .project-detail-section:first-child { margin-top: 160px; }
+@container site-main (max-width: 700px) {
+  .case-study-page .datapilot-case-content > .project-detail-section:first-child { margin-top: 96px; }
+}
 .case-study-page .datapilot-evidence.is-single figure { max-width: 100%; }
 
 .case-study-page .case-study-demo { border-radius: var(--radius-pill); }

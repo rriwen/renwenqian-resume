@@ -176,7 +176,7 @@ export function DatabaseOpsVisualCaseStudy({ project, detail }: Props) {
         {setup.prototypeEmbed && <a className="ui-button dbv-prototype-button" href={setup.prototypeEmbed.url} target="_blank" rel="noopener noreferrer">{copy.prototype}<ArrowUpRight size={18} aria-hidden="true" /></a>}
 
         <div id={stepper.id} className="dbv-stepper">
-          <div className="dbv-copy"><h3>② {stepper.title}</h3><Copy paragraphs={setup.closingParagraphs} /><Copy paragraphs={stepper.paragraphs} /></div>
+          <div className="dbv-copy"><h3>② {stepper.title}</h3><Copy paragraphs={stepper.paragraphs} /></div>
           <div className="dbv-stepper-options">{stepper.options.map(option => <div key={option.id} className="dbv-stepper-option">
             <h4>{option.title}</h4><div className="dbv-showcase"><Evidence items={option.images.map(item => ({ ...item, caption: option.title, hideCaption: true }))} /></div>
             <Copy paragraphs={option.paragraphs} />
