@@ -68,6 +68,7 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
     return <div className="datapilot-design-boards datapilot-design-boards--stacked">
       {boards.map((item, index) => <section className="datapilot-board-section" data-board-title={item.title} key={item.title} aria-labelledby={`${id}-heading-${index}`}>
         <p className="datapilot-board-description"><strong id={`${id}-heading-${index}`}>{item.title}：</strong>{item.description}</p>
+        {item.followingParagraphs?.map(paragraph => <p className="datapilot-board-description" key={paragraph.title}><strong>{paragraph.title}：</strong>{paragraph.body}</p>)}
         {item.verificationPaths ? <div className="datapilot-verification-board" style={{ background: `linear-gradient(135deg, ${palettes[index % palettes.length].join(', ')})` }}>
           {item.dimension && <div className="datapilot-board-intent-scale">
             <span>{item.dimension.start}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.label}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.end}</span>
@@ -137,7 +138,7 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
           {item.dimension && <div className="datapilot-board-intent-scale">
             <span>{item.dimension.start}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.label}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.end}</span>
           </div>}
-          {item.screenshotColumns.map(({ title, solutions, solutionDescriptions, solutionImages, solutionDemos, combinedDemo }, columnIndex) => {
+          {item.screenshotColumns.map(({ title, solutions, solutionQuestions, solutionDescriptions, solutionImages, solutionDemos, combinedDemo }, columnIndex) => {
             const showLabels = item.showSolutionLabels || Boolean(solutionDescriptions?.length)
             const showColumnTitle = showLabels && Boolean(title)
             return <div className={`datapilot-board-column${showLabels ? '' : ' is-demo-only'}`} key={title || solutions.join('-') || columnIndex} style={{ gridColumn: `span ${solutions.length}` }}>
@@ -146,6 +147,7 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
               <path d="M100 0 C100 20 47 20 47 40" />
               <path d="M100 0 C100 20 153 20 153 40" />
             </svg> : <span className="datapilot-board-column-arrow" aria-hidden="true" />)}
+            {solutionQuestions?.map(question => <p key={question} className="datapilot-board-column-question">{question}</p>)}
             {showLabels && solutions.map((solution, solutionIndex) => <p key={solution} className={`datapilot-board-column-solution${solutionDescriptions ? " has-description" : ""}`}>
               {solutionDescriptions ? <><strong>{solution}</strong><span>{solutionDescriptions[solutionIndex]}</span></> : <strong>{solution}</strong>}
             </p>)}
@@ -187,7 +189,6 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
           <img src={boardImage(item, false, palettes[index % palettes.length])} width={1200} height={640}
             alt={`${item.title}设计展板占位：${item.summary}。规则设计：${item.rule}。待补配图：${item.visual}。`} />
         </picture>}
-        {item.followingParagraphs?.map(paragraph => <p className="datapilot-board-description datapilot-board-description--after" key={paragraph.title}><strong>{paragraph.title}：</strong>{paragraph.body}</p>)}
       </section>)}
     </div>
   }

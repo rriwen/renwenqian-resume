@@ -1603,6 +1603,19 @@
 .datapilot-board-column { min-width: 0; display: grid; grid-row: span 4; grid-template-columns: subgrid; grid-template-rows: subgrid; }
 .datapilot-board-column > :is(.datapilot-board-column-label, .datapilot-board-column-solution) { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 10px; border: 1px solid rgb(255 255 255 / .85); border-radius: 6px; background: rgb(255 255 255 / .32); text-align: center; font-size: 13px; font-weight: 400; line-height: 1.6; color: #202831; }
 .datapilot-board-column-label { grid-column: 1 / -1; }
+.datapilot-board-column > .datapilot-board-column-question {
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #fff;
+  border-radius: 6px;
+  background: rgb(255 255 255 / .32);
+  color: #202831;
+  text-align: center;
+  font-size: 13px;
+}
 .datapilot-board-column-arrow { grid-column: 1 / -1; justify-self: center; width: 0; height: 20px; border-left: 1px dashed #fff; }
 .datapilot-board-column > .datapilot-board-column-solution { grid-row: 3; }
 .datapilot-board-portrait { grid-row: 4; margin-top: 20px; aspect-ratio: 3 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed #aebcc9; border-radius: 12px; background: #ffffff99; color: #4d6074; font-size: 13px; }
@@ -1621,7 +1634,6 @@
 .datapilot-board-column-branches path { fill: none; stroke: #fff; stroke-width: 1; stroke-dasharray: 3 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
 .datapilot-board-section > .datapilot-board-description { margin: 0 0 28px; color: var(--text); font-size: 16px; line-height: 1.9; }
-.datapilot-board-section > .datapilot-board-description--after { margin: 28px 0 0; }
 
 .datapilot-board-column > .datapilot-board-column-solution.has-description { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 14px 12px; }
 .datapilot-board-column-solution.has-description strong { font-weight: 600; }
@@ -1660,7 +1672,7 @@
 }
 .datapilot-board-intent-scale { position: absolute; top: 56px; inset-inline: 24px; display: flex; align-items: center; gap: 12px; color: #566575; font-size: 11px; line-height: 18px; }
 .datapilot-board-intent-scale > span { flex-shrink: 0; }
-#narrative-publishing .datapilot-board-section[data-board-title="变更反馈"] .datapilot-board-columns { padding-top: 64px; }
+#narrative-publishing .datapilot-board-section[data-board-title="变更反馈"] .datapilot-board-columns { padding: 20px 40px 8px; }
 #narrative-publishing .datapilot-board-section[data-board-title="变更反馈"] .datapilot-board-portrait { margin-top: 8px; }
 #narrative-publishing .datapilot-board-section[data-board-title="变更反馈"] .datapilot-board-column-solution {
   background: #171717;
@@ -1668,6 +1680,9 @@
   color: #fff;
 }
 #narrative-publishing .datapilot-board-section[data-board-title="变更反馈"] .datapilot-board-column-solution span { color: #ccc; }
+@media (max-width: 700px) {
+  #narrative-publishing .datapilot-board-section[data-board-title="变更反馈"] .datapilot-board-columns { padding-inline: 16px; }
+}
 .datapilot-board-intent-scale > .datapilot-board-intent-line { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, #fff 0 8px, transparent 8px 13px); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
 @media (max-width: 700px) {
   .datapilot-board-intent-scale { inset-inline: 16px; }

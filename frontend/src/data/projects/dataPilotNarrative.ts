@@ -272,12 +272,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           {
             "title": "变更反馈",
             "showSolutionLabels": true,
-            "dimension": {
-              "label": "变更状态",
-              "start": "修改中",
-              "end": "待发布"
-            },
-            "description": "让用户看得见变化，也知道何时生效。执行过程中展示正在修改的对象；完成后定位变更区域，用简短摘要和必要的前后对比说明改了什么。改动先进入草稿，发布后才更新共享版本；执行失败时保留原内容，明确说明哪些修改尚未完成。",
+            "description": "让用户知道 Agent 正在改什么，并在完成后核对改动。改动先进入草稿，发布后团队才会看到。",
             "problem": "修改后难以判断结果是否符合预期，也不清楚是否已经生效。",
             "designRule": "让用户看得见变化，也知道何时生效",
             "summary": "让用户看得见变化，也知道何时生效",
@@ -290,6 +285,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
                   "进度可见",
                   "变化可对照"
                 ],
+                "solutionQuestions": ["在改什么？", "改了什么？"],
                 "combinedDemo": {
                   "url": "/prototype/dataagent/?view=report-change-workspace",
                   "title": "报告修改进度与变更对照",
@@ -302,6 +298,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
                 "solutions": [
                   "区分草稿与发布"
                 ],
+                "solutionQuestions": ["什么时候看？"],
                 "solutionDemos": [
                   {
                     "url": "/prototype/dataagent/?view=report-version-preview",
@@ -315,7 +312,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
             "followingParagraphs": [
               {
                 "title": "版本回滚",
-                "body": "为尝试修改保留退路。刚完成的修改支持撤销，更早的调整可以通过历史版本预览和恢复。恢复前明确将替换的内容，并区分报告配置与历史数据，避免用户误以为回滚报告就能还原当时的数据。恢复后先核查草稿，再决定是否发布。"
+                "body": "刚完成的修改可撤销，更早的版本可恢复。恢复结果先放进草稿，用户核查后再决定是否发布。"
               }
             ]
           }
