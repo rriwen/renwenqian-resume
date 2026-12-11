@@ -148,7 +148,7 @@ export function DatabaseOpsVisualCaseStudy({ project, detail }: Props) {
       </section>
 
       <section id="migration-analysis" className="dbv-section" aria-labelledby="migration-analysis-title">
-        <div className="dbv-copy"><h2 id="migration-analysis-title">{analysis.title}</h2><div className="dbv-analysis-intro"><Copy paragraphs={analysis.paragraphs} /></div></div>
+        <div className="dbv-copy"><h2 id="migration-analysis-title">{analysis.title}</h2></div>
         {instrumentation.funnel && <div className="dbv-funnel"><ProjectFunnel data={instrumentation.funnel} /></div>}
         <div className="dbv-copy"><Copy paragraphs={instrumentation.paragraphs} /></div>
         <ul className="dbv-findings">{instrumentation.listItems?.map((item, index) => <li key={index}>

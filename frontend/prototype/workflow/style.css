@@ -1,0 +1,62 @@
+/* Reference-preserving product UI: variance 2, motion 1, density 7. */
+:root{--line:#ededed;--border:#dedfe3;--ink:#1d1d1f;--muted:#737780;--blue:#4196f5;--icon:#666b75;--canvas:#f7f7f8}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:12px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit;background:#fff;border:1px solid var(--border);border-radius:4px;padding:5px 9px}button:hover{color:var(--blue);background:#f3f7ff}button:disabled{color:#cbd2df;cursor:default;background:transparent}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}i{font-style:normal}.icon{display:block;width:18px;height:18px;flex-shrink:0}input,select,textarea{width:100%;border:1px solid var(--border);border-radius:4px;background:#fff;color:var(--ink);padding:6px 10px}select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath d='m5 8 7 8 7-8' fill='none' stroke='%23566986' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:32px}input::placeholder{color:#a2aec1}textarea{resize:vertical}
+header{height:44px;display:flex;align-items:center;padding:0 20px;gap:28px;border-bottom:1px solid var(--line)}header>span{color:var(--icon)}header b{font-size:16px;font-weight:600}.space{position:relative;width:260px;color:var(--icon)}.space>span{position:absolute;left:12px;top:7px}.space select{height:32px;padding-left:36px;font-size:14px}.header-end{margin-left:auto;display:flex;align-items:center;gap:24px;color:var(--icon)}.avatar{padding:5px;border:1px solid var(--border);border-radius:50%}.shell{display:flex;height:calc(100dvh - 44px);min-width:1100px;min-height:650px}nav{width:50px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:25px;padding:20px 7px;color:var(--icon);border-right:1px solid var(--line)}nav>span,nav>strong{height:20px;display:flex;align-items:center;justify-content:center}nav strong{height:38px;width:38px;background:#d6e4ff;color:var(--blue);border-radius:9px}.tree{width:258px;flex-shrink:0;padding:10px 8px;border-right:1px solid var(--line)}h3{font-size:13px;font-weight:500;margin:0 0 10px}.search-row{display:flex;gap:8px}.search-row label{position:relative;flex:1;min-width:0}.search-row label>span{position:absolute;left:9px;top:6px;color:var(--icon)}.search-row input{height:30px;padding-left:32px}.search-row>button{display:flex;align-items:center;justify-content:center;width:30px;height:30px;flex-shrink:0;padding:5px;color:var(--icon)}.tree-title{display:flex;align-items:center;gap:7px;background:#d6e4ff;border-radius:4px;margin:8px 0 2px;padding:7px 8px;color:var(--blue);font-size:12px;font-weight:600}.tree-title>span:first-child{color:var(--icon)}.tree button{display:flex;align-items:center;gap:7px;width:100%;padding:8px 6px 8px 34px;margin:0;text-align:left;border:0;font-size:12px}.tree button b{font-weight:400}.tree button.selected{background:transparent;color:var(--ink)}.tree .search-row>button{width:30px;border:1px solid var(--border);padding:5px}.tree .sql-icon{background:transparent;padding:0;width:16px;height:18px}.tree .sql-icon .icon{width:16px;height:18px}main{flex:1;min-width:0;display:flex;flex-direction:column}.tabs{display:flex;height:26px;flex-shrink:0;border-bottom:1px solid var(--line)}.tabs>*{display:flex;align-items:center;gap:7px;padding:3px 9px;border-right:1px solid var(--line);font-size:12px}.tabs>span:first-child{width:150px;color:#929cac}.tabs b{width:170px;font-weight:400;color:var(--ink)}.tabs i{color:var(--blue)}.tabs .icon{width:16px;height:16px}.tabs>button{border:0;padding:3px 16px;color:var(--icon)}.tab-more{margin-left:auto;border:0}.toolbar{display:flex;align-items:center;gap:7px;height:36px;flex-shrink:0;padding:4px 10px;border-bottom:1px solid var(--line)}.toolbar button{display:flex;align-items:center;gap:8px;padding:4px 5px;border:0;white-space:nowrap;font-size:12px}.toolbar .icon{color:var(--icon);width:18px;height:18px}.toolbar button:disabled .icon{color:#cbd2df}.toolbar em{height:17px;width:1px;background:var(--line);margin:0 4px}.toolbar-spacer{flex:1}.workspace{display:flex;flex:1;min-height:0}.canvas{position:relative;flex:1;overflow:auto;background:var(--canvas)}.graph{position:relative;width:660px;height:650px;transform-origin:top left;margin:0 auto}.graph>svg{position:absolute;inset:0;width:660px;height:650px}.node{position:absolute;width:160px;height:38px;display:flex;align-items:center;gap:8px;padding:6px 7px;background:#fff;border:1px solid var(--border);border-radius:4px;text-align:left}.node.selected{border-color:var(--blue);box-shadow:0 0 0 .5px var(--blue);background:#eaf2ff}.node b{font-size:12px;font-weight:400;white-space:nowrap}.node.selected b{font-weight:600}.node::before,.node::after{content:'';display:none;position:absolute;width:7px;height:7px;left:calc(50% - 3.5px);border:1px solid var(--border);background:#f4f6fd;border-radius:50%}.node::before{top:-4px}.node::after{bottom:-4px}.node.selected::before,.node.selected::after{display:block}.sql-icon{display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0;padding:3px;border-radius:4px;color:var(--blue);background:#eaf1ff}.sql-icon .icon{width:18px;height:18px}.node small{display:block;color:var(--muted);font-size:9px;line-height:1.2}.node small:empty{display:none}.node[data-state="执行中"]{border-color:var(--blue)}.node[data-state="已完成"] small{color:#16805f}.node[data-state="失败"]{border-color:#d43a44}.node[data-state="失败"] small{color:#d43a44}.zoom{position:sticky;bottom:10px;left:12px;display:flex;align-items:center;width:max-content;background:#fff;border:1px solid var(--line);border-radius:4px;padding:2px;font-size:11px;gap:7px}.zoom button{border:0;padding:3px 7px}.properties{width:294px;flex-shrink:0;padding:14px;border-left:1px solid var(--line);overflow:auto}.properties h3{display:flex;align-items:center;gap:14px;margin:0 0 34px;font-size:13px}.properties h3 .icon{width:16px;height:16px;color:var(--icon)}.type{color:var(--muted);font-size:12px}.properties label{display:block;margin-top:26px;font-size:12px}.properties label input,.properties label select{height:30px;margin-top:7px}.properties .hint{font-size:12px;line-height:1.8;color:#8e9bb1;margin:6px 0 0}#params{font:11px/1.6 ui-monospace,monospace;margin-top:7px}#status{margin-top:16px;color:#66758b;font-size:11px}#apply{background:var(--blue);color:white;border-color:var(--blue);font-size:11px;margin-top:12px}footer{display:flex;align-items:center;gap:10px;min-height:28px;padding:3px 10px;border-top:1px solid var(--line);font-size:10px;color:#718098}footer #notice{margin-left:auto;white-space:nowrap}footer button{font-size:10px;padding:3px 5px}.simulation-label{white-space:nowrap}
+
+/* One optical grid for the Phosphor icon family. */
+[data-icon]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:0}.icon{vertical-align:middle;overflow:visible}.toolbar .icon{width:18px;height:18px}.tree .sql-icon .icon{width:18px;height:18px}.sql-icon{width:24px;height:24px;padding:2px}.sql-icon .icon{width:20px;height:20px}.tabs .icon{width:17px;height:17px}.tree-title .icon{width:18px;height:18px}nav .icon{width:19px;height:19px}nav strong .icon{width:20px;height:20px}
+/* Task type is distinct from execution status. */
+[data-type="迁移"]{--node-color:#4196f5;--node-tint:#edf5ff}
+[data-type="清洗"]{--node-color:#9b75f5;--node-tint:#f3effe}
+[data-type="关联"]{--node-color:#21a7b5;--node-tint:#eaf8fa}
+[data-type="校验"]{--node-color:#e99520;--node-tint:#fff6e8}
+[data-type="聚合"]{--node-color:#20ac90;--node-tint:#eaf8f4}
+[data-type="输出"]{--node-color:#7d83df;--node-tint:#f0f1fc}
+[data-type="SQL"]{--node-color:#4196f5;--node-tint:#edf5ff}
+[data-type] .sql-icon{color:var(--node-color);background:var(--node-tint)}
+.tree [data-type] .sql-icon{background:transparent}
+.tree{overflow:auto}
+/* Compact transform cards: identity and configuration, with separate execution feedback. */
+.node{width:200px;height:64px;border-radius:8px;padding:12px;gap:10px;background:#fff;border-color:var(--border);box-shadow:0 2px 4px rgb(0 0 0 / .025)}
+.node:hover{border-color:#a4b5d2;background:#fff;box-shadow:0 3px 10px rgb(42 62 93 / .07)}
+.node.selected{background:#fff;border-color:var(--blue);box-shadow:0 0 0 2px rgb(65 150 245 / .1)}
+.node .sql-icon{width:26px;height:26px;border-radius:6px;padding:4px}
+.node .sql-icon .icon{width:18px;height:18px}
+.node-copy{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.node b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:500;line-height:1.3}
+.node-meta{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10px;color:var(--muted);line-height:1.3}
+.node::before,.node::after{display:block;width:6px;height:6px;left:calc(50% - 3px);background:#fff;border-color:#c3cddd}
+.node.selected::before,.node.selected::after{border-color:#1677ff}
+.node-state{position:absolute;right:7px;top:-8px;background:#fff;border:1px solid #dfe5f0;border-radius:4px;padding:2px 4px;font-size:9px!important}
+.graph>svg g{stroke:#c9ccd2;stroke-width:1.2}
+.graph>svg path.is-related{stroke:#80b6f4;stroke-width:1.5}
+.tree button.selected{background:#edf4ff;border-radius:5px;color:#245caa}
+.properties h3{margin-bottom:24px}
+.properties label:first-of-type{margin-top:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.tree .sql-icon .icon{width:14px;height:14px}
+
+/* Trace-inspired neutral surfaces and consistent control spacing. */
+.tree{width:240px;padding:12px}
+.tree-title{background:transparent;color:var(--ink);font-weight:500;padding:8px;gap:8px;margin-top:10px}
+.tree-title [data-icon="workflow"]{color:var(--blue)}
+.tree button{padding:9px 6px 9px 28px;gap:8px}
+.tree button.selected{background:#eef4fc;color:#327bc9}
+nav strong{background:#eef4fc}
+.toolbar{height:40px;padding:6px 12px;gap:8px}
+.tabs{height:30px}
+.tabs>*{padding:5px 12px}
+.tabs b{position:relative}
+.tabs b::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:#fff}
+.properties{width:280px;padding:20px 16px}
+.properties h3{margin-bottom:24px;gap:12px}
+.properties label{margin-top:24px}
+.properties label input,.properties label select{height:32px;margin-top:8px}
+.properties .hint{color:var(--muted);line-height:1.65;margin-top:8px}
+.node::before,.node::after{border-color:#c9ccd2}
+.node.selected::before,.node.selected::after{border-color:var(--blue)}
+.node::before,.node::after{opacity:0;pointer-events:none}
+.node:hover::before,.node:hover::after{opacity:1}
+.tree-title .tree-chevron{width:12px;height:16px;color:var(--icon)}
+.tree-title .tree-chevron .icon{width:12px;height:12px}

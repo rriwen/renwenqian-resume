@@ -17,10 +17,14 @@ const SqlEditorPrototype = lazy(() => import('./pages/SqlEditorPrototype').then(
 
 function ScrollToTop() {
   const { pathname, search } = useLocation()
+  // Editor tabs update the URL within the same reading page.
+  const pageSearch = new URLSearchParams(search)
+  if (pathname === '/project/datadevelop') pageSearch.delete('editor')
+  const scrollSearch = pageSearch.toString()
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-  }, [pathname, search])
+  }, [pathname, scrollSearch])
 
   return null
 }

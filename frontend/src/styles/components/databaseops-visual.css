@@ -137,7 +137,6 @@
 
 /* Keep the original screenshots intact inside equally sized presentation panels. */
 .dbv-finding-image .dbv-image-frame { aspect-ratio: 1.36; box-sizing: border-box; display: flex; align-items: center; }
-.dbv-analysis-intro p { white-space: normal; }
 .dbv-page .dbv-funnel > p { margin-bottom: 24px; }
 
 

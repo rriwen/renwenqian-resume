@@ -248,7 +248,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
             "result-review"
           ],
           "paragraphs": [
-            "围绕一次自然语言辅助编辑，将设计串成三个环节：问答前就近编辑、明确意图，问答中控制生成过程，问答后审阅改动。"
+            "围绕一次自然语言辅助编辑，将设计串成三个阶段：问答前、问答中、问答后"
           ],
           "subsections": [
             {
@@ -436,9 +436,74 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
         ],
         "title": "项目背景",
         "paragraphs": [
-          "数据开发与分析往往包含多个处理步骤，需要按照依赖关系协同执行。任务流编辑器通过节点与连线组织任务，让用户直观地创建、连接和配置流程。",
-          "设计围绕画布操作、节点布局与连线反馈展开，在自由编排、操作习惯和首版实现成本之间做取舍，形成基础交互方案。"
+          "为满足 OceanBase AP 数据库的数据迁移与 ETL 任务编排场景，从 0 到 1 完成任务流编辑器的搭建，让用户组织数据处理流程、并产出供下游报表使用的数据。"
         ],
+        "table": {
+          "columns": ["我的职责", "产品阶段", "设计目标"],
+          "rows": [{
+            "id": "workflow-background-summary",
+            "cells": [
+              "负责工具整体体验\n竞品调研做出设计取舍",
+              "从 0 到 1 搭建\n基础能力已上线",
+              "满足基础任务编排场景\n为开发者提供灵活的交互体验"
+            ]
+          }]
+        },
+        "images": []
+      },
+      {
+        "id": "why-workflow-editor",
+        "legacyIds": ["task-scenario", "task-scenario-workflow-overview-title"],
+        "title": "为什么是任务流编辑器",
+        "paragraphs": [
+          "数据处理往往需要多个任务协同完成。如制作经营报表，需要先将订单与商品数据迁移到 AP 数据库，再经过清洗、关联和汇总，得到数据。用户需要配置各任务参数，并按序执行。任务流编辑器可以将这一流程可视化，同时通过定时执行等方式减少重复操作。"
+        ],
+        "subsections": [
+          {
+            "id": "workflow-overview",
+            "title": "任务流全貌",
+            "hideTitle": true,
+            "paragraphs": [],
+            "screenshotPlaceholder": "任务流编辑器全貌：展示多个任务节点、执行先后依赖与画布操作区；使用实际界面，示例任务需标注为模拟数据。"
+          }
+        ],
+        "images": []
+      },
+      {
+        "id": "core-problems",
+        "title": "核心设计问题",
+        "paragraphs": [
+          "围绕用户从 创建任务 → 配置节点参数 → 编排流程 → 查看执行情况 的链路，我将设计重点归为三个问题："
+        ],
+        "table": {
+          "columns": [
+            "设计问题",
+            "关注点"
+          ],
+          "rows": [
+            {
+              "id": "organize",
+              "cells": [
+                "节点如何组织",
+                "既允许自由编排\n又让执行顺序更清晰"
+              ]
+            },
+            {
+              "id": "configure",
+              "cells": [
+                "操作如何明确",
+                "用户需要知道正在\n配置哪个节点或流程"
+              ]
+            },
+            {
+              "id": "inspect",
+              "cells": [
+                "执行如何查看",
+                "明确不同节点的状态\n快速查看异常节点"
+              ]
+            }
+          ]
+        },
         "images": []
       },
       {
@@ -446,17 +511,89 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
         "legacyIds": [
           "canvas",
           "layout",
-          "nodes-and-connections"
+          "canvas-navigation",
+          "canvas-navigation-canvas-title"
         ],
-        "title": "设计方案",
-        "paragraphs": [],
+        "title": "节点如何组织",
+        "paragraphs": [
+          "节点关系的组织与呈现依赖画布的布局和操作方式。"
+        ],
         "images": [],
         "subsections": [
+          {
+            "id": "layout",
+            "title": "布局方式",
+            "paragraphs": [
+              "参考同类任务编排产品的布局方案，结合用户需求与实现成本，选择自由布局与自动整理的组合。"
+            ],
+            "images": [],
+            "table": {
+              "columns": [
+                "布局方式",
+                "说明与取舍"
+              ],
+              "rows": [
+                {
+                  "id": "free",
+                  "cells": [
+                    "自由布局",
+                    "节点可自由放置，限制少、实现成本较低，作为首版方案。"
+                  ],
+                  "illustration": {
+                    "src": "/images/workflow-layout/free.svg",
+                    "caption": "自由布局：按原稿重绘的布局示意",
+                    "hideCaption": true
+                  },
+                  "decision": "selected"
+                },
+                {
+                  "id": "automatic",
+                  "cells": [
+                    "自动布局",
+                    "将分散节点按任务依赖关系自动整理，作为自由布局的补充。"
+                  ],
+                  "illustration": {
+                    "src": "/images/workflow-layout/automatic.svg",
+                    "caption": "自动布局：按原稿重绘的布局示意",
+                    "hideCaption": true
+                  },
+                  "decision": "selected"
+                },
+                {
+                  "id": "grid",
+                  "cells": [
+                    "网格布局",
+                    "按网格排布、移动时对齐网格，更整齐，但会限制灵活度。"
+                  ],
+                  "illustration": {
+                    "src": "/images/workflow-layout/grid.svg",
+                    "caption": "网格布局：按原稿重绘的布局示意",
+                    "hideCaption": true
+                  },
+                  "decision": "excluded"
+                },
+                {
+                  "id": "fixed",
+                  "cells": [
+                    "固定布局",
+                    "适用于流程结构固定的场景，难以覆盖任务流多样的依赖关系。"
+                  ],
+                  "illustration": {
+                    "src": "/images/workflow-layout/fixed.svg",
+                    "caption": "固定布局：按原稿重绘的布局示意",
+                    "hideCaption": true
+                  },
+                  "decision": "excluded"
+                }
+              ],
+              "mergeDescriptions": true
+            }
+          },
           {
             "id": "canvas",
             "title": "画布操作",
             "paragraphs": [
-              "采用空白区域拖拽移动画布，提供按钮、滚轮、触控板与快捷键缩放入口，兼顾完整流程浏览与局部节点编辑。缩放范围设为 50%–200%，平衡流程概览与文字可读性。"
+              "提供多种交互方式，适配开发者不同的操作习惯，让画布操作更灵活。"
             ],
             "images": [],
             "table": {
@@ -469,7 +606,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
                   "id": "buttons",
                   "cells": [
                     "放大缩小按钮",
-                    "点击按钮，按固定比例缩放画布。"
+                    "点击加减按钮，按固定步长放大或缩小画布。"
                   ],
                   "illustration": {
                     "src": "/images/workflow-editor-design-article.png",
@@ -489,7 +626,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
                   "id": "wheel",
                   "cells": [
                     "滚轮滑动",
-                    "通过鼠标滚轮缩放，需避免与画布移动操作冲突。"
+                    "滚动鼠标滚轮缩放画布，与画布平移操作区分。"
                   ],
                   "illustration": {
                     "src": "/images/workflow-editor-design-article.png",
@@ -509,7 +646,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
                   "id": "trackpad",
                   "cells": [
                     "触控板双指",
-                    "沿用 Mac 软件常见的双指缩放手势。"
+                    "双指捏合或张开，缩放画布，延续熟悉的触控手势。"
                   ],
                   "illustration": {
                     "src": "/images/workflow-editor-design-article.png",
@@ -529,7 +666,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
                   "id": "shortcuts",
                   "cells": [
                     "快捷键",
-                    "符合开发者的键盘操作习惯；方案增加 Shift 修饰键，与浏览器缩放快捷键区分。"
+                    "通过组合键缩放画布，加入 Shift 以区别于浏览器缩放。"
                   ],
                   "illustration": {
                     "src": "/images/workflow-editor-design-article.png",
@@ -548,113 +685,36 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
               ],
               "mergeDescriptions": true
             }
-          },
+          }
+        ]
+      },
+      {
+        "id": "configuration-and-status",
+        "title": "操作如何明确",
+        "paragraphs": [
+          "通过节点状态与连线反馈，明确当前操作对象，区分任务参数配置与执行依赖调整。"
+        ],
+        "subsections": [
           {
-            "id": "layout",
-            "title": "节点布局",
+            "id": "task-configuration",
+            "title": "节点配置",
             "paragraphs": [
-              "采用自由布局，让用户按任务关系放置节点；同时提供自动布局，整理分散的流程结构，在编排自由度与阅读清晰度之间取得平衡。"
+              "用默认、悬停与选中状态区分操作层级，让参数配置始终对应当前选中的任务。"
             ],
-            "images": [],
             "table": {
-              "columns": [
-                "布局方式",
-                "说明与取舍"
-              ],
+              "columns": ["节点状态", "反馈规则"],
               "rows": [
-                {
-                  "id": "free",
-                  "cells": [
-                    "自由布局",
-                    "节点可自由放置，限制少、实现成本较低，作为首版方案。"
-                  ],
-                  "illustration": {
-                    "src": "/images/workflow-editor-design-article.png",
-                    "caption": "自由布局示意",
-                    "hideCaption": true,
-                    "sourceRegion": {
-                      "x": 454,
-                      "y": 3006,
-                      "width": 132,
-                      "height": 65,
-                      "sourceWidth": 892,
-                      "sourceHeight": 6000
-                    }
-                  },
-                  "decision": "selected"
-                },
-                {
-                  "id": "automatic",
-                  "cells": [
-                    "自动布局",
-                    "将分散节点按任务依赖关系自动整理，让流程结构更清晰，作为自由布局的补充。"
-                  ],
-                  "illustration": {
-                    "src": "/images/workflow-editor-design-article.png",
-                    "caption": "自动布局：整理分散节点",
-                    "sourceRegion": {
-                      "x": 271,
-                      "y": 3330,
-                      "width": 330,
-                      "height": 120,
-                      "sourceWidth": 892,
-                      "sourceHeight": 6000
-                    },
-                    "hideCaption": true
-                  },
-                  "decision": "selected"
-                },
-                {
-                  "id": "grid",
-                  "cells": [
-                    "网格布局",
-                    "按网格比例排布，移动时对齐网格，视觉更整齐，但会限制布局灵活度。"
-                  ],
-                  "illustration": {
-                    "src": "/images/workflow-editor-design-article.png",
-                    "caption": "网格布局示意",
-                    "hideCaption": true,
-                    "sourceRegion": {
-                      "x": 454,
-                      "y": 3084,
-                      "width": 132,
-                      "height": 65,
-                      "sourceWidth": 892,
-                      "sourceHeight": 6000
-                    }
-                  },
-                  "decision": "excluded"
-                },
-                {
-                  "id": "fixed",
-                  "cells": [
-                    "固定布局",
-                    "适用于流程结构固定的场景，难以覆盖任务流多样的依赖关系，首版不采用。"
-                  ],
-                  "illustration": {
-                    "src": "/images/workflow-editor-design-article.png",
-                    "caption": "固定布局示意",
-                    "hideCaption": true,
-                    "sourceRegion": {
-                      "x": 454,
-                      "y": 3162,
-                      "width": 132,
-                      "height": 65,
-                      "sourceWidth": 892,
-                      "sourceHeight": 6000
-                    }
-                  },
-                  "decision": "excluded"
-                }
-              ],
-              "mergeDescriptions": true
+                {"id": "default", "cells": ["默认", "保留任务名称与配置摘要，便于浏览流程"]},
+                {"id": "hover", "cells": ["悬停", "突出当前节点，显示上下连接点"]},
+                {"id": "selected", "cells": ["选中", "高亮节点，并展示对应任务参数"]}
+              ]
             }
           },
           {
             "id": "nodes-and-connections",
-            "title": "节点与连线反馈",
+            "title": "连线操作",
             "paragraphs": [
-              "区分节点的默认、悬停与选中状态，明确配置入口。连线以上进下出表达依赖关系，并定义拖拽、吸附、选中与重新连接的反馈，让当前操作对象和连接过程保持清晰。"
+              "围绕建立、选择与修改连接提供连续反馈，让用户明确连接目标和当前调整的依赖关系。"
             ],
             "images": [],
             "table": {
@@ -663,66 +723,6 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
                 "反馈规则"
               ],
               "rows": [
-                {
-                  "id": "port-default",
-                  "cells": [
-                    "连接桩默认态",
-                    "节点上下显示连接桩，下方提供快速添加下游节点的按钮。"
-                  ],
-                  "illustration": {
-                    "src": "/images/workflow-editor-design-article.png",
-                    "caption": "连接桩默认态示意",
-                    "hideCaption": true,
-                    "sourceRegion": {
-                      "x": 322,
-                      "y": 4675,
-                      "width": 279,
-                      "height": 32,
-                      "sourceWidth": 892,
-                      "sourceHeight": 6000
-                    }
-                  }
-                },
-                {
-                  "id": "port-hover",
-                  "cells": [
-                    "连接桩悬停态",
-                    "连接桩高亮，提示可发起连线。"
-                  ],
-                  "illustration": {
-                    "src": "/images/workflow-editor-design-article.png",
-                    "caption": "连接桩悬停态示意",
-                    "hideCaption": true,
-                    "sourceRegion": {
-                      "x": 322,
-                      "y": 4732,
-                      "width": 279,
-                      "height": 32,
-                      "sourceWidth": 892,
-                      "sourceHeight": 6000
-                    }
-                  }
-                },
-                {
-                  "id": "port-selected",
-                  "cells": [
-                    "连接桩选中态",
-                    "按住连接桩，开始建立连接。"
-                  ],
-                  "illustration": {
-                    "src": "/images/workflow-editor-design-article.png",
-                    "caption": "连接桩选中态示意",
-                    "hideCaption": true,
-                    "sourceRegion": {
-                      "x": 343,
-                      "y": 4789,
-                      "width": 236,
-                      "height": 32,
-                      "sourceWidth": 892,
-                      "sourceHeight": 6000
-                    }
-                  }
-                },
                 {
                   "id": "drag",
                   "cells": [
@@ -784,26 +784,6 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
                   }
                 },
                 {
-                  "id": "line-default",
-                  "cells": [
-                    "连接线默认态",
-                    "使用弱化样式展示已有依赖关系。"
-                  ],
-                  "illustration": {
-                    "src": "/images/workflow-editor-design-article.png",
-                    "caption": "连接线默认态示意",
-                    "hideCaption": true,
-                    "sourceRegion": {
-                      "x": 343,
-                      "y": 5169,
-                      "width": 236,
-                      "height": 82,
-                      "sourceWidth": 892,
-                      "sourceHeight": 6000
-                    }
-                  }
-                },
-                {
                   "id": "reconnect",
                   "cells": [
                     "重新连接",
@@ -827,22 +807,61 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
               "mergeDescriptions": true
             }
           }
+        ],
+        "images": [],
+        "legacyIds": [
+          "nodes-and-connections",
+          "design-improvements-nodes-and-connections-title"
         ]
       },
       {
-        "id": "delivery-and-next",
+        "id": "execution-status",
         "legacyIds": [
+          "configuration-and-status-task-status-title",
+          "delivery-and-next",
           "design-notes"
         ],
-        "title": "项目小结",
+        "title": "执行如何查看",
         "paragraphs": [
-          "项目形成了任务流编辑器的初版交互方案，覆盖画布移动与缩放、节点布局及连线操作。"
+          "通过执行状态与失败任务查看，帮助用户了解流程进度，定位需要处理的异常任务。"
+        ],
+        "subsections": [
+          {
+            "id": "task-status",
+            "title": "执行状态",
+            "paragraphs": [
+              "用状态标识与文字区分任务进度，让运行结果与编辑时的选中反馈各自清晰。"
+            ],
+            "table": {
+              "columns": ["执行状态", "反馈规则"],
+              "rows": [
+                {"id": "pending", "cells": ["待执行", "弱化状态标识，区分尚未开始的任务"]},
+                {"id": "running", "cells": ["执行中", "突出运行状态，明确当前处理的任务"]},
+                {"id": "completed", "cells": ["已完成", "以成功标识确认任务执行结束"]},
+                {"id": "failed", "cells": ["失败", "以异常标识突出需要关注的任务"]}
+              ]
+            }
+          },
+          {
+            "id": "failed-task",
+            "title": "异常定位",
+            "paragraphs": ["从失败节点衔接到对应任务，将排查范围从整个流程收敛到具体对象。"],
+            "table": {
+              "columns": ["查看步骤", "设计处理"],
+              "rows": [
+                {"id": "locate", "cells": ["识别失败节点", "在流程中突出异常位置，减少逐个检查"]},
+                {"id": "open-task", "cells": ["查看对应任务", "保留节点与任务的对应关系，明确查看对象"]},
+                {"id": "inspect", "cells": ["聚焦异常任务", "围绕当前失败任务查看信息，缩小排查范围"]}
+              ]
+            }
+          }
         ],
         "images": []
       }
     ]
   }
 },
+
   'design-token': {
     zh: { showCover: false, tags: ['设计系统'], paragraphs: ['内容准备中。'], gallery: [] },
   },
@@ -923,7 +942,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
         {
           id: 'migration-analysis',
           title: '迁移卡点定位',
-          paragraphs: ['在全链路诊断的基础上，优化重点聚焦数据迁移环节的自助体验。通过数据埋点分析迁移任务创建各阶段的转化情况，定位主要流失环节。'],
+          paragraphs: [],
           subsections: [
             {
               id: 'instrumentation',

@@ -11,11 +11,11 @@ export function CaseStudyHeroPalette({ slug, children }: { slug: string; childre
 }
 
 /** Shared exhibition frame; the original image remains available in the lightbox. */
-export function CaseStudyMediaFrame({ children, index = 0, item, animated = false, mesh }: { children: ReactNode; index?: number; item?: ProjectGalleryItem; animated?: boolean; mesh?: boolean }) {
+export function CaseStudyMediaFrame({ children, index = 0, item, animated = false, mesh, speed }: { children: ReactNode; index?: number; item?: ProjectGalleryItem; animated?: boolean; mesh?: boolean; speed?: number }) {
   const heroPalette = useContext(HeroPaletteContext)
   const palette = item ? Array.from(item.src).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 4 : index % 4
   const showMesh = mesh ?? Boolean(heroPalette || animated)
-  return <div className={`case-study-media case-study-media--${palette}${heroPalette || animated ? " project-hero-gradient" : ""}`} data-hero-palette={heroPalette}>{showMesh && <Suspense fallback={null}><MeshGradientBackground /></Suspense>}{children}</div>
+  return <div className={`case-study-media case-study-media--${palette}${heroPalette || animated ? " project-hero-gradient" : ""}`} data-hero-palette={heroPalette}>{showMesh && <Suspense fallback={null}><MeshGradientBackground speed={speed} /></Suspense>}{children}</div>
 }
 
 export function CaseStudyGallery({ items, lightboxItems }: { items: ProjectGalleryItem[]; lightboxItems?: ProjectGalleryItem[] }) {

@@ -144,9 +144,7 @@ button.sidebar-link { border: none; background: none; font-family: inherit; curs
   align-items: center;
   gap: var(--space-1);
   border-radius: var(--radius-md);
-  background: var(--header-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: transparent;
 }
 
 .page-toolbar-actions svg { width: 18px; height: 18px; stroke-width: 1.7; flex-shrink: 0; }

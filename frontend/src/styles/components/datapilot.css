@@ -1716,6 +1716,12 @@
   margin-inline: auto;
   zoom: .81;
 }
+#narrative-clarification .datapilot-board-section[data-board-title="澄清歧义"] .datapilot-board-feature-demo {
+  padding: 48px 104px;
+}
+#narrative-clarification .datapilot-board-feature-demo .datapilot-board-callout {
+  max-width: 340px;
+}
 .datapilot-board-feature-demo-intro {
   grid-column: 1 / -1;
   width: 100%;
@@ -1855,6 +1861,9 @@
 @media (max-width: 700px) {
   .datapilot-board-feature-demo {
     padding: 24px 16px;
+  }
+  #narrative-clarification .datapilot-board-section[data-board-title="澄清歧义"] .datapilot-board-feature-demo {
+    padding: 32px 24px;
   }
   .datapilot-board-feature-demo-layout {
     grid-template-columns: minmax(0, 1fr);

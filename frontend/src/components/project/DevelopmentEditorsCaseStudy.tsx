@@ -1,9 +1,10 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getProjectDetail } from '../../data/projectDetails'
 import { getProjectBySlug } from '../../data/projects'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { StandardProjectDetail } from './StandardProjectDetail'
+import { DropdownMenu } from '../DropdownMenu'
 
 const editors = [
   { id: 'sql', slug: 'datadevelop', title: 'SQL 编辑器' },
@@ -16,15 +17,27 @@ export function DevelopmentEditorsCaseStudy() {
   const location = useLocation()
   const navigate = useNavigate()
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
+  const tabsRef = useRef<HTMLDivElement>(null)
+  const [tabsPassed, setTabsPassed] = useState(false)
+  useEffect(() => {
+    const tabs = tabsRef.current
+    if (!tabs) return
+    const sync = () => setTabsPassed(tabs.getBoundingClientRect().bottom <= 72)
+    sync()
+    const observer = new IntersectionObserver(sync, { rootMargin: '-72px 0px 0px 0px', threshold: [0, 1] })
+    observer.observe(tabs)
+    return () => observer.disconnect()
+  }, [])
   const active = new URLSearchParams(location.search).get('editor') === 'workflow' ? 1 : 0
   const editor = editors[active]
   const sharedDetail = getProjectDetail('datadevelop', locale)!
   const detail = getProjectDetail(editor.slug, locale)!
-  const select = (index: number) => {
+  const select = (index: number, fromHeader = false) => {
     if (index === active) return
     const search = new URLSearchParams(location.search)
     search.set('editor', editors[index].id)
-    navigate({ pathname: location.pathname, search: search.toString(), hash: '' }, { preventScrollReset: true })
+    const firstSection = getProjectDetail(editors[index].slug, locale)?.sections?.[0]?.id
+    navigate({ pathname: location.pathname, search: search.toString(), hash: fromHeader && firstSection ? `#${firstSection}` : '' }, { preventScrollReset: true })
   }
   return <StandardProjectDetail
     project={getProjectBySlug(editor.slug)!}
@@ -37,7 +50,10 @@ export function DevelopmentEditorsCaseStudy() {
     }}
     panelId={`editor-panel-${editor.id}`}
     labelledBy={`editor-tab-${editor.id}`}
-    tabs={<div className="datapilot-part-tabs" role="tablist" aria-label="开发编辑器案例">
+    headerControls={tabsPassed && <DropdownMenu label="切换开发编辑器" value={editor.id}
+      options={editors.map(item => ({ value: item.id, label: item.title }))}
+      onSelect={value => select(editors.findIndex(item => item.id === value), true)} />}
+    tabs={<div ref={tabsRef} className="datapilot-part-tabs" role="tablist" aria-label="开发编辑器案例">
       {editors.map((item, index) => <button
         key={item.id}
         ref={node => { buttons.current[index] = node }}

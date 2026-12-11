@@ -16,6 +16,6 @@ export default defineConfig(({ mode }) => {
         server.middlewares.use('/api/chat', (req, res) => { void handleChat(req, res, deepseekKey) })
       },
     }],
-    build: { outDir: '../dist', emptyOutDir: true, rollupOptions: { input: { main: fileURLToPath(new URL('./index.html', import.meta.url)), dataagent: fileURLToPath(new URL('./prototype/dataagent/index.html', import.meta.url)) } } },
+    build: { outDir: '../dist', emptyOutDir: true, rollupOptions: { input: { workflow: fileURLToPath(new URL('./prototype/workflow/index.html', import.meta.url)), main: fileURLToPath(new URL('./index.html', import.meta.url)), dataagent: fileURLToPath(new URL('./prototype/dataagent/index.html', import.meta.url)) } } },
   }
 })

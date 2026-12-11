@@ -928,10 +928,6 @@ if (new URLSearchParams(location.search).get('view') === 'report-change-workspac
  renderDailyReport(productionDay);
  const target = $('#share-chart').closest('.chart-panel');
  target.classList.add('report-change-target');
- const changeStatus = document.createElement('span');
- changeStatus.className = 'report-change-tooltip';
- changeStatus.textContent = '修改中';
- target.prepend(changeStatus);
  const changeChat = document.createElement('section');
  changeChat.className = 'report-chat-demo';
  changeChat.setAttribute('aria-label', '报告修改与变更反馈');
@@ -950,7 +946,6 @@ if (new URLSearchParams(location.search).get('view') === 'report-change-workspac
  confirmChange.addEventListener('click', () => {
   setReportState(productionDate, chartType, 'line');
   target.classList.remove('report-change-target');
-  changeStatus.remove();
   confirmChange.disabled = true;
   changeChat.querySelector('.report-change-confirmation').textContent = '已更新报告草稿，尚未发布。';
  });

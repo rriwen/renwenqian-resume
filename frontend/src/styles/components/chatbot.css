@@ -58,12 +58,12 @@
   display: inline-block;
   max-width: 100%;
   padding: var(--space-2) var(--space-6);
-  border-radius: var(--radius-sm);
+  border-radius: var(--space-6);
   white-space: pre-wrap;
   word-break: break-word;
   text-align: left;
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 20%, var(--page-bg));
+  background: var(--hover-bg);
   font-size: var(--text-base);
   line-height: var(--leading-body);
 }

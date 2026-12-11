@@ -4,6 +4,10 @@ import { getProjectTitle, type Project } from '../../data/projects'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { TermTooltip } from './TermTooltip'
 import { DetailTable } from './DetailTable'
+import { WorkflowLayoutComparison } from './WorkflowLayoutComparison'
+import { WorkflowCanvasControls } from './WorkflowCanvasControls'
+import { WorkflowOperationCards } from './WorkflowOperationCards'
+import { WorkflowExecutionCards } from './WorkflowExecutionCards'
 import { CaseStudyHeroPalette, CaseStudyGallery, CaseStudyMediaFrame, CaseStudyPlaceholder } from './CaseStudyMedia'
 import { ProjectFunnel } from './ProjectFunnel'
 import { DesignCliDemo } from './DesignCliDemo'
@@ -91,11 +95,12 @@ type Props = {
   presentation?: { project: Project; title: string; introduction: string }
   beforeTabsParagraphs?: ProjectDetailParagraph[]
   tabs?: ReactNode
+  headerControls?: ReactNode
   panelId?: string
   labelledBy?: string
 }
 
-export function StandardProjectDetail({ project, detail, presentation, beforeTabsParagraphs, tabs, panelId, labelledBy }: Props) {
+export function StandardProjectDetail({ project, detail, presentation, beforeTabsParagraphs, tabs, headerControls, panelId, labelledBy }: Props) {
   const { locale, m } = useLanguage()
   const titleRef = useRef<HTMLHeadingElement>(null)
   const heroProject = presentation?.project ?? project
@@ -121,19 +126,26 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
           <p key={idx}>{renderParagraphContent(para)}</p>
         ))}
         {project.slug === 'agentops' && section.id === 'project-origin' && overviewFacts}
-        {section.table && (project.slug === 'aidesignsystem' && section.id === 'context'
+        {section.table && (['aidesignsystem', 'workflow-editor'].includes(project.slug) && section.id === 'context'
           ? <dl className="datapilot-background-facts">
               {section.table.columns.map((column, index) => <div key={column}>
                 <dt>{column}</dt>
                 <dd>{String(section.table!.rows[0].cells[index])}</dd>
               </div>)}
             </dl>
-          : <DetailTable table={section.table} titleId={`${section.id}-title`} />)}
+          : project.slug === 'workflow-editor' && section.id === 'core-problems'
+            ? <dl className="workflow-problem-cards" aria-labelledby={`${section.id}-title`}>
+                {section.table.rows.map(row => <div className="workflow-problem-card" key={row.id}>
+                  <dt>{String(row.cells[0])}</dt>
+                  <dd>{String(row.cells[1])}</dd>
+                </div>)}
+              </dl>
+            : <DetailTable table={section.table} titleId={`${section.id}-title`} />)}
         {section.architecture && section.architecture !== heroArchitecture && <ProjectArchitecture architecture={section.architecture} />}
         {section.workflow && <ProjectWorkflow workflow={section.workflow} />}
         {section.subsections?.map((subsection) => (
           <div key={subsection.id} data-subsection={subsection.id} className="project-detail-subsection">
-            <h3 id={`${section.id}-${subsection.id}-title`} hidden={subsection.hideTitle}>{subsection.title}</h3>
+            <h3 id={`${section.id}-${subsection.id}-title`} hidden={subsection.hideTitle || (project.slug === 'workflow-editor' && ['layout', 'canvas', 'task-configuration', 'nodes-and-connections', 'task-status', 'failed-task'].includes(subsection.id))}>{subsection.title}</h3>
             <div className={`project-detail-subsection-body${subsection.layout === 'text-image' ? ' project-detail-subsection-body--text-image' : ''}`}>
               {subsection.mediaFirst && <>
                 {subsection.funnel && <ProjectFunnel data={subsection.funnel} />}
@@ -141,7 +153,10 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
               </>}
               <div className="project-detail-subsection-text">
                 {subsection.paragraphs.map((para, idx) => (
-                  <p key={idx}>{renderParagraphContent(para)}</p>
+                  <p key={idx} className={project.slug === 'workflow-editor' && ['layout', 'canvas', 'task-configuration', 'nodes-and-connections', 'task-status', 'failed-task'].includes(subsection.id) && idx === 0 ? 'workflow-layout-description' : undefined}>
+                    {project.slug === 'workflow-editor' && ['layout', 'canvas', 'task-configuration', 'nodes-and-connections', 'task-status', 'failed-task'].includes(subsection.id) && idx === 0 && <><span aria-hidden="true" className="workflow-layout-bullet">•</span><strong>{subsection.title}：</strong></>}
+                    {renderParagraphContent(para)}
+                  </p>
                 ))}
                 {subsection.prototypeEmbed && (
                   <a className="ui-button case-study-demo" href={subsection.prototypeEmbed.url} target="_blank" rel="noopener noreferrer">{subsection.prototypeEmbed.title} ↗</a>
@@ -153,7 +168,15 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
                     ))}
                   </ul>
                 )}
-                {subsection.table && <DetailTable table={subsection.table} titleId={`${section.id}-${subsection.id}-title`} />}
+                {subsection.table && (project.slug === 'workflow-editor' && subsection.id === 'layout'
+                  ? <WorkflowLayoutComparison table={subsection.table} />
+                  : project.slug === 'workflow-editor' && subsection.id === 'canvas'
+                    ? <WorkflowCanvasControls table={subsection.table} />
+                    : project.slug === 'workflow-editor' && ['task-configuration', 'nodes-and-connections'].includes(subsection.id)
+                      ? <WorkflowOperationCards table={subsection.table} nodes={subsection.id === 'task-configuration'} />
+                      : project.slug === 'workflow-editor' && ['task-status', 'failed-task'].includes(subsection.id)
+                        ? <WorkflowExecutionCards table={subsection.table} failure={subsection.id === 'failed-task'} />
+                        : <DetailTable table={subsection.table} titleId={`${section.id}-${subsection.id}-title`} />)}
                 {subsection.closingParagraphs?.map((para, idx) => (
                   <p key={`closing-${idx}`}>{renderParagraphContent(para)}</p>
                 ))}
@@ -170,6 +193,8 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
               </div>
               {project.slug === 'aidesignsystem' && subsection.id === 'agent-tools'
                 ? <DesignCliDemo />
+                : project.slug === 'workflow-editor' && subsection.id === 'workflow-overview'
+                  ? <CaseStudyMediaFrame><PrototypePreview url="/prototype/workflow/" title="任务流编辑器 · 本地模拟" viewportWidth={1320} viewportHeight={760} interactive={false} /></CaseStudyMediaFrame>
                 : subsection.screenshotPlaceholder && <CaseStudyPlaceholder title={subsection.screenshotPlaceholder} />}
               {subsection.comparison && <DesignComparison comparison={subsection.comparison} />}
               {subsection.comparisonPlaceholder && (
@@ -204,7 +229,7 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
   )
   return (
     <main className="datapilot-case-page project-detail-standard-page case-study-page" data-project-slug={project.slug}>
-      <ReadingPageHeader title={title} titleRef={titleRef} />
+      <ReadingPageHeader title={title} titleRef={titleRef} controls={headerControls} />
       <div className="page-shell datapilot-case-shell">
         <header id="project-overview" className="datapilot-case-hero project-case-overview">
           <h1 ref={titleRef} className="page-title">
