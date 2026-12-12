@@ -60,3 +60,41 @@ nav strong{background:#eef4fc}
 .node:hover::before,.node:hover::after{opacity:1}
 .tree-title .tree-chevron{width:12px;height:16px;color:var(--icon)}
 .tree-title .tree-chevron .icon{width:12px;height:12px}
+
+/* Execution demo shares the editor shell; status remains separate from selection. */
+.execution-view .shell{min-height:0}
+.execution-view .graph{height:500px}
+.execution-view .toolbar .execution-action-highlight:disabled,
+.execution-view .toolbar .execution-action-highlight:disabled .icon{color:var(--blue);opacity:1}
+.execution-view .node b{padding-right:16px}
+.execution-view .node .sql-icon{width:30px;height:30px}
+.execution-view .node[data-state="执行中"]{border-color:var(--border)}
+.execution-view .node[data-state="失败"]{border-color:#e5484d;box-shadow:none}
+.execution-mark{position:absolute;right:12px;top:17px;width:6px;height:6px;border-radius:50%;background:#8a9099}
+.node[data-state="已完成"] .execution-mark{background:#20ac90}
+.node[data-state="执行中"] .execution-mark{top:14px;right:9px;width:12px;height:12px;box-sizing:border-box;background:none;border:2px solid rgb(65 150 245 / .2);border-top-color:#4196f5;animation:execution-loading-spin 1s linear infinite}
+@keyframes execution-loading-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.node[data-state="执行中"] .execution-mark{animation:none}}
+.node[data-state="失败"] .execution-mark{top:13px;right:10px;width:15px;height:15px;background:none;border-radius:0}
+.execution-mark svg{display:block;width:100%;height:100%}
+
+.execution-view .properties>h3,.execution-view .properties>label{display:none}
+.execution-details{font-size:12px;line-height:1.6}
+.detail-eyebrow{color:var(--muted);font-size:11px;margin-bottom:16px}
+.detail-heading{display:flex;gap:10px;align-items:center;margin-bottom:24px}
+.properties .detail-heading h3{font-size:14px;margin:0}
+.detail-type-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#fff4e5;color:#e99212}
+.detail-section-label{font-size:11px;font-weight:600;color:var(--muted);margin:18px 0 10px}
+.detail-status{display:flex;align-items:center;gap:7px;font-weight:600}
+.detail-status::before{content:'';width:6px;height:6px;border-radius:50%;background:#8a9099}
+.detail-status[data-state="失败"]{color:#d94248}
+.detail-status[data-state="失败"]::before{border-radius:0;width:12px;height:11px;clip-path:polygon(50% 0,100% 100%,0 100%);background:#e5484d}
+.detail-status[data-state="已完成"]::before{background:#20ac90}
+.detail-status[data-state="执行中"]::before{background:#4196f5}
+.detail-error{margin:12px 0 22px;padding:12px;border-radius:6px;background:#fff2f1;color:#b93c42}
+.detail-error strong{font-size:12px;font-weight:500}
+.detail-error p{font-size:11px;margin:6px 0 0;line-height:1.6}
+.detail-fields{margin:0;padding:12px;background:#f7f7f8;border-radius:6px;display:grid;grid-template-columns:64px 1fr;gap:12px 8px;font-size:11px}
+.detail-fields dt{color:var(--muted)}
+.detail-fields dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.detail-output{color:var(--muted);font-size:11px;padding:12px;background:#f7f7f8;border-radius:6px}

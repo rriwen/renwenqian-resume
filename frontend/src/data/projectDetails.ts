@@ -436,27 +436,36 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
         ],
         "title": "项目背景",
         "paragraphs": [
-          "为满足 OceanBase AP 数据库的数据迁移与 ETL 任务编排场景，从 0 到 1 完成任务流编辑器的搭建，让用户组织数据处理流程、并产出供下游报表使用的数据。"
+          "面向数据开发者，从 0 到 1 搭建 OceanBase AP（分析型）数据库的任务流编辑器，编排数据迁移、清洗与加工任务，产出报表所需数据。"
         ],
         "table": {
-          "columns": ["我的职责", "产品阶段", "设计目标"],
-          "rows": [{
-            "id": "workflow-background-summary",
-            "cells": [
-              "负责工具整体体验\n竞品调研做出设计取舍",
-              "从 0 到 1 搭建\n基础能力已上线",
-              "满足基础任务编排场景\n为开发者提供灵活的交互体验"
-            ]
-          }]
+          "columns": [
+            "我的职责",
+            "产品阶段",
+            "设计目标"
+          ],
+          "rows": [
+            {
+              "id": "workflow-background-summary",
+              "cells": [
+                "负责画布、节点与连线交互\n通过竞品研究确定首版方案",
+                "从 0 到 1 搭建\n基础能力已上线",
+                "满足基础任务编排场景\n为开发者提供灵活的交互体验"
+              ]
+            }
+          ]
         },
         "images": []
       },
       {
         "id": "why-workflow-editor",
-        "legacyIds": ["task-scenario", "task-scenario-workflow-overview-title"],
+        "legacyIds": [
+          "task-scenario",
+          "task-scenario-workflow-overview-title"
+        ],
         "title": "为什么是任务流编辑器",
         "paragraphs": [
-          "数据处理往往需要多个任务协同完成。如制作经营报表，需要先将订单与商品数据迁移到 AP 数据库，再经过清洗、关联和汇总，得到数据。用户需要配置各任务参数，并按序执行。任务流编辑器可以将这一流程可视化，同时通过定时执行等方式减少重复操作。"
+          "制作经营报表，需要将订单与商品数据迁入数据库，再经过清洗、关联和汇总。任务流编辑器将各任务及执行依赖可视化，支持参数配置，并通过定时执行减少重复操作。"
         ],
         "subsections": [
           {
@@ -473,7 +482,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
         "id": "core-problems",
         "title": "核心设计问题",
         "paragraphs": [
-          "围绕用户从 创建任务 → 配置节点参数 → 编排流程 → 查看执行情况 的链路，我将设计重点归为三个问题："
+          "从创建任务、配置参数到编排与执行，设计重点是让节点关系清晰、操作对象明确、异常容易定位。"
         ],
         "table": {
           "columns": [
@@ -516,7 +525,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
         ],
         "title": "节点如何组织",
         "paragraphs": [
-          "节点关系的组织与呈现依赖画布的布局和操作方式。"
+          "自由编排容易让节点分散，固定位置又会限制调整。采用自由布局与自动整理，兼顾编辑灵活性和流程可读性。"
         ],
         "images": [],
         "subsections": [
@@ -524,7 +533,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
             "id": "layout",
             "title": "布局方式",
             "paragraphs": [
-              "参考同类任务编排产品的布局方案，结合用户需求与实现成本，选择自由布局与自动整理的组合。"
+              "节点位置用于组织画布，连线表达执行依赖。自由布局支持局部调整，自动布局帮助整理整体结构。"
             ],
             "images": [],
             "table": {
@@ -537,7 +546,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
                   "id": "free",
                   "cells": [
                     "自由布局",
-                    "节点可自由放置，限制少、实现成本较低，作为首版方案。"
+                    "节点可自由放置，便于调整局部结构，但需要整理画布。"
                   ],
                   "illustration": {
                     "src": "/images/workflow-layout/free.svg",
@@ -550,7 +559,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
                   "id": "automatic",
                   "cells": [
                     "自动布局",
-                    "将分散节点按任务依赖关系自动整理，作为自由布局的补充。"
+                    "补充自动布局，按任务依赖整理分散节点，让流程更易读。"
                   ],
                   "illustration": {
                     "src": "/images/workflow-layout/automatic.svg",
@@ -563,7 +572,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
                   "id": "grid",
                   "cells": [
                     "网格布局",
-                    "按网格排布、移动时对齐网格，更整齐，但会限制灵活度。"
+                    "网格对齐更整齐，但会约束节点位置。"
                   ],
                   "illustration": {
                     "src": "/images/workflow-layout/grid.svg",
@@ -576,7 +585,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
                   "id": "fixed",
                   "cells": [
                     "固定布局",
-                    "适用于流程结构固定的场景，难以覆盖任务流多样的依赖关系。"
+                    "位置统一，但难以灵活表达多样的任务关系。"
                   ],
                   "illustration": {
                     "src": "/images/workflow-layout/fixed.svg",
@@ -593,7 +602,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
             "id": "canvas",
             "title": "画布操作",
             "paragraphs": [
-              "提供多种交互方式，适配开发者不同的操作习惯，让画布操作更灵活。"
+              "缩小查看整体依赖，放大编辑局部节点；提供按钮、滚轮、触控板和快捷键，适配不同操作习惯。"
             ],
             "images": [],
             "table": {
@@ -692,21 +701,42 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
         "id": "configuration-and-status",
         "title": "操作如何明确",
         "paragraphs": [
-          "通过节点状态与连线反馈，明确当前操作对象，区分任务参数配置与执行依赖调整。"
+          "节点参数决定任务做什么，连线决定执行先后。分别突出选中的节点与连线，让用户明确正在修改的对象。"
         ],
         "subsections": [
           {
             "id": "task-configuration",
             "title": "节点配置",
             "paragraphs": [
-              "用默认、悬停与选中状态区分操作层级，让参数配置始终对应当前选中的任务。"
+              "默认展示摘要，悬停提示操作位置，选中后高亮节点并展示对应参数。"
             ],
             "table": {
-              "columns": ["节点状态", "反馈规则"],
+              "columns": [
+                "节点状态",
+                "反馈规则"
+              ],
               "rows": [
-                {"id": "default", "cells": ["默认", "保留任务名称与配置摘要，便于浏览流程"]},
-                {"id": "hover", "cells": ["悬停", "突出当前节点，显示上下连接点"]},
-                {"id": "selected", "cells": ["选中", "高亮节点，并展示对应任务参数"]}
+                {
+                  "id": "default",
+                  "cells": [
+                    "默认",
+                    "保留任务名称与配置摘要，便于浏览流程"
+                  ]
+                },
+                {
+                  "id": "hover",
+                  "cells": [
+                    "悬停",
+                    "突出当前节点，显示上下连接点"
+                  ]
+                },
+                {
+                  "id": "selected",
+                  "cells": [
+                    "选中",
+                    "高亮节点，侧边展示参数详情"
+                  ]
+                }
               ]
             }
           },
@@ -714,7 +744,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
             "id": "nodes-and-connections",
             "title": "连线操作",
             "paragraphs": [
-              "围绕建立、选择与修改连接提供连续反馈，让用户明确连接目标和当前调整的依赖关系。"
+              "通过拖拽、吸附、选中与重连反馈，明确连接目标和正在调整的依赖。"
             ],
             "images": [],
             "table": {
@@ -819,39 +849,61 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
         "legacyIds": [
           "configuration-and-status-task-status-title",
           "delivery-and-next",
-          "design-notes"
+          "design-notes",
+          "execution-status-failed-task-title"
         ],
         "title": "执行如何查看",
         "paragraphs": [
-          "通过执行状态与失败任务查看，帮助用户了解流程进度，定位需要处理的异常任务。"
+          "先从流程中识别异常节点，再查看任务详情，将排查范围收敛到具体任务。"
         ],
         "subsections": [
           {
             "id": "task-status",
             "title": "执行状态",
             "paragraphs": [
-              "用状态标识与文字区分任务进度，让运行结果与编辑时的选中反馈各自清晰。"
+              "用加载图标表示执行中，用红色警示突出失败，区分运行状态与编辑选中态。",
+              [
+                {
+                  "text": "•　"
+                },
+                {
+                  "text": "异常定位：",
+                  "bold": true
+                },
+                {
+                  "text": "选中失败节点，查看错误原因与输入信息。"
+                }
+              ]
             ],
             "table": {
-              "columns": ["执行状态", "反馈规则"],
+              "columns": [
+                "执行状态"
+              ],
               "rows": [
-                {"id": "pending", "cells": ["待执行", "弱化状态标识，区分尚未开始的任务"]},
-                {"id": "running", "cells": ["执行中", "突出运行状态，明确当前处理的任务"]},
-                {"id": "completed", "cells": ["已完成", "以成功标识确认任务执行结束"]},
-                {"id": "failed", "cells": ["失败", "以异常标识突出需要关注的任务"]}
-              ]
-            }
-          },
-          {
-            "id": "failed-task",
-            "title": "异常定位",
-            "paragraphs": ["从失败节点衔接到对应任务，将排查范围从整个流程收敛到具体对象。"],
-            "table": {
-              "columns": ["查看步骤", "设计处理"],
-              "rows": [
-                {"id": "locate", "cells": ["识别失败节点", "在流程中突出异常位置，减少逐个检查"]},
-                {"id": "open-task", "cells": ["查看对应任务", "保留节点与任务的对应关系，明确查看对象"]},
-                {"id": "inspect", "cells": ["聚焦异常任务", "围绕当前失败任务查看信息，缩小排查范围"]}
+                {
+                  "id": "pending",
+                  "cells": [
+                    "待执行"
+                  ]
+                },
+                {
+                  "id": "running",
+                  "cells": [
+                    "执行中"
+                  ]
+                },
+                {
+                  "id": "completed",
+                  "cells": [
+                    "已完成"
+                  ]
+                },
+                {
+                  "id": "failed",
+                  "cells": [
+                    "失败"
+                  ]
+                }
               ]
             }
           }

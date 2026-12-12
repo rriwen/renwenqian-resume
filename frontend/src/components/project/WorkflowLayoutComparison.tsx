@@ -12,6 +12,9 @@ export function WorkflowLayoutComparison({ table }: { table: ProjectDetailTable 
     const selected = row(id)?.decision === 'selected'
     return <span className={`workflow-layout-decision ${selected ? 'is-selected' : 'is-excluded'}`} role="img" aria-label={selected ? '采用' : '不采用'}>{selected ? '✓' : '✕'}</span>
   }
+  const automaticDescription = text('automatic', 1) ?? ''
+  const automaticLabel = text('automatic', 0) ?? ''
+  const automaticLabelIndex = automaticLabel ? automaticDescription.indexOf(automaticLabel) : -1
   const illustration = (id: string) => {
     const item = row(id)?.illustration
     return item ? <ProjectGallery items={[item]} layout="stacked" /> : null
@@ -24,7 +27,11 @@ export function WorkflowLayoutComparison({ table }: { table: ProjectDetailTable 
           <p>{text('free', 1)}</p>
           {illustration('free')}
           <div className="workflow-layout-auto">
-            <p>{text('automatic', 1)}</p>
+            <p>{automaticLabelIndex < 0 ? automaticDescription : <>
+              {automaticDescription.slice(0, automaticLabelIndex)}
+              <strong>{automaticLabel}</strong>
+              {automaticDescription.slice(automaticLabelIndex + automaticLabel.length)}
+            </>}</p>
             {illustration('automatic')}
           </div>
         </div>

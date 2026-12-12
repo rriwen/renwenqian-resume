@@ -1,4 +1,7 @@
 /* Shared case-study presentation, aligned with the database operations case. */
+.workflow-status-loading { animation: workflow-status-spin 1s linear infinite; }
+@keyframes workflow-status-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .workflow-status-loading { animation: none; } }
 .workflow-problem-cards {
   position: relative;
   isolation: isolate;
@@ -49,8 +52,16 @@
 .workflow-problem-card dt { font-size: 18px; font-weight: 600; line-height: 1.5; }
 .workflow-problem-card dd { margin: 0; max-width: 15em; font-size: 14px; line-height: 1.8; white-space: pre-line; text-wrap: pretty; }
 @container site-main (max-width: 800px) {
-  .workflow-problem-cards { grid-template-columns: 1fr; justify-items: center; padding: 32px 24px; }
-  .workflow-problem-card { max-width: 440px; min-height: 180px; }
+  .workflow-problem-cards { gap: 12px; padding: 40px 32px; align-items: stretch; }
+  .workflow-problem-card { min-width: 0; min-height: 160px; padding: 20px 10px; gap: 12px; }
+  .workflow-problem-card dt { font-size: 16px; }
+  .workflow-problem-card dd { font-size: 13px; }
+}
+@container site-main (max-width: 480px) {
+  .workflow-problem-cards { gap: 8px; padding: 24px 16px; }
+  .workflow-problem-card { padding: 16px 6px; border-radius: 12px; }
+  .workflow-problem-card dt { font-size: 14px; }
+  .workflow-problem-card dd { font-size: 12px; line-height: 1.6; }
 }
 .case-study-page { --paragraph-gap: 28px; --section-gap: 120px; }
 .case-study-page .datapilot-case-shell { width: 100%; max-width: var(--reading-shell-width); box-sizing: border-box; padding: var(--page-top) var(--reading-gutter) 96px; }
@@ -385,6 +396,7 @@
 .workflow-layout-columns h4 { margin: 0 0 12px; font-size: 16px; line-height: 1.4; }
 .workflow-layout-columns h5 { margin: 0 0 10px; font-size: 16px; }
 .workflow-layout-columns p { margin: 0 0 18px; font-size: 13px; line-height: 1.8; color: #424957; }
+.workflow-layout-auto p strong { color: #202124; font-weight: 600; }
 .workflow-layout-auto { margin-top: 28px; }
 .workflow-layout-columns .project-gallery { margin: 0; }
 @container site-main (max-width: 700px) {
@@ -414,7 +426,7 @@
 .case-study-page #execution-status [data-subsection="task-status"] { margin-top: 24px; }
 .workflow-controls-grid.workflow-controls-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .workflow-operation-illustration { width: 100%; height: auto; display: block; margin-top: 24px; }
-.workflow-execution-cards .workflow-operation-illustration { margin-top: auto; padding-top: 24px; box-sizing: content-box; }
+.workflow-execution-cards .workflow-operation-illustration { margin-top: auto; padding-top: 12px; box-sizing: content-box; }
 @container site-main (max-width: 700px) {
   .workflow-controls-grid.workflow-controls-grid--three { grid-template-columns: 1fr; }
   .workflow-operation-illustration { max-height: 180px; }
@@ -431,3 +443,5 @@
 @container site-main (max-width: 400px) {
   .workflow-controls-grid { grid-template-columns: 1fr; }
 }
+
+.workflow-execution-demo { position: relative; z-index: 1; display: block; width: 100%; height: auto; margin-bottom: 24px; border-radius: 14px; mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); }
