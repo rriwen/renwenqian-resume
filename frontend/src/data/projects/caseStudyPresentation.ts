@@ -6,7 +6,7 @@ const introductions: Record<string, Record<Locale, string>> = {
   text2sql: { zh: 'AI 能力融入现有工具，用自然语言辅助 SQL 编写与修改',},
   datadevelop: { zh: '围绕数据库开发任务，持续打磨 SQL 编辑与数据操作体验',},
   'workflow-editor': { zh: '通过可视化编排，组织数据任务的执行顺序与依赖关系',},
-  aidesignsystem: { zh: '构建 Agent Ready 设计系统，将设计语义、设计规则与代码实现连接起来，为团队与 Agent 提供共同的设计依据',},
+  aidesignsystem: { zh: '我跑通了从设计稿到前端代码的交付 SOP。培训后，PD、设计师和前端工程师开始共用这套流程',},
   Memory: { zh: '让 Agent 的经验可积累、可检索、可复用',},
   skills: { zh: '将组件用法与工程约束整理为可复用的 AI 协作规则',},
 }
@@ -20,7 +20,7 @@ const methods: Record<string, string[]> = {
   text2sql: ['产品设计', 'AI 交互', '专业工具'],
   datadevelop: ['开发者体验', '用户访谈', '可用性测试', '设计规范'],
   'workflow-editor': ['流程梳理', '交互设计', '方案对比'],
-  aidesignsystem: ['Agent Ready', '规则沉淀', '工程协作', '规模化复用'],
+  aidesignsystem: ['Agent Ready', '设计系统', '组件规范', '代码交付'],
   Memory: ['产品设计', '交互设计', 'AI 辅助开发'],
   'design-token': ['Design Token'],
   skills: ['Skill 编写', '组件复用', 'AI 辅助开发'],

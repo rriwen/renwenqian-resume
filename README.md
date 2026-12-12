@@ -46,7 +46,7 @@ npm run dev
 
 临时目录由 Git 和部署忽略，`output/` 不参与部署。历史脚本包含旧文案、旧页面选择器和本机依赖路径，不属于受支持的项目命令；尤其不要直接运行简历生成与同步脚本覆盖当前文件，已移除的下载功能也不再使用旧下载检查脚本验证。后续页面截图统一写入 `tmp/screenshots/`，避免与简历材料混放。
 
-设计工程正文顺序：项目背景、Skill 设计、Design Token、设计规则沉淀、DESIGN.md、代码映射、CLI 工具、项目应用。「设计规则沉淀」（`design-rule-consolidation`）说明面向人和 AI 的组件用法、组合模式与规则案例；Skill 保留开发与审查流程，DESIGN.md 说明规范组织与维护。保留旧深链接，首屏五层架构不变。
+设计工程保留首屏五层架构与旧深链接。正文依次为项目背景、设计规范 Skill、Design Token、组件使用规则、DESIGN.md、代码映射、CLI 查询工具、质量保障、项目应用、项目成果。标题用简短的资产名称，正文用具体场景写清难点与个人判断。成果聚焦交付 SOP 和培训后 PD、设计师、前端工程师的共同使用。
 
 | 要修改的内容 | 入口 |
 | --- | --- |
@@ -60,7 +60,7 @@ npm run dev
 | DataPilot 文案、链接、配图 | [`frontend/src/data/projects/dataPilot.ts`](frontend/src/data/projects/dataPilot.ts)，页面与聊天共用；POC 以制造业为主线，依据演示准备材料组织业务理解、场景筛选、指标映射、演示数据、连续任务、评价要求和阶段产出；保留六个原章节深链接，新增 `poc-demo-data`，区分意向演示、正式验证与模拟数据；`DataPilotPocSection.tsx` 复用产品体验的单标题正文、加粗标签列表与 `DetailTable.tsx`，任务示例说明和验证边界同步进入聊天语料 |
 | Data Agent 对话体验设计 Tab | [`data/projects/dataPilotNarrative.ts`](frontend/src/data/projects/dataPilotNarrative.ts) 提供独立叙事，复用原版演进素材与结果指标；默认展示 narrative，仅展示对话体验设计与海外 SaaS 探索；旧正文深链接保留，`editorialNotes` 仅展示待补材料，不进入聊天事实 |
 | Data Agent 生产晨会场景 | `data/projects/dataPilotScenario.ts` 保存五步示例与截图要求；`DataPilotScenario.tsx` 手动切换提出问题、持续追问、分析原因、生成应用、修改应用。步骤以编号、连接线与当前态展示，可直接跳转；示例数据与截图占位不进入聊天事实或媒体清单。 |
-| 设计工程案例与分层架构图 | [`frontend/src/data/projects/designEngineering.ts`](frontend/src/data/projects/designEngineering.ts) 保存中文文案与架构数据，正文按 Skill 设计、Design Token、设计规则沉淀、DESIGN.md、代码映射、CLI 工具、项目应用组织，页面和聊天共用；[`ProjectArchitecture.tsx`](frontend/src/components/project/ProjectArchitecture.tsx) 与 [`project-architecture.css`](frontend/src/styles/components/project-architecture.css) 绘制五层架构，保留旧 `design-highlights` / `project-gallery` / `connections` 深链接 |
+| 设计工程案例与分层架构图 | [`frontend/src/data/projects/designEngineering.ts`](frontend/src/data/projects/designEngineering.ts) 保存中文文案与架构数据，正文与三方协作分工由同一份数据维护，页面和聊天共用；[`ProjectArchitecture.tsx`](frontend/src/components/project/ProjectArchitecture.tsx) 与 [`project-architecture.css`](frontend/src/styles/components/project-architecture.css) 绘制五层架构，保留旧 `design-highlights` / `project-gallery` / `connections` 深链接 |
 | 开发编辑器合集 | [`DevelopmentEditorsCaseStudy.tsx`](frontend/src/components/project/DevelopmentEditorsCaseStudy.tsx) 在 `/project/datadevelop` 以 SQL 编辑器、任务流编辑器两个 Tab 复用原案例；`?editor=workflow` 保存所选内容，旧 `/project/workflow-editor` 保留查询与 Hash 重定向到对应 Tab；导航仅展示「开发编辑器」 |
 | 项目详情布局 | [`ProjectDetail.tsx`](frontend/src/pages/ProjectDetail.tsx) 分派；[`components/project/`](frontend/src/components/project/) 包含通用详情、DataPilot、画廊、图片查看器和共用锚点导航；DataPilot 正文 tab 切换保持滚动位置，顶部下拉菜单和深链接仍定位章节 |
 | 数据库运维视觉版 | [`DatabaseOpsVisualCaseStudy.tsx`](frontend/src/components/project/DatabaseOpsVisualCaseStudy.tsx) 在 `/project/databaseops` 按需加载，并导入 [`databaseops-visual.css`](frontend/src/styles/components/databaseops-visual.css)；[`data/projects/databaseOpsVisual.ts`](frontend/src/data/projects/databaseOpsVisual.ts) 保存中文展示标题、图注与素材入口，案例正文继续读取原 `databaseops` 详情；[`databaseops-visual-source-setup.jpg`](frontend/public/images/databaseops-visual-source-setup.jpg) 为现有原型的真实截图 |

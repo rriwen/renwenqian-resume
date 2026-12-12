@@ -77,6 +77,27 @@ test('design engineering screenshot briefs stay outside chat facts and media', (
   assert.ok(corpus.includes('让不同角色通过 AI 复用设计系统'))
 })
 
+test('design engineering connects design decisions, real deliveries and shared SOP in chat', () => {
+  const detail = getProjectDetail('aidesignsystem', 'zh')!
+  const text = buildSiteCorpus('zh').split('(slug: aidesignsystem)')[1].split('\n### ')[0]
+  const anchors = getProjectAnchors(detail, 'zh')
+  assert.deepEqual(anchors.map(anchor => anchor.id), [
+    'project-overview', 'context', 'skill-design', 'foundations', 'design-rule-consolidation',
+    'guidance', 'code-mapping', 'agent-access', 'quality', 'delivery', 'outcomes',
+  ])
+  for (const section of detail.sections!) assert.ok(text.includes('#### ' + section.title))
+  const roles = detail.sections!.find(section => section.id === 'outcomes')!.table!
+  assert.deepEqual(roles.columns, ['PD', '设计师', '前端工程师'])
+  for (const cell of roles.rows[0].cells) assert.ok(text.includes(String(cell)))
+  assert.match(text, /Figma.*前端 API/)
+  assert.match(text, /MaaS 模块[\s\S]*PR[\s\S]*模块已上线/)
+  assert.match(text, /跑通.*交付 SOP/)
+  assert.match(text, /培训.*PD、设计师和前端工程师.*SOP/)
+  assert.doesNotMatch(text, /40–50 个验收|2–3 轮修复|obdesign\//)
+  const images = getChatProjectImages('zh')
+  assert.ok(!images.some(image => image.src.endsWith('design-engineering-component-guide.svg')))
+})
+
 test('funnel details distinguish measured counts, estimated counts and step conversion', () => {
   const { stages } = getDatabaseOpsFunnel('zh')
   assert.deepEqual(stages.map(({ conversionRate }) => conversionRate), [undefined, 35.34, 65.97, 72.08])
@@ -370,7 +391,7 @@ test('chat uses current case headers and the edited project narrative', () => {
   assert.ok(!engineering.includes('#### 全局架构'))
   assert.ok(!engineering.includes('体系从上到下分为'))
   assert.ok(engineering.includes('Agent Ready 设计系统'))
-  assert.ok(engineering.includes('Tags: Agent Ready, 规则沉淀, 工程协作, 规模化复用'))
+  assert.ok(engineering.includes('Tags: Agent Ready, 设计系统, 组件规范, 代码交付'))
   assert.ok(projectText('dataagent').includes('Tags: AI Native, 产品判断, 智能交互, 场景验证'))
 })
 

@@ -11,8 +11,8 @@ function runCommand(command: string): string {
   if (!entry) return `obdesign: unknown command '${name}'\nRun obdesign/help for available commands.`
   if (normalized.includes('--json')) return JSON.stringify({ demo: true, command: name }, null, 2)
   const examples: Record<string, string> = {
-    search: 'Button\nIconButton',
-    component: 'Button\n  variant   primary | secondary\n  disabled  boolean\n  loading   boolean',
+    search: 'Button      带文字的操作按钮\nIconButton  仅显示图标的操作按钮',
+    component: 'Button\n  type      primary | default\n  danger    boolean\n  disabled  boolean\n  loading   boolean\n\n<Button type="primary" danger disabled>删除</Button>',
     docs: 'Design guidelines\n  tokens\n  layout\n  components',
     theme: 'Themes\n  light (default)\n  dark',
     build: 'Workflow\n  1. Select a template\n  2. Read component rules\n  3. Compose the page',
@@ -59,7 +59,7 @@ export function DesignCliDemo() {
         {mode === 'open' && <div ref={outputRef} className="design-cli-output" onClick={event => {
           if (event.target === event.currentTarget && !window.getSelection()?.toString()) inputRef.current?.focus()
         }}>
-          <div className="design-cli-session">Type obdesign/help to get started.</div>
+          <div className="design-cli-session">试试 obdesign/search button 和 obdesign/component Button，输入 obdesign/help 查看全部命令。</div>
           <div role="log" aria-label="Terminal output" aria-live="polite" aria-relevant="additions">
             {entries.map((entry, index) => <div className="design-cli-entry" key={index}>
               <div className="design-cli-echo"><span>designer@Mac ~ % </span>{entry.command}</div>

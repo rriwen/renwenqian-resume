@@ -131,6 +131,9 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
       <dl>{detail.overviewFacts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
     </div>
   )
+  const usesFactColumns = (id: string) =>
+    (project.slug === 'aidesignsystem' && (id === 'context' || id === 'outcomes')) ||
+    (project.slug === 'workflow-editor' && id === 'context')
   const renderSection = (section: ProjectDetailSection) => (
     <section key={section.id} id={section.id} className="project-detail-section" aria-labelledby={`${section.id}-title`}>
       <div className="project-detail-section-copy">
@@ -140,7 +143,7 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
           <p key={idx}>{renderParagraphContent(para)}</p>
         ))}
         {project.slug === 'agentops' && section.id === 'project-origin' && overviewFacts}
-        {section.table && (['aidesignsystem', 'workflow-editor'].includes(project.slug) && section.id === 'context'
+        {section.table && (usesFactColumns(section.id)
           ? <dl className="datapilot-background-facts">
               {section.table.columns.map((column, index) => <div key={column}>
                 <dt>{column}</dt>
