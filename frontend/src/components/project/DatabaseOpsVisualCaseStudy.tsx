@@ -153,7 +153,7 @@ export function DatabaseOpsVisualCaseStudy({ project, detail }: Props) {
         <div className="dbv-copy"><Copy paragraphs={instrumentation.paragraphs} /></div>
         <ul className="dbv-findings">{instrumentation.listItems?.map((item, index) => <li key={index}>
           <div><Paragraph value={item} /></div>
-          {instrumentation.images?.[index] && <div className="dbv-finding-image"><Evidence items={[instrumentation.images[index]]} /></div>}
+          {instrumentation.images?.[index] && <div className="dbv-finding-image"><Evidence items={[{ ...instrumentation.images[index], hideCaption: true }]} /></div>}
         </li>)}</ul>
       </section>
 

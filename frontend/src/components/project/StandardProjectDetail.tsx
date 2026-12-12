@@ -12,6 +12,7 @@ import { CaseStudyHeroPalette, CaseStudyGallery, CaseStudyMediaFrame, CaseStudyP
 import { ProjectFunnel } from './ProjectFunnel'
 import { DesignCliDemo } from './DesignCliDemo'
 import { ProjectWorkflow } from './ProjectWorkflow'
+import { SqlInteractionDemo } from './SqlInteractionDemo'
 import { ProjectArchitecture } from './ProjectArchitecture'
 import { ScreenshotCarousel } from './ScreenshotCarousel'
 import { PrototypePreview } from './PrototypePreview'
@@ -46,6 +47,19 @@ function renderParagraphContent(para: ProjectDetailParagraph) {
   )
 }
 
+
+function renderSqlDescription(item: ProjectDetailParagraph) {
+  if (typeof item === 'string') return <p>{item}</p>
+  const runs = item.slice(1)
+  const split = runs.findIndex(run => run.text.endsWith('\n'))
+  if (split < 0 && !runs[0]?.bold) return <p>{renderParagraphContent(runs)}</p>
+  return (
+    <ul className="project-detail-subsection-list">
+      <li>{renderParagraphContent(split < 0 ? runs : runs.slice(0, split + 1))}</li>
+      {split >= 0 && <li>{renderParagraphContent(runs.slice(split + 1))}</li>}
+    </ul>
+  )
+}
 
 function SectionGallery({ items, disclosure, layout }: { items: ProjectGalleryItem[]; disclosure?: string; layout?: 'row' | 'carousel' }) {
   const gallery = layout === 'carousel'
@@ -146,6 +160,11 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
         {section.subsections?.map((subsection) => (
           <div key={subsection.id} data-subsection={subsection.id} className="project-detail-subsection">
             <h3 id={`${section.id}-${subsection.id}-title`} hidden={subsection.hideTitle || (project.slug === 'workflow-editor' && ['layout', 'canvas', 'task-configuration', 'nodes-and-connections', 'task-status', 'failed-task'].includes(subsection.id))}>{subsection.title}</h3>
+            {project.slug === 'text2sql' && section.id === 'contextual-entry' && subsection.images?.length ? (
+              <SqlInteractionDemo stage={subsection.id} title={subsection.title} descriptions={subsection.listItems?.map(renderSqlDescription) ?? []}>
+                <SectionGallery items={subsection.images} layout={subsection.imagesLayout} />
+              </SqlInteractionDemo>
+            ) : (
             <div className={`project-detail-subsection-body${subsection.layout === 'text-image' ? ' project-detail-subsection-body--text-image' : ''}`}>
               {subsection.mediaFirst && <>
                 {subsection.funnel && <ProjectFunnel data={subsection.funnel} />}
@@ -221,6 +240,7 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
               {!subsection.mediaFirst && !!subsection.images?.length && <SectionGallery items={subsection.images} disclosure={subsection.imagesDisclosure} layout={subsection.imagesLayout} />}
               {subsection.afterImagesParagraphs?.map((para, idx) => <p key={`after-images-${idx}`}>{renderParagraphContent(para)}</p>)}
             </div>
+            )}
           </div>
         ))}
       </div>

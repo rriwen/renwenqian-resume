@@ -3,7 +3,7 @@ import type { Locale } from '../../i18n/translations'
 /** Short display introductions; full case copy remains in projectDetails. */
 const introductions: Record<string, Record<Locale, string>> = {
   agentops: { zh: '从执行链路与结果回放入手，让 Agent 的运行过程可观察、可排查',},
-  text2sql: { zh: '用自然语言辅助 SQL 编写与修改',},
+  text2sql: { zh: 'AI 能力融入现有工具，用自然语言辅助 SQL 编写与修改',},
   datadevelop: { zh: '围绕数据库开发任务，持续打磨 SQL 编辑与数据操作体验',},
   'workflow-editor': { zh: '通过可视化编排，组织数据任务的执行顺序与依赖关系',},
   aidesignsystem: { zh: '构建 Agent Ready 设计系统，将设计语义、设计规则与代码实现连接起来，为团队与 Agent 提供共同的设计依据',},

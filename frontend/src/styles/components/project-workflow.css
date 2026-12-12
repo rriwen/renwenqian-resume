@@ -1,5 +1,8 @@
 .project-workflow { margin-top: 32px; }
 .project-workflow.datapilot-journey--paths { padding-top: 48px; padding-bottom: 32px; }
+@container site-main (width > 650px) {
+  #workflow-exploration .project-workflow { padding-inline: clamp(36px, 5%, 56px); }
+}
 .project-workflow-ring { position: relative; padding-left: 28px; }
 .project-workflow .project-workflow-nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-template-rows: auto auto; align-items: stretch; gap: 144px 36px; padding: 0; }
 .project-workflow .project-workflow-node { display: block; text-align: left; padding: 14px 16px 12px; border-radius: 10px; background: rgb(255 255 255 / .32); color: #15263f; border: 1px solid #fff; min-height: 112px; }

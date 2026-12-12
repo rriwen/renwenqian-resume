@@ -214,7 +214,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
           "title": "项目背景",
           "paragraphs": [
             "Text2SQL 面向在编辑器中编写和修改 SQL 的数据库开发者，通过自然语言辅助生成、纠错、改写与格式化，目标是降低将查询需求转成代码、再反复调整的成本。",
-            "我主导产品设计，通过 Dify 搭建工作流，探索技术实现；同时基于 BIRD 用例评估候选模型的 SQL 与执行结果，结合效果和成本完成选型。设计将 AI 融入原有编辑流程，以光标和选区明确操作对象，串联需求表达、生成控制与结果审阅。"
+            "我主导产品设计，通过 Dify 搭建工作流，探索技术实现；同时基于 BIRD 用例评估候选模型的 SQL 与执行结果，结合效果和成本完成选型。"
           ],
           "images": []
         },
@@ -248,32 +248,44 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
             "result-review"
           ],
           "paragraphs": [
-            "围绕一次自然语言辅助编辑，将设计串成三个阶段：问答前、问答中、问答后"
+            "重点关注问答前、问答中、问答后三个阶段体验。第一版通过代码注释的形式发起提问，容易混淆注释与 AI 指令、生成结果又与原代码重叠。",
+            "因此重构了第二版方案，在 SQL 编辑器中引入嵌入式对话，让用户通过选区和任务指令明确要改哪段代码、怎么改，生成时可随时终止，并用差异视图区分原代码与 AI 的改动，解决第一版问题。"
           ],
           "subsections": [
             {
               "id": "before",
-              "imagesLayout": "carousel",
-              "title": "问答前：明确对象与意图",
+              "imagesLayout": "row",
+              "title": "问答前",
               "layout": "text-image",
               "paragraphs": [],
               "listItems": [
                 [
                   {
-                    "text": "就近编辑：",
+                    "text": "Before：",
                     "bold": true
                   },
                   {
-                    "text": "在光标或选区上方唤起输入框，便于对照代码描述需求。为减少空间占用，输入框按需展开，支持关闭或 Esc 退出，随后继续编辑。"
+                    "text": "通过暗提示、引导用户输入注释符号，写下问题后即可发送。代码注释和 AI 指令共用一种写法，容易混淆。"
                   }
                 ],
                 [
                   {
-                    "text": "明确意图：",
+                    "text": "After：",
                     "bold": true
                   },
                   {
-                    "text": "用生成、纠错、改写、格式化指令提示能力范围，并以标签显示当前任务。分类增加了选择步骤，但能帮助用户判断可以做什么；具体要求仍用自然语言自由表达。"
+                    "text": "就近编辑：",
+                    "bold": true
+                  },
+                  {
+                    "text": "用户可在光标附近唤起嵌入式对话框，对照当前代码描述需求。\n"
+                  },
+                  {
+                    "text": "明确对象和意图：",
+                    "bold": true
+                  },
+                  {
+                    "text": "选中代码片段，指定 AI 要处理的范围。选择生成、纠错、改写或格式化任务，明确希望 AI 执行的操作。"
                   }
                 ]
               ],
@@ -308,17 +320,30 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
             },
             {
               "id": "during",
-              "title": "问答中：让生成过程可控",
+              "title": "问答中",
               "layout": "text-image",
               "paragraphs": [],
               "listItems": [
                 [
                   {
-                    "text": "生成控制：",
+                    "text": "Before：",
                     "bold": true
                   },
                   {
-                    "text": "生成时显示处理状态，将发送按钮切换为终止，终止后回到输入状态。复用位置保持操作集中，同时更新按钮与状态提示，避免同一位置的动作变化造成混淆。"
+                    "text": "代码区用浅色文字提示「正在生成」。"
+                  }
+                ],
+                [
+                  {
+                    "text": "After：",
+                    "bold": true
+                  },
+                  {
+                    "text": "让生成过程可控：",
+                    "bold": true
+                  },
+                  {
+                    "text": "嵌入式面板中提示状态，支持终止任务。"
                   }
                 ]
               ],
@@ -340,17 +365,30 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
             },
             {
               "id": "after",
-              "title": "问答后：检查改动再采用",
+              "title": "问答后",
               "layout": "text-image",
               "paragraphs": [],
               "listItems": [
                 [
                   {
-                    "text": "结果审阅：",
+                    "text": "Before：",
                     "bold": true
                   },
                   {
-                    "text": "通过差异视图区分新增、删除与未变代码，由用户接受或忽略。多一步确认换来改动生效前的检查机会，优先保留修改控制；差异是否易于理解仍需验证。"
+                    "text": "生成的 SQL 直接显示在代码区，和用户写的代码重叠，难以区分。"
+                  }
+                ],
+                [
+                  {
+                    "text": "After：",
+                    "bold": true
+                  },
+                  {
+                    "text": "用户检查确认：",
+                    "bold": true
+                  },
+                  {
+                    "text": "通过差异视图区分新增、删除和未改动的代码，用户核对后选择接受或不接受。"
                   }
                 ]
               ],

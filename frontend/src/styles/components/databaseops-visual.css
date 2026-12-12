@@ -27,7 +27,7 @@
 .dbv-background .dbv-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--rule); }
 
 .dbv-facts dt { color: var(--muted); font-size: var(--text-xs); margin-bottom: 8px; }
-.dbv-facts dd { white-space: pre-line; }
+.dbv-facts dd { font-size: var(--text-sm); white-space: pre-line; }
 .dbv-journey-map { margin-top: 32px; }
 .dbv-journey-notes { list-style: disc; padding-left: 1.25em; margin-top: 28px !important; display: grid; gap: 12px; }
 .dbv-journey-notes strong { display: inline; }

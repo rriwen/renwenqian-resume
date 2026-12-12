@@ -92,14 +92,20 @@
 .case-study-page[data-project-slug="text2sql"] #model-evaluation > .project-detail-section-copy {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 32px;
+  column-gap: var(--space-4);
 }
 .case-study-page[data-project-slug="text2sql"] #model-evaluation > .project-detail-section-copy > :is(h2, p) {
   grid-column: 1 / -1;
 }
+.case-study-page[data-project-slug="text2sql"] #model-evaluation > .project-detail-section-copy > p {
+  margin-bottom: 0;
+}
 .case-study-page[data-project-slug="text2sql"] #model-evaluation .project-detail-subsection {
   min-width: 0;
   margin-top: 32px;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--subtle);
 }
 .case-study-page[data-project-slug="text2sql"] #model-evaluation .project-detail-subsection h3 { margin-bottom: 16px; }
 .case-study-page[data-project-slug="text2sql"] #model-evaluation .project-detail-subsection-text p {
@@ -272,37 +278,35 @@
 .case-study-page[data-project-slug="text2sql"] #contextual-entry .project-detail-subsection {
   position: relative;
   counter-increment: text2sql-stage;
-  margin-left: 44px;
+  --stage-offset: 52px;
+  margin-left: var(--stage-offset);
 }
 .case-study-page[data-project-slug="text2sql"] #contextual-entry .project-detail-subsection::before {
   content: counter(text2sql-stage);
   position: absolute;
-  left: -44px;
-  top: -2px;
+  left: calc(-1 * var(--stage-offset));
+  top: 6px;
   width: 28px;
   height: 28px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--rule);
   border-radius: 50%;
-  background: transparent;
-  color: var(--text);
+  background: var(--text);
+  color: var(--surface);
   font-size: var(--text-sm);
   line-height: 1;
 }
 .case-study-page[data-project-slug="text2sql"] #contextual-entry .project-detail-subsection:not(:last-child)::after {
   content: '';
   position: absolute;
-  left: -30px;
-  top: 34px;
+  left: calc(14px - var(--stage-offset));
+  top: 42px;
   bottom: -54px;
   width: 1px;
   background: var(--rule);
 }
 @media (max-width: 700px) {
-  .case-study-page[data-project-slug="text2sql"] #contextual-entry .project-detail-subsection { margin-left: 36px; }
-  .case-study-page[data-project-slug="text2sql"] #contextual-entry .project-detail-subsection::before { left: -36px; }
-  .case-study-page[data-project-slug="text2sql"] #contextual-entry .project-detail-subsection:not(:last-child)::after { left: -22px; }
+  .case-study-page[data-project-slug="text2sql"] #contextual-entry .project-detail-subsection { --stage-offset: 44px; }
 }
 
 .project-term-trigger {
