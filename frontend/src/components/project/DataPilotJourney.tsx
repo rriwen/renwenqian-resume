@@ -35,6 +35,10 @@ export function DataPilotJourney({ diagram }: { diagram: NonNullable<DataPilotSe
           {step.response && <p className="datapilot-journey-response">{step.response}</p>}
         </li>)}</ol>
         {lane.loopBack && <>
+          <svg className="datapilot-path-loop-note" viewBox="0 0 16 28" aria-hidden="true">
+            <path className="datapilot-path-track" d="M 8 0 V 25" />
+            <path className="datapilot-path-arrow" d="m 3 20 5 5 5 -5" />
+          </svg>
           <svg className="datapilot-path-loop datapilot-path-loop--h" viewBox="0 0 1000 48" preserveAspectRatio="none" aria-hidden="true">
             <path className="datapilot-path-track" d="M 1000 0 V 32 H 0 V 8" />
             <path className="datapilot-path-arrow" d="m -6 14 6 -6 6 6" />

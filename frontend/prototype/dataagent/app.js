@@ -65,8 +65,8 @@ let section = '资产接入', chartType = 'bar', shareType = 'bar', detailType =
 const reportHistory=[{date:productionDate,type:chartType,shareType,detailType,records:editedRecords}];
 let reportHistoryIndex=0;
 const reportVersions=[
-  {id:'v2',label:'v 2.0',date:'2026-12-02',type:'bar',status:'published'},
-  {id:'v1',label:'v 1.0',date:'2026-12-01',type:'bar',status:'published'}
+  {id:'v2',label:'v 2.0',title:'补充产线达成率对比',date:'2026-12-02',type:'bar',status:'published'},
+  {id:'v1',label:'v 1.0',title:'新增产量概览与分时统计',date:'2026-12-01',type:'bar',status:'published'}
 ];
 let reportVersion='draft';
 let reportDraft={date:productionDate,type:chartType,shareType,detailType,records:editedRecords};
@@ -81,9 +81,9 @@ function syncReportVersion() {
     option.setAttribute('role','menuitemradio');option.setAttribute('aria-checked',String(version.id===reportVersion));
     const label=document.createElement('span');label.className='version-history-label';
     const title=document.createElement('span');title.className='version-history-title';
-    title.textContent=`${version.id==='draft'?'未保存':version.label.replace('v ','V')} · ${version.title||'冰箱生产日报'}`;title.title=title.textContent;
+    title.textContent=version.id==='draft'?'（未保存）':`${version.label.replace('v ','V')} · ${version.title||'更新报告内容'}`;title.title=title.textContent;
     const time=document.createElement('small');
-    time.textContent=version.id==='draft'?'尚未保存':new Date(version.savedAt||`${version.date}T08:00:00+08:00`).toLocaleString('zh-CN',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'});
+    time.textContent=version.id==='draft'?'未保存':new Date(version.savedAt||`${version.date}T08:00:00+08:00`).toLocaleString('zh-CN',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'});
     label.append(title,time);option.append(label);
     if(version.id===reportVersion){const badge=document.createElement('span');badge.className='version-current';badge.textContent=version.status==='published'?'已发布':'草稿';option.append(badge);}
     option.onclick=()=>{selectReportVersion(version.id);closeVersionMenu(true);};return option;
@@ -936,11 +936,11 @@ if (new URLSearchParams(location.search).get('view') === 'report-change-workspac
 <details class="thinking" open><summary><span>处理完成<span class="execution-duration">(58秒)</span></span><span class="execution-chevron">${ICONS.CaretRight}</span></summary>
 <p>已定位「各产线计划达成率」，沿用原始数据和口径。</p></details>
 <article class="report-demo-surface report-change-summary">
-<header><h3>各产线计划达成率 折线图</h3></header>
+<header><h3>各产线计划达成率</h3></header>
 <div class="report-change-line-chart"></div>
+</article>
 <button type="button" class="report-demo-primary report-change-confirm">确认并继续</button>
-<p class="report-change-confirmation" role="status"></p>
-</article>`;
+<p class="report-change-confirmation" role="status"></p>`;
  $('#messages').replaceChildren(changeChat);
  const confirmChange = changeChat.querySelector('.report-change-confirm');
  confirmChange.addEventListener('click', () => {

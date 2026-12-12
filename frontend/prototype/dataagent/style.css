@@ -1796,7 +1796,7 @@ button:disabled .linear-icon { color: #c7c7c7; }
 .report-change-summary header { margin-bottom: 6px; }
 .report-change-summary h3 { margin: 0; }
 .report-change-line-chart { height: 152px; }
-.report-change-summary .report-change-confirm { margin: 8px 0 0; }
+.report-change-embed .report-change-confirm { margin: 12px 0 0; padding: 9px 14px; border: 1px solid #171717; border-radius: 6px; color: white; background: #171717; }
 .report-change-confirmation { margin: 8px 0 0; }
 .report-change-confirmation:empty { margin: 0; }
 .report-change-embed .report-chat-demo > .user-message { margin-bottom: 6px; }
