@@ -51,7 +51,10 @@ test('design engineering architecture shares stable identities and reaches the c
     assert.equal(new Set(ids).size, ids.length)
     assert.ok(['design-highlights', 'project-gallery', 'connections'].every(id => ids.includes(id)))
     const architecture = sections.find(({ architecture }) => architecture)!.architecture!
-    assert.deepEqual(architecture.layers.map(layer => layer.title), ['设计资产', '设计规则', '代码映射', 'Agent 可见', '质量评估'])
+    assert.deepEqual(architecture.layers.map(layer => layer.title), ['设计资产', '设计规则', '代码映射', 'Agent 接入', '质量保障'])
+    assert.deepEqual(architecture.layers.flatMap(layer => layer.nodes.filter(node => node.status === 'planned').map(node => node.title)), ['Agent 使用评估'])
+    assert.ok(corpus.includes('问题反馈与规则迭代'))
+    assert.ok(corpus.includes('PD、设计师与前端工程师共享从设计到代码的交付标准'))
     assert.ok(corpus.includes(architecture.title))
     for (const layer of architecture.layers) {
       assert.ok(corpus.includes(layer.description ? `${layer.title}: ${layer.description}` : layer.title))
@@ -450,14 +453,22 @@ test('illustrative morning scenario stays separate from personal facts and media
   assert.equal(scenario.steps.length, 5)
   assert.equal(new Set(scenario.steps.map(step => step.id)).size, 5)
   const corpus = buildSiteCorpus('zh')
-  assert.ok(!corpus.includes('9,420'))
-  assert.ok(!corpus.includes('48 分钟'))
+  assert.ok(!corpus.includes('11,640 / 12,000'))
+  assert.ok(!corpus.includes('42 分钟停机'))
   for (const step of scenario.steps) {
-    assert.ok(step.screenshot.src || step.screenshot.requirements.length > 0)
+    assert.ok(step.screenshot.src && existsSync(`frontend/public${step.screenshot.src}`))
     assert.ok(!corpus.includes(step.screenshot.title))
   }
-  const clarification = scenario.steps[0].metrics
-  assert.equal(clarification[0].value, `${(9420 / 10000 * 100).toFixed(1)}%`)
-  assert.equal(clarification[1].value, `${10000 * .98 - 9420} 台`)
-  assert.equal(clarification[2].value, `${10000 - 9420} 台`)
+  const [clarify, breakdown, verify, draft, edit] = scenario.steps
+  const output = breakdown.metrics.map(item => Number(item.value.replace(/,| 台/g, '')))
+  assert.deepEqual(output, [4140, 3500, 4000])
+  const total = output.reduce((a, b) => a + b, 0)
+  assert.equal(total, 11640)
+  assert.deepEqual(clarify.metrics.map(item => item.value), [
+    `${(total / 12000 * 100).toFixed(1)}%`, `${12000 * .98 - total} 台`, `${12000 - total} 台`,
+  ])
+  assert.deepEqual(draft.metrics, clarify.metrics)
+  assert.equal(verify.metrics[0].value, `${4000 - output[1] - 180} 台`)
+  assert.equal(verify.metrics[1].value, '42 分钟')
+  assert.ok(edit.output.includes('B 线班次缺口'))
 })

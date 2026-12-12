@@ -24,14 +24,28 @@ export function ProjectArchitecture({ architecture }: ProjectArchitectureProps) 
             </div>
             <ul className="project-architecture-nodes" role="list">
               {layer.nodes.map(node => (
-                <li key={node.id} className={`project-architecture-node project-architecture-node--${node.status ?? 'existing'}${node.span === 'full' ? ' project-architecture-node--full' : ''}`}  aria-label={`${node.title}：${node.description ?? (node.status === 'planned' ? '待建设' : '已有实践')}`} title={node.description}>
-                  <strong className="project-architecture-node-title">{node.title}</strong>
+                <li
+                  key={node.id}
+                  className={`project-architecture-node project-architecture-node--${node.status ?? 'existing'}${node.span === 'full' ? ' project-architecture-node--full' : ''}`}
+                  aria-label={node.description ? `${node.title}：${node.description}` : node.title}
+                  title={node.description}
+                >
+                  <span className="project-architecture-node-title">{node.title}</span>
+                  {layer.id === 'access' && node.description && (
+                    <span className="project-architecture-hint">{node.description}</span>
+                  )}
                 </li>
               ))}
             </ul>
           </li>
         ))}
       </ol>
+      {architecture.workflow && (
+        <figcaption className="project-architecture-workflow project-architecture-node-title">
+          <span>{architecture.workflow.roles}</span>
+          <span>{architecture.workflow.outcome}</span>
+        </figcaption>
+      )}
     </figure>
   )
 }

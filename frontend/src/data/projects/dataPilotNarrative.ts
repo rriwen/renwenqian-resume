@@ -55,7 +55,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         },
       }),
     section('experience-goals', '产品体验目标',
-      '明确 Data Agent 的定位后，产品需要进一步推动用户从「生成结果」走向「实际采用」。因此，我将应用发布转化率作为衡量指标，重点打磨用户从分析、核查到调整和发布的体验，让生成的分析应用能够真正投入使用。', {
+      '明确 Data Agent 的定位后，产品需要进一步推动用户从「生成结果」走向「实际采用」。因此，我优先将应用发布转化率作为衡量指标，重点打磨用户从分析、核查到调整和发布的体验，让生成的分析应用能够真正投入使用。', {
         bodyEmphasis: ['应用发布转化率'],
         table: {
           columns: ['项目', '说明'],
@@ -77,7 +77,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         legacyIds: ['narrative-operation-boundaries'],
         evolutionMedia: find('product-evolution').evolutionMedia,
       }),
-    section('focus', '核心问题', '确定工作台形态后，还需要解决连续任务中的问答体验问题。以制造业生产日报为例，用户从提问、追问到生成和修改报告，每个环节都会遇到不同的问题。', { scenario: productionMorningScenario }),
+    section('focus', '核心问题', '确定工作台形态后，还需要解决连续任务中的问答体验问题。以制造业生产日报为例，用户从提问、追问到生成和修改报告，每个环节都会遇到不同的问题。下图使用模拟数据。', { scenario: productionMorningScenario }),
     section('clarification', '方向一：分析可信',
       '同样的问题由于不同的数据和计算口径，可能得到相反结论。产品需要解决三个问题：AI 如何明确问题，用户怎么能说清条件、拿到结果后怎么核对。', {
         anchorTitle: '分析可信',

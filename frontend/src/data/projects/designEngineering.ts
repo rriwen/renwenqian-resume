@@ -30,6 +30,7 @@ export function getDesignEngineeringContent(_locale: Locale): ProjectDetailBlock
         },
         architecture: {
           title: 'Agent Ready 设计系统',
+          workflow: { roles: 'PD、设计师与前端工程师', outcome: '共享从设计到代码的交付标准' },
           sharedPractices: '分发与维护 · 共用仓库、PR 审核；Registry 与版本迁移待建设',
           feedback: '每周审查 → 修正实现、更新规则 → PR 审核后共享',
           layers: [
@@ -43,32 +44,33 @@ export function getDesignEngineeringContent(_locale: Locale): ProjectDetailBlock
             {
               id: 'knowledge', title: '设计规则',
               nodes: [
-                { id: 'component-docs', title: '组件选择条件和用法', status: 'existing', description: '已有实践 · 用途、属性、状态与示例' },
-                { id: 'component-rules', title: '正反例', status: 'existing', description: '已有实践 · 使用限制与正反例' },
-                { id: 'patterns', title: '组合模式', status: 'existing', description: '已有实践 · 组件组合与布局规则' },
-                { id: 'design-md', title: 'DESIGN.md', status: 'existing', span: 'full', description: '已有实践 · 设计规则与例外' },
+                { id: 'component-docs', title: '组件选用规则', description: '按任务选择组件，用正反例说明适用条件' },
+                { id: 'component-rules', title: '交互与状态规则', description: '明确操作反馈与状态变化' },
+                { id: 'patterns', title: '布局与组合模式', description: '明确组件分组、顺序和布局' },
+                { id: 'design-md', title: 'DESIGN.md', span: 'full' },
               ],
             },
             {
               id: 'mapping', title: '代码映射',
               nodes: [
-                { id: 'component-api', title: '组件 API 契约', status: 'existing', description: '已确认 · 与前端统一组件 API' },
-                { id: 'code-connect', title: 'Code Connect 映射', status: 'existing', description: '映射方案已交付' },
+                { id: 'design-component', title: 'Figma 设计组件', description: '拆分组件属性，对齐已有的前端 API' },
+                { id: 'code-component', title: '前端代码组件', description: '复用现有组件和调用方式' },
+                { id: 'code-connect', title: 'API 对齐 & Code Connect', span: 'full' },
               ],
             },
             {
-              id: 'access', title: 'Agent 可见',
+              id: 'access', title: 'Agent 接入',
               nodes: [
-                { id: 'index', title: '组件索引', status: 'existing', description: '已有实践 · 查找已有组件' },
-                { id: 'skill', title: '设计规范 Skill', status: 'existing', description: '已有实践 · 任务与调用指引' },
-                { id: 'tools', title: 'CLI', status: 'existing', span: 'full', description: '已有接入 · 设计负责规则与交互，研发负责实现' },
+                { id: 'skill', title: '设计规范 Skill', description: '指导实现与交付审查' },
+                { id: 'tools', title: 'CLI 查询工具', description: '按需读取组件与规范' },
               ],
             },
             {
-              id: 'quality', title: '质量评估',
+              id: 'quality', title: '质量保障',
               nodes: [
-                { id: 'review', title: '界面和代码检查', status: 'existing', description: '已有实践 · Skill 审查' },
-                { id: 'tests', title: 'Agent 使用评估', status: 'planned', description: '待建设 · 组件选择、规则遵循与能力缺口' },
+                { id: 'review', title: '界面与代码检查', description: '检查组件选用、样式与布局偏差' },
+                { id: 'feedback', title: '问题反馈与规则迭代', description: '每周走查，将共性问题写入规范，审核后共享' },
+                { id: 'tests', title: 'Agent 使用评估', status: 'planned', description: '规划中 · 评估组件选择、规则遵循与能力缺口' },
               ],
             },
           ],

@@ -61,6 +61,7 @@ export type ProjectDetailTable = {
 /** 从上到下展示设计基建、交付与应用。 */
 export type ProjectArchitectureData = {
   title: string
+  workflow?: { roles: string; outcome: string }
   sharedPractices?: string
   feedback?: string
   layers: {

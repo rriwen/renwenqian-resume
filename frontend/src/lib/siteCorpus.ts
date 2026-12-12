@@ -88,6 +88,10 @@ function serializeProjectBlock(block: ProjectDetailBlock): string {
         parts.push(layer.description ? `${layer.title}: ${layer.description}` : layer.title)
         parts.push(...layer.nodes.map((node) => node.description ? `${node.title}: ${node.description}` : node.title))
       }
+      if (architecture.workflow) {
+        const { roles, outcome } = architecture.workflow
+        parts.push(roles + outcome)
+      }
     }
     for (const subsection of section.subsections ?? []) {
       parts.push(`##### ${subsection.title}`)
