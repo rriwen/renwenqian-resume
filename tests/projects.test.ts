@@ -154,9 +154,11 @@ test('design engineering connects design decisions, real deliveries and shared S
   assert.equal(practice.headingLevel, 3)
   assert.deepEqual(practice.legacyIds, ['delivery-code-delivery-title'])
   const maas = delivery.split('##### OceanBase 云控制台 MaaS 实践')[1]
-  assert.match(maas, /MaaS 模块试点.*快速上线的新功能.*复用现有设计系统/)
-  assert.match(maas, /借助 Agent.*模型市场、API Key 管理、限速限流和模型性能监控.*页面设计与前端实现.*PR 提交前端代码/)
-  assert.match(maas, /前端工程师审核代码.*后端工程师完成接口联调.*验收交互.*请求失败.*恢复操作.*异常流程/)
+  assert.equal(practice.paragraphs.length, 1)
+  assert.equal(typeof practice.paragraphs[0], 'string')
+  assert.match(maas, /MaaS 是云控制台需要快速上线的新模块.*复用现有设计系统.*适合试点/)
+  assert.match(maas, /借助 Agent.*模型市场、API Key 管理、限速限流和模型性能监控.*页面设计与前端实现/)
+  assert.match(maas, /前端审核代码并与后端联调后，我验收并优化了异常流程/)
   assert.ok(maas.includes('PR 已合并，模块已上线。'))
   const aiChat = detail.sections!.find(section => section.id === 'foundations')!.subsections!.find(item => item.id === 'ai-components')!.prototypeEmbed!
   assert.ok(aiChat.preview)
@@ -198,6 +200,10 @@ test('design decisions link to real sections and both delivery flows reach chat'
     for (const step of flow.steps) assert.ok(text.includes(step.title + '：' + step.body))
   }
   const rules = text.split('##### 设计规则')[1].split('##### 代码映射')[0]
+  const ruleItems = sections.find(section => section.id === 'design-rule-consolidation')!
+    .subsections!.find(item => item.id === 'rule-practice')!.listItems!
+  assert.equal(ruleItems.length, 4)
+  assert.ok(ruleItems.every(item => typeof item === 'string'))
   assert.ok(rules.includes([
     '以 AI 对话输入框为例，随着文件上传、对象引用和任务选择等能力增加，输入框需要承载越来越多的信息。我将这些内容分为上下文和操作功能两类。由于两者的交互目的不同，我在输入框内将它们分区展示。',
     '- 区分上下文与操作：附件和引用对象展示在输入内容上方。',

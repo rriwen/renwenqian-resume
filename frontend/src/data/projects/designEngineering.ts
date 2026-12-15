@@ -182,10 +182,10 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
             '以 AI 对话输入框为例，随着文件上传、对象引用和任务选择等能力增加，输入框需要承载越来越多的信息。我将这些内容分为上下文和操作功能两类。由于两者的交互目的不同，我在输入框内将它们分区展示。',
           ],
           listItems: [
-            [{ text: '区分上下文与操作', bold: true }, { text: '：附件和引用对象展示在输入内容上方。' }],
-            [{ text: '保持操作区域稳定', bold: true }, { text: '：上传和发送按钮位于底部操作区。' }],
-            [{ text: '避免无效功能干扰', bold: true }, { text: '：仅在支持文件分析时提供上传入口。' }],
-            [{ text: '控制组件复杂度', bold: true }, { text: '：仅在支持多种任务类型时提供任务选择器。' }],
+            '区分上下文与操作：附件和引用对象展示在输入内容上方。',
+            '保持操作区域稳定：上传和发送按钮位于底部操作区。',
+            '避免无效功能干扰：仅在支持文件分析时提供上传入口。',
+            '控制组件复杂度：仅在支持多种任务类型时提供任务选择器。',
           ],
         }], images: [],
       },
@@ -344,14 +344,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         headingLevel: 3,
         title: 'OceanBase 云控制台 MaaS 实践',
         paragraphs: [
-          '我选择 MaaS 模块试点，因为它是云控制台需要快速上线的新功能，主要交互又能复用现有设计系统。',
-          [
-            { text: '我借助 Agent 完成了' },
-            { text: '模型市场、API Key 管理、限速限流和模型性能监控', bold: true },
-            { text: '的页面设计与前端实现，并通过 PR 提交前端代码。' },
-          ],
-          '前端工程师审核代码后，与后端工程师完成接口联调。我在联调后的页面上验收交互，重点检查请求失败时哪些操作需要限制、用户如何恢复操作，并据此优化异常流程。',
-          [{ text: '我提交的 PR 已合并，模块已上线。', bold: true }],
+          'MaaS 是云控制台需要快速上线的新模块，可以复用现有设计系统，适合试点。我借助 Agent 完成了模型市场、API Key 管理、限速限流和模型性能监控的页面设计与前端实现。前端审核代码并与后端联调后，我验收并优化了异常流程。我提交的 PR 已合并，模块已上线。',
         ],
         images: [{
           src: '/images/design-engineering-oceanbase-console.png',

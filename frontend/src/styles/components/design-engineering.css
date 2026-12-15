@@ -78,6 +78,8 @@
 .case-study-page[data-project-slug="aidesignsystem"] .project-detail-subsection-text p { margin-bottom: 20px; }
 .case-study-page[data-project-slug="aidesignsystem"] .project-detail-subsection-text p:last-child { margin-bottom: 0; }
 [data-subsection="rule-practice"] .project-detail-subsection-list {
+  font-size: var(--text-sm);
+  color: var(--muted);
   text-align: left;
   text-wrap: pretty;
 }
@@ -108,7 +110,7 @@
 @container site-main (width > 800px) {
   .design-mapping-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    align-items: center;
+    align-items: start;
     gap: 36px;
   }
   .case-study-page[data-project-slug="aidesignsystem"] :is(
@@ -246,6 +248,9 @@
 }
 .case-study-page[data-project-slug="aidesignsystem"] #code-delivery .case-study-media {
   background: linear-gradient(130deg, #d4ece9, #afdce0 50%, #dbeafa);
+}
+.case-study-page[data-project-slug="aidesignsystem"] #code-delivery .case-study-media > button {
+  mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
 }
 
 /* A macOS-style terminal simulation inside the existing gradient exhibit. */
