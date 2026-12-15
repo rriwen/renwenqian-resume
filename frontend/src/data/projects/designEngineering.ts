@@ -30,7 +30,11 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         legacyIds: ['architecture'],
         title: '项目背景',
         paragraphs: [
-          'OceanBase 已有设计组件库、前端组件库和设计规范，但在实际协作中，设计意图的还原仍依赖设计师的说明和前端工程师的经验判断。结合团队 AI 辅助开发实践的使用观察，主要发现五类问题。',
+          '过去，设计系统主要服务于设计师和前端工程师。即使规范不完整，团队也可以依靠经验、沟通和设计走查来弥补。而当 AI 开始参与产品研发流程，过去默认成立的设计判断需要被重新定义。',
+          [
+            { text: '如何让已有的设计系统具备服务于 Agent 的能力？', bold: true },
+            { text: '结合团队利用 AI 辅助开发过程观察，我主要发现以下问题：' },
+          ],
         ],
         architecture: {
           title: 'Agent Ready 设计系统',

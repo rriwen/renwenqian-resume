@@ -111,9 +111,14 @@ test('design engineering connects design decisions, real deliveries and shared S
   }
   const context = text.split('#### 项目背景')[1].split('#### 设计系统改造')[0]
   assert.ok(text.includes('将现有设计系统改造为 Agent Ready，关联设计资产、规范与前端实现，支撑团队向 AI 辅助的产品设计开发工作流转型'))
-  assert.match(context, /OceanBase.*设计组件库、前端组件库和设计规范/)
-  assert.match(context, /设计意图的还原.*设计师的说明.*前端工程师的经验判断/)
-  assert.match(context, /团队.*AI 辅助开发实践.*使用观察.*五类问题/)
+  const question = '如何让已有的设计系统具备服务于 Agent 的能力？'
+  const observation = '结合团队利用 AI 辅助开发过程观察，我主要发现以下问题：'
+  assert.deepEqual(detail.sections!.find(section => section.id === 'context')!.paragraphs[1], [
+    { text: question, bold: true }, { text: observation },
+  ])
+  assert.match(context, /过去，设计系统主要服务于设计师和前端工程师。.*经验、沟通和设计走查.*AI 开始参与产品研发流程.*设计判断需要被重新定义。/)
+  assert.ok(context.includes(question + observation))
+  assert.doesNotMatch(context, /设计意图的还原仍依赖/)
   assert.ok(context.split('协作问题')[1]?.includes([
     '我希望将现有设计系统改造为 Agent Ready，并主导对设计资产、组件规范与代码映射的改造，让团队和 AI Agent 能够遵循统一的设计与开发标准。',
     '在云控制台 MaaS 项目中，我进一步通过这套工作流完成关键页面的设计与前端实现，提交的代码已合并上线。',
