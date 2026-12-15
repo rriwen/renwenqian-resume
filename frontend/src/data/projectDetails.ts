@@ -55,7 +55,14 @@ export type ProjectDetailTable = {
   mergeDescriptions?: boolean
   columns: string[]
   /** null 表示被前一行的 rowSpan 覆盖。 */
-  rows: { id: string; decision?: 'selected' | 'excluded'; illustration?: ProjectGalleryItem; cells: (string | { text: string; rowSpan: number; groups?: { title: string; items: string[] }[] } | null)[] }[]
+  rows: {
+    id: string
+    decision?: 'selected' | 'excluded'
+    illustration?: ProjectGalleryItem
+    /** 系统构思展板的模拟示例，仅用于页面，不作为项目事实。 */
+    illustrativeIssues?: string[]
+    cells: (string | { text: string; rowSpan: number; groups?: { title: string; items: string[] }[] } | null)[]
+  }[]
 }
 
 /** 从上到下展示设计基建、交付与应用。 */

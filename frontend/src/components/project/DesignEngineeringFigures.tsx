@@ -27,19 +27,31 @@ function DesignFlow({ data, delivery }: { data: ProjectWorkflowData; delivery: b
 }
 
 function DesignMatrix({ table, id }: { table: ProjectDetailTable; id: string }) {
+  const hasExamples = table.rows.some(row => row.illustrativeIssues?.length)
   const matrix = <table className="decision-paths" aria-labelledby={id + '-title'}>
-    <thead><tr>{table.columns.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+    <thead><tr>{table.columns.map((label, index) => (
+      <th key={label} scope="col">{label}{index === 0 && hasExamples && <span className="decision-example-note">（含模拟示例）</span>}</th>
+    ))}</tr></thead>
     <tbody>
       {table.rows.map(row => {
         const [issue, decision, action] = row.cells.map(cell => typeof cell === 'string' ? cell : cell?.text)
+        const [approach, explanation] = decision?.split('\n') ?? []
         return <tr key={row.id}>
           <th scope="row">
             <div className="decision-issue">
               <DesignIssueSketch topic={row.id} />
-              <ul>{issue?.split('\n').map(problem => <li key={problem}>{problem}</li>)}</ul>
+              <div>
+                <strong>{issue}</strong>
+                {!!row.illustrativeIssues?.length && (
+                  <ul aria-label="模拟示例">{row.illustrativeIssues.map(example => <li key={example}>{example}</li>)}</ul>
+                )}
+              </div>
             </div>
           </th>
-          <td><div className="decision-reason">{decision}</div></td>
+          <td><div className="decision-reason">
+            <strong>{approach}</strong>
+            {explanation && <span>{explanation}</span>}
+          </div></td>
           <td><Link preventScrollReset to={'#' + row.id}>{action}</Link></td>
         </tr>
       })}

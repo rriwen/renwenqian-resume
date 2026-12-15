@@ -4,7 +4,7 @@ AI 设计工程保留首屏五层架构和旧深链接。正文分为「一、�
 
 AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astryx/` 本地适配 Meta Astryx 官方 AI Chat Conversation 模板。`frontend/dev/astryxPreview.ts` 将预览的 React 19 与主站的 React 18 隔离，开发和构建均沿用根目录命令。许可保存在 `frontend/public/licenses/astryx/`。预览入口由 `designEngineering.ts` 的 `prototypeEmbed` 维护。`code-delivery` 配图为 OceanBase 云控制台实例工作台截图，MaaS 实现和 PR 合并情况由正文说明。Agent 接入以设计稿到页面验收为例，Agent 生成一致性评估仍属后续计划。
 
-系统构思使用 `table`，质量保障使用 `feedbackLoop`，Skill 和交付 SOP 复用 `workflow`，由 `DesignEngineeringFigures.tsx` 展示，页面和聊天共用数据。系统构思使用 `MeshGradientBackground` 动态展板，`DesignIssueSketch.tsx` 按行 ID 选择示意图，对应能力链接到相同 ID 的章节。设计规则由 `rule-practice` 与 `project-design-rules` 提供，页面和聊天共用。Data Agent 组件正反例、DESIGN.md 结构示意图、按钮属性与 CLI 的模拟界面不进入聊天事实或媒体清单。`DesignWorkflowFigures.tsx` 读取 `workflowComparison` 和 `feedbackLoop` 展示 Before / After 双轨渐变流程图与质量反馈循环，`siteCorpus.ts` 同步读取。章节与小节的 `screenshotPlaceholder` 仅用于页面占位。
+系统构思使用 `table`，质量保障使用 `feedbackLoop`，Skill 和交付 SOP 复用 `workflow`，由 `DesignEngineeringFigures.tsx` 展示，页面和聊天共用数据。系统构思使用 `MeshGradientBackground` 动态展板，`DesignIssueSketch.tsx` 按行 ID 选择示意图，对应能力链接到相同 ID 的章节。系统构思表格的第二列按换行分为改造思路和具体做法，均进入聊天语料。每行的 `illustrativeIssues` 只展示模拟问题示例，不进入聊天事实。设计规则由 `rule-practice` 与 `project-design-rules` 提供，页面和聊天共用。Data Agent 组件正反例、DESIGN.md 结构示意图、按钮属性与 CLI 的模拟界面不进入聊天事实或媒体清单。`DesignWorkflowFigures.tsx` 读取 `workflowComparison` 和 `feedbackLoop` 展示 Before / After 双轨渐变流程图与质量反馈循环，`siteCorpus.ts` 同步读取。章节与小节的 `screenshotPlaceholder` 仅用于页面占位。
 
 ## 文案语言偏好
 

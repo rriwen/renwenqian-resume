@@ -17,13 +17,13 @@ figure.decision-board {
   font-size: .8125rem;
   line-height: var(--leading-ui);
 }
-.decision-paths tbody { display: grid; gap: 12px; text-wrap: balance; }
+.decision-paths tbody { display: grid; gap: 12px; }
 @container decision-board (width > 630px) {
   .decision-paths tbody { grid-auto-rows: 1fr; }
 }
 .decision-paths tr {
   display: grid;
-  grid-template-columns: minmax(0, 356px) max(17.5em, 27%) max(116px, 16%);
+  grid-template-columns: minmax(0, 356px) max(18.5em, 27%) max(116px, 16%);
   justify-content: center;
   column-gap: var(--connector);
 }
@@ -49,10 +49,21 @@ figure.decision-board {
   background: rgb(255 255 255 / 38%);
   text-align: left;
 }
-.decision-issue > ul {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
+.decision-issue > div { flex: 1; min-width: 0; }
+.decision-paths strong {
+  display: block;
+  font-weight: var(--weight-semibold);
+  text-wrap: balance;
+}
+.decision-example-note, .decision-issue ul, .decision-reason span {
+  color: #30435c;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.decision-issue ul {
+  margin: 6px 0 0;
   padding-inline-start: 1.2em;
   list-style: disc;
 }
@@ -67,9 +78,12 @@ figure.decision-board {
 }
 .decision-reason {
   position: relative;
-  padding-inline: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-inline: 12px;
   background: #fff;
-  text-align: center;
+  text-align: left;
 }
 .decision-reason::before, .decision-reason::after {
   content: '';
@@ -93,7 +107,7 @@ figure.decision-board {
 
 @container decision-board (max-width: 710px) {
   .decision-paths { --connector: 16px; }
-  .decision-paths tr { grid-template-columns: minmax(0, 1fr) 17.5em 106px; }
+  .decision-paths tr { grid-template-columns: minmax(0, 1fr) 18.5em 106px; }
   .decision-issue, .decision-paths a { padding: 10px; }
   .decision-issue > svg { width: 50px; }
 }

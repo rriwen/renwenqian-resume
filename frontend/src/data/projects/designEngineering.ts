@@ -94,11 +94,51 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         table: {
           columns: ['问题', '改造思路', '对应能力'],
           rows: [
-            { id: 'foundations', cells: ['相同用途的颜色，Agent 选择了不同的变量', '用语义明确设计意图', '设计资产'] },
-            { id: 'design-rule-consolidation', cells: ['同样的需求，生成了不同的组件组合', '定义组件选用与组合规则', '设计规则'] },
-            { id: 'code-mapping', cells: ['页面外观相似，却没有复用已有组件', '建立设计属性与代码 API 的对应关系', '代码映射'] },
-            { id: 'skill-design', cells: ['Agent 难以从大量文档中找到正确用法', '按任务提供必要的设计知识', 'Agent 接入'] },
-            { id: 'quality', cells: ['当前页面修复的问题，在其他页面再次出现', '将问题反馈到公共设计系统', '质量保障'] },
+            {
+              id: 'foundations',
+              cells: [
+                '相同用途的颜色，Agent 选择了不同的变量',
+                '用语义明确设计意图\n按用途和状态定义语义 Token，再映射到组件变量，让表单和弹窗的报错提示共用同一个错误色。',
+                '设计资产',
+              ],
+              illustrativeIssues: ['表单报错用错误色，弹窗却用品牌色', '禁用按钮沿用了辅助文字的颜色'],
+            },
+            {
+              id: 'design-rule-consolidation',
+              cells: [
+                '同样的需求，生成了不同的组件组合',
+                '定义组件选用与组合规则\n支持文件分析时才显示上传按钮。用正反例说明按钮放在操作区，已上传的附件放在引用区。',
+                '设计规则',
+              ],
+              illustrativeIssues: ['已上传的附件和发送按钮挤在一起', '不支持文件分析时仍显示上传按钮'],
+            },
+            {
+              id: 'code-mapping',
+              cells: [
+                '页面外观相似，却没有复用已有组件',
+                '建立设计属性与代码 API 的对应关系\n将 Figma 属性与已有组件的 API 对齐，用代码示例说明如何调用按钮组件，设置禁用和加载状态。',
+                '代码映射',
+              ],
+              illustrativeIssues: ['用普通容器模拟按钮，键盘无法触发', '提交时只显示转圈，仍可重复点击'],
+            },
+            {
+              id: 'skill-design',
+              cells: [
+                'Agent 难以从大量文档中找到正确用法',
+                '按任务提供必要的设计知识\n用 Skill 说明选型规则。先通过 CLI 查询候选组件，选定后只读取当前版本的 API 和用法示例。',
+                'Agent 接入',
+              ],
+              illustrativeIssues: ['只查按钮用法，却读入整套表单文档', '照搬旧版示例，传入已失效的属性'],
+            },
+            {
+              id: 'quality',
+              cells: [
+                '当前页面修复的问题，在其他页面再次出现',
+                '将问题反馈到公共设计系统\n双周评审时区分页面特例和共性问题。更新共用组件或规则后，用原需求复测，审核通过后再共享。',
+                '质量保障',
+              ],
+              illustrativeIssues: ['列表有空状态，搜索无结果却留白', '创建失败有提示，编辑失败却没反馈'],
+            },
           ],
         },
         subsections: [{
