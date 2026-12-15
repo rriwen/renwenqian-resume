@@ -320,9 +320,9 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         title: '从交付设计稿到交付可运行的页面',
         paragraphs: [
           [
-            { text: '过去，我交付设计稿和交互标注，等前端实现页面后再做设计走查。现在，' },
-            { text: '我把设计判断写成规则，借助 Agent 实现页面，边开发边验证交互状态。', bold: true },
-            { text: '遇到多处重复出现的问题，我会和研发一起改进公共组件与规则。' },
+            { text: '过去，设计师交付设计稿和交互标注，等前端实现页面后再做多轮设计走查。现在，' },
+            { text: '设计师需要把设计判断写成规则，并借助 Agent 实现页面，边开发边验证交互状态。', bold: true },
+            { text: '遇到多处重复出现的问题，和研发一起改进公共组件与规则。' },
           ],
         ],
         workflowComparison: {
@@ -342,7 +342,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         id: 'code-delivery',
         legacyIds: ['delivery-code-delivery-title'],
         headingLevel: 3,
-        title: 'OceanBase 云控制台 MaaS 实践',
+        title: 'OceanBase 云控制台实践',
         paragraphs: [
           'MaaS 是云控制台需要快速上线的新模块，可以复用现有设计系统，适合试点。我借助 Agent 完成了模型市场、API Key 管理、限速限流和模型性能监控的页面设计与前端实现。前端审核代码并与后端联调后，我验收并优化了异常流程。我提交的 PR 已合并，模块已上线。',
         ],

@@ -148,13 +148,13 @@ test('design engineering connects design decisions, real deliveries and shared S
   const delivery = text.split('#### 工作流应用')[1].split('##### 项目成果')[0]
   assert.deepEqual(delivery.split('\n').filter(line => line.startsWith('##### ')), [
     '##### 从交付设计稿到交付可运行的页面',
-    '##### OceanBase 云控制台 MaaS 实践',
+    '##### OceanBase 云控制台实践',
   ])
   const practice = detail.sections!.find(section => section.id === 'code-delivery')!
   assert.equal(practice.headingLevel, 3)
   assert.deepEqual(practice.legacyIds, ['delivery-code-delivery-title'])
   assert.equal(practice.images[0].hideCaption, true)
-  const maas = delivery.split('##### OceanBase 云控制台 MaaS 实践')[1]
+  const maas = delivery.split('##### OceanBase 云控制台实践')[1]
   assert.equal(practice.paragraphs.length, 1)
   assert.equal(typeof practice.paragraphs[0], 'string')
   assert.match(maas, /MaaS 是云控制台需要快速上线的新模块.*复用现有设计系统.*适合试点/)
@@ -238,7 +238,7 @@ test('design decisions link to real sections and both delivery flows reach chat'
     ['工程审核', '前端负责实现与调整', '前端审核代码并完成联调'],
     ['问题沉淀', '修复当前页面', '同步改进公共组件与规则'],
   ])
-  const workflow = text.split('##### 从交付设计稿到交付可运行的页面')[1].split('##### OceanBase 云控制台 MaaS 实践')[0]
+  const workflow = text.split('##### 从交付设计稿到交付可运行的页面')[1].split('##### OceanBase 云控制台实践')[0]
   assert.ok(workflow.includes([
     '环节 | Before · 传统工作流 | After · AI 辅助工作流',
     ...comparison.rows.map(row => row.join(' | ')),
