@@ -7,6 +7,15 @@ import '../../styles/components/design-workflow-figures.css'
 type Comparison = NonNullable<ProjectDetailSection['workflowComparison']>
 type Feedback = NonNullable<ProjectDetailSection['feedbackLoop']>
 
+function WorkflowArrow() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 28 14" fill="none" stroke="white" strokeWidth="1.75">
+      <path d="M1 7H26" strokeDasharray="4 3" />
+      <path d="m20 1 6 6-6 6" />
+    </svg>
+  )
+}
+
 export function DesignWorkflowComparison({ data }: { data: Comparison }) {
   const [stage, before, after] = data.columns
   return (
@@ -15,7 +24,7 @@ export function DesignWorkflowComparison({ data }: { data: Comparison }) {
       <table aria-label={data.label}>
         <thead>
           <tr>
-            <th scope="col">{stage}</th>
+            <th scope="col" aria-label={stage} />
             <th scope="col">Before <span>{before}</span></th>
             <th scope="col">After <span>{after}</span></th>
           </tr>
@@ -23,14 +32,8 @@ export function DesignWorkflowComparison({ data }: { data: Comparison }) {
         <tbody>
           {data.rows.map(([name, previous, current]) => (
             <tr key={name}>
-              <th scope="row">{name}</th>
-              <td>
-                {previous}
-                <svg aria-hidden="true" viewBox="0 0 28 14" fill="none" stroke="white" strokeWidth="1.75">
-                  <path d="M1 7H26" strokeDasharray="4 3" />
-                  <path d="m20 1 6 6-6 6" />
-                </svg>
-              </td>
+              <th scope="row">{name}<WorkflowArrow /></th>
+              <td>{previous}<WorkflowArrow /></td>
               <td>{current}</td>
             </tr>
           ))}

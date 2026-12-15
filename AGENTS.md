@@ -1,6 +1,6 @@
 # 项目工作指南
 
-AI 设计工程保留首屏五层架构和旧深链接。正文分为「一、项目背景」「二、设计系统改造」「三、工作流应用」。`chapterTitle` 与 `headingLevel` 定义标题层级，章内小标题用阿拉伯数字重新编号。改造部分依次讲设计资产、设计规则、代码映射、Agent 接入、质量保障。工作流应用先按五个环节对照传统和 AI 辅助工作流，再以 OceanBase 云控制台 MaaS 实践说明试点原因、设计师的代码交付、研发协作与上线结果，最后介绍交付 SOP 及产品经理、设计师和前端工程师的分工。
+AI 设计工程保留首屏五层架构和旧深链接。正文分为「一、项目背景」「二、设计系统改造」「三、AI 工作流应用」。`chapterTitle` 与 `headingLevel` 定义标题层级，章内小标题用阿拉伯数字重新编号。改造部分依次讲设计资产、设计规则、代码映射、Agent 接入、质量保障。AI 工作流应用先按五个环节对照传统和 AI 辅助工作流，再以 OceanBase 云控制台 MaaS 实践说明试点原因、设计师的代码交付、研发协作与上线结果，最后介绍交付 SOP 及产品经理、设计师和前端工程师的分工。
 
 AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astryx/` 本地适配 Meta Astryx 官方 AI Chat Conversation 模板。`frontend/dev/astryxPreview.ts` 将预览的 React 19 与主站的 React 18 隔离，开发和构建均沿用根目录命令。许可保存在 `frontend/public/licenses/astryx/`。预览入口由 `designEngineering.ts` 的 `prototypeEmbed` 维护。`code-delivery` 为独立小节，保留 `delivery-code-delivery-title` 深链接。全宽配图标明 OceanBase 云控制台实例工作台，MaaS 实现和 PR 合并情况由正文说明。Agent 接入以设计稿到页面验收为例，Agent 生成一致性评估仍属后续计划。
 
@@ -154,7 +154,7 @@ Data Agent 产品形态演进的标题、描述与优劣统一保存在 dataPilo
 
 Data Agent「问题排查」复用现有渐变展板与截图轮播，以结果准确性、执行异常、执行耗时三个 Tab 展示具体场景、设计难点与三条策略；保留 agent-replay、agent-evidence，新增 agent-latency，accuracy 仍为下方 AgentOps 孵化说明及链接。基础问答聚焦日常状态与结果摘要，排查聚焦异常证据、失败影响与耗时定位，不重复多轮条件承接或报告版本能力。正文与方案边界经 dialogue 同步进入聊天，screenshotBriefs 不进入语料；历史回放不重跑，复测需单独发起。
 
-Data Agent 的 DESIGN.md 实践集中在 AI 设计工程的 `project-design-rules`。旧链接 `datapilot-design-collaboration` 指向工作流应用（`delivery`）。
+Data Agent 的 DESIGN.md 实践集中在 AI 设计工程的 `project-design-rules`。旧链接 `datapilot-design-collaboration` 指向「AI 工作流应用」（`delivery`）。
 
 多轮对话与持续使用采用连续追问、修改应用、使用应用三个 Tab。连续追问聚焦结果引用、比较探索与选择写入；修改应用聚焦作用范围、关联影响与报告版本检查、发布及回滚；使用应用合并跨次复用与周期更新，区分报告版本和数据更新记录。内容与截图说明统一维护在 dataPilot.ts，聊天同步正文；applications 通过 legacyIds 映射到 continuous-analysis-validation，保留旧深链接。报告版本、回滚和自主发布为已确认能力，其余交互机制保留方案边界。
 

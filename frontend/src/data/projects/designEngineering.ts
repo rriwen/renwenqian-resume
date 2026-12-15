@@ -315,7 +315,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           'implementation', 'implementation-implementation-review-title', 'implementation-agent-usage-evaluation-title',
           'datapilot-design-collaboration', 'delivery-datapilot-design-collaboration-title',
         ],
-        chapterTitle: '工作流应用',
+        chapterTitle: 'AI 工作流应用',
         headingLevel: 3,
         title: '从交付设计稿到交付可运行的页面',
         paragraphs: [

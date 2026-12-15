@@ -30,21 +30,23 @@ figure.design-workflow-comparison {
   text-align: center;
 }
 .design-workflow-comparison th {
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-normal);
   padding: 0;
 }
 .design-workflow-comparison thead th {
   font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
   padding-bottom: 4px;
 }
 .design-workflow-comparison thead th:first-child { width: 14%; }
 .design-workflow-comparison th span {
   display: inline-block;
   font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
   margin-inline-start: 4px;
 }
+.design-workflow-comparison tbody :is(th, td) { position: relative; }
 .design-workflow-comparison td {
-  position: relative;
   height: 56px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
@@ -54,9 +56,8 @@ figure.design-workflow-comparison {
 }
 .design-workflow-comparison td:last-child {
   background: #fff;
-  font-weight: var(--weight-medium);
 }
-.design-workflow-comparison td svg {
+.design-workflow-comparison tbody svg {
   position: absolute;
   top: 50%;
   left: calc(100% + 3px);
@@ -77,7 +78,8 @@ figure.design-workflow-comparison {
 :root[data-theme="dark"] .design-workflow-comparison td:last-child { background: #15263f; }
 @container workflow-comparison (max-width: 560px) {
   .design-workflow-comparison table {
-    border-spacing: 8px;
+    --arrow-gap: 16px;
+    border-spacing: var(--arrow-gap) 8px;
     font-size: .8125rem;
   }
   .design-workflow-comparison thead th { font-size: var(--text-sm); }
@@ -86,10 +88,13 @@ figure.design-workflow-comparison {
     display: block;
     margin: 2px 0 0;
     font-size: var(--text-xs);
-    font-weight: var(--weight-medium);
   }
   .design-workflow-comparison td { padding: 8px 4px; }
-  .design-workflow-comparison td svg { display: none; }
+  .design-workflow-comparison tbody svg {
+    left: calc(100% + 1px);
+    width: calc(var(--arrow-gap) - 2px);
+    stroke-width: 2.5;
+  }
 }
 
 .design-feedback-loop {

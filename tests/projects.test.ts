@@ -118,7 +118,7 @@ test('design engineering connects design decisions, real deliveries and shared S
     'guidance', 'code-mapping', 'skill-design', 'agent-access', 'agent-workflow', 'quality', 'delivery', 'code-delivery', 'outcomes',
   ])
   const headings = text.split('\n').filter(line => line.startsWith('#### '))
-  assert.deepEqual(headings, ['#### 项目背景', '#### 设计系统改造', '#### 工作流应用'])
+  assert.deepEqual(headings, ['#### 项目背景', '#### 设计系统改造', '#### AI 工作流应用'])
   for (const section of detail.sections!) {
     assert.ok(text.split('\n').includes('#'.repeat((section.headingLevel ?? 2) + 2) + ' ' + section.title))
   }
@@ -145,7 +145,7 @@ test('design engineering connects design decisions, real deliveries and shared S
   ].join('\n\n')))
   assert.doesNotMatch(context, /Data Agent|推动团队向 AI 辅助的设计与开发转型|协同团队建立统一的交付流程/)
   assert.match(text, /##### 设计规则\s+.*组件选用规则、正反例和布局组合模式.*为 Agent 提供明确的设计约束[\s\S]*###### 规范文档[\s\S]*AI 对话输入框/)
-  const delivery = text.split('#### 工作流应用')[1].split('##### 项目成果')[0]
+  const delivery = text.split('#### AI 工作流应用')[1].split('##### 项目成果')[0]
   assert.deepEqual(delivery.split('\n').filter(line => line.startsWith('##### ')), [
     '##### 从交付设计稿到交付可运行的页面',
     '##### OceanBase 云控制台实践',
@@ -217,7 +217,7 @@ test('design decisions link to real sections and both delivery flows reach chat'
   assert.match(rules, /###### DESIGN\.md 组织[\s\S]*产品定位.*Token.*全局样式.*交互状态.*布局模式.*验收标准/)
   assert.match(rules, /全局设计约束[\s\S]*Data Agent 项目从 0 到 1.*持续迭代.*DESIGN\.md.*指导和约束 Agent 生成和检查页面/)
   assert.doesNotMatch(rules, /AI 写作助手|日报\.xlsx|对比这条产线近两周的产量|把附件和引用混在底部操作区/)
-  const quality = text.split('##### 质量保障')[1].split('#### 工作流应用')[0]
+  const quality = text.split('##### 质量保障')[1].split('#### AI 工作流应用')[0]
   assert.match(quality, /用 Skill 交付需求.*双周定期处理和评审.*是否更新组件和规范/)
   assert.doesNotMatch(quality, /每周走查|问题反馈与迭代机制|区分项目特例和共性问题/)
   assert.doesNotMatch(quality, /反馈示例|多个页面重复实现同一套提问澄清流程|已上传的附件与上传按钮混在一起|旧版组件不支持的属性/)
@@ -227,7 +227,7 @@ test('design decisions link to real sections and both delivery flows reach chat'
   assert.ok(quality.includes(loop.steps.join(' → ')))
   assert.ok(quality.includes(loop.returnLabel))
   const delivery = sections.find(section => section.id === 'delivery')!
-  assert.equal(delivery.chapterTitle, '工作流应用')
+  assert.equal(delivery.chapterTitle, 'AI 工作流应用')
   assert.equal(delivery.headingLevel, 3)
   const comparison = delivery.workflowComparison!
   assert.deepEqual(comparison.columns, ['环节', '传统工作流', 'AI 辅助工作流'])
