@@ -17,7 +17,10 @@ figure.decision-board {
   font-size: .8125rem;
   line-height: var(--leading-ui);
 }
-.decision-paths tbody { display: grid; gap: 12px; }
+.decision-paths tbody { display: grid; gap: 12px; text-wrap: balance; }
+@container decision-board (width > 630px) {
+  .decision-paths tbody { grid-auto-rows: 1fr; }
+}
 .decision-paths tr {
   display: grid;
   grid-template-columns: minmax(0, 356px) max(17.5em, 27%) max(116px, 16%);

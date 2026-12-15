@@ -92,20 +92,19 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         title: '系统构思',
         paragraphs: [],
         table: {
-          columns: ['协作问题', '改造思路', '对应能力'],
+          columns: ['问题', '改造思路', '对应能力'],
           rows: [
-            { id: 'foundations', cells: ['Token 映射依赖人工判断\nAI 对话缺少统一组件', '统一 Token 语义，补充 AI 对话组件', '设计资产'] },
-            { id: 'design-rule-consolidation', cells: ['组件选用靠口头约定\n同类工具栏布局不一', '明确组件选用、状态与组合规则', '设计规则'] },
-            { id: 'code-mapping', cells: ['设计与代码属性不一致\n前端需看图推断组件用法', '对齐组件属性，关联代码示例', '代码映射'] },
-            { id: 'skill-design', cells: ['Agent 难以区分相似组件\n组件用法缺少查询入口', '提供开发指引，支持按需查询组件', 'Agent 接入'] },
-            { id: 'quality', cells: ['问题只在当前页面修复\n同类问题跨页面反复出现', '根据团队反馈迭代组件与规范', '质量保障'] },
+            { id: 'foundations', cells: ['相同用途的颜色，Agent 选择了不同的变量', '用语义明确设计意图', '设计资产'] },
+            { id: 'design-rule-consolidation', cells: ['同样的需求，生成了不同的组件组合', '定义组件选用与组合规则', '设计规则'] },
+            { id: 'code-mapping', cells: ['页面外观相似，却没有复用已有组件', '建立设计属性与代码 API 的对应关系', '代码映射'] },
+            { id: 'skill-design', cells: ['Agent 难以从大量文档中找到正确用法', '按任务提供必要的设计知识', 'Agent 接入'] },
+            { id: 'quality', cells: ['当前页面修复的问题，在其他页面再次出现', '将问题反馈到公共设计系统', '质量保障'] },
           ],
         },
         subsections: [{
           id: 'goals-and-role', title: '项目角色、职责与成果', hideTitle: true,
           paragraphs: [
-            '我希望将现有设计系统改造为 Agent Ready，并主导对设计资产、组件规范与代码映射的改造，让团队和 AI Agent 能够遵循统一的设计与开发标准。',
-            '在云控制台 MaaS 项目中，我进一步通过这套工作流完成关键页面的设计与前端实现，提交的代码已合并上线。',
+            '我希望将现有设计系统改造为 Agent Ready，让团队和 AI Agent 能够遵循统一的设计与开发标准。',
           ],
           table: {
             columns: ['角色', '职责', '成果'],

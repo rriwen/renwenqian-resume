@@ -118,10 +118,15 @@ test('design engineering connects design decisions, real deliveries and shared S
   ])
   assert.match(context, /过去，设计系统主要服务于设计师和前端工程师。.*经验、沟通和设计走查.*AI 开始参与产品研发流程.*设计判断需要被重新定义。/)
   assert.ok(context.includes(question + observation))
-  assert.doesNotMatch(context, /设计意图的还原仍依赖/)
-  assert.ok(context.split('协作问题')[1]?.includes([
-    '我希望将现有设计系统改造为 Agent Ready，并主导对设计资产、组件规范与代码映射的改造，让团队和 AI Agent 能够遵循统一的设计与开发标准。',
-    '在云控制台 MaaS 项目中，我进一步通过这套工作流完成关键页面的设计与前端实现，提交的代码已合并上线。',
+  assert.doesNotMatch(context, /设计意图的还原仍依赖|并主导对设计资产、组件规范与代码映射的改造|在云控制台 MaaS 项目中/)
+  assert.ok(context.includes([
+    '问题 | 改造思路 | 对应能力',
+    '相同用途的颜色，Agent 选择了不同的变量 | 用语义明确设计意图 | 设计资产',
+    '同样的需求，生成了不同的组件组合 | 定义组件选用与组合规则 | 设计规则',
+    '页面外观相似，却没有复用已有组件 | 建立设计属性与代码 API 的对应关系 | 代码映射',
+    'Agent 难以从大量文档中找到正确用法 | 按任务提供必要的设计知识 | Agent 接入',
+    '当前页面修复的问题，在其他页面再次出现 | 将问题反馈到公共设计系统 | 质量保障',
+    '我希望将现有设计系统改造为 Agent Ready，让团队和 AI Agent 能够遵循统一的设计与开发标准。',
     '角色 | 职责 | 成果',
     'Agent Ready 设计系统\n负责人 | 主导设计系统改造\n协同研发建立 AI 交付流程 | MaaS 产品完成代码交付并上线\n团队开始共用 AI 交付 SOP',
   ].join('\n\n')))
@@ -161,6 +166,7 @@ test('design decisions link to real sections and both delivery flows reach chat'
   const text = buildSiteCorpus('zh').split('(slug: aidesignsystem)')[1].split('\n### ')[0]
   const decisions = sections.find(s => s.id === 'design-approach')!.table!
   const layers = sections.find(s => s.architecture)!.architecture!.layers
+  assert.deepEqual(decisions.columns, ['问题', '改造思路', '对应能力'])
   assert.deepEqual(decisions.rows.map(row => row.cells[2]), layers.map(layer => layer.title))
   for (const row of decisions.rows) {
     assert.ok(sections.some(section => section.id === row.id))
