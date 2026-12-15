@@ -1,6 +1,7 @@
 import ReactMarkdown from 'react-markdown'
 import { useState } from 'react'
 import type { AboutContent } from '../../content/about/parseAboutContent'
+import { getProjectCasePath } from '../../data/projects'
 import type { Locale } from '../../i18n/translations'
 import { renderMarkdownInline } from './renderMarkdownInline'
 import { bodyText, workArticleList, proseColumn } from './styles'
@@ -9,7 +10,7 @@ const projectPaths: Record<string, string> = {
   analytics: '/project/dataagent',
   'design-engineering': '/project/aidesignsystem',
   'database-operations': '/project/databaseops',
-  'data-development': '/project/datadevelop',
+  'data-development': getProjectCasePath('datadevelop'),
 }
 
 function ProjectBackground({ content, label }: { content: string; label: string }) {

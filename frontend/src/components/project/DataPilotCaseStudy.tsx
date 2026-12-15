@@ -21,7 +21,7 @@ import { CaseStudyHeroPalette, CaseStudyMediaFrame, CaseStudyGallery, CaseStudyP
 import { DataPilotPocSection } from './DataPilotPocSection'
 import { DetailTable } from './DetailTable'
 import { ScreenshotCarousel } from './ScreenshotCarousel'
-import { PrototypePreview } from './PrototypePreview'
+import { DataAgentPreview } from './PrototypePreview'
 import { TermTooltip } from './TermTooltip'
 import { ProjectLightbox } from './ProjectLightbox'
 import { LoadingImage } from './LoadingImage'
@@ -119,7 +119,7 @@ export function DataPilotCaseStudy({ locale }: Props) {
           <h1 ref={titleRef}>{content.title}</h1>
           <p className="case-study-lead">{content.lead}</p>
           <div className="datapilot-meta project-case-tags project-case-tags--filled">{getCaseStudyMethods('dataagent', locale).map(tag => <span className="project-case-tag" key={tag}>{tag}</span>)}</div>
-          <div className="project-case-cover dataagent-prototype-cover"><CaseStudyHeroPalette slug="dataagent"><CaseStudyMediaFrame mesh={false}><PrototypePreview url="/prototype/dataagent/index.html?embed=1" title="Data Agent 界面预览" viewportWidth={1440} interactive={false} eager /></CaseStudyMediaFrame></CaseStudyHeroPalette></div>
+          <div className="project-case-cover dataagent-prototype-cover"><CaseStudyHeroPalette slug="dataagent"><CaseStudyMediaFrame mesh={false}><DataAgentPreview eager /></CaseStudyMediaFrame></CaseStudyHeroPalette></div>
         </header>
         {navigationParts.length > 1 && <div className="datapilot-part-tabs" role="tablist" aria-label={content.labels.tabs}>
           {navigationParts.map((part, index) => (
@@ -192,7 +192,7 @@ export function DataPilotCaseStudy({ locale }: Props) {
                   <MeshGradientBackground speed={0.25} />
                   <div className="datapilot-layout-labels"><div><strong>数据区</strong></div><div><strong>应用区</strong></div><div><strong>对话区</strong></div></div>
                   <div className="datapilot-layout-stage">
-                  <PrototypePreview url="/prototype/dataagent/index.html?embed=1" title="多栏工作台布局决策" viewportWidth={1440} viewportHeight={750} interactive={false} />
+                  <DataAgentPreview title="多栏工作台布局决策" viewportHeight={750} />
                   <svg className="datapilot-layout-links" viewBox="0 0 1000 116" role="img" aria-label="区域联动：数据区引用数据到对话区；应用区引用图表到对话区；对话区生成或修改应用。">
                     <g fill="none" stroke="white" strokeWidth="1.5" strokeDasharray="5 4" strokeLinejoin="round">
                       <path d="M360 9V38H840V9" />

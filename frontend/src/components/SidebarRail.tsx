@@ -59,8 +59,8 @@ export function SidebarRail({ onNewChat }: { onNewChat: () => void }) {
         <IconFileText /><span className="sidebar-tooltip" aria-hidden="true">{m.header.about}</span>
       </Link>
       {projectGroups.map(group => group.id === 'design-systems' ? (
-        <Link key={group.id} to="/project/aidesignsystem" className="sidebar-rail-link sidebar-tooltip-host" aria-label={'AI 设计工程'} aria-current={isDesignEngineering ? 'page' : undefined}>
-        <IconPalette /><span className="sidebar-tooltip" aria-hidden="true">{'AI 设计工程'}</span>
+        <Link key={group.id} to="/project/aidesignsystem" className="sidebar-rail-link sidebar-tooltip-host" aria-label={group.label[locale]} aria-current={isDesignEngineering ? 'page' : undefined}>
+        <IconPalette /><span className="sidebar-tooltip" aria-hidden="true">{group.label[locale]}</span>
       </Link>
       ) : (
         <div key={group.id} className="sidebar-rail-projects" ref={element => { groupRefs.current[group.id] = element }}

@@ -112,7 +112,7 @@ test('project cards expose one stable control target per project independent of 
   const html = renderToStaticMarkup(createElement(ProjectCards, { projects, locale: 'zh' }))
   const targets = [...html.matchAll(/aria-controls="([^"]+)"/g)].map((match) => match[1])
   assert.equal(new Set(targets).size, projects.length)
-  for (const path of ['dataagent', 'aidesignsystem', 'databaseops', 'datadevelop']) {
+  for (const path of ['dataagent', 'aidesignsystem', 'databaseops', 'datadevelop?editor=sql']) {
     assert.ok(html.includes(`href="/project/${path}"`))
   }
   assert.doesNotMatch(html, /<button[^>]*>(?:(?!<\/button>)[\s\S])*<a\s/)
@@ -120,6 +120,30 @@ test('project cards expose one stable control target per project independent of 
     const target = `about-project-${project.id}-content`
     assert.ok(targets.includes(target))
     assert.equal(html.split(`id="${target}"`).length - 1, 1)
+  }
+})
+
+test('SQL case links open the SQL tab while the developer tools overview keeps the collection URL', () => {
+  const { work, projects } = parseAboutContent(sources.zh)
+  const entry = work.find(item => item.id === 'oceanbase')!
+  const html = renderToStaticMarkup(createElement(WorkEntry, { entry, projects }))
+  assert.ok(html.includes('href="/project/datadevelop?editor=sql"'))
+  const corpus = buildSiteCorpus('zh')
+  assert.match(corpus, /开发编辑器：.*\(\/project\/datadevelop\)/)
+  assert.ok(corpus.includes('### SQL 编辑器 (slug: datadevelop)\n案例链接：/project/datadevelop?editor=sql'))
+  assert.ok(corpus.includes('### 任务流编辑器 (slug: workflow-editor)\n案例链接：/project/datadevelop?editor=workflow'))
+})
+
+test('migration completion rates describe two distinct samples in About and the case study', () => {
+  const { work, projects } = parseAboutContent(sources.zh)
+  const details = buildSiteCorpus('zh').split('(slug: databaseops)')[1].split('\n### ')[0]
+  for (const text of [
+    work.find(entry => entry.id === 'oceanbase')!.bullets.join(' '),
+    projects.find(project => project.id === 'database-operations')!.achievements.join(' '),
+    details,
+  ]) {
+    assert.match(text, /16\.8%.*75%.*时间窗口和用户群不同/)
+    assert.doesNotMatch(text, /16\.8%[^。]*(?:→|提升至)[^。]*75%/)
   }
 })
 

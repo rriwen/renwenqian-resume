@@ -1,6 +1,9 @@
-import { createContext, lazy, Suspense, useContext, type ReactNode } from 'react'
+import { createContext, lazy, Suspense, useContext, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { ArrowUpRight } from '@phosphor-icons/react'
 import type { ProjectGalleryItem } from '../../data/projectDetails'
 import { ProjectGallery } from './ProjectGallery'
+import { ProjectLightbox } from './ProjectLightbox'
+import { PrototypePreview } from './PrototypePreview'
 
 const MeshGradientBackground = lazy(() => import('./MeshGradientBackground').then(module => ({ default: module.MeshGradientBackground })))
 
@@ -20,6 +23,28 @@ export function CaseStudyMediaFrame({ children, index = 0, item, animated = fals
 
 export function CaseStudyGallery({ items, lightboxItems }: { items: ProjectGalleryItem[]; lightboxItems?: ProjectGalleryItem[] }) {
   return <ProjectGallery items={items} lightboxItems={lightboxItems} layout="stacked" imageFrame={CaseStudyMediaFrame} />
+}
+
+export function CaseStudyPrototype({ viewportHeight, showOpenLink = true, ...props }: ComponentProps<typeof PrototypePreview> & { showOpenLink?: boolean }) {
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const item = { src: props.poster ?? props.url, caption: props.title }
+  return <CaseStudyMediaFrame item={item}>
+    <div className="case-study-prototype">
+      <PrototypePreview {...props} viewportHeight={viewportHeight} interactive={false} />
+      <button ref={trigger} type="button" aria-label={`放大查看${props.title}`} onClick={() => setOpen(true)} />
+    </div>
+    {open && <ProjectLightbox items={[item]} index={0} onChange={() => {}} onClose={() => setOpen(false)}
+      returnFocusTo={trigger.current}
+      preview={<div className="case-study-prototype-expanded">
+        <PrototypePreview {...props} eager interactive="always" />
+      </div>}
+      captionAction={showOpenLink &&
+        <a className="ui-button case-study-demo" href={props.url} target="_blank" rel="noopener noreferrer">
+          在新窗口打开<ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      } />}
+  </CaseStudyMediaFrame>
 }
 
 export function CaseStudyPlaceholder({ title }: { title: string }) {

@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { handleTokenHubUsage } from './dev/tokenHubUsage'
+import { astryxPreview } from './dev/astryxPreview'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 import { handleChat } from '../api/chat'
@@ -9,7 +10,7 @@ export default defineConfig(({ mode }) => {
   const deepseekKey = env.DEEPSEEK_API_KEY ?? ''
   return {
     envDir: '..',
-    plugins: [react(), {
+    plugins: [react(), astryxPreview(), {
       name: 'local-chat-api',
       configureServer(server) {
         server.middlewares.use('/api/tokenhub/usage', (req, res) => { void handleTokenHubUsage(req, res) })

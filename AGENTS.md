@@ -1,6 +1,10 @@
 # 项目工作指南
 
-设计工程保留首屏五层架构与旧深链接。正文依次为项目背景、设计规范 Skill、Design Token、组件使用规则、DESIGN.md、代码映射、CLI 查询工具、质量保障、项目应用、项目成果。标题用简短的资产名称，正文用具体场景写清难点与个人判断。成果聚焦交付 SOP 和培训后 PD、设计师、前端工程师的共同使用。
+AI 设计工程保留首屏五层架构和旧深链接。正文分为「一、项目背景」「二、设计系统改造」「三、工作流应用」。`chapterTitle` 与 `headingLevel` 定义标题层级，章内小标题用阿拉伯数字重新编号。改造部分依次讲设计资产、设计规则、代码映射、Agent 接入、质量保障。工作流应用先对照设计与开发协作流程，再以 OceanBase 云控制台的 MaaS 模块说明代码交付边界，最后介绍交付 SOP 及产品经理、设计师和前端工程师的分工。
+
+AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astryx/` 本地适配 Meta Astryx 官方 AI Chat Conversation 模板。`frontend/dev/astryxPreview.ts` 将预览的 React 19 与主站的 React 18 隔离，开发和构建均沿用根目录命令。许可保存在 `frontend/public/licenses/astryx/`。预览入口由 `designEngineering.ts` 的 `prototypeEmbed` 维护。`code-delivery` 配图为 OceanBase 云控制台实例工作台截图，MaaS 实现和 PR 合并情况由正文说明。Agent 接入以设计稿到页面验收为例，Agent 生成一致性评估仍属后续计划。
+
+系统构思使用 `table`，质量保障使用 `feedbackLoop`，Skill 和交付 SOP 复用 `workflow`，由 `DesignEngineeringFigures.tsx` 展示，页面和聊天共用数据。系统构思使用 `MeshGradientBackground` 动态展板，`DesignIssueSketch.tsx` 按行 ID 选择示意图，对应能力链接到相同 ID 的章节。设计规则由 `rule-practice` 与 `project-design-rules` 提供，页面和聊天共用。Data Agent 组件正反例、DESIGN.md 结构示意图、按钮属性与 CLI 的模拟界面不进入聊天事实或媒体清单。`DesignWorkflowFigures.tsx` 读取 `workflowComparison` 和 `feedbackLoop` 展示 Before / After 双轨渐变流程图与质量反馈循环，`siteCorpus.ts` 同步读取。章节与小节的 `screenshotPlaceholder` 仅用于页面占位。
 
 ## 文案语言偏好
 
@@ -41,7 +45,7 @@
 
 - 页面验收截图放在 `tmp/` 或已忽略的 `output/design-engineering/`、`output/text2sql/`，不提交到仓库；清理时保留简历发布源、生成脚本及其输入材料。公共资源需核实动态路径与历史链接，不能仅凭没有文本引用删除。
 
-- 设计工程 `/project/aidesignsystem` 的中文文案、配图和架构数据统一来自 `data/projects/designEngineering.ts`，由 `projectDetails.ts` 分派。背景与架构之后，正文按设计资产（`foundations`）、规则映射（`guidance`）、项目应用（`delivery`）组织；Code Connect、Skill、DESIGN.md 同属规则映射，代码交付与后续验证归入项目应用。`ProjectArchitecture.tsx` 从上到下按设计资产、规则映射、代码交付、项目应用四层呈现能力关系，使用无描边的四色色块，不展示箭头，样式在 `styles/components/project-architecture.css`；章节的 `architecture` 同时序列化进入聊天语料。`legacyIds` 保留旧 `design-highlights` / `project-gallery` / `connections` 深链接，不增加目录刻度。案例以探索设计师介入 AI 研发、稳定生成页面为主线，区分已交付内容、行业参照和后续验证，不把目标写为已量化成果。
+- 设计工程 `/project/aidesignsystem` 的中文文案、配图和架构数据统一来自 `data/projects/designEngineering.ts`，由 `projectDetails.ts` 分派。`ProjectArchitecture.tsx` 展示与设计系统改造各节对应的五层架构，样式在 `styles/components/project-architecture.css`。章节的 `architecture` 同时序列化进入聊天语料。`legacyIds` 保留旧 `design-highlights` / `project-gallery` / `connections` 深链接，不增加目录刻度。案例以探索设计师介入 AI 研发、稳定生成页面为主线，区分已交付内容、行业参照和后续验证，不把目标写为已量化成果。
 
 - 项目详情正文参考链接使用 `ProjectDetailParagraphRun.href`，页面与 `siteCorpus` 同步保留链接；数据库运维平台原型地址统一来自 `DATABASE_OPS_PROTOTYPE_URL`。补充设计过程时区分设计目标、方案探索与验证结果；原始过程配图可用 `imagesDisclosure` 折叠，背景和目标表位于正文首节（`design-goals`），设计机会表通过单元格 `groups` 组织小标题和列表，`text` 由同一组内容派生供聊天读取；步骤条 GIF 通过小节的 `comparison` 并入第一个设计决策，左右对比优势与局限，窄屏堆叠，移除独立目录刻度，保留 `stepper-design` 元素 ID 兼容旧链接，以及聊天语料、动画与全屏预览。16.8% 与 75% 为不同时间窗口、不同用户群的同一种任务创建完成行为埋点统计（优化前熟练用户、优化后新用户），项目详情与关于页不可将其写成同一用户群的直接提升幅度。
 - 数据库迁移漏斗数据来自 `data/projects/databaseOps.ts`，通过小节的 `funnel` 供页面与聊天共用。前两步数量 2428、858 及转化率来自原图，后两步 566、408 为估算，页面按用户要求隐藏「约」，悬停、无障碍描述与聊天语料保留估算口径。`ProjectFunnel.tsx` 提供阶段选择，`FunnelGraphic.tsx` 使用四层实色 SVG 漏斗，层顶部宽度与数量成比例，选中阶段使用低饱和灰蓝强调色；右侧信息占约三分之一，35.34% 与底部总结的 16.8% 标红。保留键盘选择、滚入动画、减少动效与响应式布局；模板演进与来源见 `docs/databaseops-chart.md`。
@@ -150,7 +154,7 @@ Data Agent 产品形态演进的标题、描述与优劣统一保存在 dataPilo
 
 Data Agent「问题排查」复用现有渐变展板与截图轮播，以结果准确性、执行异常、执行耗时三个 Tab 展示具体场景、设计难点与三条策略；保留 agent-replay、agent-evidence，新增 agent-latency，accuracy 仍为下方 AgentOps 孵化说明及链接。基础问答聚焦日常状态与结果摘要，排查聚焦异常证据、失败影响与耗时定位，不重复多轮条件承接或报告版本能力。正文与方案边界经 dialogue 同步进入聊天，screenshotBriefs 不进入语料；历史回放不重跑，复测需单独发起。
 
-Data Agent 不再展示「设计落地与协同」章节，相关 DESIGN.md 实践集中在设计工程化项目中。设计工程化在 `project-design-rules` 详述视觉规则、组件状态与实现约束，在 `datapilot-design-collaboration` 展示研发使用与检查方式，区分方法参照、已做实践和后续验证。
+Data Agent 的 DESIGN.md 实践集中在 AI 设计工程的 `project-design-rules`。旧链接 `datapilot-design-collaboration` 指向工作流应用（`delivery`）。
 
 多轮对话与持续使用采用连续追问、修改应用、使用应用三个 Tab。连续追问聚焦结果引用、比较探索与选择写入；修改应用聚焦作用范围、关联影响与报告版本检查、发布及回滚；使用应用合并跨次复用与周期更新，区分报告版本和数据更新记录。内容与截图说明统一维护在 dataPilot.ts，聊天同步正文；applications 通过 legacyIds 映射到 continuous-analysis-validation，保留旧深链接。报告版本、回滚和自主发布为已确认能力，其余交互机制保留方案边界。
 
@@ -165,7 +169,7 @@ POC 场景验证依据演示准备材料分为业务理解、场景筛选、指�
 AgentOps 案例由 projectDetails.ts 维护，以 Demo 销售日报异常串联定位执行、理解过程与核查异常；背景合并后通过 legacyIds 保留 openobserve-learning / shared-product-need 深链接，阶段成果与客户回放探索合并为「成果与后续」，明确已有产品 MVP、待内部验证，并通过 legacyIds 保留 customer-replay 深链接。截图保留无图注展示，演示内容不作为真实客户故障或效率成果。
 
 
-开发编辑器入口统一为 `/project/datadevelop`，通过 `DevelopmentEditorsCaseStudy.tsx` 以 SQL 编辑器、任务流编辑器两个 Tab 展示原有内容，复用 Data Agent 的编号下划线样式。`?editor=workflow` 保存任务流 Tab，旧 `/project/workflow-editor` 保留其他查询与 Hash 重定向到此 Tab；切换原地更新 URL，支持键盘、刷新、历史恢复。`projects.ts` 仅合并导航，原两份案例数据与聊天语料保持独立。
+开发编辑器入口统一为 `/project/datadevelop`，通过 `DevelopmentEditorsCaseStudy.tsx` 以 SQL 编辑器、任务流编辑器两个 Tab 展示原有内容，复用 Data Agent 的编号下划线样式。默认选中任务流编辑器，`?editor=sql` 打开 SQL 编辑器，旧 `/project/workflow-editor` 保留其他查询与 Hash 重定向到此 Tab；切换原地更新 URL，支持键盘、刷新、历史恢复。`projects.ts` 仅合并导航，原两份案例数据与聊天语料保持独立。
 
 Text2SQL 案例围绕就近编辑、任务指令与结果审阅三项设计取舍组织中文叙事，保留原章节 ID；正文以 `sourceRegion` 展示早期交互稿的输入、指令、生成与审阅局部，正文图注隐藏，末尾不再展示完整原稿入口；原始素材保留。首屏本地原型明确为模拟演示，结果审阅和异常反馈保留探索边界；正文与聊天语料共用 `projectDetails.ts`。
 
@@ -203,11 +207,11 @@ Text2SQL 工作流按 OBCloud 技术文章（https://open.oceanbase.com/blog/177
 
 设计工程架构参照用户提供的 OAgent 截图：连续黑色层级栏与细分隔线，右侧连续虚线分区和半透明模块，恢复简短模块说明。补充组合模式、选择规则、API 契约、组件索引与项目上下文、检查反馈，新增内容明确为待建设；sharedPractices 展示贯穿机制并同步进入聊天语料。
 
-设计工程详情围绕跨角色 AI 开发的一致性更新，保留整体架构，正文按 Skill 设计、Design Token、设计规则沉淀、DESIGN.md、代码映射、CLI 工具与项目应用组织。组件 API 已与前端确认，Code Connect 为映射方案阶段；CLI 规则内容和交互由设计负责，工具实现由研发负责。工具栏组合为规则示例，Astryx 查询范围为方法参考。`screenshotPlaceholder` 复用 `CaseStudyPlaceholder` 展示配图占位，仅供页面展示，不进入聊天语料或真实媒体清单；正文不再展示证据索取清单。
+设计工程详情围绕跨角色 AI 开发的一致性更新，保留整体架构，开篇说明不同角色用 AI 生成的界面不一致，云控制台和 Data Agent 的具体做法放在项目应用。组件 API 已与前端确认，Code Connect 为映射方案阶段；CLI 规则内容和交互由设计负责，工具实现由研发负责。Data Agent 的输入框为组件选用与组合模式示例，Astryx 查询范围为方法参考。`screenshotPlaceholder` 复用 `CaseStudyPlaceholder` 展示配图占位，仅供页面展示，不进入聊天语料或真实媒体清单；正文不再展示证据索取清单。
 
 设计工程正文布局由 `styles/components/design-engineering.css` 限定作用域：Token、DESIGN.md、Skill 与 CLI 使用通栏总述和图文并排，代码映射与项目应用双列对照；窄屏回到单列。工具栏规则表已移除，旧锚点保留；配图采用浅蓝、青蓝与淡紫渐变。保留截图占位和共享中文语料，正文总述使用正文字号，短描述使用次级文字且不加句号。
 
-设计工程在 Design Token 前展示独立「Skill 设计」（`skill-design`）章节，说明组件用法与约束、前端组件库和工程实现标准的封装；旧 Skill 小节锚点迁移至该节，正文与聊天共用，配图保留占位。
+设计工程的「设计规范 Skill」（`skill-design`）放在代码映射与 CLI 查询工具之间，沿用同一个按钮示例说明开发与验收。保留旧 Skill 小节锚点，正文和聊天共用。
 
 设计工程 CLI 章节通过 `frontend/src/components/project/DesignCliDemo.tsx` 展示 OBDesign 本地交互模拟，`obdesign/help` 列出命令，采用 macOS 终端样式，初始为空，输入后回车返回六项指令（search、component、docs、theme、build、upgrade）；支持连续输出、上下键历史、Tab 补全、clear / Ctrl+L / Cmd+K 清屏与 Ctrl+C 取消输入，窗口按钮提供关闭重开、最小化恢复和高度切换。命令数据来自 `designEngineering.ts` 的 `designCliCommands`，不进入聊天事实；样式复用 `design-engineering.css` 与全站主题变量，不执行真实命令。
 

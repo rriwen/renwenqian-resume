@@ -120,3 +120,10 @@ export function getAdjacentProjects(slug: string): { prev?: Project; next?: Proj
 export function getProjectNavigationTitle(project: Project, locale: Locale) {
   return project.navigationTitle?.[locale] ?? getProjectTitle(project, locale)
 }
+
+/** 具体编辑器案例显式指定标签，合集入口仍使用默认地址。 */
+export function getProjectCasePath(slug: string) {
+  if (slug === 'datadevelop') return '/project/datadevelop?editor=sql'
+  if (slug === 'workflow-editor') return '/project/datadevelop?editor=workflow'
+  return `/project/${slug}`
+}

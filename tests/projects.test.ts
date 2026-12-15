@@ -53,7 +53,8 @@ test('design engineering architecture shares stable identities and reaches the c
     const architecture = sections.find(({ architecture }) => architecture)!.architecture!
     assert.deepEqual(architecture.layers.map(layer => layer.title), ['设计资产', '设计规则', '代码映射', 'Agent 接入', '质量保障'])
     assert.deepEqual(architecture.layers.flatMap(layer => layer.nodes.filter(node => node.status === 'planned').map(node => node.title)), ['Agent 使用评估'])
-    assert.ok(corpus.includes('问题反馈与规则迭代'))
+    assert.deepEqual(architecture.layers[0].nodes.map(node => node.title), ['Design Token', '基础组件库', 'AI 组件'])
+    assert.ok(corpus.includes('问题反馈与资产迭代'))
     assert.ok(corpus.includes('PD、设计师与前端工程师共享从设计到代码的交付标准'))
     assert.ok(corpus.includes(architecture.title))
     for (const layer of architecture.layers) {
@@ -63,18 +64,36 @@ test('design engineering architecture shares stable identities and reaches the c
   }
 })
 
+test('design tokens preview opens semantic colors and keeps its loading poster out of the chat gallery', () => {
+  const foundations = getProjectDetail('aidesignsystem', 'zh')!.sections!.find(section => section.id === 'foundations')!
+  const tokens = foundations.subsections!.find(item => item.id === 'design-tokens')!
+  const embed = tokens.prototypeEmbed!
+  assert.equal(embed.url, 'https://design-token-system.vercel.app/#semantics')
+  assert.ok(embed.preview?.deferHash)
+  assert.ok(buildSiteCorpus('zh').includes(embed.url))
+  assert.ok(!getChatProjectImages('zh').some(image => image.src === embed.preview?.poster))
+})
+
 test('design engineering screenshot briefs stay outside chat facts and media', () => {
   const detail = getProjectDetail('aidesignsystem', 'zh')!
   const corpus = buildSiteCorpus('zh')
-  const requests = detail.sections!.flatMap(section => section.subsections ?? []).flatMap(subsection => subsection.screenshotPlaceholder ? [subsection.screenshotPlaceholder] : [])
+  const items = detail.sections!.flatMap(section => [section, ...(section.subsections ?? [])])
+  const requests = items.filter(item => item.screenshotPlaceholder)
+  assert.deepEqual(requests.map(item => item.id), ['code-connect'])
+  const consoleImage = getChatProjectImages('zh').find(image => image.src.endsWith('design-engineering-oceanbase-console.png'))
+  assert.equal(consoleImage?.caption, 'OceanBase 云控制台 · 实例工作台')
+  assert.ok(corpus.includes(consoleImage.caption))
   assert.ok(!corpus.includes('组件选择、状态约束与组合模式的规则及对应界面'))
-  assert.ok(corpus.includes('DESIGN.md 文档结构示意（模拟界面）'))
+  assert.ok(!corpus.includes('DESIGN.md 文档结构示意（模拟界面）'))
   assert.ok(!getChatProjectImages('zh').some(image => image.src.endsWith('design-engineering-design-md.svg')))
   for (const description of Object.values(projectDescriptions)) assert.ok(corpus.includes(description))
-  for (const request of requests) assert.ok(!corpus.includes(request))
+  for (const { screenshotPlaceholder } of requests) {
+    assert.ok(!corpus.includes(screenshotPlaceholder!))
+    assert.ok(!getChatProjectImages('zh').some(image => image.caption.includes(screenshotPlaceholder!)))
+  }
   assert.ok(corpus.includes('OceanBase 云控制台'))
   assert.equal(detail.sections!.find(section => section.id === 'context')!.title, '项目背景')
-  assert.ok(corpus.includes('让不同角色通过 AI 复用设计系统'))
+  assert.ok(corpus.includes('交付可运行的关键页面和前端代码'))
 })
 
 test('design engineering connects design decisions, real deliveries and shared SOP in chat', () => {
@@ -82,20 +101,88 @@ test('design engineering connects design decisions, real deliveries and shared S
   const text = buildSiteCorpus('zh').split('(slug: aidesignsystem)')[1].split('\n### ')[0]
   const anchors = getProjectAnchors(detail, 'zh')
   assert.deepEqual(anchors.map(anchor => anchor.id), [
-    'project-overview', 'context', 'skill-design', 'foundations', 'design-rule-consolidation',
-    'guidance', 'code-mapping', 'agent-access', 'quality', 'delivery', 'outcomes',
+    'project-overview', 'context', 'design-approach', 'foundations', 'design-rule-consolidation',
+    'guidance', 'code-mapping', 'skill-design', 'agent-access', 'agent-workflow', 'quality', 'delivery', 'outcomes',
   ])
-  for (const section of detail.sections!) assert.ok(text.includes('#### ' + section.title))
+  const headings = text.split('\n').filter(line => line.startsWith('#### '))
+  assert.deepEqual(headings, ['#### 项目背景', '#### 设计系统改造', '#### 工作流应用'])
+  for (const section of detail.sections!) {
+    assert.ok(text.split('\n').includes('#'.repeat((section.headingLevel ?? 2) + 2) + ' ' + section.title))
+  }
+  const context = text.split('#### 项目背景')[1].split('#### 设计系统改造')[0]
+  assert.match(context, /OceanBase.*设计组件库、前端组件库和设计规范/)
+  assert.match(context, /设计意图的还原.*设计师的说明.*前端工程师的经验判断/)
+  assert.match(context, /团队.*AI 辅助开发实践.*使用观察.*五类问题/)
+  assert.match(context, /协作问题[\s\S]*现有设计系统.*Agent Ready.*设计判断.*团队和 Agent.*标准[\s\S]*目标 \| 角色 \| 职责/)
+  assert.match(context, /AI 辅助的设计与开发转型[\s\S]*体验一致性[\s\S]*Agent Ready 设计系统\s*负责人[\s\S]*统一的交付流程/)
+  assert.doesNotMatch(context, /Data Agent/)
+  assert.match(text, /##### 设计规则\s+.*组件选用规则、正反例和布局组合模式.*为 Agent 提供明确的设计约束[\s\S]*###### 规范文档[\s\S]*AI 对话输入框/)
+  const delivery = text.split('#### 工作流应用')[1].split('##### 项目成果')[0]
+  assert.deepEqual(delivery.split('\n').filter(line => line.startsWith('##### ')), [
+    '##### 设计与开发协作流程的变化', '##### 设计师的代码交付边界',
+  ])
+  const aiChat = detail.sections!.find(section => section.id === 'foundations')!.subsections!.find(item => item.id === 'ai-components')!.prototypeEmbed!
+  assert.ok(aiChat.preview)
+  assert.equal(aiChat.url, '/prototype/astryx/index.html')
+  assert.equal(aiChat.preview.showOpenLink, false)
+  assert.ok(text.includes(aiChat.url))
+  assert.ok(!text.includes('/prototype/dataagent/?view=welcome'))
+  assert.doesNotMatch(delivery, /当团队成员都能用 AI 生成页面|组件复用与规则更新|clarification-clarify/)
+  assert.match(text, /Skill 统一设计规范和开发标准[\s\S]*用 CLI 按需查询组件[\s\S]*###### Agent 如何接入\s+已有设计稿时优先查组件映射.*只有需求描述时先通过 Skill 查设计规则.*开发时通过 CLI 查询组件用法示例和 API.*共用同一套验收标准/)
+  assert.match(text, /Agent 使用示例\s+1\. 理解设计[\s\S]*2\. 查阅规范.*Skill.*布局.*规则\s+3\. 匹配组件.*CLI[\s\S]*查询用法.*CLI[\s\S]*交付检查.*Skill/)
+  assert.match(delivery, /提交前.*前端界面.*不同状态[\s\S]*接口联调.*请求失败.*恢复路径[\s\S]*MaaS 模块.*AI 工作流.*PR 已合并.*模块已上线/)
   const roles = detail.sections!.find(section => section.id === 'outcomes')!.table!
-  assert.deepEqual(roles.columns, ['PD', '设计师', '前端工程师'])
+  assert.deepEqual(roles.columns, ['产品经理', '设计师', '前端工程师'])
+  assert.match(String(roles.rows[0].cells[0]), /功能范围.*优先级.*产品验收条件/)
   for (const cell of roles.rows[0].cells) assert.ok(text.includes(String(cell)))
   assert.match(text, /Figma.*前端 API/)
   assert.match(text, /MaaS 模块[\s\S]*PR[\s\S]*模块已上线/)
   assert.match(text, /跑通.*交付 SOP/)
-  assert.match(text, /培训.*PD、设计师和前端工程师.*SOP/)
+  assert.match(text, /培训.*产品经理、设计师和前端工程师.*SOP.*不同角色.*直接交付/)
   assert.doesNotMatch(text, /40–50 个验收|2–3 轮修复|obdesign\//)
   const images = getChatProjectImages('zh')
   assert.ok(!images.some(image => image.src.endsWith('design-engineering-component-guide.svg')))
+})
+
+test('design decisions link to real sections and both delivery flows reach chat', () => {
+  const detail = getProjectDetail('aidesignsystem', 'zh')!
+  const sections = detail.sections!
+  const text = buildSiteCorpus('zh').split('(slug: aidesignsystem)')[1].split('\n### ')[0]
+  const decisions = sections.find(s => s.id === 'design-approach')!.table!
+  const layers = sections.find(s => s.architecture)!.architecture!.layers
+  assert.deepEqual(decisions.rows.map(row => row.cells[2]), layers.map(layer => layer.title))
+  for (const row of decisions.rows) {
+    assert.ok(sections.some(section => section.id === row.id))
+    assert.ok(text.includes(row.cells.join(' | ')))
+  }
+  for (const [id, count] of [['agent-workflow', 6], ['outcomes', 4]] as const) {
+    const flow = sections.find(section => section.id === id)!.workflow!
+    assert.equal(flow.steps.length, count)
+    for (const step of flow.steps) assert.ok(text.includes(step.title + '：' + step.body))
+  }
+  const rules = text.split('##### 设计规则')[1].split('##### 代码映射')[0]
+  assert.match(rules, /触发条件[\s\S]*按区域组合控件.*上方.*上下文引用区.*附件和引用对象.*底部.*操作区/)
+  assert.match(rules, /正反例.*不能与操作按钮混排[\s\S]*按需选用组件.*上传按钮.*任务选择器/)
+  assert.match(rules, /###### DESIGN\.md 组织[\s\S]*产品定位.*Token.*全局样式.*交互状态.*布局模式.*验收标准/)
+  assert.match(rules, /全局设计约束[\s\S]*Data Agent 项目从 0 到 1.*持续迭代.*DESIGN\.md.*指导和约束 Agent 生成和检查页面/)
+  assert.doesNotMatch(rules, /AI 写作助手|日报\.xlsx|对比这条产线近两周的产量|把附件和引用混在底部操作区/)
+  const quality = text.split('##### 质量保障')[1].split('#### 工作流应用')[0]
+  assert.match(quality, /用 Skill 交付需求.*双周定期处理和评审.*是否更新组件和规范/)
+  assert.doesNotMatch(quality, /每周走查|问题反馈与迭代机制|区分项目特例和共性问题/)
+  assert.doesNotMatch(quality, /反馈示例|多个页面重复实现同一套提问澄清流程|已上传的附件与上传按钮混在一起|旧版组件不支持的属性/)
+  assert.ok(quality.includes('后续计划用反馈案例评估 Agent'))
+  const loop = sections.find(section => section.id === 'quality')!.feedbackLoop!
+  assert.deepEqual(loop.steps, ['提交反馈', '联合评审', '分类更新', '复测原需求', '审核共享'])
+  assert.ok(quality.includes(loop.steps.join(' → ')))
+  assert.ok(quality.includes(loop.returnLabel))
+  const comparison = sections.find(section => section.id === 'delivery')!.workflowComparison!
+  assert.deepEqual([comparison.before, comparison.after], ['Before', 'After'])
+  assert.deepEqual(comparison.rows.map(row => row.stage), ['页面设计', '组件选用', '前端实现', '交付验收', '问题反馈'])
+  for (const row of comparison.rows) {
+    assert.ok(text.includes(comparison.before + '：' + row.before))
+    assert.ok(text.includes(comparison.after + '：' + row.after))
+  }
+  assert.doesNotMatch(text, /<Button|obdesign\//)
 })
 
 test('funnel details distinguish measured counts, estimated counts and step conversion', () => {
@@ -391,7 +478,7 @@ test('chat uses current case headers and the edited project narrative', () => {
   assert.ok(!engineering.includes('#### 全局架构'))
   assert.ok(!engineering.includes('体系从上到下分为'))
   assert.ok(engineering.includes('Agent Ready 设计系统'))
-  assert.ok(engineering.includes('Tags: Agent Ready, 设计系统, 组件规范, 代码交付'))
+  assert.ok(engineering.includes('Tags: Agent Ready, 设计系统改造, AI 工作流, 工程协作'))
   assert.ok(projectText('dataagent').includes('Tags: AI Native, 产品判断, 智能交互, 场景验证'))
 })
 

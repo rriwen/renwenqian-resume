@@ -1,7 +1,7 @@
 import { ArrowUpRight } from '@phosphor-icons/react'
 import type { AboutWorkEntry, AboutProjectEntry } from '../../content/about/parseAboutContent'
 import { renderMarkdownInline } from './renderMarkdownInline'
-import { getProjectBySlug } from '../../data/projects'
+import { getProjectBySlug, getProjectCasePath } from '../../data/projects'
 
 const projectSlugs: Record<string, string> = {
   analytics: 'dataagent',
@@ -25,7 +25,7 @@ export function WorkEntry({ entry, projects = [] }: { entry: AboutWorkEntry; pro
           <ul className="about-career-projects" aria-label="蚂蚁集团项目经历">
             {projects.filter(project => projectSlugs[project.id]).map(project => (
               <li key={project.id}>
-                <a href={`/project/${projectSlugs[project.id]}`}>
+                <a href={getProjectCasePath(projectSlugs[project.id])}>
                   <span className="about-career-project-info">
                     <span className="about-career-project-title">{getProjectBySlug(projectSlugs[project.id])?.title ?? project.title}</span>
                     <span className="about-career-project-meta">

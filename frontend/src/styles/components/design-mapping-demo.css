@@ -1,0 +1,110 @@
+.design-mapping-demo > .case-study-media { container: mapping / inline-size; }
+.mapping-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+  font: var(--text-sm) / var(--leading-ui) var(--font-sans);
+}
+.mapping-comparison > div {
+  padding: var(--space-6) clamp(16px, 3cqi, 36px);
+}
+.mapping-comparison strong {
+  display: block;
+  margin-bottom: var(--space-4);
+  font-weight: var(--weight-semibold);
+}
+.mapping-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.mapping-comparison label { cursor: pointer; }
+.mapping-options {
+  display: flex;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--hover-bg);
+}
+.mapping-options label { position: relative; }
+.mapping-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.mapping-options span {
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 7cqi, 64px);
+  min-height: 30px;
+  border-radius: 5px;
+  color: var(--muted);
+}
+.mapping-options label:hover span { color: var(--text); }
+.mapping-options input:checked + span {
+  color: var(--accent);
+  background: var(--surface);
+  font-weight: var(--weight-medium);
+}
+.mapping-options input:focus-visible + span { outline: 2px solid var(--accent); }
+
+.mapping-preview {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+  text-align: center;
+}
+.mapping-preview span {
+  --preview-color: var(--accent);
+  display: inline-block;
+  min-width: 88px;
+  padding: 6px var(--space-4);
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+}
+.mapping-preview [data-danger="true"] {
+  --preview-color: var(--danger);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.mapping-preview [data-primary="true"] {
+  border-color: var(--preview-color);
+  background: var(--preview-color);
+  color: var(--surface);
+}
+.mapping-preview [data-disabled="true"] { opacity: .45; }
+
+.mapping-api { background: var(--subtle); }
+.mapping-api code {
+  display: block;
+  white-space: pre;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: var(--text-sm) / 2 var(--font-mono);
+}
+.mapping-api code span { color: var(--accent); }
+
+@container mapping (max-width: 640px) {
+  .mapping-comparison > div { padding: var(--space-4); }
+  .mapping-comparison strong { margin-bottom: var(--space-2); }
+}
+@container mapping (320px < width <= 460px) {
+  .mapping-comparison, .mapping-api code { font-size: var(--text-xs); }
+  .mapping-comparison > div { padding: 12px 10px; }
+  .mapping-options span { width: 38px; }
+  .mapping-choice { min-height: 38px; }
+  .mapping-api code { line-height: 1.8; }
+}
+@container mapping (max-width: 320px) {
+  .mapping-comparison { grid-template-columns: minmax(0, 1fr); }
+  .mapping-api code { line-height: var(--leading-ui); }
+}

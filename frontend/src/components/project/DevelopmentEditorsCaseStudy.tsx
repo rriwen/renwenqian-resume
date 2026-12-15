@@ -28,7 +28,7 @@ export function DevelopmentEditorsCaseStudy() {
     observer.observe(tabs)
     return () => observer.disconnect()
   }, [])
-  const active = new URLSearchParams(location.search).get('editor') === 'workflow' ? 1 : 0
+  const active = new URLSearchParams(location.search).get('editor') === 'sql' ? 0 : 1
   const editor = editors[active]
   const sharedDetail = getProjectDetail('datadevelop', locale)!
   const detail = getProjectDetail(editor.slug, locale)!

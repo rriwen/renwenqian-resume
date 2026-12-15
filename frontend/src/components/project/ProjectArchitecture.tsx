@@ -12,6 +12,7 @@ export function ProjectArchitecture({ architecture }: ProjectArchitectureProps) 
       aria-label={architecture.title}
     >
       <MeshGradientBackground speed={0.4} />
+      <div className="project-architecture-title project-architecture-layer-title">{architecture.title}</div>
       <ol className="project-architecture-layers" role="list">
         {architecture.layers.map(layer => (
           <li
@@ -42,8 +43,10 @@ export function ProjectArchitecture({ architecture }: ProjectArchitectureProps) 
       </ol>
       {architecture.workflow && (
         <figcaption className="project-architecture-workflow project-architecture-node-title">
-          <span>{architecture.workflow.roles}</span>
-          <span>{architecture.workflow.outcome}</span>
+          <span className="project-architecture-workflow-text">
+            <span>{architecture.workflow.roles}</span>
+            <span>{architecture.workflow.outcome}</span>
+          </span>
         </figcaption>
       )}
     </figure>

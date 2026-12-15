@@ -1,7 +1,7 @@
 import { tokenHub, promptSquare } from '../data/playground'
 import { WRITING_URL } from '../data/siteLinks'
 import { projectDescriptions } from '../data/homeProjects'
-import { getProjectTitle, projects } from '../data/projects'
+import { getProjectCasePath, getProjectNavigationTitle, getProjectTitle, projects } from '../data/projects'
 import { getProjectDetail, type ProjectDetailBlock, type ProjectDetailParagraph, type ProjectDetailTable } from '../data/projectDetails'
 import { DATA_PILOT_VISIBLE_PARTS, getDataPilotContent } from '../data/projects/dataPilot'
 import { getAboutContent, stripMarkdownInline } from '../content/about'
@@ -68,8 +68,20 @@ function serializeProjectBlock(block: ProjectDetailBlock): string {
   }
   if (block.afterHighlightBullets) parts.push(block.afterHighlightBullets)
   for (const section of block.sections ?? []) {
-    parts.push(`#### ${section.title}`)
+    if (section.chapterTitle) parts.push(`#### ${section.chapterTitle}`)
+    const heading = '#'.repeat((section.headingLevel ?? 2) + 2)
+    parts.push(`${heading} ${section.title}`)
     parts.push(...section.paragraphs.map(paragraphToText))
+    if (section.feedbackLoop) {
+      const { steps, returnLabel } = section.feedbackLoop
+      parts.push(steps.join(' → '), returnLabel)
+    }
+    if (section.workflowComparison) {
+      const { title, before, after, rows } = section.workflowComparison
+      parts.push(`${heading}# ${title}`, ...rows.map(row =>
+        `${row.stage}｜${before}：${row.before}｜${after}：${row.after}`
+      ))
+    }
     if (section.table) parts.push(...serializeTable(section.table))
     if (section.workflow) {
       parts.push(section.workflow.title)
@@ -94,7 +106,7 @@ function serializeProjectBlock(block: ProjectDetailBlock): string {
       }
     }
     for (const subsection of section.subsections ?? []) {
-      parts.push(`##### ${subsection.title}`)
+      if (!subsection.hideTitle || !section.headingLevel) parts.push(`${heading}# ${subsection.title}`)
       parts.push(...subsection.paragraphs.map(paragraphToText))
       if (subsection.prototypeEmbed) parts.push(`${subsection.prototypeEmbed.title}: ${subsection.prototypeEmbed.url}`)
       parts.push(...(subsection.listItems ?? []).map((item) => `- ${paragraphToText(item)}`))
@@ -308,7 +320,7 @@ export function buildSiteCorpus(locale: Locale): string {
   lines.push(`随便写写：外部 Notion 页面（新页签打开）。${WRITING_URL}`)
   for (const [slug, description] of Object.entries(projectDescriptions)) {
     const project = projects.find(project => project.slug === slug)!
-    lines.push(`${getProjectTitle(project, locale)}：${description} (/project/${slug})`)
+    lines.push(`${getProjectNavigationTitle(project, locale)}：${description} (/project/${slug})`)
   }
   lines.push('')
 
@@ -332,6 +344,9 @@ export function buildSiteCorpus(locale: Locale): string {
   for (const p of projects) {
     const detail = getProjectDetail(p.slug, locale)
     lines.push(`### ${getProjectTitle(p, locale)} (slug: ${p.slug})`)
+    if (p.slug === 'datadevelop' || p.slug === 'workflow-editor') {
+      lines.push(`案例链接：${getProjectCasePath(p.slug)}`)
+    }
     if (p.slug === 'dataagent') {
       lines.push(`Tags: ${getCaseStudyMethods(p.slug, locale).join(', ')}`)
       lines.push(serializeDataPilot(locale))

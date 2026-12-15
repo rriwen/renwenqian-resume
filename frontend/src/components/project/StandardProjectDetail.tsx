@@ -1,5 +1,5 @@
-import { createElement, useRef, type ReactNode, type CSSProperties } from 'react'
-import { type ProjectDetailBlock, type ProjectDetailComparison, type ProjectDetailParagraph, type ProjectDetailSection, type ProjectGalleryItem } from '../../data/projectDetails'
+import { createElement, Fragment, useRef, type ReactNode, type CSSProperties } from 'react'
+import { type ProjectDetailBlock, type ProjectDetailComparison, type ProjectDetailParagraph, type ProjectDetailSection, type ProjectDetailTable, type ProjectGalleryItem } from '../../data/projectDetails'
 import { getProjectTitle, type Project } from '../../data/projects'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { TermTooltip } from './TermTooltip'
@@ -8,9 +8,13 @@ import { WorkflowLayoutComparison } from './WorkflowLayoutComparison'
 import { WorkflowCanvasControls } from './WorkflowCanvasControls'
 import { WorkflowOperationCards } from './WorkflowOperationCards'
 import { WorkflowExecutionCards } from './WorkflowExecutionCards'
-import { CaseStudyHeroPalette, CaseStudyGallery, CaseStudyMediaFrame, CaseStudyPlaceholder } from './CaseStudyMedia'
+import { CaseStudyHeroPalette, CaseStudyGallery, CaseStudyMediaFrame, CaseStudyPlaceholder, CaseStudyPrototype } from './CaseStudyMedia'
 import { ProjectFunnel } from './ProjectFunnel'
+import { DesignEngineeringFigures } from './DesignEngineeringFigures'
 import { DesignCliDemo } from './DesignCliDemo'
+import { DesignMappingDemo } from './DesignMappingDemo'
+import { DesignRuleDemo } from './DesignRuleDemo'
+import { designMdIllustration } from '../../data/projects/designEngineering'
 import { ProjectWorkflow } from './ProjectWorkflow'
 import { SqlInteractionDemo } from './SqlInteractionDemo'
 import { ProjectArchitecture } from './ProjectArchitecture'
@@ -26,6 +30,13 @@ const body: CSSProperties = {
   fontSize: 'var(--text-base)',
   lineHeight: 'var(--leading-body)',
   color: 'var(--text)',
+}
+
+function MappingSteps({ children }: { children: ReactNode }) {
+  return <div className="design-mapping-layout">
+    <div className="design-mapping-steps">{children}</div>
+    <DesignMappingDemo />
+  </div>
 }
 
 function renderParagraphContent(para: ProjectDetailParagraph) {
@@ -59,6 +70,15 @@ function renderSqlDescription(item: ProjectDetailParagraph) {
       {split >= 0 && <li>{renderParagraphContent(runs.slice(split + 1))}</li>}
     </ul>
   )
+}
+
+function BackgroundFacts({ table }: { table: ProjectDetailTable }) {
+  return <dl className="datapilot-background-facts">
+    {table.columns.map((column, index) => <div key={column}>
+      <dt>{column}</dt>
+      <dd>{String(table.rows[0].cells[index])}</dd>
+    </div>)}
+  </dl>
 }
 
 function SectionGallery({ items, disclosure, layout }: { items: ProjectGalleryItem[]; disclosure?: string; layout?: 'row' | 'carousel' }) {
@@ -131,25 +151,25 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
       <dl>{detail.overviewFacts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
     </div>
   )
-  const usesFactColumns = (id: string) =>
-    (project.slug === 'aidesignsystem' && (id === 'context' || id === 'outcomes')) ||
-    (project.slug === 'workflow-editor' && id === 'context')
-  const renderSection = (section: ProjectDetailSection) => (
-    <section key={section.id} id={section.id} className="project-detail-section" aria-labelledby={`${section.id}-title`}>
+  const isEngineering = project.slug === 'aidesignsystem'
+  const renderSection = (section: ProjectDetailSection) => {
+    const Heading = `h${section.headingLevel ?? 2}` as const
+    const Subheading = section.headingLevel === 4 ? 'h5' : section.headingLevel === 3 ? 'h4' : 'h3'
+    const sharedMappingDemo = isEngineering && section.id === 'code-mapping'
+    const SubsectionLayout = sharedMappingDemo ? MappingSteps : Fragment
+    return <section key={section.id} id={section.id} className="project-detail-section" aria-labelledby={`${section.id}-title`}>
       <div className="project-detail-section-copy">
         {section.legacyIds?.map((id) => <span key={id} id={id} className="project-detail-anchor-alias" aria-hidden="true" />)}
-        <h2 id={`${section.id}-title`} hidden={section.hideTitle}>{section.title}</h2>
+        {section.chapterTitle && <h2>{section.chapterTitle}</h2>}
+        <Heading id={`${section.id}-title`} hidden={section.hideTitle}>{section.title}</Heading>
         {section.paragraphs.map((para, idx) => (
           <p key={idx}>{renderParagraphContent(para)}</p>
         ))}
         {project.slug === 'agentops' && section.id === 'project-origin' && overviewFacts}
-        {section.table && (usesFactColumns(section.id)
-          ? <dl className="datapilot-background-facts">
-              {section.table.columns.map((column, index) => <div key={column}>
-                <dt>{column}</dt>
-                <dd>{String(section.table!.rows[0].cells[index])}</dd>
-              </div>)}
-            </dl>
+        {isEngineering && section.id !== 'context'
+          ? <DesignEngineeringFigures section={section} />
+          : section.table && (project.slug === 'workflow-editor' && section.id === 'context'
+          ? <BackgroundFacts table={section.table} />
           : project.slug === 'workflow-editor' && section.id === 'core-problems'
             ? <dl className="workflow-problem-cards" aria-labelledby={`${section.id}-title`}>
                 {section.table.rows.map(row => <div className="workflow-problem-card" key={row.id}>
@@ -159,10 +179,10 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
               </dl>
             : <DetailTable table={section.table} titleId={`${section.id}-title`} />)}
         {section.architecture && section.architecture !== heroArchitecture && <ProjectArchitecture architecture={section.architecture} />}
-        {section.workflow && <ProjectWorkflow workflow={section.workflow} />}
-        {section.subsections?.map((subsection) => (
+        {!isEngineering && section.workflow && <ProjectWorkflow workflow={section.workflow} />}
+        <SubsectionLayout>{section.subsections?.map((subsection) => (
           <div key={subsection.id} data-subsection={subsection.id} className="project-detail-subsection">
-            <h3 id={`${section.id}-${subsection.id}-title`} hidden={subsection.hideTitle || (project.slug === 'workflow-editor' && ['layout', 'canvas', 'task-configuration', 'nodes-and-connections', 'task-status', 'failed-task'].includes(subsection.id))}>{subsection.title}</h3>
+            <Subheading id={`${section.id}-${subsection.id}-title`} hidden={subsection.hideTitle || (project.slug === 'workflow-editor' && ['layout', 'canvas', 'task-configuration', 'nodes-and-connections', 'task-status', 'failed-task'].includes(subsection.id))}>{subsection.title}</Subheading>
             {project.slug === 'text2sql' && section.id === 'contextual-entry' && subsection.images?.length ? (
               <SqlInteractionDemo stage={subsection.id} title={subsection.title} descriptions={subsection.listItems?.map(renderSqlDescription) ?? []}>
                 <SectionGallery items={subsection.images} layout={subsection.imagesLayout} />
@@ -180,7 +200,7 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
                     {renderParagraphContent(para)}
                   </p>
                 ))}
-                {subsection.prototypeEmbed && (
+                {subsection.prototypeEmbed && !subsection.prototypeEmbed.preview && (
                   <a className="ui-button case-study-demo" href={subsection.prototypeEmbed.url} target="_blank" rel="noopener noreferrer">{subsection.prototypeEmbed.title} ↗</a>
                 )}
                 {!!subsection.listItems?.length && (
@@ -190,7 +210,9 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
                     ))}
                   </ul>
                 )}
-                {subsection.table && (project.slug === 'workflow-editor' && subsection.id === 'layout'
+                {subsection.table && (isEngineering && subsection.id === 'goals-and-role'
+                  ? <BackgroundFacts table={subsection.table} />
+                  : project.slug === 'workflow-editor' && subsection.id === 'layout'
                   ? <WorkflowLayoutComparison table={subsection.table} />
                   : project.slug === 'workflow-editor' && subsection.id === 'canvas'
                     ? <WorkflowCanvasControls table={subsection.table} />
@@ -213,11 +235,16 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
                   </details>
                 )}
               </div>
-              {project.slug === 'aidesignsystem' && subsection.id === 'agent-tools'
+              {subsection.prototypeEmbed?.preview && (
+                <CaseStudyPrototype url={subsection.prototypeEmbed.url} title={subsection.prototypeEmbed.title} {...subsection.prototypeEmbed.preview} />
+              )}
+              {isEngineering && subsection.id === 'rule-practice' && <DesignRuleDemo />}
+              {isEngineering && subsection.id === 'project-design-rules' && <CaseStudyGallery items={[designMdIllustration]} />}
+              {isEngineering && subsection.id === 'agent-tools'
                 ? <DesignCliDemo />
                 : project.slug === 'workflow-editor' && subsection.id === 'workflow-overview'
                   ? <CaseStudyMediaFrame><PrototypePreview url="/prototype/workflow/" title="任务流编辑器 · 本地模拟" viewportWidth={1320} viewportHeight={760} interactive={false} /></CaseStudyMediaFrame>
-                : subsection.screenshotPlaceholder && <CaseStudyPlaceholder title={subsection.screenshotPlaceholder} />}
+                : !sharedMappingDemo && subsection.screenshotPlaceholder && <CaseStudyPlaceholder title={subsection.screenshotPlaceholder} />}
               {subsection.comparison && <DesignComparison comparison={subsection.comparison} />}
               {subsection.comparisonPlaceholder && (
                 <div className="project-detail-comparison" role="group" aria-label={'方案前后对比，配图待补'}>
@@ -245,11 +272,12 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
             </div>
             )}
           </div>
-        ))}
+        ))}</SubsectionLayout>
       </div>
+      {section.screenshotPlaceholder && <CaseStudyPlaceholder title={section.screenshotPlaceholder} />}
       {section.images.length > 0 && <SectionGallery items={section.images} disclosure={section.imagesDisclosure} />}
     </section>
-  )
+  }
   return (
     <main className="datapilot-case-page project-detail-standard-page case-study-page" data-project-slug={project.slug}>
       <ReadingPageHeader title={title} titleRef={titleRef} controls={headerControls} />

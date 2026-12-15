@@ -46,6 +46,19 @@ export function ProjectDetail() {
   const fallback = <main className="route-loading" aria-busy="true" aria-label="页面加载中" />
 
   if (project.slug === 'datadevelop') {
+    // Keep links to SQL-only sections on the SQL tab when following further anchors.
+    const search = new URLSearchParams(location.search)
+    if (location.hash && !search.has('editor')) {
+      const anchor = location.hash.slice(1)
+      const hasAnchor = (slug: string) => getProjectDetail(slug, locale)?.sections?.some(section =>
+        section.id === anchor || `${section.id}-title` === anchor || section.legacyIds?.includes(anchor) ||
+        section.subsections?.some(sub => sub.id === anchor || `${section.id}-${sub.id}-title` === anchor)
+      )
+      if (hasAnchor('datadevelop') && !hasAnchor('workflow-editor')) {
+        search.set('editor', 'sql')
+        return <Navigate replace to={{ pathname: location.pathname, search: search.toString(), hash: location.hash }} />
+      }
+    }
     return <Suspense fallback={fallback}><DevelopmentEditorsCaseStudy /></Suspense>
   }
 

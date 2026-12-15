@@ -1,0 +1,97 @@
+.design-rule-demo {
+  container: rule-chat / inline-size;
+  margin: 0;
+  padding: clamp(16px, 2vw, 24px);
+  border-radius: var(--radius-lg);
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+  background: linear-gradient(125deg,
+    color-mix(in srgb, var(--surface), var(--showcase-lavender) 42%),
+    color-mix(in srgb, var(--surface), var(--showcase-sky) 38%));
+}
+.design-rule-chat {
+  padding: 16px;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  line-height: 1.5;
+}
+.design-rule-chat .is-avoid {
+  border-top: 1px solid var(--rule);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.design-rule-verdict {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.is-recommended .design-rule-verdict { --verdict: var(--success); }
+.is-avoid .design-rule-verdict { --verdict: var(--danger); }
+.design-rule-verdict strong { color: var(--verdict); margin-right: 3px; }
+.design-rule-verdict svg { color: var(--verdict); width: 17px; height: 17px; position: relative; top: 3px; }
+
+.rule-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 122px;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--control-border);
+}
+.rule-composer-context,
+.rule-composer-tools,
+.rule-composer-context span,
+.rule-composer-task {
+  display: flex;
+  align-items: center;
+}
+.rule-composer-context {
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--text-xs);
+}
+.rule-composer-context span {
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  white-space: nowrap;
+}
+.rule-composer-context svg:first-child { color: var(--accent); font-size: 15px; }
+.rule-composer-context svg:last-child { color: var(--muted); }
+.rule-composer-tools {
+  margin-top: auto;
+  gap: 12px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.rule-composer-tools > svg { font-size: 18px; }
+.rule-composer-task { gap: 4px; }
+.rule-composer-send {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+  color: var(--page-bg);
+  background: var(--text);
+}
+@container rule-chat (max-width: 360px) {
+  .design-rule-chat, .rule-composer { padding: 10px; }
+  .rule-composer-tools { gap: 8px; }
+  .rule-composer-context span { padding-inline: 5px; }
+}
+@container rule-chat (max-width: 320px) {
+  .rule-composer-context svg:last-child { display: none; }
+  .rule-composer-context { gap: 4px; }
+}
+@container rule-chat (max-width: 275px) {
+  .rule-composer-tools .rule-composer-context { order: -1; width: 100%; }
+}

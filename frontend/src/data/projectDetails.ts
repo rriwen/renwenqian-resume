@@ -100,11 +100,26 @@ export type ProjectDetailSection = {
   id: string
   /** 正文重组时保留旧深链接，不额外增加目录项。 */
   legacyIds?: string[]
+  /** 为连续的小节插入分组标题，原章节仍可独立定位。 */
+  chapterTitle?: string
+  headingLevel?: 3 | 4
+  /** 整节共用的待补配图，不收录到聊天语料。 */
+  screenshotPlaceholder?: string
   title: string
   paragraphs: ProjectDetailParagraph[]
   table?: ProjectDetailTable
   architecture?: ProjectArchitectureData
   workflow?: ProjectWorkflowData
+  workflowComparison?: {
+    title: string
+    before: string
+    after: string
+    rows: { stage: string; before: string; after: string }[]
+  }
+  feedbackLoop?: {
+    steps: string[]
+    returnLabel: string
+  }
   /** 章节内的小标题、正文与配图保持绑定，页面和聊天共用。 */
   subsections?: {
     id: string
@@ -119,7 +134,11 @@ export type ProjectDetailSection = {
     screenshotPlaceholder?: string
     afterImagesParagraphs?: ProjectDetailParagraph[]
     mediaFirst?: boolean
-    prototypeEmbed?: { url: string; title: string }
+    prototypeEmbed?: {
+      url: string
+      title: string
+      preview?: { viewportWidth: number; viewportHeight: number; poster?: string; deferHash?: boolean; showOpenLink?: boolean }
+    }
     table?: ProjectDetailTable
     funnel?: ProjectFunnelData
     comparison?: ProjectDetailComparison
@@ -1172,7 +1191,7 @@ const details: Record<string, {zh: ProjectDetailBlock }> = {
               title: '验证结果',
               paragraphs: [],
               listItems: [
-                [{ text: '任务完成率由 16.8% 提升至 ' }, { text: '75%', bold: true }, { text: '。' }],
+                [{ text: '迁移任务创建完成率在优化前为 ' }, { text: '16.8%', bold: true }, { text: '，优化后新用户为 ' }, { text: '75%', bold: true }, { text: '。两次埋点统计的时间窗口和用户群不同，无法直接计算提升幅度。' }],
                 '任务耗时受其他因素影响，未达到预期目标；目标用户对对象选择交互给予正向反馈。',
               ],
             },

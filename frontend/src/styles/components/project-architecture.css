@@ -42,12 +42,6 @@ figure.project-architecture {
 .project-architecture-layer + .project-architecture-layer .project-architecture-layer-label {
   border-top: 1px solid rgb(255 255 255 / 28%);
 }
-.project-architecture-layer-title {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-ui);
-}
-
 .project-architecture .project-architecture-nodes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -60,7 +54,6 @@ figure.project-architecture {
 .project-architecture-layer + .project-architecture-layer .project-architecture-nodes {
   border-top: 1px solid rgb(255 255 255 / 60%);
 }
-.project-architecture-layer--assets .project-architecture-nodes,
 .project-architecture-layer--access .project-architecture-nodes,
 .project-architecture-layer--mapping .project-architecture-nodes {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -81,15 +74,18 @@ figure.project-architecture {
   background: rgb(255 255 255 / 64%);
   text-align: center;
 }
-.project-architecture-node-title {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+.project-architecture .project-architecture-layer-title,
+.project-architecture .project-architecture-node-title {
+  font-size: .8125rem;
   line-height: var(--leading-ui);
   text-align: center;
 }
+.project-architecture .project-architecture-layer-title { font-weight: var(--weight-bold); }
+.project-architecture .project-architecture-node-title { font-weight: var(--weight-normal); }
 .project-architecture-hint {
   color: #405164;
   font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
   line-height: var(--leading-ui);
 }
 .project-architecture .project-architecture-node--full {
@@ -99,44 +95,70 @@ figure.project-architecture {
   background: rgb(255 255 255 / 38%);
 }
 .project-architecture-node--full .project-architecture-node-title {
-  font-size: .8125rem;
+  font-size: var(--text-xs);
   text-wrap: balance;
 }
 
-.project-architecture-layer--mapping .project-architecture-nodes { column-gap: 36px; }
+.project-architecture-layer--mapping .project-architecture-nodes {
+  --connector-length: 36px;
+  column-gap: var(--connector-length);
+}
 .project-architecture-layer--mapping .project-architecture-node:first-child { position: relative; }
 .project-architecture-layer--mapping .project-architecture-node:first-child::after {
-  content: '↔';
+  content: '';
   position: absolute;
   left: 100%;
-  width: 36px;
-  font-size: 20px;
+  top: calc(50% - .5px);
+  width: var(--connector-length);
+  border-top: 1px dashed #fff;
 }
 
 .project-architecture .project-architecture-node--planned {
-  border: 1px dashed rgb(25 52 84 / 55%);
+  border: 1px dashed #fff;
   background: rgb(255 255 255 / 28%);
 }
 .project-architecture-node--planned .project-architecture-node-title {
-  font-weight: var(--weight-normal);
   color: #394e64;
 }
 
-.project-architecture .project-architecture-workflow {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin: 12px 0 0;
+.project-architecture-title {
+  margin-bottom: 12px;
   padding: 14px 8px;
   border-radius: 7px;
   background: var(--architecture-label-bg);
   color: #fff;
-  text-align: center;
+}
+
+.project-architecture .project-architecture-workflow {
+  display: grid;
+  grid-template-columns: minmax(18px, 1fr) auto minmax(18px, 1fr);
+  align-items: center;
+  gap: clamp(8px, 2cqi, 20px);
+  margin: 12px 0 0;
+  padding: 14px clamp(8px, 3cqi, 28px);
+  color: inherit;
+}
+.project-architecture-workflow-text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.project-architecture-workflow::before,
+.project-architecture-workflow::after {
+  content: '';
+  height: 11px;
+  background:
+    linear-gradient(#fff 0 0) left center / 8px 100% no-repeat,
+    repeating-linear-gradient(to right, #fff 0 5px, transparent 5px 9px);
+  mask-image: linear-gradient(to right, #000 60%, transparent);
+  clip-path: polygon(0 5.5px, 6px 0, 7px 1px, 2.5px 5px, 100% 5px, 100% 6px, 2.5px 6px, 7px 10px, 6px 11px);
+}
+.project-architecture-workflow::after {
+  transform: scaleX(-1);
 }
 
 @container (max-width: 640px) {
   .project-architecture .project-architecture-nodes { padding: 10px; }
-  .project-architecture-node-title { font-size: .8125rem; }
 }
 
 @container (max-width: 520px) {
@@ -147,19 +169,22 @@ figure.project-architecture {
 
 @container (max-width: 490px) {
   .project-architecture .project-architecture-layer { grid-template-columns: 84px minmax(0, 1fr); }
-  .project-architecture-layer-title { font-size: .8125rem; }
   .project-architecture .project-architecture-nodes {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     padding: 8px;
   }
   .project-architecture .project-architecture-node { min-height: 36px; }
-  .project-architecture-layer--mapping .project-architecture-node:first-child { margin-bottom: 18px; }
+  .project-architecture-layer--mapping .project-architecture-node:first-child {
+    --connector-length: 24px;
+    margin-bottom: calc(var(--connector-length) - 6px);
+  }
   .project-architecture-layer--mapping .project-architecture-node:first-child::after {
-    content: '↕';
-    left: calc(50% - 18px);
+    left: calc(50% - .5px);
     top: 100%;
-    line-height: 24px;
-    font-size: 16px;
+    width: 0;
+    height: var(--connector-length);
+    border-top: 0;
+    border-left: 1px dashed #fff;
   }
 }

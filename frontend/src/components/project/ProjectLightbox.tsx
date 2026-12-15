@@ -11,9 +11,10 @@ type Props = {
   onClose: () => void
   returnFocusTo: HTMLElement | null
   preview?: ReactNode
+  captionAction?: ReactNode
 }
 
-export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo, preview }: Props) {
+export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo, preview, captionAction }: Props) {
   const { m } = useLanguage()
   const galleryLen = items.length
   const region = items[index].sourceRegion
@@ -47,10 +48,10 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
         if (event.key === 'ArrowRight' && index < galleryLen - 1) onChange(index + 1)
       }
       if (event.key === 'Tab') {
-        const buttons = dialogRef.current?.querySelectorAll<HTMLButtonElement>('button')
-        if (!buttons?.length) return
-        const first = buttons[0]
-        const last = buttons[buttons.length - 1]
+        const controls = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], iframe[tabindex="0"]')
+        if (!controls?.length) return
+        const first = controls[0]
+        const last = controls[controls.length - 1]
         if (event.shiftKey && document.activeElement === first) {
           event.preventDefault()
           last.focus()
@@ -226,6 +227,7 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
         >
           {items[index].caption}
         </p>
+        {captionAction}
       </div>
     </div>,
     document.body,
