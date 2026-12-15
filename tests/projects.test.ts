@@ -52,7 +52,7 @@ test('design engineering architecture shares stable identities and reaches the c
     assert.ok(['design-highlights', 'project-gallery', 'connections'].every(id => ids.includes(id)))
     const architecture = sections.find(({ architecture }) => architecture)!.architecture!
     assert.deepEqual(architecture.layers.map(layer => layer.title), ['设计资产', '设计规则', '代码映射', 'Agent 接入', '质量保障'])
-    assert.deepEqual(architecture.layers.flatMap(layer => layer.nodes.filter(node => node.status === 'planned').map(node => node.title)), ['Agent 使用评估'])
+    assert.deepEqual(architecture.layers.flatMap(layer => layer.nodes.filter(node => node.status === 'planned').map(node => node.title)), ['Agent 使用评估（未开始）'])
     assert.deepEqual(architecture.layers[0].nodes.map(node => node.title), ['Design Token', '基础组件库', 'AI 组件'])
     assert.ok(corpus.includes('问题反馈与资产迭代'))
     assert.ok(corpus.includes('PD、设计师与前端工程师共享从设计到代码的交付标准'))
@@ -110,12 +110,17 @@ test('design engineering connects design decisions, real deliveries and shared S
     assert.ok(text.split('\n').includes('#'.repeat((section.headingLevel ?? 2) + 2) + ' ' + section.title))
   }
   const context = text.split('#### 项目背景')[1].split('#### 设计系统改造')[0]
+  assert.ok(text.includes('将现有设计系统改造为 Agent Ready，关联设计资产、规范与前端实现，支撑团队向 AI 辅助的产品设计开发工作流转型'))
   assert.match(context, /OceanBase.*设计组件库、前端组件库和设计规范/)
   assert.match(context, /设计意图的还原.*设计师的说明.*前端工程师的经验判断/)
   assert.match(context, /团队.*AI 辅助开发实践.*使用观察.*五类问题/)
-  assert.match(context, /协作问题[\s\S]*现有设计系统.*Agent Ready.*设计判断.*团队和 Agent.*标准[\s\S]*目标 \| 角色 \| 职责/)
-  assert.match(context, /AI 辅助的设计与开发转型[\s\S]*体验一致性[\s\S]*Agent Ready 设计系统\s*负责人[\s\S]*统一的交付流程/)
-  assert.doesNotMatch(context, /Data Agent/)
+  assert.ok(context.split('协作问题')[1]?.includes([
+    '我希望将现有设计系统改造为 Agent Ready，并主导对设计资产、组件规范与代码映射的改造，让团队和 AI Agent 能够遵循统一的设计与开发标准。',
+    '在云控制台 MaaS 项目中，我进一步通过这套工作流完成关键页面的设计与前端实现，提交的代码已合并上线。',
+    '角色 | 职责 | 成果',
+    'Agent Ready 设计系统\n负责人 | 主导设计系统改造\n协同研发建立 AI 交付流程 | MaaS 产品完成代码交付并上线\n团队开始共用 AI 交付 SOP',
+  ].join('\n\n')))
+  assert.doesNotMatch(context, /Data Agent|推动团队向 AI 辅助的设计与开发转型|协同团队建立统一的交付流程/)
   assert.match(text, /##### 设计规则\s+.*组件选用规则、正反例和布局组合模式.*为 Agent 提供明确的设计约束[\s\S]*###### 规范文档[\s\S]*AI 对话输入框/)
   const delivery = text.split('#### 工作流应用')[1].split('##### 项目成果')[0]
   assert.deepEqual(delivery.split('\n').filter(line => line.startsWith('##### ')), [

@@ -75,7 +75,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
               nodes: [
                 { id: 'review', title: '界面与代码检查', description: '检查组件选用、样式与布局偏差' },
                 { id: 'feedback', title: '问题反馈与资产迭代', description: '根据团队使用 Skill 时的反馈，补充共用组件、组件规则和工程约束' },
-                { id: 'tests', title: 'Agent 使用评估', status: 'planned', description: '规划中 · 评估组件选择、规则遵循与能力缺口' },
+                { id: 'tests', title: 'Agent 使用评估（未开始）', status: 'planned', description: '规划中 · 评估组件选择、规则遵循与能力缺口' },
               ],
             },
           ],
@@ -98,16 +98,17 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           ],
         },
         subsections: [{
-          id: 'goals-and-role', title: '项目目标与职责', hideTitle: true,
+          id: 'goals-and-role', title: '项目角色、职责与成果', hideTitle: true,
           paragraphs: [
-            '我希望将现有设计系统改造为 Agent Ready，把依赖个人经验的设计判断转化为团队和 Agent 都能遵循的标准。',
+            '我希望将现有设计系统改造为 Agent Ready，并主导对设计资产、组件规范与代码映射的改造，让团队和 AI Agent 能够遵循统一的设计与开发标准。',
+            '在云控制台 MaaS 项目中，我进一步通过这套工作流完成关键页面的设计与前端实现，提交的代码已合并上线。',
           ],
           table: {
-            columns: ['目标', '角色', '职责'],
+            columns: ['角色', '职责', '成果'],
             rows: [{ id: 'goals-and-role', cells: [
-              '推动团队向 AI 辅助的设计与开发转型\n保持跨产品的体验一致性',
               'Agent Ready 设计系统\n负责人',
-              '主导设计系统改造\n协同团队建立统一的交付流程',
+              '主导设计系统改造\n协同研发建立 AI 交付流程',
+              'MaaS 产品完成代码交付并上线\n团队开始共用 AI 交付 SOP',
             ] }],
           },
         }],
