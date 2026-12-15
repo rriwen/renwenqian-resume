@@ -119,7 +119,7 @@ test('design engineering connects design decisions, real deliveries and shared S
   assert.match(text, /##### 设计规则\s+.*组件选用规则、正反例和布局组合模式.*为 Agent 提供明确的设计约束[\s\S]*###### 规范文档[\s\S]*AI 对话输入框/)
   const delivery = text.split('#### 工作流应用')[1].split('##### 项目成果')[0]
   assert.deepEqual(delivery.split('\n').filter(line => line.startsWith('##### ')), [
-    '##### 设计与开发协作流程的变化', '##### 设计师的代码交付边界',
+    '##### 设计师的代码交付边界',
   ])
   const aiChat = detail.sections!.find(section => section.id === 'foundations')!.subsections!.find(item => item.id === 'ai-components')!.prototypeEmbed!
   assert.ok(aiChat.preview)
@@ -127,7 +127,7 @@ test('design engineering connects design decisions, real deliveries and shared S
   assert.equal(aiChat.preview.showOpenLink, false)
   assert.ok(text.includes(aiChat.url))
   assert.ok(!text.includes('/prototype/dataagent/?view=welcome'))
-  assert.doesNotMatch(delivery, /当团队成员都能用 AI 生成页面|组件复用与规则更新|clarification-clarify/)
+  assert.doesNotMatch(delivery, /设计与开发协作流程的变化|当团队成员都能用 AI 生成页面|组件复用与规则更新|clarification-clarify/)
   assert.match(text, /Skill 统一设计规范和开发标准[\s\S]*用 CLI 按需查询组件[\s\S]*###### Agent 如何接入\s+已有设计稿时优先查组件映射.*只有需求描述时先通过 Skill 查设计规则.*开发时通过 CLI 查询组件用法示例和 API.*共用同一套验收标准/)
   assert.match(text, /Agent 使用示例\s+1\. 理解设计[\s\S]*2\. 查阅规范.*Skill.*布局.*规则\s+3\. 匹配组件.*CLI[\s\S]*查询用法.*CLI[\s\S]*交付检查.*Skill/)
   assert.match(delivery, /提交前.*前端界面.*不同状态[\s\S]*接口联调.*请求失败.*恢复路径[\s\S]*MaaS 模块.*AI 工作流.*PR 已合并.*模块已上线/)
@@ -138,6 +138,7 @@ test('design engineering connects design decisions, real deliveries and shared S
   assert.match(text, /Figma.*前端 API/)
   assert.match(text, /MaaS 模块[\s\S]*PR[\s\S]*模块已上线/)
   assert.match(text, /跑通.*交付 SOP/)
+  assert.ok(text.includes('设计与实现：利用 Skill 交付可运行的关键页面'))
   assert.match(text, /培训.*产品经理、设计师和前端工程师.*SOP.*不同角色.*直接交付/)
   assert.doesNotMatch(text, /40–50 个验收|2–3 轮修复|obdesign\//)
   const images = getChatProjectImages('zh')
@@ -177,7 +178,7 @@ test('design decisions link to real sections and both delivery flows reach chat'
   assert.ok(quality.includes(loop.returnLabel))
   const comparison = sections.find(section => section.id === 'delivery')!.workflowComparison!
   assert.deepEqual(comparison.lanes.map(lane => [lane.title, lane.steps.length]), [['Before', 5], ['After', 3]])
-  assert.deepEqual(comparison.lanes[1].steps, ['设计师用 AI 实现页面', '前端审查，双方联调', '更新组件与规范'])
+  assert.deepEqual(comparison.lanes[1].steps, ['不同角色用 AI 实现页面', '研发审查代码', '设计师审查，更新组件与规范'])
   for (const lane of comparison.lanes) {
     assert.ok(text.includes(lane.title + '：' + lane.steps.join(' → ')))
   }

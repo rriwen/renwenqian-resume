@@ -312,7 +312,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         title: '工作流应用',
         paragraphs: [],
         workflowComparison: {
-          title: '设计与开发协作流程的变化',
+          label: '设计与开发工作流对比',
           lanes: [
             {
               title: 'Before',
@@ -320,7 +320,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
             },
             {
               title: 'After',
-              steps: ['设计师用 AI 实现页面', '前端审查，双方联调', '更新组件与规范'],
+              steps: ['不同角色用 AI 实现页面', '研发审查代码', '设计师审查，更新组件与规范'],
             },
           ],
         },
@@ -356,7 +356,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           title: 'AI 辅助设计开发交付 SOP',
           steps: [
             { title: '确认需求', body: '明确任务优先级与验收条件' },
-            { title: '设计与实现', body: '交付可运行的关键页面' },
+            { title: '设计与实现', body: '利用 Skill 交付可运行的关键页面' },
             { title: '走查与提交', body: '验证交互并提交 PR' },
             { title: '接口联调', body: '核对数据和页面反馈' },
           ],

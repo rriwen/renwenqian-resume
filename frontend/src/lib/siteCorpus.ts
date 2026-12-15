@@ -77,8 +77,7 @@ function serializeProjectBlock(block: ProjectDetailBlock): string {
       parts.push(steps.join(' → '), returnLabel)
     }
     if (section.workflowComparison) {
-      const { title, lanes } = section.workflowComparison
-      parts.push(`${heading}# ${title}`, ...lanes.map(lane => `${lane.title}：${lane.steps.join(' → ')}`))
+      parts.push(...section.workflowComparison.lanes.map(lane => `${lane.title}：${lane.steps.join(' → ')}`))
     }
     if (section.table) parts.push(...serializeTable(section.table))
     if (section.workflow) {

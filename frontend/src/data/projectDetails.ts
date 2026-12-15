@@ -111,7 +111,7 @@ export type ProjectDetailSection = {
   architecture?: ProjectArchitectureData
   workflow?: ProjectWorkflowData
   workflowComparison?: {
-    title: string
+    label: string
     lanes: { title: string; steps: string[] }[]
   }
   feedbackLoop?: {

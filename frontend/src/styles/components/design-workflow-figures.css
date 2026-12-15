@@ -17,11 +17,13 @@ figure.design-workflow-comparison {
   --showcase-lavender: #9dc9f0;
   position: relative;
   container: workflow-comparison / inline-size;
-  margin-bottom: 16px;
   padding: clamp(28px, 4vw, 48px) clamp(16px, 3vw, 32px);
   overflow: hidden;
   border-radius: var(--radius-lg);
   color: #15263f;
+}
+.case-study-page .design-workflow-comparison + .project-detail-subsection {
+  margin-top: clamp(56px, 6vw, 72px);
 }
 .design-workflow-lanes {
   --arrow-gap: clamp(28px, 3.6cqi, 36px);
@@ -56,9 +58,6 @@ figure.design-workflow-comparison {
   text-align: center;
   text-wrap: balance;
   font-size: clamp(.8125rem, 1.6cqi, var(--text-sm));
-}
-.design-workflow-lane:last-child li {
-  font-weight: var(--weight-semibold);
 }
 .design-workflow-lane:last-child li:not(:last-child) { background: #fff; }
 .design-workflow-lane:last-child li:last-child {
