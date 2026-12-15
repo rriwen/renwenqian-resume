@@ -313,14 +313,15 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         paragraphs: [],
         workflowComparison: {
           title: '设计与开发协作流程的变化',
-          before: 'Before',
-          after: 'After',
-          rows: [
-            { stage: '页面设计', before: '设计师交付标注稿', after: '共同明确验收条件' },
-            { stage: '组件选用', before: '前端看图选组件', after: '按映射复用组件' },
-            { stage: '前端实现', before: '前端实现页面', after: '设计师用 AI 实现页面' },
-            { stage: '交付验收', before: '设计走查，前端修改', after: '前端审查，双方联调' },
-            { stage: '问题反馈', before: '逐页修复问题', after: '更新组件与规范' },
+          lanes: [
+            {
+              title: 'Before',
+              steps: ['设计师交付标注稿', '前端看图选组件', '前端实现页面', '设计走查，前端修改', '逐页修复问题'],
+            },
+            {
+              title: 'After',
+              steps: ['设计师用 AI 实现页面', '前端审查，双方联调', '更新组件与规范'],
+            },
           ],
         },
         subsections: [

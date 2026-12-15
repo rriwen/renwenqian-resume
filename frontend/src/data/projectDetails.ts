@@ -112,9 +112,7 @@ export type ProjectDetailSection = {
   workflow?: ProjectWorkflowData
   workflowComparison?: {
     title: string
-    before: string
-    after: string
-    rows: { stage: string; before: string; after: string }[]
+    lanes: { title: string; steps: string[] }[]
   }
   feedbackLoop?: {
     steps: string[]

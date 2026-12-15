@@ -1,4 +1,4 @@
-import { ArrowCounterClockwiseIcon, ArrowRightIcon } from '@phosphor-icons/react'
+import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react'
 import { useId, type CSSProperties } from 'react'
 import type { ProjectDetailSection } from '../../data/projectDetails'
 import { MeshGradientBackground } from './MeshGradientBackground'
@@ -15,15 +15,19 @@ export function DesignWorkflowComparison({ data }: { data: Comparison }) {
       <figure className="design-workflow-comparison project-hero-gradient" aria-labelledby={titleId}>
         <MeshGradientBackground speed={0.4} />
         <div className="design-workflow-lanes">
-          {(['before', 'after'] as const).map(side => (
-            <div key={side} className="design-workflow-lane" data-side={side}>
-              <strong id={titleId + side}>{data[side]}</strong>
-              <ol role="list" aria-labelledby={titleId + side}>
-                {data.rows.map((row, index) => (
-                  <li key={row.stage}>
-                    {index > 0 && <ArrowRightIcon aria-hidden size={20} />}
-                    <span className="sr-only">{row.stage}：</span>
-                    {row[side]}
+          {data.lanes.map(({ title, steps }, laneIndex) => (
+            <div key={title} className="design-workflow-lane">
+              <strong id={titleId + laneIndex}>{title}</strong>
+              <ol role="list" aria-labelledby={titleId + laneIndex}>
+                {steps.map((step, index) => (
+                  <li key={step}>
+                    {index > 0 && (
+                      <svg aria-hidden="true" viewBox="0 0 28 14" fill="none" stroke="white" strokeWidth="1.75">
+                        <path d="M1 7H26" strokeDasharray="4 3" />
+                        <path d="m20 1 6 6-6 6" />
+                      </svg>
+                    )}
+                    {step}
                   </li>
                 ))}
               </ol>

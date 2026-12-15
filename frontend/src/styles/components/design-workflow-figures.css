@@ -24,7 +24,7 @@ figure.design-workflow-comparison {
   color: #15263f;
 }
 .design-workflow-lanes {
-  --arrow-gap: clamp(22px, 3.6cqi, 36px);
+  --arrow-gap: clamp(28px, 3.6cqi, 36px);
   display: grid;
   gap: clamp(24px, 4cqi, 40px);
 }
@@ -57,25 +57,20 @@ figure.design-workflow-comparison {
   text-wrap: balance;
   font-size: clamp(.8125rem, 1.6cqi, var(--text-sm));
 }
-.design-workflow-lane[data-side="after"] li {
-  background: #fff;
+.design-workflow-lane:last-child li {
   font-weight: var(--weight-semibold);
 }
-.design-workflow-lane .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.design-workflow-lane:last-child li:not(:last-child) { background: #fff; }
+.design-workflow-lane:last-child li:last-child {
+  background: transparent;
+  border: 2px dashed #fff;
 }
 .design-workflow-lane li svg {
   position: absolute;
   top: 50%;
+  width: calc(var(--arrow-gap) - 6px);
   right: calc(100% + var(--arrow-gap) / 2 + 1px);
   transform: translate(50%, -50%);
-  color: currentColor;
-  opacity: .72;
 }
 :root[data-theme="dark"] .design-workflow-comparison {
   --showcase-ice: #203c57;
@@ -84,10 +79,11 @@ figure.design-workflow-comparison {
   --showcase-lavender: #376e9f;
   color: #eff6ff;
 }
-:root[data-theme="dark"] .design-workflow-lane li { background: rgb(15 34 58 / .45); border-color: rgb(255 255 255 / .36); }
-:root[data-theme="dark"] .design-workflow-lane[data-side="after"] li { background: #15263f; }
+:root[data-theme="dark"] .design-workflow-lane:first-child li { background: rgb(15 34 58 / .45); border-color: rgb(255 255 255 / .36); }
+:root[data-theme="dark"] .design-workflow-lane:last-child li:not(:last-child) { background: #15263f; }
 @container workflow-comparison (max-width: 690px) {
   .design-workflow-lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: center; }
+  .design-workflow-lane { display: grid; grid-template-rows: auto 1fr; }
   .design-workflow-lane ol { grid-auto-flow: row; grid-auto-rows: 1fr; }
   .design-workflow-lane li { min-height: 64px; }
   .design-workflow-lane li svg {

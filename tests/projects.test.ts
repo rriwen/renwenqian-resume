@@ -176,12 +176,12 @@ test('design decisions link to real sections and both delivery flows reach chat'
   assert.ok(quality.includes(loop.steps.join(' → ')))
   assert.ok(quality.includes(loop.returnLabel))
   const comparison = sections.find(section => section.id === 'delivery')!.workflowComparison!
-  assert.deepEqual([comparison.before, comparison.after], ['Before', 'After'])
-  assert.deepEqual(comparison.rows.map(row => row.stage), ['页面设计', '组件选用', '前端实现', '交付验收', '问题反馈'])
-  for (const row of comparison.rows) {
-    assert.ok(text.includes(comparison.before + '：' + row.before))
-    assert.ok(text.includes(comparison.after + '：' + row.after))
+  assert.deepEqual(comparison.lanes.map(lane => [lane.title, lane.steps.length]), [['Before', 5], ['After', 3]])
+  assert.deepEqual(comparison.lanes[1].steps, ['设计师用 AI 实现页面', '前端审查，双方联调', '更新组件与规范'])
+  for (const lane of comparison.lanes) {
+    assert.ok(text.includes(lane.title + '：' + lane.steps.join(' → ')))
   }
+  assert.doesNotMatch(text, /共同明确验收条件|按映射复用组件/)
   assert.doesNotMatch(text, /<Button|obdesign\//)
 })
 
