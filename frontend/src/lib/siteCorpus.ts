@@ -77,7 +77,8 @@ function serializeProjectBlock(block: ProjectDetailBlock): string {
       parts.push(steps.join(' → '), returnLabel)
     }
     if (section.workflowComparison) {
-      parts.push(...section.workflowComparison.lanes.map(lane => `${lane.title}：${lane.steps.join(' → ')}`))
+      const { columns: [stage, before, after], rows } = section.workflowComparison
+      parts.push(`${stage} | Before · ${before} | After · ${after}`, ...rows.map(row => row.join(' | ')))
     }
     if (section.table) parts.push(...serializeTable(section.table))
     if (section.workflow) {
@@ -105,6 +106,9 @@ function serializeProjectBlock(block: ProjectDetailBlock): string {
     for (const subsection of section.subsections ?? []) {
       if (!subsection.hideTitle || !section.headingLevel) parts.push(`${heading}# ${subsection.title}`)
       parts.push(...subsection.paragraphs.map(paragraphToText))
+      if (subsection.tokenLayers) {
+        parts.push('Token 映射示例：' + subsection.tokenLayers.map(layer => `${layer.title}（${layer.example} ${layer.token}，${layer.description}）`).join(' → '))
+      }
       if (subsection.prototypeEmbed) parts.push(`${subsection.prototypeEmbed.title}: ${subsection.prototypeEmbed.url}`)
       parts.push(...(subsection.listItems ?? []).map((item) => `- ${paragraphToText(item)}`))
       if (subsection.table) parts.push(...serializeTable(subsection.table))

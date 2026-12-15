@@ -94,51 +94,11 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         table: {
           columns: ['问题', '改造思路', '对应能力'],
           rows: [
-            {
-              id: 'foundations',
-              cells: [
-                '相同用途的颜色，Agent 选择了不同的变量',
-                '用语义明确设计意图\n按用途和状态定义语义 Token，再映射到组件变量，让表单和弹窗的报错提示共用同一个错误色。',
-                '设计资产',
-              ],
-              illustrativeIssues: ['表单报错用错误色，弹窗却用品牌色', '禁用按钮沿用了辅助文字的颜色'],
-            },
-            {
-              id: 'design-rule-consolidation',
-              cells: [
-                '同样的需求，生成了不同的组件组合',
-                '定义组件选用与组合规则\n支持文件分析时才显示上传按钮。用正反例说明按钮放在操作区，已上传的附件放在引用区。',
-                '设计规则',
-              ],
-              illustrativeIssues: ['已上传的附件和发送按钮挤在一起', '不支持文件分析时仍显示上传按钮'],
-            },
-            {
-              id: 'code-mapping',
-              cells: [
-                '页面外观相似，却没有复用已有组件',
-                '建立设计属性与代码 API 的对应关系\n将 Figma 属性与已有组件的 API 对齐，用代码示例说明如何调用按钮组件，设置禁用和加载状态。',
-                '代码映射',
-              ],
-              illustrativeIssues: ['用普通容器模拟按钮，键盘无法触发', '提交时只显示转圈，仍可重复点击'],
-            },
-            {
-              id: 'skill-design',
-              cells: [
-                'Agent 难以从大量文档中找到正确用法',
-                '按任务提供必要的设计知识\n用 Skill 说明选型规则。先通过 CLI 查询候选组件，选定后只读取当前版本的 API 和用法示例。',
-                'Agent 接入',
-              ],
-              illustrativeIssues: ['只查按钮用法，却读入整套表单文档', '照搬旧版示例，传入已失效的属性'],
-            },
-            {
-              id: 'quality',
-              cells: [
-                '当前页面修复的问题，在其他页面再次出现',
-                '将问题反馈到公共设计系统\n双周评审时区分页面特例和共性问题。更新共用组件或规则后，用原需求复测，审核通过后再共享。',
-                '质量保障',
-              ],
-              illustrativeIssues: ['列表有空状态，搜索无结果却留白', '创建失败有提示，编辑失败却没反馈'],
-            },
+            { id: 'foundations', cells: ['同一用途混用多个颜色变量\n只看色号难以判断状态', '用语义明确设计意图', '设计资产'] },
+            { id: 'design-rule-consolidation', cells: ['相同需求，组件组合不一\n同类工具栏按钮顺序不同', '定义组件选用与组合规则', '设计规则'] },
+            { id: 'code-mapping', cells: ['界面相似，未复用已有组件', '建立设计属性与代码 API 的对应关系', '代码映射'] },
+            { id: 'skill-design', cells: ['Agent 难以查到组件用法\n组件名称相近，容易选错', '按任务提供必要的设计知识', 'Agent 接入'] },
+            { id: 'quality', cells: ['同一问题在多页反复出现', '将问题反馈到公共设计系统', '质量保障'] },
           ],
         },
         subsections: [{
@@ -169,16 +129,17 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           {
             id: 'design-tokens', title: 'Design Token 重构',
             paragraphs: [
+              '仅靠设计师定义的基础色值，Agent 无法判断用途。AntD 虽有 Token 体系，但大量用途相近的变量增加了设计师的理解成本，也给 Agent 的选择带来了歧义。',
               [
-                { text: '仅靠设计师定义的基础色值，Agent 无法判断用途；AntD 虽有语义 Token，但全量引入会带来大量相近选项，设计师理解和记忆困难。因此，我重新' },
-                { text: '定义语义 Token', bold: true },
-                { text: '，把跨组件的设计选择与具体组件实现分开。' },
+                { text: '因此，我保留了团队的基础变量和 AntD 的组件变量，在两者之间' },
+                { text: '重新定义语义层', bold: true },
+                { text: '，让 Agent 能根据用途选择变量，同时保持与现有工程的兼容性。' },
               ],
             ],
-            listItems: [
-              [{ text: '基础层', bold: true }, { text: '：由设计师定义色阶、间距、字体等基础值；' }],
-              [{ text: '语义层', bold: true }, { text: '：按用途和交互状态命名，关联基础值；' }],
-              [{ text: '组件层', bold: true }, { text: '：将语义 Token 映射到 AntD 已有的组件变量。' }],
+            tokenLayers: [
+              { title: '基础层', example: '基础颜色', token: 'blue-4', description: '定义视觉基础' },
+              { title: '语义层', example: '主要操作背景色', token: 'colorPrimary', description: '表达设计意图' },
+              { title: '组件层', example: 'Button 背景色', token: 'Button.colorPrimary', description: '对应组件实现', buttonLabel: '确定' },
             ],
             prototypeEmbed: {
               url: 'https://design-token-system.vercel.app/#semantics',
@@ -218,12 +179,13 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         subsections: [{
           id: 'rule-practice', title: '规范文档',
           paragraphs: [
-            '以 AI 对话输入框为例，把「按需展示」这类原则拆成 Agent 能判断的触发条件和对应行为。',
+            '以 AI 对话输入框为例，随着文件上传、对象引用和任务选择等能力增加，输入框需要承载越来越多的信息。我将这些内容分为上下文和操作功能两类。由于两者的交互目的不同，我在输入框内将它们分区展示。',
           ],
           listItems: [
-            [{ text: '按区域组合控件', bold: true }, { text: '：输入框上方是上下文引用区，展示附件和引用对象。底部是操作区，放置上传、发送等按钮。' }],
-            [{ text: '正反例明确边界', bold: true }, { text: '：上传按钮放在底部，已上传的文件显示在上方，不能与操作按钮混排。' }],
-            [{ text: '按需选用组件', bold: true }, { text: '：支持文件分析时显示上传按钮，支持多种任务时提供任务选择器。' }],
+            [{ text: '区分上下文与操作', bold: true }, { text: '：附件和引用对象展示在输入内容上方。' }],
+            [{ text: '保持操作区域稳定', bold: true }, { text: '：上传和发送按钮位于底部操作区。' }],
+            [{ text: '避免无效功能干扰', bold: true }, { text: '：仅在支持文件分析时提供上传入口。' }],
+            [{ text: '控制组件复杂度', bold: true }, { text: '：仅在支持多种任务类型时提供任务选择器。' }],
           ],
         }], images: [],
       },
@@ -254,7 +216,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           {
             id: 'component-api', title: '对齐组件 API',
             paragraphs: [
-              '为避免影响线上业务，我遵循最小可用原则，将 Figma 组件属性与前端已有的 AntD API 对齐，只做必要的调整来适配 OceanBase 设计系统。',
+              '以已有业务的兼容性为先，让设计组件适应现有工程体系。因此，我基于现有 AntD API 调整 Figma 组件库并做定制化适配，对齐设计与开发之间的语义。',
             ],
             images: [],
           },
@@ -275,16 +237,12 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         legacyIds: ['guidance-component-skill-title', 'agent-access-component-skill-title'],
         title: 'Agent 接入',
         paragraphs: [
-          '为了让 Agent 正确选用组件、按设计规范实现页面，我将设计与开发标准整理成 Skill，让 Agent 通过 CLI 按需查询组件用法和示例。',
+          '设计系统包含大量规范、组件属性和代码示例。将所有内容一次性提供给 Agent 反而会引入大量无效信息。同时，组件库版本更新也会带来文档维护问题。因此，我根据知识的稳定性和使用时机，将设计知识拆分为 Skill 和 CLI 两部分。',
         ],
         subsections: [{
           id: 'skill-package', title: 'Skill 统一设计规范和开发标准',
           paragraphs: [
-            'Skill 保留稳定的设计规范与工程约束，而随版本变化的组件属性和调用示例交给 CLI 实时查询。',
-          ],
-          listItems: [
-            [{ text: '生成前', bold: true }, { text: '：检查需求或设计稿遗漏的交互状态，有明确规则的按规范补齐，涉及任务取舍的交由人来确认。' }],
-            [{ text: '交付前', bold: true }, { text: '：核对组件版本、来源和 Token 引用，并在运行中的页面验证状态切换和异常恢复。' }],
+            '帮助 Agent 判断「应该怎么设计」。我置入相对稳定的原则、布局和开发标准。Agent 理解需求时按需加载对应的 Skill，生成页面时据此确定信息层级和组件布局，交付前再按同一套标准验收。',
           ],
           images: [{
             src: '/images/design-engineering-skill-structure.svg',
@@ -303,7 +261,11 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           {
             id: 'agent-tools', title: '按钮查询示例', hideTitle: true,
             paragraphs: [
-              [{ text: '参考 ' }, { text: 'Astryx CLI', href: 'https://astryx.atmeta.com/docs/cli' }, { text: '，我设计了两步查询流程，由研发实现。选型时只返回候选组件及适用条件，选定后再读取 API 和示例。已有明确映射时可直接查用法，减少无关文档对生成的干扰。' }],
+              [
+                { text: '帮助 Agent 确认「具体怎么实现」。我参考 ' },
+                { text: 'Astryx CLI', href: 'https://astryx.atmeta.com/docs/cli' },
+                { text: ' 设计了两步查询流程。Agent 先查候选组件和适用条件，再按需查询随组件版本变化的 API、参数和代码示例。' },
+              ],
             ],
             images: [],
           },
@@ -353,41 +315,48 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           'implementation', 'implementation-implementation-review-title', 'implementation-agent-usage-evaluation-title',
           'datapilot-design-collaboration', 'delivery-datapilot-design-collaboration-title',
         ],
-        title: '工作流应用',
-        paragraphs: [],
+        chapterTitle: '工作流应用',
+        headingLevel: 3,
+        title: '从交付设计稿到交付可运行的页面',
+        paragraphs: [
+          [
+            { text: '过去，我交付设计稿和交互标注，等前端实现页面后再做设计走查。现在，' },
+            { text: '我把设计判断写成规则，借助 Agent 实现页面，边开发边验证交互状态。', bold: true },
+            { text: '遇到多处重复出现的问题，我会和研发一起改进公共组件与规则。' },
+          ],
+        ],
         workflowComparison: {
           label: '设计与开发工作流对比',
-          lanes: [
-            {
-              title: 'Before',
-              steps: ['设计师交付标注稿', '前端看图选组件', '前端实现页面', '设计走查，前端修改', '逐页修复问题'],
-            },
-            {
-              title: 'After',
-              steps: ['不同角色用 AI 实现页面', '研发审查代码', '设计师审查，更新组件与规范'],
-            },
+          columns: ['环节', '传统工作流', 'AI 辅助工作流'],
+          rows: [
+            ['设计表达', '设计稿与交互标注', '设计规则与可运行页面'],
+            ['页面实现', '前端根据设计稿实现', '设计师等角色借助 Agent 实现'],
+            ['体验验收', '页面完成后设计走查', '实现过程中验证交互状态'],
+            ['工程审核', '前端负责实现与调整', '前端审核代码并完成联调'],
+            ['问题沉淀', '修复当前页面', '同步改进公共组件与规则'],
           ],
         },
-        subsections: [
-          {
-            id: 'code-delivery', title: '设计师的代码交付边界',
-            paragraphs: [
-              '当已有组件能覆盖主要交互，且体验取决于连续操作时，设计师直接交付代码：',
-            ],
-            listItems: [
-              [{ text: '提交前', bold: true }, { text: '：设计师独立验证前端界面和不同状态下的交互。' }],
-              [{ text: '接口联调', bold: true }, { text: '：与前端工程师共同验证请求失败时的操作限制和恢复路径。' }],
-            ],
-            closingParagraphs: [
-              [{ text: '在 OceanBase 云控制台的 MaaS 模块中，我通过 AI 工作流完成了关键页面设计与前端实现，' }, { text: '提交的 PR 已合并，模块已上线。', bold: true }],
-            ],
-            images: [{
-              src: '/images/design-engineering-oceanbase-console.png',
-              caption: 'OceanBase 云控制台 · 实例工作台',
-              hideCaption: true,
-            }],
-          },
-        ], images: [],
+        images: [],
+      },
+      {
+        id: 'code-delivery',
+        legacyIds: ['delivery-code-delivery-title'],
+        headingLevel: 3,
+        title: 'OceanBase 云控制台 MaaS 实践',
+        paragraphs: [
+          '我选择 MaaS 模块试点，因为它是云控制台需要快速上线的新功能，主要交互又能复用现有设计系统。',
+          [
+            { text: '我借助 Agent 完成了' },
+            { text: '模型市场、API Key 管理、限速限流和模型性能监控', bold: true },
+            { text: '的页面设计与前端实现，并通过 PR 提交前端代码。' },
+          ],
+          '前端工程师审核代码后，与后端工程师完成接口联调。我在联调后的页面上验收交互，重点检查请求失败时哪些操作需要限制、用户如何恢复操作，并据此优化异常流程。',
+          [{ text: '我提交的 PR 已合并，模块已上线。', bold: true }],
+        ],
+        images: [{
+          src: '/images/design-engineering-oceanbase-console.png',
+          caption: 'OceanBase 云控制台 · 实例工作台',
+        }],
       },
       {
         id: 'outcomes',

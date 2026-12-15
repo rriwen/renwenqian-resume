@@ -1,10 +1,10 @@
 # 项目工作指南
 
-AI 设计工程保留首屏五层架构和旧深链接。正文分为「一、项目背景」「二、设计系统改造」「三、工作流应用」。`chapterTitle` 与 `headingLevel` 定义标题层级，章内小标题用阿拉伯数字重新编号。改造部分依次讲设计资产、设计规则、代码映射、Agent 接入、质量保障。工作流应用先对照设计与开发协作流程，再以 OceanBase 云控制台的 MaaS 模块说明代码交付边界，最后介绍交付 SOP 及产品经理、设计师和前端工程师的分工。
+AI 设计工程保留首屏五层架构和旧深链接。正文分为「一、项目背景」「二、设计系统改造」「三、工作流应用」。`chapterTitle` 与 `headingLevel` 定义标题层级，章内小标题用阿拉伯数字重新编号。改造部分依次讲设计资产、设计规则、代码映射、Agent 接入、质量保障。工作流应用先按五个环节对照传统和 AI 辅助工作流，再以 OceanBase 云控制台 MaaS 实践说明试点原因、设计师的代码交付、研发协作与上线结果，最后介绍交付 SOP 及产品经理、设计师和前端工程师的分工。
 
-AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astryx/` 本地适配 Meta Astryx 官方 AI Chat Conversation 模板。`frontend/dev/astryxPreview.ts` 将预览的 React 19 与主站的 React 18 隔离，开发和构建均沿用根目录命令。许可保存在 `frontend/public/licenses/astryx/`。预览入口由 `designEngineering.ts` 的 `prototypeEmbed` 维护。`code-delivery` 配图为 OceanBase 云控制台实例工作台截图，MaaS 实现和 PR 合并情况由正文说明。Agent 接入以设计稿到页面验收为例，Agent 生成一致性评估仍属后续计划。
+AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astryx/` 本地适配 Meta Astryx 官方 AI Chat Conversation 模板。`frontend/dev/astryxPreview.ts` 将预览的 React 19 与主站的 React 18 隔离，开发和构建均沿用根目录命令。许可保存在 `frontend/public/licenses/astryx/`。预览入口由 `designEngineering.ts` 的 `prototypeEmbed` 维护。`code-delivery` 为独立小节，保留 `delivery-code-delivery-title` 深链接。全宽配图标明 OceanBase 云控制台实例工作台，MaaS 实现和 PR 合并情况由正文说明。Agent 接入以设计稿到页面验收为例，Agent 生成一致性评估仍属后续计划。
 
-系统构思使用 `table`，质量保障使用 `feedbackLoop`，Skill 和交付 SOP 复用 `workflow`，由 `DesignEngineeringFigures.tsx` 展示，页面和聊天共用数据。系统构思使用 `MeshGradientBackground` 动态展板，`DesignIssueSketch.tsx` 按行 ID 选择示意图，对应能力链接到相同 ID 的章节。系统构思表格的第二列按换行分为改造思路和具体做法，均进入聊天语料。每行的 `illustrativeIssues` 只展示模拟问题示例，不进入聊天事实。设计规则由 `rule-practice` 与 `project-design-rules` 提供，页面和聊天共用。Data Agent 组件正反例、DESIGN.md 结构示意图、按钮属性与 CLI 的模拟界面不进入聊天事实或媒体清单。`DesignWorkflowFigures.tsx` 读取 `workflowComparison` 和 `feedbackLoop` 展示 Before / After 双轨渐变流程图与质量反馈循环，`siteCorpus.ts` 同步读取。章节与小节的 `screenshotPlaceholder` 仅用于页面占位。
+系统构思使用 `table`，质量保障使用 `feedbackLoop`，Skill 和交付 SOP 复用 `workflow`，由 `DesignEngineeringFigures.tsx` 展示，页面和聊天共用数据。系统构思使用 `MeshGradientBackground` 动态展板，`DesignIssueSketch.tsx` 按行 ID 选择示意图，对应能力链接到相同 ID 的章节。设计规则由 `rule-practice` 与 `project-design-rules` 提供，页面和聊天共用。Data Agent 组件正反例、DESIGN.md 结构示意图、按钮属性与 CLI 的模拟界面不进入聊天事实或媒体清单。`DesignWorkflowFigures.tsx` 读取 `workflowComparison` 和 `feedbackLoop` 展示 Before / After 五个环节的对照表与质量反馈循环，`siteCorpus.ts` 同步读取。章节与小节的 `screenshotPlaceholder` 仅用于页面占位。
 
 ## 文案语言偏好
 
@@ -210,6 +210,8 @@ Text2SQL 工作流按 OBCloud 技术文章（https://open.oceanbase.com/blog/177
 设计工程详情围绕跨角色 AI 开发的一致性更新，保留整体架构，开篇说明不同角色用 AI 生成的界面不一致，云控制台和 Data Agent 的具体做法放在项目应用。组件 API 已与前端确认，Code Connect 为映射方案阶段；CLI 规则内容和交互由设计负责，工具实现由研发负责。Data Agent 的输入框为组件选用与组合模式示例，Astryx 查询范围为方法参考。`screenshotPlaceholder` 复用 `CaseStudyPlaceholder` 展示配图占位，仅供页面展示，不进入聊天语料或真实媒体清单；正文不再展示证据索取清单。
 
 设计工程正文布局由 `styles/components/design-engineering.css` 限定作用域：Token、DESIGN.md、Skill 与 CLI 使用通栏总述和图文并排，代码映射与项目应用双列对照；窄屏回到单列。工具栏规则表已移除，旧锚点保留；配图采用浅蓝、青蓝与淡紫渐变。保留截图占位和共享中文语料，正文总述使用正文字号，短描述使用次级文字且不加句号。
+
+设计工程的「Design Token 重构」由 `designEngineering.ts` 的 `tokenLayers` 提供基础层、语义层和组件层示例。`DesignTokenDiagram` 在 `CaseStudyPrototype` 内展示三层映射，点开后仍显示原语义颜色原型。`siteCorpus.ts` 读取三层说明，原型加载图不进入聊天媒体清单。
 
 设计工程的「设计规范 Skill」（`skill-design`）放在代码映射与 CLI 查询工具之间，沿用同一个按钮示例说明开发与验收。保留旧 Skill 小节锚点，正文和聊天共用。
 

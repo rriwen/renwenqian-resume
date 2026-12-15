@@ -17,59 +17,51 @@ figure.design-workflow-comparison {
   --showcase-lavender: #9dc9f0;
   position: relative;
   container: workflow-comparison / inline-size;
-  padding: clamp(28px, 4vw, 48px) clamp(16px, 3vw, 32px);
+  padding-block: clamp(12px, 2vw, 24px);
   overflow: hidden;
   border-radius: var(--radius-lg);
   color: #15263f;
 }
-.case-study-page .design-workflow-comparison + .project-detail-subsection {
-  margin-top: clamp(56px, 6vw, 72px);
+.design-workflow-comparison table {
+  --arrow-gap: clamp(24px, 4cqi, 36px);
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: var(--arrow-gap) 12px;
+  text-align: center;
 }
-.design-workflow-lanes {
-  --arrow-gap: clamp(28px, 3.6cqi, 36px);
-  display: grid;
-  gap: clamp(24px, 4cqi, 40px);
-}
-.design-workflow-lane > strong {
-  display: block;
-  margin-bottom: 14px;
-  font-size: var(--text-base);
+.design-workflow-comparison th {
   font-weight: var(--weight-semibold);
-}
-.design-workflow-lane ol {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: var(--arrow-gap);
-  list-style: none;
-  margin: 0;
   padding: 0;
 }
-.design-workflow-lane li {
-  display: grid;
-  place-items: center;
+.design-workflow-comparison thead th {
+  font-size: var(--text-base);
+  padding-bottom: 4px;
+}
+.design-workflow-comparison thead th:first-child { width: 14%; }
+.design-workflow-comparison th span {
+  display: inline-block;
+  font-size: var(--text-sm);
+  margin-inline-start: 4px;
+}
+.design-workflow-comparison td {
   position: relative;
-  min-height: 72px;
-  margin: 0;
-  padding: 10px 6px;
-  border-radius: 8px;
-  background: rgb(255 255 255 / .42);
-  border: 1px solid rgb(255 255 255 / .85);
-  text-align: center;
+  height: 56px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
   text-wrap: balance;
-  font-size: clamp(.8125rem, 1.6cqi, var(--text-sm));
+  background: rgb(255 255 255 / .42);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .85);
 }
-.design-workflow-lane:last-child li:not(:last-child) { background: #fff; }
-.design-workflow-lane:last-child li:last-child {
-  background: transparent;
-  border: 2px dashed #fff;
+.design-workflow-comparison td:last-child {
+  background: #fff;
+  font-weight: var(--weight-medium);
 }
-.design-workflow-lane li svg {
+.design-workflow-comparison td svg {
   position: absolute;
   top: 50%;
+  left: calc(100% + 3px);
   width: calc(var(--arrow-gap) - 6px);
-  right: calc(100% + var(--arrow-gap) / 2 + 1px);
-  transform: translate(50%, -50%);
+  transform: translateY(-50%);
 }
 :root[data-theme="dark"] .design-workflow-comparison {
   --showcase-ice: #203c57;
@@ -78,18 +70,26 @@ figure.design-workflow-comparison {
   --showcase-lavender: #376e9f;
   color: #eff6ff;
 }
-:root[data-theme="dark"] .design-workflow-lane:first-child li { background: rgb(15 34 58 / .45); border-color: rgb(255 255 255 / .36); }
-:root[data-theme="dark"] .design-workflow-lane:last-child li:not(:last-child) { background: #15263f; }
-@container workflow-comparison (max-width: 690px) {
-  .design-workflow-lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; text-align: center; }
-  .design-workflow-lane { display: grid; grid-template-rows: auto 1fr; }
-  .design-workflow-lane ol { grid-auto-flow: row; grid-auto-rows: 1fr; }
-  .design-workflow-lane li { min-height: 64px; }
-  .design-workflow-lane li svg {
-    top: calc(-1px - var(--arrow-gap) / 2);
-    right: 50%;
-    transform: translate(50%, -50%) rotate(90deg);
+:root[data-theme="dark"] .design-workflow-comparison td {
+  background: rgb(15 34 58 / .45);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .36);
+}
+:root[data-theme="dark"] .design-workflow-comparison td:last-child { background: #15263f; }
+@container workflow-comparison (max-width: 560px) {
+  .design-workflow-comparison table {
+    border-spacing: 8px;
+    font-size: .8125rem;
   }
+  .design-workflow-comparison thead th { font-size: var(--text-sm); }
+  .design-workflow-comparison thead th:first-child { width: 3.25rem; }
+  .design-workflow-comparison th span {
+    display: block;
+    margin: 2px 0 0;
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+  }
+  .design-workflow-comparison td { padding: 8px 4px; }
+  .design-workflow-comparison td svg { display: none; }
 }
 
 .design-feedback-loop {

@@ -63,10 +63,10 @@
 .case-study-page[data-project-slug="aidesignsystem"] #design-approach-title { display: none; }
 .case-study-page[data-project-slug="aidesignsystem"] .project-case-content > #design-approach,
 .case-study-page[data-project-slug="aidesignsystem"] [data-subsection="goals-and-role"] { margin-top: var(--paragraph-gap); }
-.case-study-page[data-project-slug="aidesignsystem"] .project-case-content > :is(#design-rule-consolidation, #code-mapping, #skill-design, #quality, #outcomes) {
+.case-study-page[data-project-slug="aidesignsystem"] .project-case-content > :is(#design-rule-consolidation, #code-mapping, #skill-design, #quality, #code-delivery, #outcomes) {
   margin-top: clamp(60px, 8vw, 92px);
 }
-.case-study-page[data-project-slug="aidesignsystem"] .project-case-content > :is(#design-rule-consolidation, #guidance, #skill-design, #agent-access, #agent-workflow) {
+.case-study-page[data-project-slug="aidesignsystem"] .project-case-content > :is(#skill-design, #agent-access, #agent-workflow) {
   --step-gap: 48px;
 }
 .case-study-page[data-project-slug="aidesignsystem"] .project-case-content > :is(#guidance, #agent-access, #agent-workflow) {
@@ -75,12 +75,15 @@
 .case-study-page[data-project-slug="aidesignsystem"] .project-detail-section-copy > p { max-width: none; }
 .case-study-page[data-project-slug="aidesignsystem"] #agent-workflow { --paragraph-gap: var(--space-4); }
 .case-study-page[data-project-slug="aidesignsystem"] .project-detail-subsection-body { align-items: start; }
-.case-study-page[data-project-slug="aidesignsystem"] #delivery .project-detail-subsection-text {
-  --text-prose: .9375rem;
-}
-.case-study-page[data-project-slug="aidesignsystem"] #delivery .project-detail-subsection-list + p { margin-top: 20px; }
 .case-study-page[data-project-slug="aidesignsystem"] .project-detail-subsection-text p { margin-bottom: 20px; }
 .case-study-page[data-project-slug="aidesignsystem"] .project-detail-subsection-text p:last-child { margin-bottom: 0; }
+[data-subsection="rule-practice"] .project-detail-subsection-list {
+  text-align: left;
+  text-wrap: pretty;
+}
+.case-study-page [data-subsection="rule-practice"] .project-detail-subsection-list li + li {
+  margin-top: var(--space-3);
+}
 .case-study-page[data-project-slug="aidesignsystem"] .case-study-placeholder {
   aspect-ratio: 2.8;
   width: 100%;
@@ -101,10 +104,6 @@
 }
 
 /* Pair each asset with its explanation. On small screens follow document order. */
-.case-study-page[data-project-slug="aidesignsystem"] #delivery .project-detail-subsection-body {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 36px;
-}
 .case-study-page[data-project-slug="aidesignsystem"] :is(#guidance, #agent-access, #foundations) :is(p, h4) + .project-detail-subsection { margin-top: 0; }
 @container site-main (width > 800px) {
   .design-mapping-layout {
@@ -144,20 +143,108 @@
   }
 }
 @container site-main (max-width: 800px) {
-  .case-study-page[data-project-slug="aidesignsystem"] :is(#foundations, #design-rule-consolidation, #guidance, #code-mapping, #skill-design, #agent-access, #delivery) .project-detail-subsection-body {
+  .case-study-page[data-project-slug="aidesignsystem"] :is(#foundations, #design-rule-consolidation, #guidance, #code-mapping, #skill-design, #agent-access) .project-detail-subsection-body {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
 }
 
 /* Subtle cool-tone variations distinguish the chapter illustrations. */
+[data-subsection="design-tokens"] .case-study-media {
+  align-self: stretch;
+  display: grid;
+  padding: clamp(12px, 1.5vw, 24px);
+}
+[data-subsection="design-tokens"] .case-study-prototype {
+  container: token-flow / inline-size;
+  display: grid;
+  min-width: 0;
+}
+.design-token-diagram {
+  --ob-blue-4: #0d6cf2;
+  --token-column: calc(100% / 3);
+  --token-offset: 22px;
+  display: grid;
+  grid-template-columns: calc(var(--token-column) - var(--token-offset)) var(--token-column) calc(var(--token-column) + var(--token-offset));
+  align-items: center;
+  margin: 0;
+  padding: clamp(24px, 7cqi, 40px) 3%;
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 50%);
+  color: var(--text);
+  list-style: none;
+}
+:root[data-theme="dark"] .design-token-diagram {
+  --text: var(--surface);
+  --muted: var(--control-border);
+}
+.case-study-page .design-token-diagram > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(8px, 3cqi, 14px);
+  text-align: center;
+  text-align-last: center;
+  font-size: clamp(var(--text-xs), 3.5cqi, var(--text-sm));
+  line-height: var(--leading-ui);
+}
+.design-token-diagram strong {
+  font-size: clamp(var(--text-sm), 4.2cqi, var(--text-base));
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--space-2);
+}
+.design-token-purpose { color: var(--muted); font-size: var(--text-xs); }
+.design-token-diagram code {
+  justify-self: center;
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 3.2cqi, 13px);
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  color: var(--text);
+}
+.design-token-sample {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 36px;
+}
+.design-token-color, .design-token-button { background: var(--ob-blue-4); }
+.design-token-color { width: 26px; aspect-ratio: 1; border-radius: 50%; }
+.design-token-button {
+  padding: 6px 16px;
+  border-radius: 6px;
+  color: #fff;
+  font-weight: var(--weight-medium);
+}
+.design-token-diagram li:not(:last-child) .design-token-sample::after {
+  content: '';
+  position: absolute;
+  left: calc(50% + 24px);
+  right: calc(-50% - var(--token-offset) / 2 + 24px);
+  height: 9px;
+  background: var(--muted);
+  clip-path: polygon(0 44%, calc(100% - 6px) 44%, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, calc(100% - 6px) 56%, 0 56%);
+}
+.design-token-diagram li:nth-last-child(2) .design-token-sample::after { right: calc(-50% - var(--token-offset) / 2 + 39px); }
+@container token-flow (max-width: 300px) {
+  .design-token-diagram { grid-template-columns: 1fr; gap: 20px; padding: 18px 10px; }
+  .case-study-page .design-token-diagram > li { grid-template-columns: 64px 1fr; gap: 2px 12px; text-align: left; text-align-last: left; }
+  .design-token-diagram strong { margin: 0; }
+  .design-token-diagram code { justify-self: start; }
+  .design-token-sample { grid-area: 1 / 1 / 5; align-self: center; }
+  .design-token-diagram li:not(:last-child) .design-token-sample::after {
+    width: 32px;
+    top: calc(50% + 45px);
+    left: calc(50% - 16px);
+    transform: rotate(90deg);
+  }
+}
 .case-study-page[data-project-slug="aidesignsystem"] [data-subsection="agent-tools"] .case-study-media {
   background: linear-gradient(130deg, #d1eef0, #9fd7e1 50%, #d9eaf9);
 }
 .case-study-page[data-project-slug="aidesignsystem"] [data-subsection="skill-package"] .case-study-media {
   background: linear-gradient(130deg, #d7e5fb, #adc8f2 50%, #e1dcf5);
 }
-.case-study-page[data-project-slug="aidesignsystem"] [data-subsection="code-delivery"] .case-study-media {
+.case-study-page[data-project-slug="aidesignsystem"] #code-delivery .case-study-media {
   background: linear-gradient(130deg, #d4ece9, #afdce0 50%, #dbeafa);
 }
 

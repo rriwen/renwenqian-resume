@@ -1,5 +1,5 @@
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react'
-import { useId, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import type { ProjectDetailSection } from '../../data/projectDetails'
 import { MeshGradientBackground } from './MeshGradientBackground'
 import '../../styles/components/design-workflow-figures.css'
@@ -8,30 +8,34 @@ type Comparison = NonNullable<ProjectDetailSection['workflowComparison']>
 type Feedback = NonNullable<ProjectDetailSection['feedbackLoop']>
 
 export function DesignWorkflowComparison({ data }: { data: Comparison }) {
-  const titleId = useId()
+  const [stage, before, after] = data.columns
   return (
-    <figure className="design-workflow-comparison project-hero-gradient" aria-label={data.label}>
+    <figure className="design-workflow-comparison project-hero-gradient">
       <MeshGradientBackground speed={0.4} />
-      <div className="design-workflow-lanes">
-        {data.lanes.map(({ title, steps }, laneIndex) => (
-          <div key={title} className="design-workflow-lane">
-            <strong id={titleId + laneIndex}>{title}</strong>
-            <ol role="list" aria-labelledby={titleId + laneIndex}>
-              {steps.map((step, index) => (
-                <li key={step}>
-                  {index > 0 && (
-                    <svg aria-hidden="true" viewBox="0 0 28 14" fill="none" stroke="white" strokeWidth="1.75">
-                      <path d="M1 7H26" strokeDasharray="4 3" />
-                      <path d="m20 1 6 6-6 6" />
-                    </svg>
-                  )}
-                  {step}
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))}
-      </div>
+      <table aria-label={data.label}>
+        <thead>
+          <tr>
+            <th scope="col">{stage}</th>
+            <th scope="col">Before <span>{before}</span></th>
+            <th scope="col">After <span>{after}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.rows.map(([name, previous, current]) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              <td>
+                {previous}
+                <svg aria-hidden="true" viewBox="0 0 28 14" fill="none" stroke="white" strokeWidth="1.75">
+                  <path d="M1 7H26" strokeDasharray="4 3" />
+                  <path d="m20 1 6 6-6 6" />
+                </svg>
+              </td>
+              <td>{current}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </figure>
   )
 }

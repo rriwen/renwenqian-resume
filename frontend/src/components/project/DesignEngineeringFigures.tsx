@@ -1,6 +1,6 @@
 import { ClipboardTextIcon, MagnifyingGlassIcon, SquaresFourIcon, CodeIcon, ChecksIcon, ArrowsClockwiseIcon, PencilRulerIcon, GitPullRequestIcon, PlugsConnectedIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router-dom'
-import type { ProjectDetailSection, ProjectDetailTable, ProjectWorkflowData } from '../../data/projectDetails'
+import type { DesignTokenLayer, ProjectDetailSection, ProjectDetailTable, ProjectWorkflowData } from '../../data/projectDetails'
 import { DesignFeedbackLoop, DesignWorkflowComparison } from './DesignWorkflowFigures'
 import { DesignIssueSketch } from './DesignIssueSketch'
 import { MeshGradientBackground } from './MeshGradientBackground'
@@ -26,32 +26,38 @@ function DesignFlow({ data, delivery }: { data: ProjectWorkflowData; delivery: b
   </figure>
 }
 
+export function DesignTokenDiagram({ layers }: { layers: DesignTokenLayer[] }) {
+  return <ol className="design-token-diagram" role="list" aria-label="Design Token 三层映射示例">
+    {layers.map(layer => (
+      <li key={layer.title}>
+        <strong>{layer.title}</strong>
+        <span>{layer.example}</span>
+        <span className="design-token-sample" aria-hidden="true">
+          {layer.buttonLabel
+            ? <span className="design-token-button">{layer.buttonLabel}</span>
+            : <span className="design-token-color" />}
+        </span>
+        <code>{layer.token}</code>
+        <span className="design-token-purpose">{layer.description}</span>
+      </li>
+    ))}
+  </ol>
+}
+
 function DesignMatrix({ table, id }: { table: ProjectDetailTable; id: string }) {
-  const hasExamples = table.rows.some(row => row.illustrativeIssues?.length)
   const matrix = <table className="decision-paths" aria-labelledby={id + '-title'}>
-    <thead><tr>{table.columns.map((label, index) => (
-      <th key={label} scope="col">{label}{index === 0 && hasExamples && <span className="decision-example-note">（含模拟示例）</span>}</th>
-    ))}</tr></thead>
+    <thead><tr>{table.columns.map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
     <tbody>
       {table.rows.map(row => {
         const [issue, decision, action] = row.cells.map(cell => typeof cell === 'string' ? cell : cell?.text)
-        const [approach, explanation] = decision?.split('\n') ?? []
         return <tr key={row.id}>
           <th scope="row">
             <div className="decision-issue">
               <DesignIssueSketch topic={row.id} />
-              <div>
-                <strong>{issue}</strong>
-                {!!row.illustrativeIssues?.length && (
-                  <ul aria-label="模拟示例">{row.illustrativeIssues.map(example => <li key={example}>{example}</li>)}</ul>
-                )}
-              </div>
+              <ul>{issue?.split('\n').map(problem => <li key={problem}>{problem}</li>)}</ul>
             </div>
           </th>
-          <td><div className="decision-reason">
-            <strong>{approach}</strong>
-            {explanation && <span>{explanation}</span>}
-          </div></td>
+          <td><div className="decision-reason">{decision}</div></td>
           <td><Link preventScrollReset to={'#' + row.id}>{action}</Link></td>
         </tr>
       })}

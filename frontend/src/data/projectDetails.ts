@@ -51,18 +51,19 @@ export type ProjectDetailParagraphRun = { text: string; bold?: boolean; tone?: '
 /** 普通字符串整段，或由片段拼接（用于段内局部强调） */
 export type ProjectDetailParagraph = string | ProjectDetailParagraphRun[]
 
+export type DesignTokenLayer = {
+  title: string
+  example: string
+  token: string
+  description: string
+  buttonLabel?: string
+}
+
 export type ProjectDetailTable = {
   mergeDescriptions?: boolean
   columns: string[]
   /** null 表示被前一行的 rowSpan 覆盖。 */
-  rows: {
-    id: string
-    decision?: 'selected' | 'excluded'
-    illustration?: ProjectGalleryItem
-    /** 系统构思展板的模拟示例，仅用于页面，不作为项目事实。 */
-    illustrativeIssues?: string[]
-    cells: (string | { text: string; rowSpan: number; groups?: { title: string; items: string[] }[] } | null)[]
-  }[]
+  rows: { id: string; decision?: 'selected' | 'excluded'; illustration?: ProjectGalleryItem; cells: (string | { text: string; rowSpan: number; groups?: { title: string; items: string[] }[] } | null)[] }[]
 }
 
 /** 从上到下展示设计基建、交付与应用。 */
@@ -119,7 +120,8 @@ export type ProjectDetailSection = {
   workflow?: ProjectWorkflowData
   workflowComparison?: {
     label: string
-    lanes: { title: string; steps: string[] }[]
+    columns: [stage: string, before: string, after: string]
+    rows: [stage: string, before: string, after: string][]
   }
   feedbackLoop?: {
     steps: string[]
@@ -139,6 +141,7 @@ export type ProjectDetailSection = {
     screenshotPlaceholder?: string
     afterImagesParagraphs?: ProjectDetailParagraph[]
     mediaFirst?: boolean
+    tokenLayers?: DesignTokenLayer[]
     prototypeEmbed?: {
       url: string
       title: string

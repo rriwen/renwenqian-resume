@@ -10,7 +10,7 @@ import { WorkflowOperationCards } from './WorkflowOperationCards'
 import { WorkflowExecutionCards } from './WorkflowExecutionCards'
 import { CaseStudyHeroPalette, CaseStudyGallery, CaseStudyMediaFrame, CaseStudyPlaceholder, CaseStudyPrototype } from './CaseStudyMedia'
 import { ProjectFunnel } from './ProjectFunnel'
-import { DesignEngineeringFigures } from './DesignEngineeringFigures'
+import { DesignEngineeringFigures, DesignTokenDiagram } from './DesignEngineeringFigures'
 import { DesignCliDemo } from './DesignCliDemo'
 import { DesignMappingDemo } from './DesignMappingDemo'
 import { DesignRuleDemo } from './DesignRuleDemo'
@@ -236,7 +236,9 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
                 )}
               </div>
               {subsection.prototypeEmbed?.preview && (
-                <CaseStudyPrototype url={subsection.prototypeEmbed.url} title={subsection.prototypeEmbed.title} {...subsection.prototypeEmbed.preview} />
+                <CaseStudyPrototype url={subsection.prototypeEmbed.url} title={subsection.prototypeEmbed.title} {...subsection.prototypeEmbed.preview}>
+                  {subsection.tokenLayers && <DesignTokenDiagram layers={subsection.tokenLayers} />}
+                </CaseStudyPrototype>
               )}
               {isEngineering && subsection.id === 'rule-practice' && <DesignRuleDemo />}
               {isEngineering && subsection.id === 'project-design-rules' && <CaseStudyGallery items={[designMdIllustration]} />}

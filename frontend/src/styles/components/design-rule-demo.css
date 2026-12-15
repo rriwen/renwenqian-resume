@@ -21,6 +21,11 @@
   margin-top: 16px;
   padding-top: 16px;
 }
+@container site-main (width > 800px) {
+  .design-rule-demo { display: grid; align-self: stretch; }
+  .design-rule-chat { display: grid; }
+  .design-rule-chat > div { display: grid; grid-template-rows: auto 1fr; }
+}
 .design-rule-verdict {
   display: grid;
   grid-template-columns: auto auto 1fr;
