@@ -349,6 +349,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         images: [{
           src: '/images/design-engineering-oceanbase-console.png',
           caption: 'OceanBase 云控制台 · 实例工作台',
+          hideCaption: true,
         }],
       },
       {
@@ -359,7 +360,6 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           [{ text: '云控制台项目跑通了从设计稿到前端代码的交付 SOP。', bold: true }, { text: ' 经过培训，产品经理、设计师和前端工程师开始共用这套 SOP，不同角色都可以直接交付可运行的关键页面和前端代码。' }],
         ],
         workflow: {
-          title: 'AI 辅助设计开发交付 SOP',
           steps: [
             { title: '确认需求', body: '明确任务优先级与验收条件' },
             { title: '设计与实现', body: '利用 Skill 交付可运行的关键页面' },

@@ -82,7 +82,7 @@ function serializeProjectBlock(block: ProjectDetailBlock): string {
     }
     if (section.table) parts.push(...serializeTable(section.table))
     if (section.workflow) {
-      parts.push(section.workflow.title)
+      if (section.workflow.title) parts.push(section.workflow.title)
       section.workflow.steps.forEach((step, index) => {
         parts.push(`${index + 1}. ${step.title}：${step.body}`)
         if (step.branch) parts.push(`分支：${step.branch.title}。 ${step.branch.body}`)

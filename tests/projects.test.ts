@@ -153,6 +153,7 @@ test('design engineering connects design decisions, real deliveries and shared S
   const practice = detail.sections!.find(section => section.id === 'code-delivery')!
   assert.equal(practice.headingLevel, 3)
   assert.deepEqual(practice.legacyIds, ['delivery-code-delivery-title'])
+  assert.equal(practice.images[0].hideCaption, true)
   const maas = delivery.split('##### OceanBase 云控制台 MaaS 实践')[1]
   assert.equal(practice.paragraphs.length, 1)
   assert.equal(typeof practice.paragraphs[0], 'string')
@@ -175,6 +176,7 @@ test('design engineering connects design decisions, real deliveries and shared S
   for (const cell of roles.rows[0].cells) assert.ok(text.includes(String(cell)))
   assert.match(text, /Figma.*前端 API/)
   assert.match(text, /跑通.*交付 SOP/)
+  assert.ok(!text.includes('AI 辅助设计开发交付 SOP'))
   assert.ok(text.includes('设计与实现：利用 Skill 交付可运行的关键页面'))
   assert.match(text, /培训.*产品经理、设计师和前端工程师.*SOP.*不同角色.*直接交付/)
   assert.doesNotMatch(text, /40–50 个验收|2–3 轮修复|obdesign\//)

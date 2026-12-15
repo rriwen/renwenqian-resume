@@ -97,7 +97,7 @@ export type ProjectDetailComparison = {
 
 export type ProjectWorkflowData = {
   limitation?: { title: string; body: string }
-  title: string
+  title?: string
   steps: { title: string; body: string; branch?: { title: string; body: string } }[]
 }
 

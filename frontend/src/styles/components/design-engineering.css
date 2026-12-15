@@ -308,12 +308,12 @@
   line-height: var(--leading-ui);
   font-size: var(--text-sm);
 }
-.engineering-flow figcaption { font-size: var(--text-base); font-weight: var(--weight-semibold); }
+.engineering-flow figcaption { margin-bottom: 28px; font-size: var(--text-base); font-weight: var(--weight-semibold); }
 .engineering-flow ol {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  margin: 28px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -353,6 +353,8 @@
 .engineering-delivery dl {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+  text-wrap: balance;
   margin: 0;
   gap: 24px;
   padding: clamp(18px, 3vw, 32px);

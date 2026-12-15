@@ -12,7 +12,7 @@ const deliveryIcons = [ClipboardTextIcon, PencilRulerIcon, GitPullRequestIcon, P
 function DesignFlow({ data, delivery }: { data: ProjectWorkflowData; delivery: boolean }) {
   const icons = delivery ? deliveryIcons : developmentIcons
   return <figure className="engineering-flow" data-delivery={delivery}>
-    <figcaption>{data.title}</figcaption>
+    {data.title && <figcaption>{data.title}</figcaption>}
     <ol>
       {data.steps.map(({ title, body }, index) => {
         const Icon = icons[index] ?? ChecksIcon
