@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import ReactMarkdown from 'react-markdown'
 import { IconClose } from './Icons'
+import { LabTitle } from './lab/LabTitle'
 import { PromptMarkdown } from './PromptMarkdown'
 import { PromptTags } from './PromptTags'
 import { DropdownMenu } from './DropdownMenu'
@@ -10,7 +11,7 @@ import { prompts, filterPrompts, parsePrompts } from '../data/prompts'
 import { COPY_COUNTS_KEY, loadCopyCounts, parseCopyCounts, sortPrompts, type PromptSort } from '../data/promptSorting'
 import '../styles/components/prompt-studio.css'
 
-export function PromptStudioOverlay({ close }: { close: () => void }) {
+export function PromptStudioOverlay({ title, close }: { title: string; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [layout, setLayout] = useState<'cards' | 'list'>('cards')
   const [items, setItems] = useState(prompts)
@@ -127,8 +128,8 @@ export function PromptStudioOverlay({ close }: { close: () => void }) {
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) close()
       }}>
       <header className="prompt-studio-header">
-        <h2 id="prompt-studio-title">Prompt Studio</h2>
-        <button type="button" className="prompt-studio-close" onClick={close} aria-label="关闭 Prompt Studio"><IconClose /></button>
+        <LabTitle id="prompt-studio-title" project="prompts">{title}</LabTitle>
+        <button type="button" className="prompt-studio-close" onClick={close} aria-label={`关闭 ${title}`}><IconClose /></button>
       </header>
       <div className="prompt-studio-toolbar">
         <div className="prompt-studio-tools">

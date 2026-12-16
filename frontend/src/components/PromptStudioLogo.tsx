@@ -1,6 +1,6 @@
 /** Tile-built prompt symbol, paired with TokenHub's modular mark. */
 export function PromptStudioLogo() {
-  return <span className="prompt-studio-logo" role="img" aria-label="Prompt Studio Logo">
+  return <span className="prompt-studio-logo" aria-hidden="true">
     <svg width="40" height="32" viewBox="0 0 40 32" fill="currentColor" aria-hidden="true">
       <rect x="4" y="3" width="7" height="7" rx=".6" transform="rotate(45 7.5 6.5)" />
       <rect x="10" y="9" width="7" height="7" rx=".6" transform="rotate(45 13.5 12.5)" />

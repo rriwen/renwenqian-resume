@@ -36,16 +36,25 @@ export async function handleChat(req: ChatRequest, res: ServerResponse, key: str
     if (typeof body === 'string') {
       try { body = JSON.parse(body) } catch { return fail(400, 'Invalid JSON') }
     }
-    const input = body as { messages?: unknown; stream?: unknown } | null
+    const input = body as { messages?: unknown; stream?: unknown; labModel?: unknown } | null
     if (!input || !Array.isArray(input.messages) || !input.messages.length ||
       input.messages.some((m) => !m || !['system', 'user', 'assistant'].includes(m.role) || typeof m.content !== 'string')) return fail(400, 'Invalid messages')
     if (Buffer.byteLength(JSON.stringify(input)) > CHAT_MAX_REQUEST_BYTES) return fail(413, 'Request too large')
-    if (estimateMessagesTokens(input.messages) > CHAT_INPUT_TOKENS) return fail(413, 'CONTEXT_LIMIT_EXCEEDED')
+    const lab = input.labModel !== undefined
+    if (lab && (input.labModel !== 'chat' && input.labModel !== 'reasoner'
+      || input.messages.length !== 2 || input.messages[0].role !== 'system' || input.messages[1].role !== 'user')) {
+      return fail(400, 'Invalid experiment request')
+    }
+    if (estimateMessagesTokens(input.messages) > (lab ? 12_000 : CHAT_INPUT_TOKENS)) return fail(413, 'CONTEXT_LIMIT_EXCEEDED')
+    // Only the experiment aliases are selectable. Keep regular portfolio chat unchanged.
+    const provider = lab
+      ? { model: input.labModel === 'reasoner' ? 'deepseek-v4-pro' : 'deepseek-flash', thinking: { type: 'disabled' } }
+      : { model: 'deepseek-chat' }
     const stream = input.stream === true
     const upstream = await fetch('https://api.deepseek.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model: 'deepseek-chat', messages: input.messages.map((m) => ({ role: m.role, content: m.content })), temperature: 0.65, stream, max_tokens: CHAT_REPLY_TOKENS }),
+      body: JSON.stringify({ ...provider, messages: input.messages.map((m) => ({ role: m.role, content: m.content })), temperature: 0.65, stream, max_tokens: CHAT_REPLY_TOKENS }),
       signal: controller.signal,
     })
     if (!upstream.ok || !upstream.body) return fail(upstream.status === 429 ? 429 : 502, 'Chat service is temporarily unavailable')

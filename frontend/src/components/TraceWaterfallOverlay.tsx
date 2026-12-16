@@ -3,10 +3,11 @@ import { createPortal, flushSync } from 'react-dom'
 import { DropdownMenu } from './DropdownMenu'
 import { TraceNodeIcon } from './TraceNodeIcon'
 import { IconClose } from './Icons'
+import { LabTitle } from './lab/LabTitle'
 import { traceDuration, traceSpans, traceSelfIntervals, visibleTraceSpans, type TraceSort } from '../data/traceWaterfall'
 import '../styles/components/trace-waterfall.css'
 
-export function TraceWaterfallOverlay({ close, embedded = false, initialView = 'trace' }: { close?: () => void; embedded?: boolean; initialView?: 'overview' | 'trace' | 'evidence' }) {
+export function TraceWaterfallOverlay({ title = 'Trace Waterfall', close, embedded = false, initialView = 'trace' }: { title?: string; close?: () => void; embedded?: boolean; initialView?: 'overview' | 'trace' | 'evidence' }) {
   const dialog = useRef<HTMLElement | null>(null)
   const titleId = useId()
   const Shell = embedded ? 'div' : 'dialog'
@@ -183,7 +184,7 @@ export function TraceWaterfallOverlay({ close, embedded = false, initialView = '
   const rows = visibleTraceSpans(query, collapsed, sort).filter(span => span.start <= now)
   const stats = [['总耗时', `${now.toFixed(1)}s`], ['费用', `$${completed.reduce((sum,s) => sum+(s.cost || 0),0).toFixed(2)}`], ['Tokens', `${(completed.filter(s=>s.kind==='llm').reduce((sum,s)=>sum+(s.tokensIn||0)+(s.tokensOut||0),0)/1000).toFixed(1)}k`], ['异常', completed.filter(s=>s.error).length]]
   const content = <Shell ref={(element: HTMLDivElement | HTMLDialogElement | null) => { dialog.current = element }} className={`trace-dialog${embedded ? ' trace-embedded' : ''}`} aria-labelledby={titleId} onCancel={e=>{e.preventDefault();if(selected)setSelected(null);else close?.()}} onClick={e=>{if(!(e.target as Element).closest('.trace-name-button,.trace-track,.trace-hover-detail'))setSelected(null);if(e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close?.()}}}>
-    <header className="trace-header"><div><h2 id={titleId}>Trace Waterfall</h2></div>{!embedded && <button className="trace-icon" aria-label="关闭执行过程可视化" onClick={close}><IconClose /></button>}</header>
+    <header className="trace-header"><div><LabTitle id={titleId} project="trace" embedded={embedded}>{title}</LabTitle></div>{!embedded && <button className="trace-icon" aria-label={`关闭 ${title}`} onClick={close}><IconClose /></button>}</header>
     <div className="trace-toolbar">
       <div className="trace-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" aria-label="搜索执行步骤" placeholder="搜索执行步骤…" value={query} onChange={e=>{setQuery(e.target.value);setSelected(null)}} /></div>
       <div className="trace-toolbar-actions">

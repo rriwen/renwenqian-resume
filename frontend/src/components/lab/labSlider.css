@@ -1,0 +1,48 @@
+.lab-slider {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding-inline: 8px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+.lab-slider-track {
+  flex: 1;
+  position: relative;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text) 12%, var(--surface));
+}
+.lab-slider-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.lab-slider-thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  box-shadow: 0 1px 3px #0002;
+  transition: box-shadow var(--motion-fast);
+}
+.lab-slider[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+.lab-slider:not([aria-disabled=true]):is(:hover,:focus-visible,:active) .lab-slider-thumb {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.lab-slider:not([aria-disabled=true]):active .lab-slider-thumb { background: var(--accent); }
+@media (pointer: coarse) {
+  .lab-slider { height: 38px; }
+}
+@media (forced-colors: active) {
+  .lab-slider-track { background: GrayText; forced-color-adjust: none; }
+  .lab-slider-fill { background: Highlight; }
+  .lab-slider-thumb { border-color: Highlight; background: Canvas; }
+}

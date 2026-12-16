@@ -68,6 +68,8 @@
   --rule: #ededed;
   --control-border: #d1d1d1;
   --accent: #0068df;
+  --chart-blue: #4196f5;
+  --chart-orange: #ffa024;
   --danger: #b42318;
   --success: #247044;
   --header-bg: rgb(255 255 255 / .88);
@@ -93,6 +95,8 @@
   --rule: #242424;
   --control-border: #484848;
   --accent: #70b0ff;
+  --chart-blue: #287de0;
+  --chart-orange: #df8510;
   --danger: #ff928b;
   --success: #73ce97;
   --header-bg: rgb(0 0 0 / .88);

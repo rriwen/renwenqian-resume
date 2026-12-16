@@ -1,0 +1,102 @@
+.gen-layout { display:grid; grid-template-columns: minmax(270px, 3fr) minmax(0, 7fr); gap:clamp(20px, 3vw, 48px); min-height:100%; }
+.gen-tools { padding:12px 0; }
+.gen-composer { border:1px solid var(--control-border); background:var(--surface); padding:14px; border-radius:16px; }
+.gen-composer:focus-within { border-color:var(--accent); }
+.gen-composer textarea { width:100%; padding:0; background:none; outline:none; border:none; resize:vertical; min-height:74px; font-size:15px; }
+.gen-composer > .lab-row { justify-content:space-between; }
+.gen-provider { display:inline-flex; align-items:center; gap:6px; font-weight:500; }
+.lab-button.gen-icon-button { width:36px; height:36px; padding:0; }
+.gen-examples { display:grid; gap:4px; }
+.gen-examples p { margin:8px 0; }
+.gen-examples button { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:10px; }
+.gen-examples button:hover, .gen-examples button[aria-pressed=true] { background:var(--hover-bg); }
+.gen-examples button[aria-pressed=true] svg { color:var(--accent); }
+.gen-output { --gen-gutter:clamp(18px, 2vw, 34px); display:flex; flex-direction:column; background:var(--subtle); border:1px solid var(--rule); border-radius:18px; padding-block:var(--gen-gutter); }
+.gen-output-header { flex:none; gap:var(--space-2); padding-inline:var(--gen-gutter); }
+.gen-output-header > .lab-muted { margin-inline-end:auto; }
+.gen-copy-slot { display:contents; }
+.gen-preview { display:flex; flex-direction:column; flex:1 0 auto; padding:12px var(--gen-gutter); }
+.gen-sheet { flex:none; margin:auto; width:min(100%, 620px); padding:clamp(20px, 2.6vw, 40px); background:var(--surface); border:1px solid var(--rule); box-shadow:var(--shadow-sm); border-radius:18px; }
+.gen-title { margin-bottom:20px; font-size:22px; }
+.gen-sheet .lab-button[aria-pressed=true] { color:var(--accent); border-color:currentColor; }
+.gen-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.gen-sheet label .lab-input { margin-top:8px; }
+.gen-total { font-size:32px; font-weight:500; letter-spacing:-1px; }
+.gen-items { margin-bottom:16px; }
+.gen-item { padding:16px 0; display:flex; align-items:flex-start; gap:12px; border-bottom:1px solid var(--rule); }
+.gen-item:last-child { border:0; }
+.gen-number { flex:none; display:grid; place-items:center; border-radius:50%; width:32px; height:32px; background:color-mix(in srgb, var(--accent) 9%, transparent); color:var(--accent); font:500 13px var(--font-mono); }
+.gen-content { flex:1; min-width:0; }
+.gen-inline { display:flex; align-items:center; gap:8px; }
+.gen-content :is(textarea, input) { border:0; padding:4px; background:transparent; border-radius:6px; }
+.gen-content :is(textarea, .gen-label, .gen-value):hover { background:var(--subtle); }
+.gen-content textarea { display:block; resize:vertical; width:100%; min-height:48px; field-sizing:content; color:var(--muted); }
+.gen-label { flex:1; font-weight:600; }
+.gen-trip .gen-label { flex:0 1 4.5em; color:var(--muted); font-weight:400; }
+.gen-value { flex:2; font-weight:500; }
+.gen-list .gen-inline { display:grid; gap:0; }
+.gen-list .gen-value { font-weight:400; color:var(--muted); }
+.gen-share, .gen-money, .gen-money-value { display:flex; align-items:center; font-variant-numeric:tabular-nums; }
+.gen-money, .gen-money-value {
+  width:144px;
+  height:34px;
+  border-radius:var(--radius-md);
+}
+.gen-money-value { justify-content:flex-end; cursor:text; }
+.gen-money-value:hover, .gen-money-value:focus-visible { color:var(--accent); }
+.gen-money {
+  padding-left:10px;
+  gap:4px;
+  background:var(--surface);
+  border:1px solid var(--control-border);
+  overflow:hidden;
+}
+.gen-money > span { color:var(--muted); }
+.gen-money:hover { border-color:var(--muted); }
+.gen-money:focus-within { border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 14%, transparent); }
+.gen-money input { flex:1; min-width:0; width:0; appearance:textfield; text-align:right; outline:none; }
+.gen-money input::-webkit-inner-spin-button, .gen-money input::-webkit-outer-spin-button { appearance:none; margin:0; }
+.gen-money-steps { display:grid; align-self:stretch; width:26px; border-left:1px solid var(--rule); }
+.gen-money-steps button { display:grid; place-items:center; color:var(--muted); outline-offset:-2px; }
+.gen-money-steps button:first-child { border-bottom:1px solid var(--rule); }
+.gen-money-steps button:first-child svg { transform:rotate(180deg); }
+.gen-money-steps button:hover:enabled { color:var(--accent); background:var(--subtle); }
+.gen-spending .gen-share { margin-top:4px; }
+.gen-share { gap:12px; margin-left:4px; font-size:12px; color:var(--muted); }
+.gen-share .lab-progress { flex:1; }
+.gen-delete { width:32px; height:32px; flex:none; display:grid; place-items:center; border-radius:50%; color:var(--muted); }
+.gen-delete:hover:enabled { color:var(--danger); background:var(--subtle); }
+@media(min-width:901px) {
+  .gen-layout { height:100%; grid-template-rows:minmax(0, 1fr); }
+  .gen-tools { margin-inline:-4px; padding-inline:4px; overflow:auto; }
+  .gen-preview { flex:1; overflow:auto; overscroll-behavior:contain; }
+}
+@media(max-width:900px) {
+  .gen-layout { display:flex; flex-direction:column; gap:12px; }
+  .gen-output { flex:1 0 auto; }
+  .gen-tools { gap:10px; padding:0; }
+  .gen-composer textarea { height:74px; }
+  .gen-examples { display:flex; flex-wrap:wrap; gap:4px; }
+  .gen-examples p { flex-basis:100%; margin:0; }
+  .gen-examples button { gap:6px; font-size:13px; padding:7px 10px; }
+}
+@media(max-width:650px) {
+  .gen-output { --gen-gutter:0px; background:none; border:0; }
+  .gen-sheet { padding:12px; }
+  .gen-title { margin-bottom:6px; font-size:17px; }
+  .gen-item { gap:6px; }
+  .gen-number { display:none; }
+  .gen-fields { grid-template-columns:1fr; }
+  .gen-content textarea { font-size:13px; }
+  .gen-money, .gen-money-value { width:128px; height:40px; }
+  .gen-money-steps { width:32px; }
+  .gen-examples button { flex:1 0 43%; }
+  .gen-inline { flex-wrap:wrap; gap:2px; }
+  .gen-inline input { max-width:100%; }
+}
+@media(min-width:901px) and (max-height:810px) {
+  .gen-output { padding-block:14px; }
+  .gen-sheet { padding-block:20px; }
+  .gen-title, .gen-items { margin-bottom:8px; }
+  .gen-item { padding-block:10px; }
+}

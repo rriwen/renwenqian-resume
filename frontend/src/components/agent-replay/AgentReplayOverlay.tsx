@@ -2,11 +2,12 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ReplayConversation } from './ReplayConversation'
 import { IconClose } from '../Icons'
+import { LabTitle } from '../lab/LabTitle'
 import { replayLayers, replayRounds } from '../../data/agentReplay'
 import { getReplayObjects } from '../../data/replayObjects'
 import '../../styles/components/agent-replay.css'
 
-export function AgentReplayOverlay({ close, embedded = false }: { close?: () => void; embedded?: boolean }) {
+export function AgentReplayOverlay({ title = '智能体回放', close, embedded = false }: { title?: string; close?: () => void; embedded?: boolean }) {
   const Shell = embedded ? 'div' : 'dialog'
   const dialog = useRef<HTMLDialogElement | null>(null)
   const id = useId()
@@ -47,7 +48,7 @@ export function AgentReplayOverlay({ close, embedded = false }: { close?: () => 
   }
   const positions = scene.map((objects, layer) => objectPosition(layer, Math.max(0, objects.findIndex(object => object.steps.includes(step)))))
   const content = <Shell className={`replay-dialog${embedded ? ' replay-embedded' : ''}`} ref={(element: HTMLDivElement | HTMLDialogElement | null) => { dialog.current = element as HTMLDialogElement | null }} aria-labelledby={id} onCancel={event => { event.preventDefault(); close?.() }} onClick={event => { if (event.target === event.currentTarget) { const r = event.currentTarget.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close?.() } }}>
-    <header className="replay-header"><div><h2 id={id}>智能体回放</h2></div>{!embedded && <button className="icon-button" onClick={close} aria-label="关闭智能体回放"><IconClose /></button>}</header>
+    <header className="replay-header"><div><LabTitle id={id} project="replay" embedded={embedded}>{title}</LabTitle></div>{!embedded && <button className="icon-button" onClick={close} aria-label={`关闭 ${title}`}><IconClose /></button>}</header>
     <div className="replay-layout">
       <nav className="replay-rounds" aria-label="对话轮次"><div className="replay-round-list">{replayRounds.map((item, i) => <div className="replay-round-item" key={item.time}><button className="replay-round" aria-pressed={round === i} onClick={() => selectRound(i)}><strong>{item.question}</strong><span className="replay-round-meta">第 {i + 1} 轮 · {item.time}<RoundStatus count={item.steps.filter(step => step.status === '异常').length}/></span></button>{i < replayRounds.length - 1 && <svg className="replay-round-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>}</div>)}</div></nav>
 

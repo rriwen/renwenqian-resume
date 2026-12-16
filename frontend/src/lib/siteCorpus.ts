@@ -1,4 +1,4 @@
-import { tokenHub, promptSquare } from '../data/playground'
+import { labProjects } from '../data/playground'
 import { WRITING_URL } from '../data/siteLinks'
 import { projectDescriptions } from '../data/homeProjects'
 import { getProjectCasePath, getProjectNavigationTitle, getProjectTitle, projects } from '../data/projects'
@@ -325,9 +325,12 @@ export function buildSiteCorpus(locale: Locale): string {
   }
   lines.push('')
 
-  lines.push('## AI Lab (/playground)', tokenHub.title, tokenHub.description, tokenHub.details, promptSquare.title, promptSquare.description, promptSquare.details,
-    'Trace Waterfall：执行步骤与时间轴交互演示，耗时、费用与执行数据均为本地模拟，不代表真实业务成果。',
-    'AI Editor：选中文本进行编辑的交互演示，修改内容为模拟生成，仅供参考。', '')
+  lines.push('## AI Lab (/playground)', m.experiments.description)
+  for (const item of labProjects) {
+    lines.push(item.title, item.description)
+    if ('details' in item) lines.push(item.details)
+  }
+  lines.push('实验中的示例、估算和模拟结果仅用于交互体验，不代表真实项目成果。', '')
 
   lines.push(`## ${'联系'}`)
   lines.push(m.contact.intro)

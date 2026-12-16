@@ -1,0 +1,75 @@
+.ag-lab {
+  display: grid;
+  grid-template-columns: minmax(320px, 36%) 1fr;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  min-height: 100%;
+  overflow: hidden;
+}
+.ag-setup, .ag-log { min-width: 0; padding: clamp(18px, 2.5vw, 36px) }
+.ag-setup { border-right: 1px solid var(--rule) }
+.ag-between { justify-content: space-between }
+.ag-mode { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--rule); border-radius: 99px }
+.ag-mode button { padding: 5px 12px; border-radius: 99px; font-size: 12px; color: var(--muted) }
+.ag-mode button[aria-pressed=true] { background: var(--hover-bg); color: var(--text); font-weight: 500 }
+.ag-setup textarea:read-only { background: var(--subtle); border-color: var(--rule); resize: none }
+.ag-setup textarea + p { margin-top: 8px }
+.ag-list { display: grid; gap: 8px }
+.ag-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  text-align: left;
+  font-weight: 500;
+}
+.ag-list small { font-size: 12px; margin-left: auto; color: var(--muted); font-weight: 400 }
+.ag-list button[aria-pressed=true] { border-color: color-mix(in srgb, var(--accent) 38%, var(--rule)); background: color-mix(in srgb, var(--accent) 4%, var(--surface)) }
+.ag-list button[aria-pressed=true] svg { color: var(--accent) }
+.ag-list button:hover:not(:disabled), .ag-order button:hover:not(:disabled) { background: var(--hover-bg) }
+.ag-log { background: var(--subtle) }
+.ag-log > .lab-muted { margin: 8px 0 26px }
+.ag-path { list-style: none; margin: 0; padding: 0 }
+.ag-path li { display: grid; position: relative; gap: 16px; grid-template-columns: 40px 1fr; padding-bottom: 24px }
+.ag-path li:last-child { padding-bottom: 0 }
+.ag-path li:not(:last-child)::before { content: ''; position: absolute; left: 19px; top: 48px; bottom: 0; border-left: 1px dashed var(--control-border) }
+.ag-path li[data-stage=done]::before { border-color: var(--success); border-left-style: solid }
+.ag-badge {
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--control-border);
+  border-radius: 50%;
+  height: 40px;
+  margin-top: 8px;
+}
+.ag-step { min-width: 0; padding: 14px 20px 18px; border: 1px solid var(--rule); background: var(--surface); border-radius: 14px }
+.ag-step h4 { font-size: 14px; font-weight: 500 }
+.ag-step p { margin-top: 6px }
+.ag-order { display: flex; margin-right: -4px }
+.ag-order button { display: grid; place-items: center; border-radius: 50%; width: 32px; height: 32px; color: var(--muted); font-size: 16px }
+.ag-state { font-size: 12px; color: var(--muted) }
+.ag-result { white-space: pre-wrap; line-height: 1.8; margin-bottom: 8px }
+.ag-path [data-stage=running] .ag-badge, .ag-path [data-stage=running] .ag-step { border-color: var(--accent) }
+.ag-path [data-stage=running] :is(.ag-state,.ag-badge) { color: var(--accent) }
+.ag-path [data-stage=done] :is(.ag-state,.ag-badge) { color: var(--success) }
+.ag-path [data-stage=failed] :is(.ag-state,.ag-badge) { color: var(--danger) }
+@media(max-width:840px) {
+  .ag-lab { grid-template-columns: minmax(0,1fr) }
+  .ag-setup { border-right: none; border-bottom: 1px solid var(--rule) }
+  .ag-list button { padding: 10px }
+  .ag-log > .lab-muted { margin-bottom: 16px }
+}
+@media(max-width:500px) {
+  .ag-setup, .ag-log { padding: 14px }
+  .ag-path li { grid-template-columns: 28px 1fr; gap: 8px; padding-bottom: 14px }
+  .ag-path li:not(:last-child)::before { left: 13px; top: 36px }
+  .ag-badge { height: 28px }
+  .ag-badge svg { width: 16px }
+  .ag-step { padding: 8px 10px 12px }
+  .ag-step > .lab-row, .ag-step .lab-row { gap: 5px }
+  .ag-step h4 { font-size: 13px }
+}

@@ -25,6 +25,7 @@ export type Messages = {
   }
   experiments: {
     title: string
+    description: string
     placeholder: string
   }
   about: {
@@ -131,6 +132,7 @@ export const translations: Record<Locale, Messages> = {
     },
     experiments: {
       title: 'AI Lab',
+      description: '记录一些我做的 AI 产品小功能，点开就能试试',
       placeholder: '🚧 正在施工中',
     },
     about: {

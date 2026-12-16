@@ -1,0 +1,138 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { EventEmitter } from 'node:events'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { LabTitle } from '../frontend/src/components/lab/LabTitle'
+import { LabChoice } from '../frontend/src/components/lab/LabChoice'
+import { LabProgress } from '../frontend/src/components/lab/LabProgress'
+import { LabSlider } from '../frontend/src/components/lab/LabSlider'
+import { handleChat } from '../api/chat'
+import { labProjects } from '../frontend/src/data/playground'
+import { buildSiteCorpus } from '../frontend/src/lib/siteCorpus'
+import { calendarFile, parseUIDocument, samples } from '../frontend/src/components/lab/generativeModel'
+import { requestLabText } from '../frontend/src/components/lab/labAI'
+
+test('AI Lab has thirteen unique interactive experiments, with prompts last and shared Chinese context', () => {
+  const section = buildSiteCorpus('zh').split('## AI Lab (/playground)')[1].split('## 联系')[0]
+  assert.equal(new Set(labProjects.map(p => p.id)).size, 13)
+  assert.equal(labProjects.length, 13)
+  assert.equal(labProjects[0].id, 'token')
+  assert.equal(labProjects[0].title, 'Token 用量')
+  assert.equal(labProjects[1].title, '生成式 UI')
+  assert.equal(new Set(labProjects.map(p => p.title)).size, labProjects.length)
+  assert.equal(labProjects[labProjects.length-1].id, 'prompts')
+  for (const project of labProjects) assert.ok(section.includes(project.title + '\n' + project.description))
+  assert.doesNotMatch(section, /杭州三日漫游|访问趋势|一周体验计划/)
+})
+
+test('AI Lab dialogs use distinct TokenHub-style marks without altering embedded titles', () => {
+  const marks = labProjects.map(({ id, title }) => {
+    const props = { id: 'title', project: id, children: title }
+    const html = renderToStaticMarkup(createElement(LabTitle, props))
+    const mark = html.match(/<svg.*?<\/svg>/)?.[0]
+    assert.ok(mark, id)
+    assert.match(mark, /aria-hidden="true"/)
+    assert.equal(mark.match(/#4196f5/g)?.length, 1)
+    if (id === 'trace' || id === 'replay') {
+      assert.equal(renderToStaticMarkup(createElement(LabTitle, { ...props, embedded: true })), `<h2 id="title">${title}</h2>`)
+    }
+    return mark
+  })
+  assert.equal(new Set(marks).size, labProjects.length)
+})
+
+test('lab sliders reflect their offset range and expose disabled and accessible values', () => {
+  const markup = renderToStaticMarkup(createElement(LabSlider, {
+    label: '模拟窗口大小', min: 64, max: 1024, step: 16, value: 256,
+    valueText: '256 Token', disabled: true, onChange() {},
+  }))
+  assert.match(markup, /role="slider"/)
+  assert.match(markup, /aria-valuetext="256 Token"/)
+  assert.match(markup, /aria-disabled="true"/)
+  assert.match(markup, /tabindex="-1"/i)
+  assert.match(markup, /width:20%/)
+  assert.match(markup, /left:20%/)
+})
+
+test('lab progress bars preserve unused capacity and constrain single spending shares', () => {
+  const usage = renderToStaticMarkup(createElement(LabProgress, {
+    label: '上下文用量', value: 96, max: 128, segments: [
+      { name: '系统指令', value: 64, color: 'black' },
+      { name: '当前输入', value: 32, color: 'blue' },
+    ],
+  }))
+  assert.match(usage, /aria-valuenow="96"/)
+  assert.match(usage, /width:50%.*width:25%/)
+  for (const [value, expected] of [[-1, 0], [38.94, 38.94], [101, 100]]) {
+    const html = renderToStaticMarkup(createElement(LabProgress, { label: '餐饮支出占比', value }))
+    assert.ok(html.includes(`aria-valuenow="${expected}"`))
+    assert.ok(html.includes(`width:${expected}%`))
+  }
+})
+
+test('lab choices communicate selection independently of their visual check indicator', () => {
+  for (const type of ['radio', 'checkbox'] as const) {
+    for (const checked of [true, false]) {
+      const html = renderToStaticMarkup(createElement(LabChoice, { type, checked, label: '选择轻薄款', onChange() {} }))
+      assert.ok(html.includes(`role="${type}"`))
+      assert.ok(html.includes(`aria-checked="${checked}"`))
+      assert.ok(html.includes('aria-label="选择轻薄款"'))
+    }
+  }
+})
+
+test('Generative UI only accepts supported, bounded document shapes', () => {
+  for (const { doc } of samples) assert.deepEqual(parseUIDocument(JSON.stringify(doc)), doc)
+  const item = {label:'项目', value:'10:30', detail:'30'}
+  const parse = (kind: string, value: string, count=1) => parseUIDocument(JSON.stringify({
+    kind, title:'示例', items:Array(count).fill({...item,value}), script:'not rendered',
+  }))
+  const list = parse('list','文字')
+  assert.ok(list.kind === 'list')
+  assert.equal(list.items[0].value,'文字')
+  assert.throws(() => parse('script',''))
+  assert.throws(() => parse('spending','-99'))
+  assert.throws(() => parse('meeting','24:30'))
+  assert.throws(() => parse('trip','早上',13))
+  assert.throws(() => parse('compare','',0))
+})
+
+test('calendar files use local input times, preserve duration and escape user text', () => {
+  const data = calendarFile('评审\r\nATTENDEE:无', '2026-12-16','14:00',30)
+  assert.ok(!data.includes('\nATTENDEE:'))
+  const utc = (time: string) => new Date('2026-12-16T'+time).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
+  assert.ok(data.includes('DTSTART:'+utc('14:00')))
+  assert.ok(data.includes('DTEND:'+utc('14:30')))
+})
+
+test('lab transport sends only the current instruction and user input, streaming text without reasoning', async t => {
+  const deltas: string[] = []
+  t.mock.method(globalThis,'fetch',async (url: string, init: RequestInit) => {
+    assert.equal(url,'/api/chat')
+    assert.deepEqual(JSON.parse(String(init.body)),{
+      labModel:'reasoner', stream:true, messages:[{role:'system',content:'指令'},{role:'user',content:'请求'}],
+    })
+    return new Response('data: {"choices":[{"delta":{"reasoning_content":"hidden"}}]}\n\ndata: {"choices":[{"delta":{"content":"文字"}}]}\n\ndata: [DONE]\n\n')
+  })
+  const result = await requestLabText({ system:'指令', prompt:'请求', model:'reasoner', signal:new AbortController().signal, onDelta:d => deltas.push(d) })
+  assert.equal(result,'文字')
+  assert.deepEqual(deltas,['文字'])
+})
+
+test('lab requests select one of two server-owned models and never change the portfolio default', async t => {
+  const models: string[] = []
+  t.mock.method(globalThis,'fetch',async (_url: string, init: RequestInit) => {
+    const input = JSON.parse(String(init.body))
+    models.push(input.model)
+    return new Response('data: [DONE]\n\n')
+  })
+  for (const labModel of ['chat','reasoner',undefined,'arbitrary']) {
+    const body = { labModel, messages:[{role:'system',content:'test'},{role:'user',content:'demo'}],stream:true }
+    const res = Object.assign(new EventEmitter(), { statusCode:200, setHeader(){}, end(){}, flushHeaders(){}, write(){} })
+    await handleChat({method:'POST',body} as unknown as IncomingMessage,res as unknown as ServerResponse,'test-key')
+    assert.equal(res.statusCode,labModel==='arbitrary'?400:200)
+  }
+  assert.deepEqual(models,['deepseek-flash','deepseek-v4-pro','deepseek-chat'])
+})

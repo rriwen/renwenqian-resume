@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { IconClose } from './Icons'
+import { LabTitle } from './lab/LabTitle'
 
-export function TokenHubOverlay({ close }: { close: () => void }) {
+export function TokenHubOverlay({ title, close }: { title: string; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const sendTheme = useCallback(() => {
@@ -38,10 +39,10 @@ export function TokenHubOverlay({ close }: { close: () => void }) {
       if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) close()
     }}>
       <div className="tokenhub-dialog-heading">
-        <h2 id="tokenhub-title"><svg className="tokenhub-title-mark" width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="1.2" /><rect x="10" y="1" width="8" height="8" rx="1.2" /><rect x="19" y="1" width="8" height="8" rx="1.2" /><rect x="10" y="10" width="8" height="8" rx="1.2" /><rect x="10" y="19" width="8" height="8" rx="1.2" /><rect x="19" y="19" width="8" height="8" rx="1.2" fill="#4196f5" /></svg>TokenHub</h2>
-        <button type="button" onClick={close} aria-label="关闭 TokenHub"><IconClose /></button>
+        <LabTitle id="tokenhub-title" project="token">{title}</LabTitle>
+        <button type="button" onClick={close} aria-label={`关闭 ${title}`}><IconClose /></button>
       </div>
-      <iframe ref={frame} title="TokenHub 交互图表" src={`/tokenhub/index.html?theme=${document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'}`} onLoad={sendTheme} />
+      <iframe ref={frame} title={title} src={`/tokenhub/index.html?theme=${document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'}`} onLoad={sendTheme} />
     </dialog>, document.body,
   )
 }

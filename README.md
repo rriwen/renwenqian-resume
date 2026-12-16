@@ -72,13 +72,14 @@ AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astr
 | 视觉版首屏动效 | [`MeshGradientBackground.tsx`](frontend/src/components/project/MeshGradientBackground.tsx) 使用 Paper Shaders Mesh Gradient，对齐 OceanBase DataPilot 官网首屏的四色色值和动画参数；仅自动播放，支持减少动态效果、离屏暂停和静态回退 |
 | Text2SQL 交互原型 | [`SqlEditorPrototype.tsx`](frontend/src/pages/SqlEditorPrototype.tsx)，独立路由 `/prototype/text2sql`；[`components/sql-prototype/model.ts`](frontend/src/components/sql-prototype/model.ts) 管本地模拟逻辑，页面按需导入 [`styles/components/sql-prototype.css`](frontend/src/styles/components/sql-prototype.css)；在 Text2SQL 概述下方以 1280×720 画布等比嵌入预览（`?embed=1` 隐藏内部返回入口），也支持独立打开，按原稿还原编辑器内 AI 流程；AI 回复与 SQL 执行均为本地模拟，不访问真实数据库 |
 | 数据库迁移交互漏斗 | [`data/projects/databaseOps.ts`](frontend/src/data/projects/databaseOps.ts) 保存中文数据与估算标记；[`ProjectFunnel.tsx`](frontend/src/components/project/ProjectFunnel.tsx) 提供阶段选择和数据说明，[`FunnelGraphic.tsx`](frontend/src/components/project/FunnelGraphic.tsx) 基于 Lieflat L13 模板绘制 SVG；支持阶段选择、滚入动画、减少动效、深浅主题与响应式布局；缩小数量、突出各步转化率；选型和来源见 [`docs/databaseops-chart.md`](docs/databaseops-chart.md) |
-| 关于页与项目页滚动页头 | [`ReadingPageHeader.tsx`](frontend/src/components/ReadingPageHeader.tsx) 观察原始 h1，标题滚出视口后显示顶部吸附页头，DataPilot 的 `DataPilotPartMenu.tsx` 下拉菜单与顶部标题同时出现和隐藏；样式位于 `styles/components/page-header.css`，不改变正文布局或锚点位置 |
+| 关于页、项目详情与 AI Lab 滚动页头 | [`ReadingPageHeader.tsx`](frontend/src/components/ReadingPageHeader.tsx) 观察原始 h1，标题滚出视口后显示顶部吸附页头，DataPilot 的 `DataPilotPartMenu.tsx` 下拉菜单与顶部标题同时出现和隐藏；样式位于 `styles/components/page-header.css`，不改变正文布局或锚点位置 |
 | 关于页与项目页锚点组件 | [`SectionAnchorNav.tsx`](frontend/src/components/SectionAnchorNav.tsx) 统一刻度、提示与焦点状态；项目的 Hash 和章节高亮由 `ProjectAnchorNav` 管理 |
 | 关于页文案与解析 | [`content/about/zh.md`](frontend/src/content/about/)、[`parseAboutContent.ts`](frontend/src/content/about/parseAboutContent.ts)；[`content/about.ts`](frontend/src/content/about.ts) 负责加载与缓存 |
 | 关于页布局与时间线 | [`About.tsx`](frontend/src/pages/About.tsx) 组合 [`components/about/`](frontend/src/components/about/) 中的经历、项目卡片与时间线 |
 | 外部 Notion 博客入口 | [`WritingLink.tsx`](frontend/src/components/WritingLink.tsx) 展示「随便写写」链接与 Notion 图标；地址由 `data/siteLinks.ts` 与聊天语料共用，当前不在导航中展示 |
-| AI Lab 作品卡片 | [`frontend/src/pages/Experiments.tsx`](frontend/src/pages/Experiments.tsx)，导航入口 `/playground`，兼容旧路由 `/experiments`；展示上图下文的作品卡片，每行三列；首张为 TokenHub，截图区域为 16:9，样式位于 `styles/components/playground.css` |
-| AI Editor 文字编辑 | `components/ai-editor/AIEditorOverlay.tsx` 选区工具栏提供「问 AI」、加粗、斜体、下划线和删除线，支持 AI 提问及随机模拟改写（重试不连续重复）；提问复用 `/api/chat` 流式接口，预览后替换选区并保持新文本选中，关闭取消请求；`styles/components/ai-editor.css` 维护工具栏切换与回复展开动效。 |
+| AI Lab 作品卡片 | [`frontend/src/pages/Experiments.tsx`](frontend/src/pages/Experiments.tsx)，导航入口 `/playground`，兼容旧路由 `/experiments`；展示上图下文的作品卡片，桌面三列、窄屏两列或单列，卡片和弹窗共用项目标题，首张为「Token 用量」，「4x 提示词库」位于最后一个作品位，封面为 16:9，样式位于 `styles/components/playground.css` |
+| AI Lab 交互实验 | [项目清单](frontend/src/data/playground.ts) 与聊天语料共用。新增实验在 [components/lab](frontend/src/components/lab/) 按需加载，LabCover、LabDialog 和 lab.css 分别管理封面、弹窗和通用控件。[LabTitle](frontend/src/components/lab/LabTitle.tsx) 按项目 ID 维护各弹窗标题旁的方块标志。 |
+| AI 文本编辑器 | `components/ai-editor/AIEditorOverlay.tsx` 维护选区工具栏与替换预览，`editorAI.ts` 通过 AI Lab 的 `/api/chat` 流式接口调用 DeepSeek 改写与提问。`styles/components/ai-editor.css` 维护工具栏切换与回复展开动效。 |
 | 个人 PDF 简历归档 | `output/pdf/`：主版本、历史版本与 Qoder 副本集中保存，内容完全相同的原网站附件已去重；网站不再提供 PDF 下载 |
 | 摄影内容 | [`frontend/src/pages/Photography.tsx`](frontend/src/pages/Photography.tsx)、[`frontend/public/data/instagram.json`](frontend/public/data/instagram.json) |
 | 分组侧栏与移动端抽屉 | [`SiteSidebar.tsx`](frontend/src/components/SiteSidebar.tsx)；[`SidebarRail.tsx`](frontend/src/components/SidebarRail.tsx) 提供收起后的图标导航与项目分类浮层；[`Header.tsx`](frontend/src/components/Header.tsx) 管理导航开关与焦点；「摄影记录」下方提供带文字的「联系我」菜单，与前一项额外间隔 16px；收起侧栏时使用对应图标入口，移动端抽屉保持相同顺序；[`PageToolbar.tsx`](frontend/src/components/PageToolbar.tsx) 在所有页面右上角提供主题按钮，仅在首页对话入口及聊天界面且存在非空历史对话时展示历史按钮，使用无边框图标 |
@@ -311,33 +312,43 @@ Data Agent 当前仅展示对话体验设计，隐藏海外 SaaS 探索及正文
 
 Data Agent「成果可用」沿用「分析可信」的展开式 Tab 与圆角外框，复用已有正文和真实配图，缺少对应截图的条目保留占位；章节 ID `narrative-exploration` 保持不变。
 
-- 项目导航依次为 AI 产品、平台工具、AI 设计工程，AI Lab 菜单位于 AI 设计工程下方，桌面、收起栏与移动菜单均展示；`/playground` 复用 `pages/Experiments.tsx`，展示上图下文的作品卡片，每行三列；首张为 TokenHub，截图区域为 16:9，样式位于 `styles/components/playground.css`，保留 `/experiments` 旧路由。
+- 项目导航依次为 AI 产品、平台工具、AI 设计工程，AI Lab 菜单位于 AI 设计工程下方，桌面、收起栏与移动菜单均展示；`/playground` 复用 `pages/Experiments.tsx`，展示上图下文的作品卡片，桌面三列、窄屏两列或单列，卡片和弹窗共用项目标题，首张为「Token 用量」，「4x 提示词库」位于最后一个作品位，封面为 16:9，样式位于 `styles/components/playground.css`，保留 `/experiments` 旧路由。
 
 ### TokenHub 交互预览
 
-AI Lab 的 TokenHub 卡片打开 `TokenHubOverlay` 大卡片；原生 dialog 支持 Escape、遮罩关闭与焦点恢复。图表资源在 `frontend/public/tokenhub/`，仅打开时加载，包含 2D/3D、配色和悬浮详情；每次打开从 2D 过渡到 3D，减少动态效果时直接展示 3D，不再展示年份切换。通过同源、校验来源的消息同步作品集主题。数据为已有公开用量快照 `usage.json`，不是实时账号同步；更新时仅复制统计数据，不复制登录凭据或本地后端。预览无需 localhost 服务。
+#### AI Lab 交互实验
+
+- 选择与进度控件位于 `components/lab/`。「设计 DNA 提取」的下拉框复用站内 `DropdownMenu`，与颜色、日期和时间选择器共用 `useAnchoredPanel` 定位浮层。`LabSlider` 负责可拖动参数，`LabProgress` 展示单项占比和分段用量，`LabChoice` 提供单选、多选。
+- 「生成式 UI」根据结构化结果渲染行程、消费、比较、会议、清单或生产日报。只解析限定字段，不执行模型代码。会议只导出本地日历文件。
+- 「智能问数」由 `components/lab/ProductionPreview.tsx` 展示冰箱工厂生产日报。`productionReport.ts` 复用 `frontend/prototype/dataagent/production-data.js` 的模拟数据。可按日期和产线筛选，通过下拉菜单切换柱状图、折线图和表格，点击产线查看七日趋势。模型只选择筛选条件和视图，统计结果由本地计算。
+- 「上下文管理」使用独立的模拟窗口，估算当前问题和选中记录的占用。「Agent 人设风格」支持调整四个表达参数。「模型 A&B 测试」随机排列两个模型的回答，投票后揭晓。本地演示稿与实时结果分开标记。
+- 「设计 DNA 提取」和「设计走查」共用浏览器截图处理与像素分析。图片保留在本机，尺寸为缩放后估值。变量可编辑并导出 CSS、JSON、DESIGN.md。点击 AI 建议仅提交测量值。
+- 「无限画布」支持移动、缩放、分支、合并与本地笔记。「多智能体协作」可调整协作角色与顺序，区分本地回放和逐步传递结果的模型协作。
+- 实验关闭后释放临时状态并中止请求。模型调用由用户触发，使用已有服务端 DEEPSEEK_API_KEY 和 /api/chat。labAI.ts 不附带站点语料或主页历史。服务端仅允许预设的两种实验模型，实验请求限一条指令和一条输入，最多估算 12,000 个输入 token。盲测每轮请求两次，智能体协作每步请求一次。测试使用模拟响应。
+
+AI Lab 的「Token 用量」卡片打开 `TokenHubOverlay` 大卡片；原生 dialog 支持 Escape、遮罩关闭与焦点恢复。图表资源在 `frontend/public/tokenhub/`，仅打开时加载，包含 2D/3D、配色和悬浮详情；每次打开从 2D 过渡到 3D，减少动态效果时直接展示 3D，不再展示年份切换。通过同源、校验来源的消息同步作品集主题。数据为已有公开用量快照 `usage.json`，不是实时账号同步；更新时仅复制统计数据，不复制登录凭据或本地后端。预览无需 localhost 服务。
 
 TokenHub 工具栏提供刷新按钮：本机 `npm run dev` 通过 `frontend/dev/tokenHubUsage.ts` 调用当前已登录 Codex 的 `account/usage/read`，仅返回每日 Token 汇总，不返回凭据或对话内容。接口仅接受本机同源 POST；并发刷新共用请求，超时或失败保留原图表。线上刷新只重新读取已发布快照，不代表实时账号同步。账号接口存在统计延迟；开发机需要可执行的 `codex`，可用 `TOKEN_CODEX_BIN` 指定路径。
 
 TokenHub 音量按钮默认开启七音阶悬停音效，可手动静音；浏览器限制自动音频时，在首次允许的用户交互后启用；刷新按钮位于工具栏最右侧。本地刷新成功的每日汇总仅缓存于当前浏览会话，重新打开图表时复用，不自动写入公开快照。
 
-Prompt Studio 卡片打开 `components/PromptStudioOverlay.tsx` 弹窗，支持卡片／列表切换与复制提示词原文。每项包含标题、Markdown 内容与标签，统一维护在 `frontend/public/data/prompts.json`，`data/prompts.ts` 负责校验与筛选；工具栏支持关键词搜索、Filter 下拉菜单中的标签搜索／筛选和重新获取最新提示词，卡片桌面三列、内容最多三行；样式在 `styles/components/prompt-studio.css`，按需加载，支持 Escape、遮罩关闭与焦点恢复。
+「4x 提示词库」卡片打开 `components/PromptStudioOverlay.tsx` 弹窗，支持卡片／列表切换与复制提示词原文。每项包含标题、Markdown 内容与标签，统一维护在 `frontend/public/data/prompts.json`，`data/prompts.ts` 负责校验与筛选；工具栏支持关键词搜索、Filter 下拉菜单中的标签搜索／筛选和重新获取最新提示词，卡片桌面三列、内容最多三行；样式在 `styles/components/prompt-studio.css`，按需加载，支持 Escape、遮罩关闭与焦点恢复。
 
-Prompt Studio 排序逻辑位于 `frontend/src/data/promptSorting.ts`：默认按当前浏览器成功复制次数降序，计数保存在 localStorage；本次打开使用进入时的计数快照，复制成功只累计次数，不立即改变位置，下次打开再重新排序；支持标题拼音 A–Z / Z–A 和最新排序。`frontend/public/data/prompts.json` 按加入顺序维护，新提示词追加在末尾，最新排序倒序读取；删除条目不影响其他记录的复制计数。
+「4x 提示词库」排序逻辑位于 `frontend/src/data/promptSorting.ts`：默认按当前浏览器成功复制次数降序，计数保存在 localStorage；本次打开使用进入时的计数快照，复制成功只累计次数，不立即改变位置，下次打开再重新排序；支持标题拼音 A–Z / Z–A 和最新排序。`frontend/public/data/prompts.json` 按加入顺序维护，新提示词追加在末尾，最新排序倒序读取；删除条目不影响其他记录的复制计数。
 
-AI Lab 的「执行过程可视化」由 `components/TraceWaterfallOverlay.tsx` 懒加载，Data Agent 模拟步骤及详情在 `data/traceWaterfall.ts`，调研依据和模拟边界见 `docs/datapilot-trace-demo.md`；`components/TraceNodeIcon.tsx` 仅在根节点使用放大的 DataPilot 标志，模型保留 DeepSeek、Claude 标志，其余节点使用面性智能体、数据库与工具图标；DataPilot Logo 来自官方文档，素材来源见 `docs/datapilot-trace-demo.md`，品牌图标许可保留。样式在 `styles/components/trace-waterfall.css`。参考 Kobra Trace Waterfall 公开演示独立实现，使用本地模拟数据；支持搜索、树形折叠、智能体派发与返回连线、点击节点后在光标旁展开详情浮层、顶部步骤搜索、播放暂停与重播，继承全站深浅主题和 TokenHub 色板。
+AI Lab 的「Agent Trace」由 `components/TraceWaterfallOverlay.tsx` 懒加载，Data Agent 模拟步骤及详情在 `data/traceWaterfall.ts`，调研依据和模拟边界见 `docs/datapilot-trace-demo.md`；`components/TraceNodeIcon.tsx` 仅在根节点使用放大的 DataPilot 标志，模型保留 DeepSeek、Claude 标志，其余节点使用面性智能体、数据库与工具图标；DataPilot Logo 来自官方文档，素材来源见 `docs/datapilot-trace-demo.md`，品牌图标许可保留。样式在 `styles/components/trace-waterfall.css`。参考 Kobra Trace Waterfall 公开演示独立实现，使用本地模拟数据；支持搜索、树形折叠、智能体派发与返回连线、点击节点后在光标旁展开详情浮层、顶部步骤搜索、播放暂停与重播，继承全站深浅主题和 TokenHub 色板。
 
-AI Editor 卡片懒加载 `components/ai-editor/AIEditorOverlay.tsx`，样式位于 `styles/components/ai-editor.css`。参考 Kobra AI Editor 的公开交互独立实现可编辑文档、选择工具栏、格式操作与渐进回复；当前为明确标注的本地演示，不发送文档或指令到模型服务。
+「AI 文本编辑器」卡片按需加载。加粗、斜体、下划线和删除线在本地执行。用户发送或重试时，模型仅接收本次指令和选中文字，不附带文档其余部分、站点语料或聊天历史。修改模式收到完整回复后可点击「替换」，替换后保留新选区。提问仅展示回答。退出工具栏或关闭弹窗会取消请求。
 
-排序菜单与 DataPilot 分组菜单共用 `components/DropdownMenu.tsx` 和 `styles/components/dropdown-menu.css`。Trace Waterfall 时间轴默认自适应（至少 10 秒，预留 20% 时间余量），支持在时间轴拖选范围放大、双击恢复自适应；左侧步骤列可拖动分隔线调整宽度、双击恢复，分隔线两侧各 3px 为透明热区，悬停或拖动时仅中间 1px 线条高亮（浅色黑线、深色白线）；行尾不显示耗时费用，点击详情保留完整指标。
+排序菜单与 DataPilot 分组菜单共用 `components/DropdownMenu.tsx` 和 `styles/components/dropdown-menu.css`。「Agent Trace」时间轴默认自适应（至少 10 秒，预留 20% 时间余量），支持在时间轴拖选范围放大、双击恢复自适应；左侧步骤列可拖动分隔线调整宽度、双击恢复，分隔线两侧各 3px 为透明热区，悬停或拖动时仅中间 1px 线条高亮（浅色黑线、深色白线）；行尾不显示耗时费用，点击详情保留完整指标。
 
-Trace Waterfall 卡片封面使用实际演示完成后的暗黑模式界面截图 `frontend/public/images/trace-waterfall-dark-preview.jpg`，展示统计、折叠后的完整流程与时间轴，沿用 TokenHub 的 16:9 封面比例。
+「Agent Trace」卡片封面使用实际演示完成后的暗黑模式界面截图 `frontend/public/images/trace-waterfall-dark-preview.jpg`，展示统计、折叠后的完整流程与时间轴，沿用 TokenHub 的 16:9 封面比例。
 
 照片转插画提示词追加在 `frontend/public/data/prompts.json`，使用「插画」「设计」标签。`source` 保存小红书作者、原笔记链接、2026-11-30 可见点赞数及检索口径；按「照片转插画 提示词」的最多点赞搜索结果选取五条，非全站榜单。内容为依据原笔记整理的中文操作模板，不是逐字转载；旅行明信片保留原作者归属。
 
 Data Agent「异常问题排查」由 `components/project/DataPilotDiagnosis.tsx` 将描边序号与标题合为三个 Tab，切换时同步更新说明与演示：流程概览、按耗时定位步骤、失败调用证据详情；支持方向键与 Home / End。布局复用「核心体验问题」的描边卡片与顶部步骤栏，正文描述在上、全宽演示在下。首个演示复用 AI Lab 的 `AgentReplayOverlay`（`embedded` 模式），默认第 2 轮设备日志查询步骤；其余两个演示继续复用 `TraceWaterfallOverlay`。两者与 AI Lab 共用数据、渲染和交互逻辑，不复制实现。嵌入回放按容器等比缩放，隐藏标题与关闭按钮，不锁定页面滚动；展示高度与 Trace 一致（桌面 450px、窄屏 420px）。「沿 Trace 定位步骤」进入可视区域后自动播放，执行步骤使用默认排序；保留减少动态效果时展示完整记录、离屏与后台暂停。其余嵌入演示默认展示完整记录，点击播放或重播后开始演示；使用紧凑高度、隐藏标题，不锁定页面滚动、不显示弹窗关闭按钮，离屏时暂停播放；该节不再展示下方图片轮播；样式仍统一维护在 `styles/components/trace-waterfall.css`。
 
-AI Lab「智能体回放」由 `components/agent-replay/AgentReplayOverlay.tsx` 懒加载，模拟历史记录统一维护在 `data/agentReplay.ts`，样式在 `styles/components/agent-replay.css`。顶部以箭头连接三轮对话卡片，下方以可拖动旋转的分层关系图与执行步骤联动，关系图与右侧详情合并为等高面板，底部每轮五个步骤；详情以聊天气泡展示输入和输出；保留失败记录与证据边界，手动选择历史步骤，不重新执行工具。沿用全站主题变量，窄屏纵向排列；弹窗支持 Escape、焦点恢复和页面滚动锁定。
+AI Lab「智能体对话回放」由 `components/agent-replay/AgentReplayOverlay.tsx` 懒加载，模拟历史记录统一维护在 `data/agentReplay.ts`，样式在 `styles/components/agent-replay.css`。顶部以箭头连接三轮对话卡片，下方以可拖动旋转的分层关系图与执行步骤联动，关系图与右侧详情合并为等高面板，底部每轮五个步骤；详情以聊天气泡展示输入和输出；保留失败记录与证据边界，手动选择历史步骤，不重新执行工具。沿用全站主题变量，窄屏纵向排列；弹窗支持 Escape、焦点恢复和页面滚动锁定。
 
 智能体回放的连续执行对话由 `data/replayConversation.ts` 提供模拟工具／Skill、SQL、表格和图表记录，`components/agent-replay/ReplayConversation.tsx` 按所选步骤展示历史并定位当前记录；执行中到结果的变化仅为本地回放，不发送工具请求。
 

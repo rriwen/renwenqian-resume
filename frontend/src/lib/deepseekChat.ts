@@ -10,13 +10,15 @@ export async function sendDeepseekChatStream(
   history: ChatTurn[],
   onDelta: (delta: string) => void,
   signal?: AbortSignal,
+  labModel?: 'chat' | 'reasoner',
+  requireComplete = false,
 ): Promise<void> {
   const { system, turns, usage } = prepareChatContext(systemPrompt, siteCorpus, history)
   if (usage.exceedsLimit) throw new Error('CONTEXT_LIMIT_EXCEEDED')
   const response = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages: [system, ...turns], stream: true }),
+    body: JSON.stringify({ messages: [system, ...turns], stream: true, labModel }),
     signal,
   })
   if (!response.ok) {
@@ -28,5 +30,6 @@ export async function sendDeepseekChatStream(
     throw new Error(message)
   }
   if (!response.body) throw new Error('NO_RESPONSE_BODY')
-  await readChatEventStream(response.body, onDelta)
+  const complete = await readChatEventStream(response.body, onDelta)
+  if (requireComplete && !complete) throw new Error('INCOMPLETE_RESPONSE')
 }

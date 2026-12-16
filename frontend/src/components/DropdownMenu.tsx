@@ -1,27 +1,34 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { CaretDownIcon } from '@phosphor-icons/react'
+import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown'
+import { useAnchoredPanel } from '../hooks/useAnchoredPanel'
 import type { ReactNode } from 'react'
 import '../styles/components/dropdown-menu.css'
 
 type Props<T extends string> = {
   icon?: ReactNode
   align?: 'start' | 'end'
+  floating?: boolean
   triggerClassName?: string
   label: string
   currentLabel?: string
-  value: T
-  options: { value: T; label: string }[]
+  /** Leave unset for a menu of actions. */
+  value?: T
+  options: { value: T; label: string; icon?: ReactNode }[]
   onSelect: (value: T) => void
 }
 
-export function DropdownMenu<T extends string>({ label, currentLabel, value, options, onSelect, icon, align = 'start', triggerClassName = '' }: Props<T>) {
+export function DropdownMenu<T extends string>({ label, currentLabel, value, options, onSelect, icon, align = 'start', floating = false, triggerClassName = '' }: Props<T>) {
   const [open, setOpen] = useState(false)
   const [focusedIndex, setFocusedIndex] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  useAnchoredPanel(open && floating, triggerRef, panelRef, align)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
   const menuId = useId()
-  const selected = options.find((option) => option.value === value) ?? { label: currentLabel ?? label }
+  const selected = options.find((option) => option.value === value)
+  const selectedLabel = selected?.label ?? currentLabel ?? label
+  const triggerLabel = value === undefined ? label : `${label}：${selectedLabel}`
   const openMenu = () => {
     setFocusedIndex(Math.max(0, options.findIndex((option) => option.value === value)))
     setOpen(true)
@@ -62,17 +69,18 @@ export function DropdownMenu<T extends string>({ label, currentLabel, value, opt
         setFocusedIndex(event.key === 'Home' ? 0 : options.length - 1)
       }
     }}>
-    <button ref={triggerRef} type="button" className={`dropdown-menu-trigger ${triggerClassName}`} title={icon ? `${label}：${selected.label}` : undefined}
-      aria-label={`${label}：${selected.label}`} aria-haspopup="menu" aria-expanded={open} aria-controls={menuId}
+    <button ref={triggerRef} type="button" className={`dropdown-menu-trigger ${triggerClassName}`} title={icon || selected?.icon ? triggerLabel : undefined}
+      aria-label={triggerLabel} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined}
       onClick={() => open ? setOpen(false) : openMenu()}>
-      {icon ?? <><span>{selected.label}</span><CaretDownIcon size={14} aria-hidden="true" /></>}
+      {icon ?? <><span>{selected?.icon ?? selectedLabel}</span><CaretDownIcon size={14} aria-hidden="true" /></>}
     </button>
-    {open && <div id={menuId} className="dropdown-menu-panel" data-align={align} role="menu" aria-label={label}>
+    {open && <div ref={panelRef} id={menuId} className="dropdown-menu-panel" data-align={align} data-floating={floating || undefined} role="menu" aria-label={label}>
       {options.map((option, index) => <button key={option.value} ref={(element) => { itemRefs.current[index] = element }}
-        type="button" role="menuitemradio" aria-checked={value === option.value} tabIndex={focusedIndex === index ? 0 : -1}
+        type="button" role={value === undefined ? 'menuitem' : 'menuitemradio'}
+        aria-checked={value === undefined ? undefined : value === option.value} tabIndex={focusedIndex === index ? 0 : -1}
         onFocus={() => setFocusedIndex(index)}
         onClick={() => { closeAndFocus(); onSelect(option.value) }}>
-        <span>{option.label}</span>
+        <span className={option.icon ? 'dropdown-menu-with-icon' : undefined}>{option.icon}{option.label}</span>
       </button>)}
     </div>}
   </div>
