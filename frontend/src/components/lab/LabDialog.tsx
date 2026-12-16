@@ -11,7 +11,6 @@ const experiments = {
   context: lazy(() => import('./ContextLens')),
   dna: lazy(() => import('./DesignDNA')),
   arena: lazy(() => import('./ModelArena')),
-  inspector: lazy(() => import('./DesignInspector')),
   canvas: lazy(() => import('./AICanvas')),
   personality: lazy(() => import('./AIPersonality')),
   agents: lazy(() => import('./AgentPlayground')),

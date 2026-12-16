@@ -10,9 +10,11 @@ import { FlagPennantIcon } from '@phosphor-icons/react/dist/csr/FlagPennant'
 import { SelectionAllIcon } from '@phosphor-icons/react/dist/csr/SelectionAll'
 import { SparkleIcon } from '@phosphor-icons/react/dist/csr/Sparkle'
 import { TreeStructureIcon } from '@phosphor-icons/react/dist/csr/TreeStructure'
+import { TrashIcon } from '@phosphor-icons/react/dist/csr/Trash'
+import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/dist/csr/ArrowCounterClockwise'
 import { XIcon } from '@phosphor-icons/react/dist/csr/X'
 import { requestLabText } from './labAI'
-import { canvasPrompt, example, fitView, height, layoutIdeas, nextIdea, width, wire, zoomView, type Idea, type Point, type View } from './canvasModel'
+import { canvasPrompt, example, fitView, height, layoutIdeas, nextIdea, removeIdea, width, wire, zoomView, type Idea, type Point, type View } from './canvasModel'
 import './canvas.css'
 
 type Drag = {
@@ -67,6 +69,8 @@ export default function AICanvas() {
   const [items, setItems] = useState(example)
   const [panel, setPanel] = useState<Panel>(null)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const [deleted, setDeleted] = useState<{ items: Idea[]; id: number; draft: string }>()
+  const nextId = useRef(example.length + 1)
   const [zoom, setZoom] = useState(100)
   const compact = zoom < 68
   const [loading, setLoading] = useState(false)
@@ -203,12 +207,14 @@ export default function AICanvas() {
     const change = drag.current
     if (change?.pointer !== event.pointerId) return
     if (change.card && change.position) {
+      setDeleted(undefined)
       setItems(old => old.map(n => n.id === change.card?.id ? { ...n, ...change.position } : n))
     }
     drag.current = undefined
   }
 
   function open(next: Panel, focus = false) {
+    if (next) setDeleted(undefined)
     if (request.current) {
       request.current?.abort()
       request.current = undefined
@@ -234,17 +240,37 @@ export default function AICanvas() {
     open({ mode: 'merge', ids: selected.includes(id) ? selected.filter(value => value !== id) : [...selected, id] })
   }
 
-  function add(text: string, source: Idea['source']) {
-    const item: Idea = {
-      ...nextIdea(latest.current, latest.current.filter(n => selected.includes(n.id))),
-      id: items.length + 1, parents: selected, prompt: draft.trim() || title, text, source,
-    }
-    setItems(old => old.concat(item))
+  function clearDraft() {
     setDrafts(old => {
       const next = { ...old }
       delete next[key]
       return next
     })
+  }
+
+  function deleteNode() {
+    if (!current) return
+    open(null)
+    setDeleted({ items, id: current.id, draft })
+    setItems(removeIdea(items, current.id))
+    clearDraft()
+    graph.current?.querySelector<HTMLButtonElement>('.ac-new')?.focus({ preventScroll: true })
+  }
+
+  function undoDelete() {
+    if (!deleted) return
+    setItems(deleted.items)
+    if (deleted.draft) setDrafts(old => ({ ...old, [deleted.id]: deleted.draft }))
+    inspect(deleted.id)
+  }
+
+  function add(text: string, source: Idea['source']) {
+    const item: Idea = {
+      ...nextIdea(latest.current, latest.current.filter(n => selected.includes(n.id))),
+      id: nextId.current++, parents: selected, prompt: draft.trim() || title, text, source,
+    }
+    setItems(old => old.concat(item))
+    clearDraft()
     setPanel({ mode: 'detail', id: item.id })
     setError('')
   }
@@ -277,6 +303,7 @@ export default function AICanvas() {
   }
 
   function arrange() {
+    setDeleted(undefined)
     const organized = layoutIdeas(items)
     setItems(organized)
     fit(organized)
@@ -298,6 +325,9 @@ export default function AICanvas() {
             onClick={() => open(merging ? null : { mode: 'merge', ids: selected })}>
             <SelectionAllIcon />多选
           </button>
+          {deleted && <button type="button" onClick={undoDelete} aria-label="撤销删除" title="撤销删除">
+            <ArrowCounterClockwiseIcon aria-hidden="true" />
+          </button>}
         </div>
         <div ref={world} className="ac-world" data-compact={compact}>
           <svg aria-hidden="true" width="1" height="1" overflow="visible">
@@ -324,8 +354,7 @@ export default function AICanvas() {
                   <span className="ac-node-title">
                     <NodeIcon item={item} />
                     <strong>{item.prompt === item.text && !compact ? '笔记' : item.prompt}</strong>
-                    {merging ? <span className="ac-check">{active && <CheckIcon weight="bold" />}</span>
-                      : <span className="ac-index">{numberLabel(item.id)}</span>}
+                    {merging && <span className="ac-check">{active && <CheckIcon weight="bold" />}</span>}
                   </span>
                   <span className="ac-summary">{item.text}</span>
                 </button>
@@ -353,6 +382,9 @@ export default function AICanvas() {
         <aside className="ac-detail" key={key} aria-label={title} data-mode={panel.mode}>
           <header>
             <h3 className="lab-heading">{title}</h3>
+            {current && <button type="button" className="icon-button ac-delete" aria-label="删除节点" title="删除节点" onClick={deleteNode}>
+              <TrashIcon size={17} aria-hidden="true" />
+            </button>}
             <button type="button" className="icon-button" aria-label={`关闭${title}`} onClick={dismiss}><XIcon size={17} /></button>
           </header>
           <div className="ac-content">

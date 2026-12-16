@@ -38,10 +38,6 @@ export const labProjects = [
   },
   { id: 'editor', title: 'AI 文本编辑器', description: '选中一段文字让 AI 润色或精简，确认改写效果后再替换原文', details: '选中文字后可让 DeepSeek 改写或解答问题。改写结果先预览，点击替换才会修改原文。' },
   { id: 'arena', title: '模型 A&B 测试', description: '从两份匿名回答中选出更有用的一份，投票后再揭晓模型名称' },
-  {
-    id: 'inspector', title: '设计走查', description: '拖入一张界面截图，找出对比度偏低或行间距过窄的位置',
-    details: '将鼠标移到截图预览区，点击「替换」选择新截图，页面会在本地重新分析',
-  },
   { id: 'canvas', title: '无限画布', description: '沿不同的对话分支继续追问，再把各条思路整合成一份方案' },
   {
     id: 'personality', title: 'Agent 人设风格', description: '调整语气、篇幅和论证方式，看看 AI 会怎样回答同一个问题',

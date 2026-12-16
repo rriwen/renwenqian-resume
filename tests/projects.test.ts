@@ -129,7 +129,7 @@ test('design engineering connects design decisions, real deliveries and shared S
   assert.deepEqual(detail.sections!.find(section => section.id === 'context')!.paragraphs[1], [
     { text: question, bold: true }, { text: observation },
   ])
-  assert.match(context, /过去，设计系统主要服务于设计师和前端工程师。.*经验、沟通和设计走查.*AI 开始参与产品研发流程.*设计判断需要被重新定义。/)
+  assert.match(context, /过去，设计系统主要服务于设计师和前端工程师。.*经验、沟通和设计走查.*AI 开始参与产品研发流程.*设计判断需要被 Agent 重新理解。/)
   assert.ok(context.includes(question + observation))
   assert.doesNotMatch(context, /设计意图的还原仍依赖|并主导对设计资产、组件规范与代码映射的改造|在云控制台 MaaS 项目中/)
   assert.ok(context.includes([

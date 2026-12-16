@@ -18,6 +18,12 @@ export const example: Idea[] = [
   { id: 3, x: columnStep, y: rowStep, parents: [1], prompt: '从第二次回来入手', text: '把上次画线的句子放在首页。点进句子回到原文，从上次停下来的地方继续。', source: '示例' },
 ]
 
+export function removeIdea(items: Idea[], id: number): Idea[] {
+  return items.filter(item => item.id !== id).map(item =>
+    item.parents.includes(id) ? { ...item, parents: item.parents.filter(parent => parent !== id) } : item,
+  )
+}
+
 export function layoutIdeas(items: Idea[]): Idea[] {
   const byId = new Map(items.map(item => [item.id, item]))
   const depths = new Map<number, number>()

@@ -57,19 +57,6 @@ function CardGraphic({ id }: { id: LabId }) {
         </g>)}
         <text x="180" y="109" textAnchor="middle" fontSize="17" fontWeight="600" fontStyle="italic">VS</text>
       </>
-    case 'inspector':
-      return <>
-        <rect x="76" y="34" width="208" height="134" rx="12" fill="#121214" stroke="#39393c"/>
-        <text x="97" y="65" fontSize="16" fontWeight="500">创建项目</text>
-        <rect x="97" y="79" width="166" height="28" rx="5" stroke="#454549" fill="#1e1e22"/>
-        <text x="106" y="97" fontSize="11" fill="#aaa">项目名称</text>
-        <rect x="97" y="123" width="166" height="27" rx="5" fill="#2769cb"/>
-        <text x="180" y="141" fontSize="11" textAnchor="middle">确定</text>
-        <path d="M97 107H310 M97 123H310 M302 107v16" stroke="#ff906a" strokeDasharray="3 2" fill="none"/>
-        <text x="311" y="119" fill="#ff906a" fontSize="11">16</text>
-        <path d="M58 18h244v166H58z M76 76H55 M97 76v36" stroke={accent} fill="none"/>
-        {[58,302].flatMap(x=>[18,184].map(y=><rect key={x+y} x={x-3} y={y-3} width="6" height="6" fill={white} stroke={accent}/>))}
-      </>
     case 'canvas':
       return <>
         {dot('canvas-grid')}<rect width="360" height="203" fill="url(#canvas-grid)"/>

@@ -14,10 +14,11 @@ import { buildSiteCorpus } from '../frontend/src/lib/siteCorpus'
 import { calendarFile, parseUIDocument, samples } from '../frontend/src/components/lab/generativeModel'
 import { requestLabText } from '../frontend/src/components/lab/labAI'
 
-test('AI Lab has thirteen unique interactive experiments, with prompts last and shared Chinese context', () => {
+test('AI Lab has twelve unique interactive experiments, with prompts last and shared Chinese context', () => {
   const section = buildSiteCorpus('zh').split('## AI Lab (/playground)')[1].split('## 联系')[0]
-  assert.equal(new Set(labProjects.map(p => p.id)).size, 13)
-  assert.equal(labProjects.length, 13)
+  assert.equal(new Set(labProjects.map(p => p.id)).size, labProjects.length)
+  assert.equal(labProjects.length, 12)
+  assert.doesNotMatch(section, /设计走查|拖入一张界面截图/)
   assert.equal(labProjects[0].id, 'token')
   assert.equal(labProjects[0].title, 'Token 用量')
   assert.equal(labProjects[1].title, '生成式 UI')

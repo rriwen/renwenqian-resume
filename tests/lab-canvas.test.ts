@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { canvasPrompt, example, fitView, height, layoutIdeas, nextIdea, width, wire, zoomView, type Idea } from '../frontend/src/components/lab/canvasModel'
+import { canvasPrompt, example, fitView, height, layoutIdeas, nextIdea, removeIdea, width, wire, zoomView, type Idea } from '../frontend/src/components/lab/canvasModel'
 import { defaultRoles, handoff, moveRole, demoStep } from '../frontend/src/components/lab/agentModel'
 
 test('canvas follow-up excludes sibling branches, a merge keeps shared parents only once', () => {
@@ -8,6 +8,22 @@ test('canvas follow-up excludes sibling branches, a merge keeps shared parents o
   assert.deepEqual(JSON.parse(canvasPrompt(items, [2], '追问')).context.map((n: Idea) => n.id), [1, 2])
   assert.deepEqual(JSON.parse(canvasPrompt(items, [4], '继续')).context.map((n: Idea) => n.id), [1, 2, 3, 4])
   assert.deepEqual(JSON.parse(canvasPrompt(items, [], '新话题')).context, [])
+})
+
+test('deleting a branch preserves other nodes and removes its links from the canvas and AI context', () => {
+  const merge = { ...example[0], id: 4, x: 670, parents: [2, 3] }
+  const items = structuredClone([...example, merge])
+  const remaining = removeIdea(items, 2)
+  assert.deepEqual(items, [...example, merge])
+  assert.deepEqual(remaining, [example[0], example[2], { ...merge, parents: [3] }])
+  const { context } = JSON.parse(canvasPrompt(remaining, [4], '继续'))
+  assert.deepEqual(context.map((n: Idea) => [n.id, n.parents]), [[1, []], [3, [1]], [4, [3]]])
+})
+
+test('deleting a topic detaches its children and the last node can be removed', () => {
+  const branches = removeIdea(example, 1)
+  assert.deepEqual(branches, example.slice(1).map(item => ({ ...item, parents: [] })))
+  assert.deepEqual(removeIdea(removeIdea(branches, 2), 3), [])
 })
 
 test('canvas layout restores the example and leaves room for new branches and merges', () => {
