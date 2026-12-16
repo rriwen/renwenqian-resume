@@ -36,12 +36,8 @@ function createFollowupConversation(root, day) {
 <p class="report-followup-answer">白班产量为 <strong>${dayOutput.toLocaleString()} 台</strong>，夜班为 <strong>${nightOutput.toLocaleString()} 台</strong>，夜班少 <strong>${(dayOutput - nightOutput).toLocaleString()} 台</strong>。</p>
 <p class="report-followup-answer">如果要判断哪个班次拖低了达成率，可以接着核对各班的计划产量和合格产量，分别计算达成率。</p>`;
  const host = root.querySelector('.report-demo-chart');
- requestAnimationFrame(() => {
-  if (!host?.isConnected) return;
-  const max = Math.ceil(Math.max(dayOutput, nightOutput) / 200) * 200;
-  const instance = new DataAgentChart(host, { name: '实际产量', values: [dayOutput, nightOutput], labels: ['白班', '夜班'], colorToken: '--chart-sales', max, unit: '台', type: 'bar' });
-  window.addEventListener('pagehide', () => instance.dispose(), { once: true });
- });
+ const max = Math.ceil(Math.max(dayOutput, nightOutput) / 200) * 200;
+ new DataAgentChart(host, { name: '实际产量', values: [dayOutput, nightOutput], labels: ['白班', '夜班'], colorToken: '--chart-sales', max, unit: '台', type: 'bar' });
  return root;
 }
 export function createReportDemo(mode, day, dates, getDay) {
@@ -53,7 +49,18 @@ export function createReportDemo(mode, day, dates, getDay) {
  const button=(label,action,primary=false)=>{const el=document.createElement('button');el.type='button';el.textContent=label;el.className=primary?'report-demo-primary':'';el.onclick=action;return el;};
  const heading=(title,tag='草稿态')=>{const el=document.createElement('header');el.innerHTML=`<strong>${title}</strong><span>${tag}</span>`;surface.append(el);};
  const note=text=>{const p=document.createElement('p');p.textContent=text;surface.append(p);};
- const chart=(current=day,type='bar')=>{const host=document.createElement('div');host.className='report-demo-chart';surface.append(host);requestAnimationFrame(()=>{if(!host.isConnected)return;const instance=new DataAgentChart(host,{name:'计划达成率',values:current.lines.map(x=>Number(x.rate.toFixed(1))),labels:current.lines.map(x=>x.name.replace(' 产线','')),colorToken:'--chart-share',max:110,unit:'%',type,target:98});window.addEventListener('pagehide',()=>instance.dispose(),{once:true});});return host;};
+ let currentChart;
+ const chart = (current = day, type = 'bar') => {
+  currentChart?.dispose();
+  const host = document.createElement('div');
+  host.className = 'report-demo-chart';
+  surface.append(host);
+  currentChart = new DataAgentChart(host, {
+   name: '计划达成率', values: current.lines.map(x => Number(x.rate.toFixed(1))),
+   labels: current.lines.map(x => x.name.replace(' 产线', '')),
+   colorToken: '--chart-share', max: 110, unit: '%', type, target: 98,
+  });
+ };
  const metrics=current=>{const el=document.createElement('div');el.className='report-demo-metrics';const rate=(current.qualified/current.planned*100).toFixed(1);el.innerHTML=`<div><span>计划达成率</span><strong>${rate}<small>%</small></strong></div><div><span>合格产量 / 台</span><strong>${current.qualified.toLocaleString('zh-CN')}</strong></div>`;surface.append(el);};
  const report=current=>{heading('冰箱工厂 · 生产日报');metrics(current);const below=current.lines.filter(x=>x.rate<98);note(`本日 ${below.length} 条产线未达到 98% 目标线，需优先核查 ${below.map(x=>x.name).join('、')}。`);chart(current);};
  if(mode==='document'){

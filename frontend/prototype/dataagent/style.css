@@ -302,23 +302,6 @@ dialog form > div { display: flex; justify-content: flex-end; gap: 8px; margin-t
 .conversation { border-left:1px solid var(--line); }
 @media(max-width:620px) { .workbench { gap:0; padding:0; } .conversation { border-left:0; border-top:1px solid var(--line); } }
 
-/* Case-study conversation: compact evidence, results and contextual next actions. */
-.scenario-flow { min-width:0; font-size:13px; line-height:1.8; }
-.scenario-note { font-size:11px; color:var(--secondary); margin:0 0 20px; }
-.scenario-status { color:var(--secondary); font-size:11px; margin:24px 0 8px; }
-.scenario-flow .user-message { margin:20px 0 16px 20px; }
-.scenario-metrics { margin:16px 0; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-.scenario-metrics > div { padding:12px 14px; border-bottom:1px solid var(--line); }
-.scenario-metrics > div:last-child { border:0; }
-.scenario-metrics dt,.scenario-metrics small { font-size:11px; color:var(--secondary); }
-.scenario-metrics dd { margin:2px 0; font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
-.scenario-evidence { padding:12px; background:var(--subtle,#f7f7f7); border-radius:10px; margin:16px 0; font-size:12px; }
-.scenario-evidence summary { cursor:pointer; }
-.scenario-actions { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 24px; }
-.scenario-actions button { text-align:left; font-size:12px; line-height:1.6; padding:8px 12px; border:1px solid var(--line); border-radius:12px; background:white; }
-.scenario-actions button:hover { background:#f5f5f5; }
-#resource-panel-morning { margin:0; border:0; border-radius:0; background:#fff; }
-
 /* Unified resource hierarchy. */
 .resource-branch { margin:2px 0 10px; font-size:12px; }
 .resource-branch > summary { list-style:none; display:flex; align-items:center; gap:6px; padding:8px 4px; cursor:pointer; border-radius:6px; }

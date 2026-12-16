@@ -17,6 +17,8 @@ export type Project = {
   category: ProjectCategory
   /** 封面图 URL（如 `/images/cover.gif`）；支持静态图与 GIF 动图 */
   image: string
+  /** 详情页首图与项目卡片不同时，单独指定首图和预览图注。 */
+  overviewImage?: { src: string; caption: string }
   /** 项目标签随记录保存，调整排序不会错配。 */
   tags: Record<Locale, string[]>
 }
@@ -60,6 +62,7 @@ export const projects: Project[] = [
     navigationTitle: { zh: '开发编辑器' },
     category: 'data-tools',
     image: '/images/datadevelop-hero.jpg',
+    overviewImage: { src: '/images/datadevelop-sql-editor.jpg', caption: 'SQL 编辑器布局' },
     tags: { zh: ['工具应用', '数据库开发'],},
   },
   {

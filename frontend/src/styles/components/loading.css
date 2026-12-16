@@ -4,34 +4,16 @@
   padding: var(--page-top) var(--page-gutter);
 }
 
-.project-loading-grid {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3.75rem var(--space-6);
-}
-
-.project-loading-grid i {
-  display: block;
-  aspect-ratio: 1.45;
-  background: var(--subtle);
-  animation: content-pulse 1.2s ease-in-out infinite alternate;
-}
-
-@keyframes content-pulse { from { opacity: .55; } to { opacity: 1; } }
-
 /* Animate reading blocks, never the sticky header or hash navigation container. */
 @media (prefers-reduced-motion: no-preference) {
   .about-page > div,
   .about-page > section,
   .datapilot-case-hero,
-  .project-detail-section,
-  .datapilot-module {
+  .project-detail-section {
     animation: reading-enter 480ms cubic-bezier(.22, 1, .36, 1) backwards;
   }
   .about-page > section,
-  .project-detail-section,
-  .datapilot-module { animation-delay: 70ms; }
+  .project-detail-section { animation-delay: 70ms; }
 }
 
 @keyframes reading-enter {
@@ -88,4 +70,3 @@
   .media-image.is-ready { transition: none; }
   .media-loading::before, .media-loading-dot { animation: none; }
 }
-

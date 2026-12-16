@@ -49,6 +49,22 @@ function fixture(options: { buffered?: boolean; reveal?: typeof createTextReveal
   return { store, requests, buffers, current, local, legacy, storage }
 }
 
+test('a blank selection survives reload without opening the chat panel or losing history', () => {
+  const first = fixture()
+  first.store.submit('保留的会话', context)
+  const id = first.current().id
+  first.store.dispose()
+  const home = fixture({ local: first.local })
+  assert.equal(home.current().id, id)
+  home.store.newConversation()
+  const refreshed = fixture({ local: first.local })
+  assert.notEqual(refreshed.current().id, id)
+  assert.deepEqual(refreshed.current().messages, [])
+  assert.ok(refreshed.store.getSnapshot().conversations.some(chat => chat.id === id))
+  home.store.dispose()
+  refreshed.store.dispose()
+})
+
 test('new chats stay out of history until sent; drafts and request context remain isolated', async () => {
   const f = fixture()
   f.store.newConversation()
@@ -374,6 +390,44 @@ test('deleting the active chat creates an empty selection and does not restore i
   assert.equal(restored.current().messages.length, 0)
   assert.equal(restored.store.getSnapshot().conversations.filter((item) => item.messages.length).length, 0)
   f.store.dispose(); restored.store.dispose()
+})
+
+test('a deletion from another tab cancels pending work without overwriting its selection', async () => {
+  const responder = fixture()
+  responder.store.submit('remove while generating', context)
+  const removedId = responder.current().id
+  responder.store.consume([{ id: 'queued', type: 'ask', text: 'must not run' }], context)
+  responder.requests[0].emit('pending save')
+  const other = fixture({ local: responder.local })
+  other.store.newConversation()
+  other.store.submit('keep this chat', context)
+  const selectedId = other.current().id
+  assert.equal(other.store.remove(removedId), true)
+
+  responder.store.syncRemoval(removedId)
+  assert.equal(responder.requests[0].signal.aborted, true)
+  assert.equal(responder.current().messages.length, 0)
+  responder.requests[0].emit('late response')
+  responder.requests[0].finish()
+  await tick()
+  responder.store.dispose()
+  assert.equal(responder.requests.length, 1)
+  assert.equal(other.local.getItem(CONVERSATION_PREFIX + removedId), null)
+  const restored = fixture({ local: other.local })
+  assert.equal(restored.current().id, selectedId)
+  other.store.dispose(); restored.store.dispose()
+})
+
+test('deleting the active chat preserves a different selection made in another tab', () => {
+  const first = fixture()
+  first.store.submit('remove here', context)
+  const other = fixture({ local: first.local })
+  other.store.newConversation()
+  other.store.submit('selected elsewhere', context)
+  assert.equal(first.store.remove(first.current().id), true)
+  assert.equal(first.current().messages.length, 0)
+  assert.equal(first.storage.load().activeId, other.current().id)
+  first.store.dispose(); other.store.dispose()
 })
 
 test('failed deletion keeps the stored conversation and running reply available for retry', () => {

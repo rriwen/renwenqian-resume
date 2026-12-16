@@ -1,0 +1,239 @@
+.datapilot-case-page {
+  min-height: 100dvh;
+  background: var(--page-bg);
+  color: var(--text);
+}
+
+.datapilot-case-shell {
+  width: 100%;
+  max-width: calc(var(--detail-prose-width) + var(--page-gutter) * 2);
+  margin-inline: auto;
+}
+
+.datapilot-case-hero {
+  width: min(var(--detail-prose-width), 100%);
+  padding-bottom: var(--space-12);
+}
+
+.datapilot-case-hero h1 {
+  max-width: var(--detail-prose-width);
+  margin: 0 0 var(--space-3);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+  font-size: var(--text-title);
+  line-height: var(--leading-heading);
+}
+
+.datapilot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem var(--space-8);
+  margin-top: 2.6rem;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.datapilot-meta.project-case-tags { margin: 0 0 var(--space-6); }
+
+.datapilot-part-tabs {
+  display: flex;
+  width: 100%;
+  gap: var(--space-6);
+  margin-top: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.datapilot-part-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 1rem 12px;
+  margin-bottom: -1px;
+  font: inherit;
+  font-size: var(--text-base);
+  cursor: pointer;
+}
+
+.datapilot-part-tabs button.is-active {
+  border-bottom-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.datapilot-part-tabs button:hover { color: var(--text); }
+
+.datapilot-tab-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 1px solid var(--control-border);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+.is-active > .datapilot-tab-number,
+.datapilot-evolution [aria-selected="true"] .datapilot-tab-number {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--page-bg);
+}
+
+.datapilot-case-layout {
+  display: block;
+  padding: var(--section-gap) 0 0;
+}
+
+.datapilot-case-content {
+  width: min(var(--detail-prose-width), 100%);
+  min-width: 0;
+}
+
+.datapilot-case-content > .project-detail-section:first-child { margin-top: 0; }
+.datapilot-poc-content .project-detail-section { min-width: 0; }
+.datapilot-poc-content > .project-detail-section { grid-template-columns: minmax(0, 1fr); }
+.datapilot-poc-content .datapilot-poc-intro { margin-bottom: var(--space-40); }
+@container site-main (max-width: 700px) {
+  .datapilot-poc-content .datapilot-poc-intro { margin-bottom: var(--space-24); }
+}
+.datapilot-poc-content .datapilot-poc-note {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+.datapilot-poc-data-principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: var(--space-8) 0 0;
+  padding: var(--space-6) 0 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+.datapilot-poc-data-principles li { min-width: 0; margin: 0; }
+.datapilot-poc-data-principles strong { display: block; margin-bottom: var(--space-3); }
+.datapilot-poc-data-principles span { display: block; color: var(--muted); }
+.datapilot-poc-stage-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.datapilot-poc-stage-cards li {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-6);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+.datapilot-poc-stage-cards strong { display: block; margin-bottom: var(--space-3); }
+.datapilot-poc-stage-cards span { display: block; color: var(--muted); }
+@container site-main (max-width: 700px) {
+  .datapilot-poc-data-principles,
+  .datapilot-poc-stage-cards { grid-template-columns: 1fr; }
+}
+.datapilot-poc-content .project-detail-table th:first-child { width: 25%; }
+.datapilot-poc-content .project-detail-table-scroll + p { margin-top: var(--space-6); }
+.datapilot-poc-content .project-detail-table th:last-child { width: 34%; }
+.datapilot-poc-content .project-detail-table--two-column th:last-child { width: auto; }
+.datapilot-poc-content .project-detail-table--two-column th:first-child { width: 46%; }
+
+.datapilot-application-types {
+  display: grid;
+  gap: var(--space-10);
+  max-width: var(--detail-prose-width);
+  margin-top: 2.25rem;
+}
+
+.datapilot-application-types > section {
+  padding: 0;
+}
+
+.datapilot-application-types h4 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.datapilot-application-types p {
+  display: grid;
+  gap: var(--space-4);
+  margin: .55rem 0 0;
+  color: var(--text);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  grid-template-columns: 6rem minmax(0, 1fr);
+}
+
+.datapilot-application-types strong {
+  font-weight: var(--weight-semibold);
+}
+
+.datapilot-related-link {
+  margin-top: var(--space-4);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.datapilot-related-link a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.datapilot-related-link a::after {
+  content: ' ↗';
+  display: inline-block;
+  text-decoration: none;
+}
+
+.datapilot-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 2.1rem 0 2.8rem;
+}
+
+.datapilot-stat-row strong {
+  font-weight: var(--weight-semibold);
+  line-height: 1.45;
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.datapilot-evidence {
+  margin-top: 3.5rem;
+}
+
+.datapilot-evidence.is-single figure {
+  max-width: var(--detail-prose-width);
+}
+
+.datapilot-evidence.is-multi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.datapilot-evidence figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.datapilot-evidence figcaption {
+  margin-top: .65rem;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { test } from 'node:test'
 import { getAdjacentProjects, getProjectBySlug, getProjectGroups, getProjectTitle, projectCategories, projects } from '../frontend/src/data/projects'
-import { DATABASE_OPS_PROTOTYPE_URL, getProjectDetail } from '../frontend/src/data/projectDetails'
+import { DATABASE_OPS_PROTOTYPE_URL, getProjectDetail, type ProjectGalleryItem } from '../frontend/src/data/projectDetails'
 import { getProjectAnchors } from '../frontend/src/data/projectAnchors'
 import { DATA_PILOT_DEMO_URL, DATA_PILOT_VISIBLE_PARTS, getDataPilotContent } from '../frontend/src/data/projects/dataPilot'
 import { getDatabaseOpsFunnel, getFunnelStageMetrics } from '../frontend/src/data/projects/databaseOps'
@@ -313,15 +313,41 @@ test('project routes have unique identities and complete Chinese content', () =>
       const detail = getProjectDetail(project.slug, locale)
       assert.ok(detail, `${project.slug}: missing ${locale} detail`)
       assert.ok(detail.paragraphs.length || detail.sections?.some(section => section.paragraphs.length), `${project.slug}: missing ${locale} copy`)
-      const images = [...detail.gallery, ...(detail.sections ?? []).flatMap((section) => [
-        ...section.images,
-        ...(section.subsections ?? []).flatMap((part) => part.images ?? []),
-      ])]
-      for (const src of [project.image, ...images.map((item) => item.src)]) {
+      const images: ProjectGalleryItem[] = [
+        ...(project.overviewImage ? [project.overviewImage] : []),
+        ...detail.gallery,
+        ...(detail.sections ?? []).flatMap(section => [
+          ...section.images,
+          ...(section.subsections ?? []).flatMap(part => [
+            ...(part.images ?? []),
+            ...(part.comparison?.options ?? []).flatMap(option => option.images),
+          ]),
+        ]),
+      ]
+      const paths = new Set([project.image, ...images.flatMap(image =>
+        image.previewSrc ? [image.src, image.previewSrc] : [image.src]
+      )])
+      for (const src of paths) {
         assert.ok(src.startsWith('/images/'), `${project.slug}: unexpected asset path ${src}`)
         assert.ok(existsSync(new URL(`../frontend/public${src}`, import.meta.url)), `Missing image: ${src}`)
       }
     }
+  }
+})
+
+test('editor cover and detail images keep their own captions and SQL links', () => {
+  const editor = getProjectBySlug('datadevelop')!
+  const layout = getProjectDetail(editor.slug, 'zh')!.sections!
+    .find(section => section.id === 'design-improvements')!.subsections!
+    .find(section => section.id === 'editor-layout')!.images![0]
+  assert.ok(editor.overviewImage)
+  assert.equal(editor.overviewImage.src, '/images/datadevelop-sql-editor.jpg')
+  assert.equal(layout.src, '/images/datadevelop-hero.jpg')
+  const catalogue = getChatProjectImages('zh')
+  for (const item of [editor.overviewImage, layout]) {
+    const image = catalogue.find(candidate => candidate.src === item.src)
+    assert.equal(image?.caption, item.caption)
+    assert.ok(image?.projectPath.startsWith('/project/datadevelop?editor=sql'))
   }
 })
 

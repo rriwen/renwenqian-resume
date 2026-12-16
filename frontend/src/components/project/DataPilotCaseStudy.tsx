@@ -4,7 +4,6 @@ import { DataPilotScenario } from './DataPilotScenario'
 import { DataPilotWorkflow } from './DataPilotWorkflow'
 import { DataPilotDialogueTabs } from './DataPilotDialogueTabs'
 import { DataPilotQATabs } from './DataPilotQATabs'
-import { DataPilotDialogue } from './DataPilotDialogue'
 import { DataPilotResults } from './DataPilotResults'
 import { DataPilotJourney } from './DataPilotJourney'
 import { DataPilotEvolution } from './DataPilotEvolution'
@@ -61,11 +60,42 @@ function InfiniteCanvasBoard({ src, caption }: { src: string; caption: string })
         </li>)}
       </ul>
       <button ref={trigger} type="button" className="datapilot-canvas-explore-trigger" aria-label={`全屏查看：${caption}`} onClick={() => setOpen(true)}>
-        <LoadingImage src={src} alt="" className="datapilot-canvas-explore-image" />
+        <LoadingImage src={src} alt="" width={2880} height={1800} loading="lazy" decoding="async" className="datapilot-canvas-explore-image" />
       </button>
     </figure>
     {open && <ProjectLightbox items={[{ src, caption }]} index={0} onChange={() => {}} onClose={() => setOpen(false)} returnFocusTo={trigger.current} />}
   </>
+}
+
+function renderGroupSections(
+  sections: DataPilotSection[],
+  activePart: DataPilotPart,
+  locale: Locale,
+  renderSection: (section: DataPilotSection, direction: string) => ReactNode,
+) {
+  if (activePart === 'poc') {
+    return sections.map(section => <DataPilotPocSection key={section.id} section={section} />)
+  }
+
+  // 每种 Tab 只在首个对应小节的位置渲染，仍传入整组内容以保留旧锚点。
+  const firstDialogueId = sections.find(section => section.dialogue && !section.groupIntro)?.id
+  const firstQAId = sections.find(section => section.qaExperience)?.id
+  const directionLabels = ['方向一', '方向二', '方向三']
+  let direction = 0
+  return sections.map(section => {
+    if (!section.groupIntro) direction++
+    if (section.dialogue && !section.groupIntro) {
+      return section.id === firstDialogueId
+        ? <DataPilotDialogueTabs key="dialogue-tabs" sections={sections} locale={locale} />
+        : null
+    }
+    if (section.qaExperience) {
+      return section.id === firstQAId
+        ? <DataPilotQATabs key="qa-tabs" sections={sections} locale={locale} />
+        : null
+    }
+    return renderSection(section, directionLabels[direction - 1] ?? `方向${direction}`)
+  })
 }
 
 type Props = { locale: Locale }
@@ -133,10 +163,12 @@ export function DataPilotCaseStudy({ locale }: Props) {
           <article className={`datapilot-case-content project-case-content${activePart === 'poc' ? ' datapilot-poc-content' : ''}`}>
             {sectionGroups.map(group => <section key={group.id} id={group.title ? group.id : undefined} className={group.title ? 'datapilot-content-group project-detail-section' : 'project-detail-section'} aria-labelledby={group.title ? `${group.id}-title` : undefined}>
             {group.title && <h2 id={`${group.id}-title`}>{group.title}</h2>}
-            {group.sections.map((section, sectionIndex) => activePart === 'poc' ? <DataPilotPocSection key={section.id} section={section} /> : section.dialogue && !section.groupIntro ? (section.id === group.sections.find(item => item.dialogue && !item.groupIntro)?.id ? <DataPilotDialogueTabs key="dialogue-tabs" sections={group.sections} locale={locale} /> : null) : section.qaExperience ? (section.id === group.sections.find(item => item.qaExperience)?.id ? <DataPilotQATabs key="qa-tabs" sections={group.sections} locale={locale} /> : null) : (
+            {renderGroupSections(group.sections, activePart, locale, (section, direction) => (
               <section className={`project-detail-section${section.continuationOf ? ' datapilot-section-continuation' : ''}`} id={section.id} key={section.id} aria-label={section.continuationOf || section.groupIntro ? section.title : undefined} aria-labelledby={section.continuationOf || section.groupIntro ? undefined : `${section.id}-title`}>
                 <div className={`project-detail-section-copy${['narrative-clarification', 'narrative-exploration', 'narrative-publishing', 'narrative-diagnosis'].includes(section.id) ? ' datapilot-decision-layout' : ''}`}>
-                {!section.continuationOf && !section.groupIntro && <HeadingTag id={`${section.id}-title`} grouped={Boolean(group.title)}>{group.title ? `${['方向一', '方向二', '方向三'][group.sections.slice(0, sectionIndex).filter(item => !item.groupIntro).length] ?? `方向${group.sections.slice(0, sectionIndex).filter(item => !item.groupIntro).length + 1}`}：` : ''}{activePart === 'experience' || activePart === 'growth' ? section.title : section.intro || section.title}</HeadingTag>}
+                {!section.continuationOf && !section.groupIntro && <HeadingTag id={`${section.id}-title`} grouped={Boolean(group.title)}>
+                  {group.title ? `${direction}：` : ''}{activePart === 'experience' || activePart === 'growth' ? section.title : section.intro || section.title}
+                </HeadingTag>}
                 {activePart === 'growth' && section.intro && <p className="datapilot-section-subtitle">{section.intro}</p>}
                 {section.workflow && <DataPilotWorkflow workflow={section.workflow} />}
                 {section.adoptionResult ? <DataPilotResults result={section.adoptionResult} description={section.body} formula={section.bullets?.[0] ?? ''} /> : section.body.split('\n\n').filter(Boolean).map((paragraph) => {
@@ -149,7 +181,6 @@ export function DataPilotCaseStudy({ locale }: Props) {
                 {section.scenario && <DataPilotScenario scenario={section.scenario} />}
                 {section.adoptionResult && section.bullets?.slice(1).map(paragraph => <p key={paragraph}>{paragraph}</p>)}
                 {section.groupIntro && !['continuous-dialogue', 'agent-troubleshooting'].includes(section.group?.id ?? '') && section.steps && <ul className="qa-overview-labels">{section.steps.map(step => <li key={step.title}><strong>{step.title}{'：'}</strong><span>{step.detail}</span></li>)}</ul>}
-                {section.dialogue && !section.groupIntro && <DataPilotDialogue dialogue={section.dialogue} locale={locale} />}
                 {section.diagram && section.id === 'overview' ? <DataPilotJourney diagram={section.diagram} /> : null}
                 {section.afterDiagram && <div className="case-study-introduction">{section.afterDiagram.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>}
                 {section.table && !['narrative-experience-goals', 'overview', 'narrative-overview', 'narrative-summary'].includes(section.id) ? <DetailTable table={section.table} titleId={`${section.groupIntro ? group.id : section.id}-title`} /> : null}
@@ -184,8 +215,8 @@ export function DataPilotCaseStudy({ locale }: Props) {
                     const split = bullet.indexOf('：')
                     return <li key={bullet}><strong>{bullet.slice(0, split)}</strong><ul className="datapilot-focus-points">{bullet.slice(split + 1).split('；').map(point => <li key={point}>{point.replace(/。$/, '')}</li>)}</ul></li>
                   }
-                  const separator = (section.group?.id === 'agent-troubleshooting' || ['growth-context', 'growth-funnel', 'narrative-clarification', 'narrative-exploration', 'narrative-publishing', 'narrative-diagnosis', 'narrative-delivery'].includes(section.id)) ? bullet.search(/[：:]/) : -1
-                  return <li key={bullet}>{separator > -1 ? ['growth-context', 'growth-funnel', 'narrative-diagnosis'].includes(section.id) ? <><strong>{bullet.slice(0, separator)}</strong><span className="datapilot-decision-description">{bullet.slice(separator + 1)}</span></> : <><strong>{bullet.slice(0, separator)}</strong>{bullet.slice(separator)}</> : bullet}</li>
+                  const separator = (section.group?.id === 'agent-troubleshooting' || ['growth-context', 'growth-funnel', 'narrative-clarification', 'narrative-exploration', 'narrative-publishing'].includes(section.id)) ? bullet.search(/[：:]/) : -1
+                  return <li key={bullet}>{separator > -1 ? ['growth-context', 'growth-funnel'].includes(section.id) ? <><strong>{bullet.slice(0, separator)}</strong><span className="datapilot-decision-description">{bullet.slice(separator + 1)}</span></> : <><strong>{bullet.slice(0, separator)}</strong>{bullet.slice(separator)}</> : bullet}</li>
                 })}{section.prototypeLink && <li className="datapilot-prototype-action"><a className="ui-button case-study-demo" href={section.prototypeLink.href} target="_blank" rel="noopener noreferrer">{section.prototypeLink.label} ↗</a></li>}</ul> : null}
                 {section.diagram && section.id !== 'overview' ? <DataPilotJourney diagram={section.diagram} /> : null}
                 {section.id === 'narrative-workspace' && <figure className="datapilot-layout-decision" aria-label="多栏工作台布局决策">
@@ -238,10 +269,10 @@ export function DataPilotCaseStudy({ locale }: Props) {
                 })}</div>)}</dl> : null}
                 {section.designPlaceholder && section.id !== 'design-strategy' && !section.evolutionMedia && !section.dialogue ? <div className="datapilot-evidence"><CaseStudyPlaceholder title={section.designPlaceholder} /></div> : null}
                 {section.id === 'narrative-diagnosis' && <DataPilotDiagnosis steps={section.bullets ?? []} />}
-                {section.evolutionMedia || section.id === 'narrative-diagnosis' ? null : ['narrative-diagnosis', 'narrative-clarification', 'narrative-exploration', 'narrative-publishing'].includes(section.id) && section.images.length ? <div className={`datapilot-evidence is-single${section.id !== 'narrative-diagnosis' ? ' datapilot-decision-evidence' : ''}`}>
+                {section.evolutionMedia || section.id === 'narrative-diagnosis' ? null : ['narrative-clarification', 'narrative-exploration', 'narrative-publishing'].includes(section.id) && section.images.length ? <div className="datapilot-evidence is-single datapilot-decision-evidence">
                   <ScreenshotCarousel locale={locale} titles={section.images.map(image => image.caption)}
                     renderSlide={index => <CaseStudyGallery lightboxItems={section.images} items={[{ ...section.images[index], hideCaption: section.id !== 'narrative-clarification' }]} />} />
-                </div> : section.images.length ? <div className={`datapilot-evidence ${section.images.length > 1 ? 'is-multi' : 'is-single'}${['narrative-clarification', 'narrative-exploration', 'narrative-publishing'].includes(section.id) ? ' datapilot-decision-evidence' : ''}`}>
+                </div> : section.images.length ? <div className={`datapilot-evidence ${section.images.length > 1 ? 'is-multi' : 'is-single'}`}>
                   {section.images.map(image => image.display === 'image'
                     ? <CaseStudyGallery key={image.src + image.caption} items={[{ src: image.src, caption: image.caption, hideCaption: ['growth-context', 'growth-funnel'].includes(section.id) }]} />
                     : <CaseStudyPlaceholder key={image.src + image.caption} title={image.caption} />)}

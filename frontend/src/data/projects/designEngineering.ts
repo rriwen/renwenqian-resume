@@ -1,5 +1,5 @@
 import type { Locale } from '../../i18n/translations'
-import type { ProjectDetailBlock } from '../projectDetails'
+import type { ProjectDetailBlock } from '../projectDetailTypes'
 import { getCaseStudyMethods } from './caseStudyPresentation'
 
 // 仅作页面示意，不作为项目截图收录到聊天资料。
@@ -21,7 +21,6 @@ export const dataAgentRuleExample = {
 /** 正文与建设状态供页面和聊天共用；截图占位仅在页面展示。 */
 export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock {
   return {
-    showCover: false,
     tags: getCaseStudyMethods('aidesignsystem', locale),
     paragraphs: [],
     sections: [
@@ -347,7 +346,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           'MaaS 是云控制台需要快速上线的新模块，可以复用现有设计系统，适合试点。我借助 Agent 完成了模型市场、API Key 管理、限速限流和模型性能监控的页面设计与前端实现。前端审核代码并与后端联调后，我验收并优化了异常流程。我提交的 PR 已合并，模块已上线。',
         ],
         images: [{
-          src: '/images/design-engineering-oceanbase-console.png',
+          src: '/images/design-engineering-oceanbase-console.png', previewSize: [2810, 1680],
           caption: 'OceanBase 云控制台 · 实例工作台',
           hideCaption: true,
         }],

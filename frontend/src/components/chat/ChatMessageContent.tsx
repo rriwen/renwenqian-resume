@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useMemo, useRef, useState } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { Locale } from '../../i18n/translations'
@@ -48,7 +48,7 @@ function ProjectImage({ image, locale: _locale }: { image: ChatProjectImage; loc
 }
 
 /** Render assistant replies without changing the message stored in conversation history. */
-export function ChatMessageContent({ content, locale }: ChatMessageContentProps) {
+export const ChatMessageContent = memo(function ChatMessageContent({ content, locale }: ChatMessageContentProps) {
   const components = useMemo<Components>(() => {
     const images = new Map(getChatProjectImages(locale).map(image => [image.src, image]))
     return {
@@ -77,4 +77,4 @@ export function ChatMessageContent({ content, locale }: ChatMessageContentProps)
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} skipHtml>{content}</ReactMarkdown>
     </div>
   )
-}
+})

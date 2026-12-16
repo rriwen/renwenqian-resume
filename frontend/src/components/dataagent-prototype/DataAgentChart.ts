@@ -1,9 +1,4 @@
-import { init, use, type EChartsType } from 'echarts/core'
-import { BarChart, LineChart } from 'echarts/charts'
-import { GridComponent, TooltipComponent, AriaComponent, MarkLineComponent } from 'echarts/components'
-import { SVGRenderer } from 'echarts/renderers'
-
-use([BarChart, LineChart, GridComponent, TooltipComponent, AriaComponent, MarkLineComponent, SVGRenderer])
+import type { EChartsType } from 'echarts/core'
 
 type ChartType = 'bar' | 'line'
 type ChartProps = {
@@ -21,8 +16,13 @@ type ChartProps = {
 
 /** Shared chart lifecycle for the standalone HTML workspace. */
 export class DataAgentChart {
-  private instance: EChartsType
+  private static active = new Set<DataAgentChart>()
+  private instance?: EChartsType
   private observer: ResizeObserver
+  private visibility?: IntersectionObserver
+  private inView = typeof IntersectionObserver === 'undefined'
+  private loading = false
+  private showTip = false
   private motion = matchMedia('(prefers-reduced-motion: reduce)')
   private selected = 0
   private status: HTMLSpanElement
@@ -31,19 +31,52 @@ export class DataAgentChart {
     host.tabIndex = 0
     host.setAttribute('role', 'group')
     host.setAttribute('aria-label', `${props.name}图表，方向键查看各项数据`)
-    this.instance = init(host, undefined, { renderer: 'svg' })
     this.status = document.createElement('span')
     this.status.className = 'chart-screen-reader'
     this.status.setAttribute('aria-live', 'polite')
     host.after(this.status)
+    DataAgentChart.active.add(this)
+    // Hidden dashboard panels share the chat-only previews' DOM.
+    if (!this.inView) {
+      this.visibility = new IntersectionObserver(entries => {
+        this.inView = entries[entries.length - 1].isIntersecting
+        if (this.inView) void this.mount()
+      })
+      this.visibility.observe(host)
+    }
     this.observer = new ResizeObserver(() => {
-      if (host.clientWidth && host.clientHeight) this.instance.resize()
+      if (!this.instance) void this.mount()
+      else if (host.clientWidth && host.clientHeight) this.instance.resize()
     })
     this.observer.observe(host)
     host.addEventListener('keydown', this.onKey)
     host.addEventListener('blur', this.onBlur)
     this.motion.addEventListener('change', this.render)
-    this.render()
+  }
+
+  private canMount() {
+    return DataAgentChart.active.has(this) && this.inView && this.host.isConnected
+      && this.host.clientWidth > 0 && this.host.clientHeight > 0
+  }
+
+  private async mount() {
+    if (this.instance || this.loading || !this.canMount()) return
+    this.loading = true
+    try {
+      const { createChart } = await import('./chartRenderer')
+      // The user may have switched tabs, changed the data or closed the report.
+      if (!this.canMount()) return
+      this.instance = createChart(this.host)
+      this.visibility?.disconnect()
+      this.render()
+      if (this.showTip) this.showSelectedTip()
+    } catch (error) {
+      if (!this.canMount()) return
+      this.status.textContent = '图表加载失败'
+      console.error('图表加载失败', error)
+    } finally {
+      this.loading = false
+    }
   }
 
   updateData(values: number[], labels: string[], max: number) {
@@ -59,6 +92,7 @@ export class DataAgentChart {
     this.props = { ...this.props, name, values, labels, max, min: -max, signed: true, target: undefined, type: 'bar', unit: '台' }
     this.selected = 0
     this.status.textContent = ''
+    this.onBlur()
     this.render()
   }
 
@@ -72,15 +106,25 @@ export class DataAgentChart {
     event.preventDefault()
     if (event.key === 'Escape') { this.onBlur(); return }
     const count = this.props.values.length
+    if (!count) return
     this.selected = event.key === 'Home' ? 0 : event.key === 'End' ? count - 1
       : (this.selected + (event.key === 'ArrowRight' ? 1 : -1) + count) % count
-    this.instance.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: this.selected })
+    this.showTip = true
+    this.showSelectedTip()
     this.status.textContent = `${this.props.labels?.[this.selected] ?? `${this.selected + 1}月`}，${this.props.name}：${this.props.values[this.selected].toLocaleString()}${this.props.unit}`
   }
 
-  private onBlur = () => { this.instance.dispatchAction({ type: 'hideTip' }) }
+  private showSelectedTip() {
+    this.instance?.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: this.selected })
+  }
+
+  private onBlur = () => {
+    this.showTip = false
+    this.instance?.dispatchAction({ type: 'hideTip' })
+  }
 
   private render = () => {
+    if (!this.instance) return
     const { name, values, type, colorToken, unit, max, target, signed } = this.props
     const styles = getComputedStyle(this.host)
     const color = styles.getPropertyValue(colorToken).trim()
@@ -132,12 +176,22 @@ export class DataAgentChart {
     this.host.dataset.chartType = type
   }
 
+  /** A tab switch keeps its DOM alive. Closing the tab releases its charts. */
+  static disposeAll(roots?: readonly Node[]) {
+    for (const chart of DataAgentChart.active) {
+      if (!roots || roots.some(root => root.contains(chart.host))) chart.dispose()
+    }
+  }
+
   dispose() {
+    if (!DataAgentChart.active.delete(this)) return
+    this.visibility?.disconnect()
     this.observer.disconnect()
     this.motion.removeEventListener('change', this.render)
     this.host.removeEventListener('keydown', this.onKey)
     this.host.removeEventListener('blur', this.onBlur)
     this.status.remove()
-    this.instance.dispose()
+    this.instance?.dispose()
+    this.instance = undefined
   }
 }

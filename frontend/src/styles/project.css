@@ -1,0 +1,22 @@
+/* 项目详情按路由加载，保留原组件级联顺序，窄屏覆盖放在最后。 */
+@import './components/datapilot.css';
+@import './components/project-detail.css';
+@import './components/project-architecture.css';
+@import './components/project-layout.css';
+@import './components/case-study.css';
+@import './components/design-engineering.css';
+
+@media (max-width: 700px) {
+  .datapilot-case-hero { padding-bottom: var(--space-10); }
+  .datapilot-meta { display: grid; gap: var(--space-2); }
+  .datapilot-part-tabs { display: flex; width: 100%; gap: 8px; overflow-x: auto; }
+  .datapilot-part-tabs button { flex: 0 0 auto; padding-inline: 12px; }
+  .datapilot-stat-row, .datapilot-evidence.is-multi, .project-detail-gallery-grid { grid-template-columns: minmax(0, 1fr); }
+  .datapilot-stat-row { gap: var(--space-4); }
+  .datapilot-application-types p { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  :is(.case-study-page, .dbv-page) :is(p, li) {
+    text-align: justify;
+    text-align-last: start;
+    overflow-wrap: anywhere;
+  }
+}

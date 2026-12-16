@@ -7,12 +7,13 @@ const transport = createHttpServer() // never listens on a port
 const server = await createServer({
   configFile: false,
   root: process.cwd(),
-  // Keep tests from replacing the dependency cache used by a running dev server.
+  // SSR tests import only the selected files. Skip the client HTML scan and dependency prebundle.
+  optimizeDeps: { noDiscovery: true },
   cacheDir: 'node_modules/.vite-tests',
   appType: 'custom',
   logLevel: 'error',
   esbuild: { jsx: 'automatic' },
-  server: { middlewareMode: true, hmr: { server: transport } },
+  server: { middlewareMode: true, hmr: { server: transport }, watch: null },
 })
 try {
   const files = (await readdir('tests')).filter((file) => file.endsWith('.test.ts')).sort()

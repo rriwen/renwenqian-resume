@@ -83,7 +83,12 @@ export function createConversationStorage(local: StorageAccess, legacy: StorageA
       try { local().setItem(CHAT_SELECTION_KEY, id ?? ''); return true } catch { return false }
     },
     remove(id: string) {
-      try { local().removeItem(CONVERSATION_PREFIX + id); return true } catch { return false }
+      try { local().removeItem(CONVERSATION_PREFIX + id) } catch { return false }
+      try {
+        const storage = local()
+        if (storage.getItem(CHAT_SELECTION_KEY) === id) storage.setItem(CHAT_SELECTION_KEY, '')
+      } catch { /* A dangling selection is ignored when the deleted record is missing. */ }
+      return true
     },
     finishMigration() {
       try { legacy().removeItem(CHAT_THREAD_STORAGE_KEY); return true } catch { return false }

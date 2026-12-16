@@ -1,5 +1,5 @@
 import { getProjectDetail, type ProjectGalleryItem } from '../../data/projectDetails'
-import { getProjectTitle, projects } from '../../data/projects'
+import { getProjectCasePath, getProjectTitle, projects } from '../../data/projects'
 import { getDataPilotContent } from '../../data/projects/dataPilot'
 import type { Locale } from '../../i18n/translations'
 
@@ -30,7 +30,7 @@ export function getChatProjectImages(locale: Locale): ChatProjectImage[] {
         src: image.src,
         caption: image.caption.trim() || image.alt?.trim() || context,
         projectTitle,
-        projectPath: `/project/${project.slug}${anchor ? `#${anchor}` : ''}`,
+        projectPath: `${getProjectCasePath(project.slug)}${anchor ? `#${anchor}` : ''}`,
       })
     }
     if (project.slug === 'dataagent') {
@@ -45,6 +45,7 @@ export function getChatProjectImages(locale: Locale): ChatProjectImage[] {
     }
     const detail = getProjectDetail(project.slug, locale)
     if (!detail) continue
+    if (project.overviewImage) add(project.overviewImage, projectTitle)
     for (const section of detail.sections ?? []) {
       for (const image of section.images) add(image, section.title, section.id)
       for (const subsection of section.subsections ?? []) {

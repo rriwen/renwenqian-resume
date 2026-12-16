@@ -38,7 +38,6 @@ const executionTitles = [
   ['规划设备日志补查', '读取授权范围与语义', '执行设备日志补查', '解读停机与产量差异', '更新日报与证据来源'],
 ]
 export type ReplayExecutionStep = ReplayStep & { traceId: string; kind: TraceSpan['kind']; start: number; connections: [number, number][] }
-export const replayCallLabels = { agent: 'Agent', llm: '模型调用', tool: '工具调用', skill: 'Skill 调用' }
 export const replayRounds = scenarioRounds.map((round, roundIndex) => {
   let nextStart = 0.5
   const steps: ReplayExecutionStep[] = round.steps.map((step, index) => {
@@ -54,12 +53,3 @@ export const replayRounds = scenarioRounds.map((round, roundIndex) => {
   })
   return { ...round, steps }
 })
-
-// Additional scene objects provide context around the primary execution path.
-export const replaySceneObjects = [
-  ['任务规划 Agent', '指标核对 Agent', '查询 Agent', '报告 Agent'],
-  ['产量概览卡', '班次明细表', '差异分析图', '证据记录'],
-  ['计划产量', '实际产量', '产量缺口', '达成率', '停机时长'],
-  ['生产汇总 SQL', '班次筛选 SQL', '设备日志 SQL', '差异聚合 SQL'],
-  ['生产计划表', '生产报工表', '设备日志表', '产线设备表', '班次日历'],
-]

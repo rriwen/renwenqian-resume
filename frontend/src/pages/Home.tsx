@@ -1,17 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpIcon, ArrowUpRightIcon } from "@phosphor-icons/react";
+import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { Link } from "react-router-dom";
-import { projectDescriptions } from "../data/homeProjects";
-import { projects } from "../data/projects";
+import { featuredProjects, projectDescriptions } from "../data/homeProjects";
 import { useLanguage } from "../i18n/LanguageContext";
 
 type Props = { onAsk: (text: string) => void; dark: boolean; onToggleTheme: () => void };
-
-const featuredProjects = [
-  "dataagent", "aidesignsystem", "databaseops", "datadevelop",
-].map((slug) => projects.find((project) => project.slug === slug)!);
-
-
 
 export function Home({ onAsk, dark, onToggleTheme }: Props) {
   const { m } = useLanguage();
@@ -101,10 +95,10 @@ export function Home({ onAsk, dark, onToggleTheme }: Props) {
       <nav className="home-projects" aria-labelledby="home-projects-heading">
         <h2 id="home-projects-heading" className="home-projects-heading">最近项目</h2>
         <div className="home-project-track">
-        {featuredProjects.map((project) => (
+        {featuredProjects.map(({ project, thumbnail }) => (
           <Link key={project.slug} to={`/project/${project.slug}`} className="home-project-card">
             <div className={`home-project-media home-project-media--${project.slug}`}>
-              <img className="home-project-image" src={project.slug === "dataagent" ? "/images/datapilot-application-dialogue.png" : project.image} alt="" loading="lazy" decoding="async" />
+              <img className="home-project-image" src={thumbnail} alt="" loading="lazy" decoding="async" />
             </div>
             <span className="home-project-title">
               <span>{project.navigationTitle?.zh ?? project.title}</span>

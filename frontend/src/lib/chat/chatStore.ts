@@ -149,6 +149,21 @@ export function createChatStore({ storage, send = sendDeepseekChatStream, reveal
     selectionDirty = true
     flush()
   }
+  const forgetConversation = (conversationId: string) => {
+    const request = requests.get(conversationId)
+    requests.delete(conversationId)
+    queues.delete(conversationId)
+    dirty.delete(conversationId)
+    request?.controller.abort()
+    request?.reveal.cancel()
+    const remaining = snapshot.conversations.filter((item) => item.id !== conversationId)
+    if (snapshot.activeId === conversationId) {
+      const blank = empty()
+      // This tab needs a blank view, but another tab may have selected a different chat.
+      selectionDirty = false
+      publish({ ...snapshot, conversations: [...remaining.filter((item) => item.messages.length), blank], activeId: blank.id })
+    } else publish({ ...snapshot, conversations: remaining })
+  }
 
   return {
     getSnapshot: () => snapshot,
@@ -156,6 +171,11 @@ export function createChatStore({ storage, send = sendDeepseekChatStream, reveal
     flush,
     select,
     newConversation,
+    syncRemoval(conversationId: string) {
+      if (!find(conversationId)) return
+      if (migrationId === conversationId && storage.finishMigration()) migrationId = null
+      forgetConversation(conversationId)
+    },
     remove(conversationId: string) {
       const conversation = find(conversationId)
       if (!conversation) return true
@@ -165,18 +185,7 @@ export function createChatStore({ storage, send = sendDeepseekChatStream, reveal
         migrationId = null
       }
       if (!storage.remove(conversationId)) return false
-      const request = requests.get(conversationId)
-      requests.delete(conversationId)
-      queues.delete(conversationId)
-      dirty.delete(conversationId)
-      request?.controller.abort()
-      request?.reveal.cancel()
-      const remaining = snapshot.conversations.filter((item) => item.id !== conversationId)
-      if (snapshot.activeId === conversationId) {
-        const blank = empty()
-        publish({ ...snapshot, conversations: [...remaining.filter((item) => item.messages.length), blank], activeId: blank.id })
-        selectionDirty = true
-      } else publish({ ...snapshot, conversations: remaining })
+      forgetConversation(conversationId)
       flush()
       return true
     },

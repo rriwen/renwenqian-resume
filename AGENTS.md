@@ -22,7 +22,7 @@ AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astr
 - 视觉版首屏展板的 `MeshGradientBackground.tsx` 使用 Paper Shaders Mesh Gradient，配色与动画参数对齐 OceanBase DataPilot 官网首屏；配色复用 `--showcase-ice` / `--showcase-sky` / `--showcase-blue` / `--showcase-lavender`，不添加鼠标交互。Paper Shaders 许可与 NOTICE 位于 `public/licenses/paper-shaders/`，原 `Iridescence.LICENSE.md` 也保留；离屏和后台暂停、减少动态效果冻结及静态渐变回退。首屏图注隐藏，放大预览保留说明；图片无可见边框与阴影。视觉版顶部使用全站 `--page-top`。
 
 - `App.tsx`：路由、主题和全局浮层；`PageToolbar` 在所有页面右上角提供主题按钮，仅在首页对话入口和聊天界面且存在非空历史对话时提供历史按钮；「联系我」使用圆角按钮，位于 `PageToolbar` 主题按钮右侧，侧栏、收起栏与移动抽屉不再重复展示入口；`Header` 管理侧栏开关、移动端菜单与焦点，`SiteSidebar` 提供桌面固定目录、移动端抽屉，`SidebarRail` 提供桌面收起后的图标导航与项目分类浮层，正文继续使用页面滚动；首页直接加载，About、项目详情、摄影和一些尝试按路由懒加载。`pages/` 组合页面，`components/` 按功能拆分 UI。
-- `data/projects.ts`：项目清单、稳定 slug、category 与中文标签；分类和标签属于项目记录，不能按数组位置另行关联。`projectCategories` 与 `getProjectGroups` 统一分类的顺序、中文名称和分组，供侧栏使用；分类顺序为 AI 产品、平台工具、AI 设计工程，数据工具内数据库运维平台在数据库开发工具之前。`data/projectDetails.ts`：通用中文详情，`sections` 将章节标题、正文、可选表格与配图绑定，`subsections` 保存章节内的小标题、正文、圆点列表、可选表格与配图，页面和聊天共用；章节 ID 稳定一致；小节的 `comparisonPlaceholder` 保存前后对比配图占位，桌面左旧右新、窄屏上下排列，准备说明不进入聊天语料。`data/projects/dataPilot.ts`：DataPilot 文案、链接与配图的唯一来源，详情页与聊天共用。
+- `data/projects.ts`：项目清单、稳定 slug、category 与中文标签；分类和标签属于项目记录，不能按数组位置另行关联。`projectCategories` 与 `getProjectGroups` 统一分类的顺序、中文名称和分组，供侧栏使用；分类顺序为 AI 产品、平台工具、AI 设计工程，数据工具内数据库运维平台在数据库开发工具之前。`data/projectDetails.ts` 按 slug 分派中文详情，公共类型在 `data/projectDetailTypes.ts`。Text2SQL、任务流编辑器、SQL 编辑器、数据库运维平台与 AgentOps 正文分别在 `data/projects/` 下的 `text2sql.ts`、`workflowEditor.ts`、`sqlEditor.ts`、`databaseOpsDetail.ts`、`agentOps.ts`。`sections` 将章节标题、正文、可选表格与配图绑定，`subsections` 保存章节内的小标题、正文、圆点列表、可选表格与配图，页面和聊天共用；章节 ID 稳定一致；小节的 `comparisonPlaceholder` 保存前后对比配图占位，桌面左旧右新、窄屏上下排列，准备说明不进入聊天语料。`data/projects/dataPilot.ts`：DataPilot 文案、链接与配图的唯一来源，详情页与聊天共用。
 - `data/projectViews.ts` 维护同一项目的独立展示入口。数据库运维视觉版 `/project/databaseops-visual` 为旧地址别名，重定向到正式地址 `/project/databaseops`，读取同一项目详情内容。`getProjectNavigationGroups` 使用项目正式地址且不再增加别名入口，展开侧栏、收起栏和移动抽屉共用；独立视图不加入 `projects` 清单，不重复进入聊天语料。`components/project/DatabaseOpsVisualCaseStudy.tsx` 按需加载并导入作用域内的 `styles/components/databaseops-visual.css`；`data/projects/databaseOpsVisual.ts` 仅保存中文展示文案、图注和素材入口，正文、表格与证据继续读取原详情。`public/images/databaseops-visual-source-setup.jpg` 为现有原型的真实截图。视觉版采用展板大图、图文并排与交互细节拆解，保留原型、步骤条 GIF 和图片全屏预览，支持深浅主题与移动端；验证指标继续区分 16.8% 与 75% 的不同用户群和时间窗口。
 - `content/about/zh.md`：关于页中文内容；`content/about/parseAboutContent.ts`：纯解析；`content/about.ts`：加载与缓存。每个 `##` / `###` 标题须有 `<!-- id: stable-id -->`，同文件 ID 唯一、同义条目稳定一致；改标题或顺序保留 ID。章节 ID 固定为 `work`、`projects`、`education`、`contact`。
 - DataPilot 的 POC 以海尔生产场景为主案例，围绕场景范围、指标口径、连续演示任务、业务评价与阶段交付展开，统一维护在 `data/projects/dataPilot.ts`。保留首节 `poc-validation`，新增章节使用稳定一致的 `poc-haier-*` ID；以原生表格和四步流程图展示，表格复用 `components/project/DetailTable.tsx`，专用布局在 `DataPilotPocSection.tsx`；`table` 与 `steps` 同步进入聊天语料，不嵌入 PPT 截图。区分演示应用、验证要求与实际效果，不将页面业务指标写为设计成果。
@@ -30,13 +30,14 @@ AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astr
 - `components/about/WorkEntry.tsx` 按 ID 保留特殊布局，项目卡片跟随 `oceanbase`，经历用循环展示。教育经历在工作经历与联系方式之间展示学校、专业、学历和时间，复用 Markdown 数据并加入目录；完整教育文案仍供聊天使用。
 - `components/Lanyard/` 由联系弹窗打开时懒加载，展示可拖拽工牌动画，关闭时释放场景，首页不引用；加载期间由 `ContactOverlay` 显示轻量静态工牌占位，纹理就绪并完成首帧绘制后通过 `onReady` 切换至 3D，WebGL 不可用时保留静态预览；`renderContainerRef` 指定整个弹窗为画布，本地布局框仅确定初始位置与大小，不限制拖拽范围。`Lanyard.tsx` 是 React 入口，`scene.ts` 管创建与清理，`simulation.ts` 管物理；纹理、几何、材质和配置分别维护。
 - 「随便写写」入口已从展开侧栏、收起栏和移动抽屉移除；保留 `components/WritingLink.tsx` 与 `data/siteLinks.ts` 的外部 Notion 链接，不恢复导航入口。
-- `ChatbotView.tsx` 首次打开时懒加载 `components/chat/ChatPanel.tsx`；`ChatStoreProvider.tsx` 在应用层持有唯一的会话状态及生命周期，供历史入口与聊天界面共享；`useChatThread.ts` 连接该状态与按需生成的语料，`lib/chat/chatStore.ts` 管按会话隔离的并行请求、草稿和问题队列，`conversationStorage.ts` 管版本化 localStorage 保存及旧 sessionStorage 迁移；`conversationTitle.ts` 本地归纳首条提问的主题标题，新旧记录共用，保留项目名称、消息内容和历史排序。切换会话或页面不终止生成；停止只影响当前回复并保留已显示文本；停止标记作为消息元数据持久保存，在对话流对应位置显示「已终止」，不作为消息正文发送给模型。聊天界面不展示返回按钮，仅在首页对话入口和聊天界面右上角展示 `ChatHistory.tsx`，提供查看、续聊和单条删除，删除前通过 `components/Popconfirm.tsx` 气泡二次确认，浮层使用原生顶层避免被滚动列表裁切；支持取消、Escape、点击外部关闭与焦点恢复；删除当前聊天返回首页，其他记录删除不改变当前页面，生成中的记录删除时取消请求和队列；存储删除失败保留记录，同源标签页同步删除；首次发送才进入历史，刷新不自动重发中断请求；空白对话统一返回首页，不再渲染单独欢迎页。首页输入、新建和历史选择经 `App` 以唯一 ID 的有序命令转交 `ChatPanel`；首页输入保留当前路由，消费时绑定会话且等待该会话已有回复结束，不能因懒加载、StrictMode 或重开对话重复发送。`hooks/useHashOverlay.ts` 管页内聊天 Hash 与路由同步。联系弹窗由 `App` 的页面内状态控制，开关不修改 URL、锚点或浏览器历史，保留原页面与滚动位置；由 `ContactOverlay` 管 Escape、焦点和滚动锁定。
+- `ChatbotView.tsx` 首次打开时懒加载 `components/chat/ChatPanel.tsx`；`ChatStoreProvider.tsx` 在应用层持有唯一的会话状态及生命周期，供历史入口与聊天界面共享；`useChatThread.ts` 连接该状态与按需生成的语料，`lib/chat/chatStore.ts` 管按会话隔离的并行请求、草稿和问题队列，`conversationStorage.ts` 管版本化 localStorage 保存及旧 sessionStorage 迁移；`conversationTitle.ts` 本地归纳首条提问的主题标题，新旧记录共用，保留项目名称、消息内容和历史排序。切换会话或页面不终止生成；停止只影响当前回复并保留已显示文本；停止标记作为消息元数据持久保存，在对话流对应位置显示「已终止」，不作为消息正文发送给模型。聊天界面不展示返回按钮，仅在首页对话入口和聊天界面右上角展示 `ChatHistory.tsx`，提供查看、续聊和单条删除，删除前通过 `components/Popconfirm.tsx` 气泡二次确认，浮层使用原生顶层避免被滚动列表裁切；支持取消、Escape、点击外部关闭与焦点恢复；删除当前聊天返回首页，其他记录删除不改变当前页面，生成中的记录删除时取消请求和队列；存储删除失败保留记录，同源标签页同步删除；首次发送才进入历史，刷新不自动重发中断请求；空白对话统一返回首页，不再渲染单独欢迎页。首页输入和历史选择经 `App` 以唯一 ID 的有序命令转交 `ChatPanel`，无排队命令时新对话由常驻 store 立即创建并清空持久化选择，有待处理命令时按顺序排队；首页输入保留当前路由，消费时绑定会话且等待该会话已有回复结束，不能因懒加载、StrictMode 或重开对话重复发送。`hooks/useHashOverlay.ts` 管页内聊天 Hash 与路由同步。联系弹窗由 `App` 的页面内状态控制，开关不修改 URL、锚点或浏览器历史，保留原页面与滚动位置；由 `ContactOverlay` 管 Escape、焦点和滚动锁定。
 - `lib/siteCorpus.ts` 汇总本地语料；`lib/deepseekChat.ts` → `api/chat.ts` 发送流式请求；`lib/chat/` 分离 SSE 解析、文字渐显、历史校验与消息裁剪。
 - `lib/chat/interviewPrompt.ts` 是中文系统提示词的唯一来源，由 `translations.chatbot.systemPrompt` 引用。面向产品经理或设计师面试，回复以「嗯！」开头、轻快简洁；自我介绍约 30 秒，保持短段落，主体只讲蚂蚁集团·OceanBase，之前工作一句话。B 端通用方法储备与 `siteCorpus` 个人事实分开，不能把知识当作实际经历。
 - `components/chat/ChatMessageContent.tsx` 渲染 assistant Markdown，用户原文与历史保存内容保持不变。`interviewPrompt.ts` 约束回复按需加粗关键词、使用 2–4 项有序列表，仅在对比需要时使用小型表格；窄屏表格可横向滚动，自我介绍继续用约 30 秒的短段落。相关项目配图仅使用 `lib/chat/projectImages.ts` 的现有媒体清单，与 `siteCorpus` 共享；过滤占位图与 `sourceRegion` 裁剪原稿，DataPilot 仅取 `experience`，保留图注语境，不编造图片路径；原始 HTML 和外部图片不渲染。
 - 首页姓名标题与简介统一来自 `i18n/translations.ts` 的 `home`，同步供聊天语料使用；输入框下的四个推荐问题为关于我、擅长领域、工作经历、项目经历，复用 `chatbot` 中的标签与提示词；点击仅回填并聚焦首页输入框，用户按 Enter 或点击发送后才经现有 `onAsk` 流程发送。
 - `public/data/instagram.json`：摄影快照；按用户要求已删除全部本地 Instagram 图片并清空快照，保留 `/photography` 空状态及主页链接。维护说明在 `docs/instagram-sync.md`，恢复照片时重新创建 `public/images/instagram/` 并同步快照。
-- `index.css` 按 tokens、foundation、components、prose、responsive 顺序加载；`styles/components.css` 仅按原级联顺序导入 `styles/components/*.css`，修改时保留导入顺序。组件专属规则在对应文件，跨组件断点在 `responsive.css`。
+- 首页精选卡片由 `data/homeProjects.ts` 关联 `public/images/home-previews/<slug>.jpg`（宽 800px，JPEG 质量 84），保持原有画面与项目顺序。项目详情样式入口 `styles/project.css` 随 `ProjectDetail.tsx` 加载，保持组件顺序，项目专属窄屏覆盖置后。项目首图优先加载，`ProjectGallery.tsx` 对带 `previewSize` 或 `sourceRegion` 的配图按比例占位并在接近视口 480px 时加载。`previewSrc` 仅用于预览，聊天与全屏继续使用 `src`。动态展板通过 `meshSlots.ts` 排队，最多同时保留两个 WebGL 实例。
+- `index.css` 按 tokens、foundation、components、prose、responsive 顺序加载；`styles/components.css` 仅按原级联顺序导入 `styles/components/*.css`，修改时保留导入顺序。组件专属规则在对应文件，跨组件断点在 `responsive.css`。 `styles/components/datapilot.css` 按原顺序导入同目录 `datapilot/` 下的布局、路径、对话、策略、场景、设计与报告展板样式，保留这个入口。
 - 聊天服务端入口保留在根目录 `api/chat.ts`，供 Vercel 部署和本地开发中间件使用。
 
 ## 修改与验证
@@ -64,7 +65,7 @@ AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astr
 
 - 设计工程化为直接进入 `/project/aidesignsystem` 的一级导航，不显示二级菜单；桌面、移动端抽屉和收起侧栏保持一致。展开侧栏与移动端抽屉中，AI 产品使用线性四芒星图标，数据工具使用简洁终端图标（>_），设计工程化使用颜料盘图标；收起侧栏的 AI 产品与数据工具分别使用四芒星与终端图标，设计工程化继续作为独立的颜料盘图标入口。图标保持 18px 画布、24 × 24 viewBox 和 1.7 线宽的圆角线性风格。原 Design Token、Skills、DESIGN.md 路由与内容保留，但不再作为导航菜单展示。
 
-- 项目导航使用 `navigationTitle` 覆盖菜单名称（AI 智能问数），`hiddenFromNavigation` 隐藏入口但保留详情路由（Agent 记忆插件）。Text2SQL（`/project/text2sql`）依据早期交互稿整理中文案例，内容保存在 `projectDetails.ts`，原稿 `public/images/text2sql-interaction-design.png` 默认折叠；项目已上线，个人职责为产品界面设计，原稿标注「待定」的结果审阅与异常反馈仍按方案探索描述，不推断最终落地或效果指标。任务流编辑器（`/project/workflow-editor`）依据原始设计文章整理中文案例，内容同样保存在 `projectDetails.ts`，原文配图默认折叠。
+- 项目导航使用 `navigationTitle` 覆盖菜单名称（AI 智能问数），`hiddenFromNavigation` 隐藏入口但保留详情路由（Agent 记忆插件）。Text2SQL（`/project/text2sql`）依据早期交互稿整理中文案例，内容保存在 `data/projects/text2sql.ts`，原稿 `public/images/text2sql-interaction-design.png` 默认折叠；项目已上线，个人职责为产品界面设计，原稿标注「待定」的结果审阅与异常反馈仍按方案探索描述，不推断最终落地或效果指标。任务流编辑器（`/project/workflow-editor`）依据原始设计文章整理中文案例，内容保存在 `data/projects/workflowEditor.ts`，原文配图默认折叠。
 - Text2SQL 交互原型位于 `/prototype/text2sql`，由 `pages/SqlEditorPrototype.tsx` 按需加载，`components/sql-prototype/model.ts` 管本地模拟逻辑，页面导入作用域内的 `styles/components/sql-prototype.css`；详情页通过 `demoUrl` 提供入口，独立于作品集 Header、侧栏、聊天与联系浮层，保留应用层 `ChatStoreProvider` 生命周期。AI 回复与 SQL 执行均为本地模拟，不连接真实数据库；按原截图默认浅色，原型暗色切换不修改站点偏好。原稿「待定」的结果审阅和异常状态仅用于交互演示，不回写为历史上线事实或效果指标。
 
 
@@ -113,7 +114,7 @@ AI 问数保持现有章节与分组；发心、初期目标融入背景目标�
 
 Data Agent 分为「项目背景」（`overview`）与「产品演进」（`product-evolution`）两个独立章节，各自显示标题与目录项。背景包含初衷、取数路径图与三列摘要；产品演进包含访谈发现与三阶段手动切换。保留原深链接，聊天语料同步章节层级。
 
-持续对话体验通过 `DataPilotDialogue.tsx` 展示连续任务、条件继承切换、三栏信息分工与分析／报告更新分支。中文正文、设计取舍与示意内容统一维护在 `dataPilot.ts` 的 `dialogue` 字段，`siteCorpus.ts` 同步读取且保留方案性质说明。原章节 ID 不变，`designPlaceholder` 保留为后续真实设计稿说明，在已有原生示意的章节不重复显示占位展板。样式位于 `styles/components/datapilot.css`，支持键盘、深浅主题和窄屏。
+持续对话体验由 `DataPilotDialogueTabs.tsx` 展示，`DataPilotDialogue.tsx` 保留原有示意实现。中文正文、设计取舍与示意内容统一维护在 `dataPilot.ts` 的 `dialogue` 字段，`siteCorpus.ts` 同步读取且保留方案性质说明。原章节 ID 不变，`designPlaceholder` 保留为后续真实设计稿说明，在已有原生示意的章节不重复显示占位展板。样式位于 `styles/components/datapilot.css`，支持键盘、深浅主题和窄屏。
 
 持续对话首节通过 `groupIntro` 作为分组导语展示，保留 `continuous-analysis-example` 深链接与任务示意，不显示独立标题、不占子节编号；页面与聊天保持相同层级。
 
@@ -166,12 +167,12 @@ POC 场景验证依据演示准备材料分为业务理解、场景筛选、指�
 
 海外 SaaS 探索保留原名称与五个 growth-* 深链接，内容依次为背景与目标、官网价值表达、登录注册、积分试用、阶段交付与上线验证。范围为官网、登录注册与积分试用设计已完成、待上线，不含付费流程。官网与登录注册配图来自 dp-saas-demo.vercel.app 的真实页面截图；积分试用按通用产品逻辑描述，具体结算规则保留方案边界。中文内容统一由 dataPilot.ts 维护并进入聊天语料。
 
-AgentOps 案例由 projectDetails.ts 维护，以 Demo 销售日报异常串联定位执行、理解过程与核查异常；背景合并后通过 legacyIds 保留 openobserve-learning / shared-product-need 深链接，阶段成果与客户回放探索合并为「成果与后续」，明确已有产品 MVP、待内部验证，并通过 legacyIds 保留 customer-replay 深链接。截图保留无图注展示，演示内容不作为真实客户故障或效率成果。
+AgentOps 案例由 `data/projects/agentOps.ts` 维护，以 Demo 销售日报异常串联定位执行、理解过程与核查异常；背景合并后通过 legacyIds 保留 openobserve-learning / shared-product-need 深链接，阶段成果与客户回放探索合并为「成果与后续」，明确已有产品 MVP、待内部验证，并通过 legacyIds 保留 customer-replay 深链接。截图保留无图注展示，演示内容不作为真实客户故障或效率成果。
 
 
 开发编辑器入口统一为 `/project/datadevelop`，通过 `DevelopmentEditorsCaseStudy.tsx` 以 SQL 编辑器、任务流编辑器两个 Tab 展示原有内容，复用 Data Agent 的编号下划线样式。默认选中任务流编辑器，`?editor=sql` 打开 SQL 编辑器，旧 `/project/workflow-editor` 保留其他查询与 Hash 重定向到此 Tab；切换原地更新 URL，支持键盘、刷新、历史恢复。`projects.ts` 仅合并导航，原两份案例数据与聊天语料保持独立。
 
-Text2SQL 案例围绕就近编辑、任务指令与结果审阅三项设计取舍组织中文叙事，保留原章节 ID；正文以 `sourceRegion` 展示早期交互稿的输入、指令、生成与审阅局部，正文图注隐藏，末尾不再展示完整原稿入口；原始素材保留。首屏本地原型明确为模拟演示，结果审阅和异常反馈保留探索边界；正文与聊天语料共用 `projectDetails.ts`。
+Text2SQL 案例围绕就近编辑、任务指令与结果审阅三项设计取舍组织中文叙事，保留原章节 ID；正文以 `sourceRegion` 展示早期交互稿的输入、指令、生成与审阅局部，正文图注隐藏，末尾不再展示完整原稿入口；原始素材保留。首屏本地原型明确为模拟演示，结果审阅和异常反馈保留探索边界；正文与聊天语料共用 `data/projects/text2sql.ts`。
 
 Text2SQL 首屏使用用户提供的 `public/images/text2sql-overview.jpg`，在标签下方以 2:1 比例顶部对齐展示，裁去部分底部内容，不显示图注，全屏预览保留完整原图；详情页移除嵌入演示、原型按钮与操作说明，独立 `/prototype/text2sql` 路由保留。
 
@@ -187,7 +188,7 @@ Text2SQL 设计策略的问答前、中、后三阶段使用 1、2、3 圆形序
 
 对话流的文字链接采用描边圆角按钮；项目配图复用 `ProjectLightbox` 页内放大，支持关闭、Escape 与焦点恢复，不再打开独立图片网页。
 
-Text2SQL 的「工作流探索」（`workflow-exploration`）位于设计策略之前，通过 `ProjectWorkflow.tsx` 沿用 Data Agent 背景的渐变展板，将六步流程按顺时针环形排列，澄清、修正与返回输入的说明直接嵌入对应节点；窄屏按流程顺序纵向排列。数据统一由 `projectDetails.ts` 的 `workflow` 维护，并同步进入对话语料；示意与真实 Dify 节点、已验证能力区分，生成后由用户审阅与主动执行。
+Text2SQL 的「工作流探索」（`workflow-exploration`）位于设计策略之前，通过 `ProjectWorkflow.tsx` 沿用 Data Agent 背景的渐变展板，将六步流程按顺时针环形排列，澄清、修正与返回输入的说明直接嵌入对应节点；窄屏按流程顺序纵向排列。数据统一由 `data/projects/text2sql.ts` 的 `workflow` 维护，并同步进入对话语料；示意与真实 Dify 节点、已验证能力区分，生成后由用户审阅与主动执行。
 
 Text2SQL 工作流按 OBCloud 技术文章（https://open.oceanbase.com/blog/17723209269）校正为输入、信息抽取、表与样例召回、Prompt 组装、生成返回、用户接受或不接受；元数据索引作为前置准备。按用户确认，本版本仅单次对话，信息不足或结果不满意均需重新输入，不展示自动检查、自动修正或连续澄清能力；页面与聊天共用此限制。
 
@@ -231,7 +232,7 @@ Text2SQL 工作流按 OBCloud 技术文章（https://open.oceanbase.com/blog/177
 
 Data Agent 默认展示「对话体验设计」Tab（`narrative`），正文由 `data/projects/dataPilotNarrative.ts` 组织并复用原版素材与结果指标；产品体验设计与 POC 仅保留旧深链接，不进入导航与当前聊天语料。新增章节采用 `narrative-*` 稳定 ID；`editorialNotes` 仅作可折叠的待补材料说明，不进入聊天事实或媒体清单。
 
-Data Agent「协作与交付」通过 `DataPilotDelivery.tsx` 展示 Figma Make、DESIGN.md 与 AI 对话组件库三个阶段，协作分工放在正文。内容来自 `dataPilotNarrative.ts` 的 `body` 与 `steps`；页面与聊天共用，渐变展板样式位于 `datapilot.css`，窄屏纵向排列。当前 Tab 与聊天语料共用 `DATA_PILOT_VISIBLE_PARTS`；聊天媒体使用 narrative 真实配图并链接到对应章节。
+Data Agent「具体设计交付」使用 `dataPilotNarrative.ts` 的 `bullets`，由 `DataPilotCaseStudy.tsx` 展示场景验证、行为规则、规范与组件、验收审查。当前 Tab 与聊天语料共用 `DATA_PILOT_VISIBLE_PARTS`，聊天媒体使用 narrative 真实配图并链接到对应章节。
 
 关于页采用精简时间轴：保留个人简介，工作经历仅显示时间、公司与职位，教育仅显示学校、专业、学历与时间；页面不渲染职责列表和项目简历展开卡片；蚂蚁集团条目下保留 Data Agent、AI 设计工程、数据库运维平台和 SQL 编辑器四个紧凑项目入口，双列浅底列表展示名称、角色与时间，窄屏单列；名称读取 projects.ts，角色与时间复用关于页 Markdown。`content/about/zh.md` 仍保留完整履历供聊天读取，PDF 简历统一归档在 `output/pdf/`，网站不再提供下载。`WorkEntry.tsx` 与 `styles/components/about.css` 负责时间轴呈现，保留工作条目和章节锚点。
 
@@ -257,7 +258,7 @@ AI Lab「智能体回放」由 `components/agent-replay/AgentReplayOverlay.tsx` 
 
 Data Agent「分析可信」「成果可用」「修改可控」Tab 正文通过 `evolutionMedia.previewSrc` 使用 `frontend/public/images/dataagent-previews/` 中最长边 1200px、JPEG 质量 75 的轻量预览；`src` 保留原图用于全屏与聊天媒体。悬停或键盘聚焦 Tab 时预加载对应图片。`LoadingImage.tsx` 在解码完成前隐藏图片并显示「图片加载中…」，切换资源清理旧回调，失败显示提示；样式在 `styles/components/loading.css`。
 
-Text2SQL 的「模型评估选型」维护于 `projectDetails.ts` 的 `model-evaluation`，桌面三列、窄屏纵排；「得分」通过 `definition` / `definitionTitle` / `definitionFormat` 展示分组公式 Tooltip，支持聚焦与屏幕边缘避让。`siteCorpus.ts` 同步读取正文与术语定义，评估用例、计分规则和选型结论共用内容源。
+Text2SQL 的「模型评估选型」维护于 `data/projects/text2sql.ts` 的 `model-evaluation`，桌面三列、窄屏纵排；「得分」通过 `definition` / `definitionTitle` / `definitionFormat` 展示分组公式 Tooltip，支持聚焦与屏幕边缘避让。`siteCorpus.ts` 同步读取正文与术语定义，评估用例、计分规则和选型结论共用内容源。
 
 Data Agent 的「分析可信」「成果可用」「修改可控」恢复使用 `components/project/DataPilotEvolution.tsx` 的左侧展开 Tab、右侧配图布局；分析可信保留三个设计要点，成果可用与修改可控恢复原有正文及四个 Tab；保留原章节 ID、目录名称，以及正文自动分行避免重叠的修复。
 
@@ -266,7 +267,7 @@ TokenHub 悬停音效使用 `frontend/public/tokenhub/audio/` 的 Salamander Gra
 
 Data Agent 首屏通过 `PrototypePreview` 按 1440 × 810 缩放嵌入 `frontend/prototype/dataagent/index.html`，保留渐变展板；嵌入区域仅供展示，禁用交互。独立地址保留。`style.css`、`app.js` 维护三栏工作台、资源树、图表切换、表格排序、草稿保存与示例对话；不请求真实模型或数据库，模拟指标与对话不进入聊天语料，原封面资源保留。
 
-Data Agent 原型由 Vite 多页面入口 `frontend/prototype/dataagent/index.html` 构建。图表使用 `frontend/src/components/dataagent-prototype/DataAgentChart.ts` 的 ECharts 组件，按需引入柱图、折线图、提示与 SVG 渲染器，支持容器自适应、键盘查看数据及销毁清理。
+Data Agent 原型由 Vite 多页面入口 `frontend/prototype/dataagent/index.html` 构建。图表由 `frontend/src/components/dataagent-prototype/DataAgentChart.ts` 管理。容器进入视口且有尺寸后，动态导入 `chartRenderer.ts` 注册 ECharts 柱图、折线图、提示与 SVG 渲染器。保留容器自适应、方向键查看数据、关闭和离开页面时的资源清理。
 
 
 Data Agent 原型右侧恢复销量监控与经营分析示例，对话及图表切换由 `frontend/prototype/dataagent/app.js` 管理，均为本地模拟。
@@ -301,8 +302,8 @@ Data Agent 数据核查展板不显示维度线，两张说明方块都在 After
 
 任务流编辑器的全貌展板嵌入 `/prototype/workflow/`，原型位于 `frontend/prototype/workflow/`，通过 Vite 多页面入口构建。参照原界面展示任务树、流程画布和节点属性，支持节点参数编辑、缩放、成功与失败执行模拟；示例任务及数据仅用于本地演示，不连接数据库。
 
-任务流编辑器「操作如何明确」由 `WorkflowOperationCards.tsx` 展示节点状态和连线反馈的矢量示意，采用简短导语、圆点方案说明与渐变卡片；文案来自 `projectDetails.ts` 小节表格并同步供聊天使用。示意使用模拟任务，页面不展示额外提示，保留原章节与小节 ID。
+任务流编辑器「操作如何明确」由 `WorkflowOperationCards.tsx` 展示节点状态和连线反馈的矢量示意，采用简短导语、圆点方案说明与渐变卡片；文案来自 `data/projects/workflowEditor.ts` 小节表格并同步供聊天使用。示意使用模拟任务，页面不展示额外提示，保留原章节与小节 ID。
 
-任务流编辑器「执行如何查看」使用 `WorkflowExecutionCards.tsx`，以执行状态四列卡片、异常定位三列卡片呈现示意；文案由 `projectDetails.ts` 表格维护并供聊天共用，不展示额外模拟提示，保留原章节与 task-status 深链接。
+任务流编辑器「执行如何查看」使用 `WorkflowExecutionCards.tsx`，以执行状态四列卡片、异常定位三列卡片呈现示意；文案由 `data/projects/workflowEditor.ts` 表格维护并供聊天共用，不展示额外模拟提示，保留原章节与 task-status 深链接。
 
-开发编辑器正文 Tab 滚出顶部后，阅读标题栏通过下拉菜单切换 SQL 编辑器与任务流编辑器；正文 Tab 原地切换并保持滚动位置，顶部下拉切换定位目标案例首节，保留查询参数、Hash 和浏览器前进后退。`App.tsx` 的滚动重置忽略该页面的 `editor` 参数变化。右上角页面操作组背景透明。
+开发编辑器两个 Tab 的首图和聊天配图共用 `data/projects.ts` 的 `overviewImage`，首页卡片读取 `homeProjects.ts` 的独立缩略图。正文 Tab 滚出顶部后，阅读标题栏通过下拉菜单切换 SQL 编辑器与任务流编辑器；正文 Tab 原地切换并保持滚动位置，顶部下拉切换定位目标案例首节，保留查询参数、Hash 和浏览器前进后退。`App.tsx` 的滚动重置忽略该页面的 `editor` 参数变化。右上角页面操作组背景透明。

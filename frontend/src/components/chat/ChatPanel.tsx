@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUpIcon } from '@phosphor-icons/react'
+import { ArrowUpIcon } from '@phosphor-icons/react/dist/csr/ArrowUp'
 import { useLanguage } from '../../i18n/LanguageContext'
 import type { ChatCommand } from '../../lib/chat/thread'
 import { followUpQuestions } from '../../lib/chat/followUpQuestions'
@@ -14,7 +14,7 @@ export function ChatPanel({ open, commands, onCommandsConsumed }: ChatPanelProps
   const { m, locale } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
-  const { current, contextUsage, storageError, submit, consume, setDraft, stop } = useChatThread(locale, m.chatbot)
+  const { current, contextUsage, storageError, submit, consume, setDraft, stop } = useChatThread(locale, m.chatbot, open)
   const { messages, draft: input } = current
   const loading = current.status === 'generating'
   const error = current.status === 'error' ? m.chatbot.errorGeneric : null
@@ -62,13 +62,13 @@ export function ChatPanel({ open, commands, onCommandsConsumed }: ChatPanelProps
     setToolbarScrolled((scroller?.scrollTop ?? 0) > 0)
   }, [open, current.id, messages, loading])
 
+  if (!contextUsage || messages.length === 0) return null
   const send = (text: string) => {
     if (!loading && !contextUsage.exceedsLimit && text.trim()) {
       submit(text)
     }
   }
   const canSend = !loading && !contextUsage.exceedsLimit && input.trim().length > 0
-  if (!open || messages.length === 0) return null
 
   const inputBlock = (
     <div className="chatbot-input-wrap prompt-composer">

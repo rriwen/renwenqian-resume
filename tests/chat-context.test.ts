@@ -4,10 +4,25 @@ import { EventEmitter } from 'node:events'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { handleChat } from '../api/chat'
 import { sendDeepseekChatStream, type ChatTurn } from '../frontend/src/lib/deepseekChat'
-import { CHAT_INPUT_TOKENS, CHAT_MAX_REQUEST_BYTES, CHAT_REPLY_TOKENS, estimateTextTokens, prepareChatContext } from '../frontend/src/lib/chat/context'
+import { CHAT_INPUT_TOKENS, CHAT_MAX_REQUEST_BYTES, CHAT_REPLY_TOKENS, createChatContextBuilder, estimateTextTokens, prepareChatContext } from '../frontend/src/lib/chat/context'
 
 const user = (content: string): ChatTurn => ({ role: 'user', content })
 const assistant = (content: string): ChatTurn => ({ role: 'assistant', content })
+
+test('reusing the system budget keeps drafts, history and trimming isolated', () => {
+  const prompt = '问题与回答'
+  const corpus = '资料\n"引文" 👋'
+  const build = createChatContextBuilder(prompt, corpus)
+  const histories = [
+    [user('first question'), assistant('first reply')],
+    [user('中'.repeat(110_000))],
+    [user('old'), assistant('\u0000'.repeat(90_000)), user('new draft')],
+    [],
+  ]
+  for (const history of histories) {
+    assert.deepEqual(build(history), prepareChatContext(prompt, corpus, history))
+  }
+})
 
 test('memory retains early facts beyond 99 messages and counts system, corpus, replies and draft', () => {
   const history = [user('请叫我小林，之后回答简短一点'), ...Array.from({ length: 65 }, (_, i) => [assistant(`回复${i}`), user(`问题${i}`)]).flat()]

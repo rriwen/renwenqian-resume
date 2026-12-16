@@ -4,6 +4,7 @@ import { getProjectDetail } from '../data/projectDetails'
 import { getProjectBySlug, getProjectTitle } from '../data/projects'
 import { getProjectViewBySlug } from '../data/projectViews'
 import { useLanguage } from '../i18n/LanguageContext'
+import '../styles/project.css'
 
 const DataPilotCaseStudy = lazy(() => import('../components/project/DataPilotCaseStudy').then(module => ({ default: module.DataPilotCaseStudy })))
 const DevelopmentEditorsCaseStudy = lazy(() => import('../components/project/DevelopmentEditorsCaseStudy').then(module => ({ default: module.DevelopmentEditorsCaseStudy })))

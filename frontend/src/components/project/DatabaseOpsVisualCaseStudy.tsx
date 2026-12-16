@@ -131,7 +131,7 @@ export function DatabaseOpsVisualCaseStudy({ project, detail }: Props) {
         <div className="datapilot-meta project-case-tags project-case-tags--filled">{getCaseStudyMethods('databaseops', locale).map(tag => <span className="project-case-tag" key={tag}>{tag}</span>)}</div>
         <div className="dbv-showcase dbv-hero-media project-hero-gradient" data-hero-palette="databaseops">
           <MeshGradientBackground />
-          <ProjectGallery items={[{ src: project.image, caption: copy.coverCaption, hideCaption: true, transparentBackground: true, previewCrop: { aspectRatio: 1.88, objectPosition: 'top' } }]} layout="stacked" />
+          <ProjectGallery priority items={[{ src: project.image, caption: copy.coverCaption, hideCaption: true, transparentBackground: true, previewCrop: { aspectRatio: 1.88, objectPosition: 'top' } }]} layout="stacked" />
         </div>
       </header>
 

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ChatbotView } from './components/ChatbotView'
-import { ChatStoreProvider } from './components/chat/ChatStoreProvider'
+import { ChatStoreProvider, useChatStoreApi } from './components/chat/ChatStoreProvider'
 import { useHashOverlay } from './hooks/useHashOverlay'
 import { ContactOverlay } from './components/ContactOverlay'
 import { Header } from './components/Header'
@@ -33,6 +33,7 @@ function AppFrame({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () =>
   const chat = useHashOverlay('#chat', { closeOnEscape: false })
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [chatCommands, setChatCommands] = useState<ChatCommand[]>([])
+  const chatStore = useChatStoreApi()
   const [homeVersion, setHomeVersion] = useState(0)
   const [contactOpen, setContactOpen] = useState(false)
   const location = useLocation()
@@ -40,24 +41,30 @@ function AppFrame({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () =>
   const openContact = useCallback(() => setContactOpen(true), [])
   const closeContact = useCallback(() => setContactOpen(false), [])
   useEffect(closeContact, [location.key, closeContact])
-  const askQuestion = useCallback((text: string) => {
-    if (!text.trim()) return
-    setChatCommands((current) => [...current, { id: crypto.randomUUID(), type: 'ask', text: text.trim() }])
+  const openChat = useCallback((command: ChatCommand) => {
+    setChatCommands(current => [...current, command])
     navigate({ pathname: window.location.pathname, search: window.location.search, hash: '#chat' })
   }, [navigate])
+  const askQuestion = useCallback((text: string) => {
+    if (text.trim()) openChat({ id: crypto.randomUUID(), type: 'ask', text: text.trim() })
+  }, [openChat])
   const newChat = useCallback(() => {
-    setChatCommands((current) => [...current, { id: crypto.randomUUID(), type: 'new' }])
+    // A cold homepage has no ChatPanel to consume a command. Persist the blank
+    // selection immediately, unless earlier commands still need to run first.
+    if (chatCommands.length === 0) chatStore.newConversation()
+    else {
+      const command: ChatCommand = { id: crypto.randomUUID(), type: 'new' }
+      setChatCommands(current => [...current, command])
+    }
     setHomeVersion((value) => value + 1)
     navigate('/')
-  }, [navigate])
+  }, [chatCommands.length, chatStore, navigate])
   const consumeCommands = useCallback((ids: string[]) => {
     setChatCommands((current) => current.filter((command) => !ids.includes(command.id)))
   }, [])
   const selectConversation = useCallback((conversationId: string) => {
-    // Keep selection after any new-chat/ask commands waiting for the lazy panel.
-    setChatCommands((current) => [...current, { id: crypto.randomUUID(), type: 'select', conversationId }])
-    navigate({ pathname: window.location.pathname, search: window.location.search, hash: '#chat' })
-  }, [navigate])
+    openChat({ id: crypto.randomUUID(), type: 'select', conversationId })
+  }, [openChat])
   return <div className={`app-frame${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`}>
     <ScrollToTop />
     <Header onNewChat={newChat} onSelectConversation={selectConversation} onOpenContact={openContact} dark={dark} onToggleTheme={onToggleTheme} sidebarCollapsed={sidebarCollapsed} onToggleSidebar={() => setSidebarCollapsed((value) => !value)} />

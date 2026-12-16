@@ -30,7 +30,7 @@ export function LoadingImage({ src, className = '', style, ...props }: ImgHTMLAt
   return <>
     <img {...props} key={src} ref={image} src={src} className={`${className} media-image${ready ? ' is-ready' : ''}`}
       aria-busy={!settled}
-      style={{ ...style, minHeight: !ready && style?.position !== 'absolute' ? 160 : style?.minHeight }} />
+      style={{ ...style, minHeight: !ready && !props.height && !style?.aspectRatio && style?.position !== 'absolute' ? 160 : style?.minHeight }} />
     {!settled && <span className="media-loading" role="status"><span className="media-loading-dot" aria-hidden="true" /><span className="media-loading-label">图片加载中…</span></span>}
     {settled && result?.failed && <span className="media-load-error" role="status">图片暂时无法加载</span>}
   </>

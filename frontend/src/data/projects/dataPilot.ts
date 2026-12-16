@@ -1,6 +1,5 @@
 import type { DataPilotScenario } from './dataPilotScenario'
-import type { ProjectGalleryItem } from '../projectDetails'
-import type { ProjectDetailTable } from '../projectDetails'
+import type { ProjectGalleryItem, ProjectDetailTable } from '../projectDetailTypes'
 import type { Locale } from '../../i18n/translations'
 import { getProjectBySlug, getProjectTitle } from '../projects'
 

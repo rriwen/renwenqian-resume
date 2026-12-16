@@ -191,7 +191,9 @@ document.querySelectorAll('[data-chart-type]').forEach(button=>{
 });
 document.addEventListener('click',event=>document.querySelectorAll('.chart-type-dropdown[open]').forEach(menu=>{if(!menu.contains(event.target))menu.open=false;}));
 document.addEventListener('keydown',event=>{if(event.key==='Escape')document.querySelectorAll('.chart-type-dropdown[open]').forEach(menu=>{menu.open=false;menu.querySelector('summary').focus();});});
-window.addEventListener('pagehide', event => { if (!event.persisted) { salesChart.dispose(); shareChart.dispose(); detailChart?.dispose(); } });
+window.addEventListener('pagehide', event => {
+  if (!event.persisted) DataAgentChart.disposeAll();
+});
 const expandedAssets = new Map([['数据源',true],['知识库',true],['技能',true]]);
 function renderAssets() {
   const isAssets=section==='资产接入';
@@ -639,7 +641,18 @@ function rememberChat() {activeChat.nodes=[...$('#messages').childNodes];activeC
 function renderChats() {$('#messages').replaceChildren(...activeChat.nodes);$('#prompt').value=activeChat.draft;$('#context-chip').hidden=!activeChat.context;setContextLabel(activeChat.contextTitle || activeResource?.title || '未选择应用');$('#messages').scrollTop=activeChat.scroll;$('#messages').setAttribute('role','tabpanel');$('#messages').setAttribute('aria-labelledby',`tab-${activeChat.id}`);renderTabStrip('#conversation-tabs',chats,activeChat,selectChat,closeChat,addChat,'对话','ChatCenteredDots');syncConversationToggle();syncAssetToggle();syncChatWelcome();}
 function selectChat(item) {rememberChat();activeChat=item;renderChats();}
 function addChat() {rememberChat();const id=++nextTabId;const item={id:`chat-${id}`,title:`新对话 ${id}`,nodes:[],draft:'',context:false,scroll:0};chats.push(item);activeChat=item;renderChats();$('#prompt').focus();}
-function closeChat(item) {rememberChat();const index=chats.indexOf(item);chats.splice(index,1);if(item===activeChat){activeChat=chats[Math.min(index,chats.length-1)];if(!activeChat){activeChat=item;addChat();return;}}renderChats();$(`#tab-${activeChat.id}`).focus();}
+function closeChat(item) {
+  rememberChat();
+  DataAgentChart.disposeAll(item.nodes);
+  const index = chats.indexOf(item);
+  chats.splice(index, 1);
+  if (item === activeChat) {
+    activeChat = chats[Math.min(index, chats.length - 1)];
+    if (!activeChat) { activeChat = item; addChat(); return; }
+  }
+  renderChats();
+  $(`#tab-${activeChat.id}`).focus();
+}
 const conversationPanel=$('.conversation');
 conversationPanel.id='conversation-sidebar';
 const conversationToggle=document.createElement('button');
@@ -949,7 +962,7 @@ if (new URLSearchParams(location.search).get('view') === 'report-change-workspac
   confirmChange.disabled = true;
   changeChat.querySelector('.report-change-confirmation').textContent = '已更新报告草稿，尚未发布。';
  });
- const previewChart = new DataAgentChart(changeChat.querySelector('.report-change-line-chart'), {
+ new DataAgentChart(changeChat.querySelector('.report-change-line-chart'), {
   name: '各产线计划达成率',
   values: productionDay.lines.map(line => Number(line.rate.toFixed(1))),
   labels: productionDay.lines.map(line => line.name.replace(' 产线', '')),
@@ -959,7 +972,6 @@ if (new URLSearchParams(location.search).get('view') === 'report-change-workspac
   type: 'line',
   target: 98,
  });
- window.addEventListener('pagehide', () => previewChart.dispose(), { once: true });
  $('#messages').scrollTop = 0;
 }
 

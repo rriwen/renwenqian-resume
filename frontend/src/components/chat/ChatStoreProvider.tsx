@@ -15,7 +15,7 @@ export function ChatStoreProvider({ children }: { children: ReactNode }) {
     const onVisibility = () => { if (document.visibilityState === 'hidden') store.flush() }
     const onStorage = (event: StorageEvent) => {
       if (event.key?.startsWith(CONVERSATION_PREFIX) && event.newValue === null) {
-        store.remove(event.key.slice(CONVERSATION_PREFIX.length))
+        store.syncRemoval(event.key.slice(CONVERSATION_PREFIX.length))
       }
     }
     window.addEventListener('pagehide', store.dispose)
@@ -38,9 +38,15 @@ export function ChatStoreProvider({ children }: { children: ReactNode }) {
   return <ChatStoreContext.Provider value={store}>{children}</ChatStoreContext.Provider>
 }
 
-export function useChatStore() {
+/** Access commands without subscribing the whole application to every streamed token. */
+export function useChatStoreApi() {
   const store = useContext(ChatStoreContext)
   if (!store) throw new Error('ChatStoreProvider is required')
+  return store
+}
+
+export function useChatStore() {
+  const store = useChatStoreApi()
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
   return { store, state }
 }

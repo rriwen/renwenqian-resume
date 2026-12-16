@@ -70,7 +70,7 @@ Text2SQL 原型通过详情页 Demo 链接进入，由 `pages/SqlEditorPrototype
 | `styles/prose.css` | 正文排版，包括关于页 Markdown |
 | `styles/responsive.css` | 跨组件断点和减少动效偏好；组件专属规则留在各组件样式中 |
 
-保留 tokens → foundation → components → prose → responsive 的级联顺序，以及 `components.css` 内的导入顺序。定位样式时先选对应页面/组件文件。
+全局样式按 tokens → foundation → components → prose → responsive 的顺序加载。项目详情由 `ProjectDetail.tsx` 按需引入 `styles/project.css`，保持项目组件之间的原有级联顺序并在最后应用页面专属窄屏规则。关于页标签和通用样式仍在全局入口。
 
 优先使用以下 CSS 变量，不要在页面中重复定义主题颜色：
 

@@ -40,15 +40,24 @@ export function buildChatSystemPrompt(systemPrompt: string, siteCorpus: string):
 
 /** Shared by the composer and transport so the meter describes the context actually sent. */
 export function prepareChatContext(systemPrompt: string, siteCorpus: string, history: ChatTurn[]) {
+  return createChatContextBuilder(systemPrompt, siteCorpus)(history)
+}
+
+/** Measure the fixed site material once per composer, never cache a conversation. */
+export function createChatContextBuilder(systemPrompt: string, siteCorpus: string) {
   const system: ContextMessage = { role: 'system', content: buildChatSystemPrompt(systemPrompt, siteCorpus) }
+  const tokens = estimateMessagesTokens([system])
+  const bytes = encoder.encode(JSON.stringify({ messages: [system], stream: true })).length
+  return (history: ChatTurn[]) => selectHistory(history, system, tokens, bytes)
+}
+
+function selectHistory(history: ChatTurn[], system: ContextMessage, usedTokens: number, usedBytes: number) {
   const messages = history.filter((message) => message.content.trim())
   const rounds: ChatTurn[][] = []
   for (const message of messages) {
     if (message.role === 'user') rounds.push([message])
     else rounds[rounds.length - 1]?.push(message)
   }
-  let usedTokens = estimateMessagesTokens([system])
-  let usedBytes = encoder.encode(JSON.stringify({ messages: [system], stream: true })).length
   const selected: ChatTurn[][] = []
   for (let index = rounds.length - 1; index >= 0; index--) {
     const round = rounds[index]

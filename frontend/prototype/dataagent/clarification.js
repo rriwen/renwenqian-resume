@@ -83,39 +83,35 @@ export function createClarificationDemo(mode, day, question) {
     const card = add('div', '', 'factory-result-card');
     card.classList.add('clarification-report-chart');
     card.innerHTML = `<div class="clarification-chart-heading"><h3>各产线计划达成率</h3><details class="chart-type-dropdown"><summary aria-label="切换图表类型">${ICONS.ChartBar}</summary><div class="chart-type-switch" role="group" aria-label="图表类型"><button type="button" data-type="bar" aria-pressed="true">${ICONS.ChartBar}柱状图</button><button type="button" data-type="line" aria-pressed="false">${ICONS.ChartLine}折线图</button><button type="button" data-type="table" aria-pressed="false">${ICONS.Table}表格</button></div></details></div><div class="legend production-legend" aria-label="达标与未达标图例"><span><i class="legend-pass" aria-hidden="true"></i>达标</span><span><i class="legend-fail" aria-hidden="true"></i>未达标</span></div><div class="clarification-chart chart"></div>`;
-    requestAnimationFrame(() => {
-      const host = card.querySelector('.clarification-chart');
-      if (!host.isConnected) return;
-      const chart = new DataAgentChart(host, {
-        name: '计划达成率', values: day.lines.map(line => Number(line.rate.toFixed(1))),
-        labels: day.lines.map(line => line.name.replace(' 产线', '')),
-        colorToken: '--chart-share', max: 110, unit: '%', type: 'bar', target: 98,
-      });
-      const table = document.createElement('div');
-      table.className = 'chart-table-view';
-      table.hidden = true;
-      table.tabIndex = 0;
-      const dataTable = document.createElement('table');
-      dataTable.setAttribute('aria-label', '各产线计划达成率');
-      const header = dataTable.createTHead().insertRow();
-      for (const label of ['产线', '计划达成率']) { const th = document.createElement('th'); th.scope = 'col'; th.textContent = label; header.append(th); }
-      const body = dataTable.createTBody();
-      for (const line of day.lines) { const row = body.insertRow(); row.insertCell().textContent = line.name; row.insertCell().textContent = `${line.rate.toFixed(1)}%`; }
-      table.append(dataTable); host.after(table);
-      card.querySelectorAll('[data-type]').forEach(button => {
-        button.onclick = () => {
-          const type = button.dataset.type;
-          host.hidden = type === 'table';
-          table.hidden = type !== 'table';
-          card.querySelector('.legend').hidden = type === 'table';
-          if (type !== 'table') chart.setType(type);
-          card.querySelector('summary').innerHTML = ICONS[type === 'table' ? 'Table' : type === 'line' ? 'ChartLine' : 'ChartBar'];
-          card.querySelectorAll('[data-type]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-          card.querySelector('details').open = false;
-          card.querySelector('summary').focus();
-        };
-      });
-      window.addEventListener('pagehide', () => chart.dispose(), { once: true });
+    const host = card.querySelector('.clarification-chart');
+    const chart = new DataAgentChart(host, {
+      name: '计划达成率', values: day.lines.map(line => Number(line.rate.toFixed(1))),
+      labels: day.lines.map(line => line.name.replace(' 产线', '')),
+      colorToken: '--chart-share', max: 110, unit: '%', type: 'bar', target: 98,
+    });
+    const table = document.createElement('div');
+    table.className = 'chart-table-view';
+    table.hidden = true;
+    table.tabIndex = 0;
+    const dataTable = document.createElement('table');
+    dataTable.setAttribute('aria-label', '各产线计划达成率');
+    const header = dataTable.createTHead().insertRow();
+    for (const label of ['产线', '计划达成率']) { const th = document.createElement('th'); th.scope = 'col'; th.textContent = label; header.append(th); }
+    const body = dataTable.createTBody();
+    for (const line of day.lines) { const row = body.insertRow(); row.insertCell().textContent = line.name; row.insertCell().textContent = `${line.rate.toFixed(1)}%`; }
+    table.append(dataTable); host.after(table);
+    card.querySelectorAll('[data-type]').forEach(button => {
+      button.onclick = () => {
+        const type = button.dataset.type;
+        host.hidden = type === 'table';
+        table.hidden = type !== 'table';
+        card.querySelector('.legend').hidden = type === 'table';
+        if (type !== 'table') chart.setType(type);
+        card.querySelector('summary').innerHTML = ICONS[type === 'table' ? 'Table' : type === 'line' ? 'ChartLine' : 'ChartBar'];
+        card.querySelectorAll('[data-type]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        card.querySelector('details').open = false;
+        card.querySelector('summary').focus();
+      };
     });
     const failed = day.lines.filter(line => line.rate < 98).map(line => line.name.replace(' 产线', ''));
     const lowest = [...day.lines].sort((a, b) => a.rate - b.rate)[0];

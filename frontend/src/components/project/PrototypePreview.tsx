@@ -40,15 +40,16 @@ export function PrototypePreview({
   const nearViewport = useNearViewport(container, { rootMargin: '240px 0px', once: false })
   const [keptAlive, setKeptAlive] = useState(eager)
   useEffect(() => {
-    if (eager || nearViewport) {
+    if (nearViewport) {
       setKeptAlive(true)
       return
     }
+    if (!keptAlive || (eager && interactive !== false)) return
     // Keep recently seen demos briefly so short scrolls do not remount iframes.
     const timer = window.setTimeout(() => setKeptAlive(false), 4000)
     return () => window.clearTimeout(timer)
-  }, [eager, nearViewport])
-  const shouldMount = eager || keptAlive
+  }, [eager, interactive, nearViewport, keptAlive])
+  const shouldMount = nearViewport || keptAlive || (eager && interactive !== false)
   const [scale, setScale] = useState(1)
   const [fittedHeight, setFittedHeight] = useState<number>()
   useEffect(() => {

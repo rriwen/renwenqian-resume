@@ -1,9 +1,12 @@
 .about-page {
+  --detail-prose-width: 100%;
   max-width: var(--reading-shell-width);
   box-sizing: border-box;
   padding-inline: var(--reading-gutter);
   margin-inline: auto;
 }
+
+.about-tags .project-case-tag { font-size: var(--text-xs); line-height: var(--leading-ui); }
 
 .about-intro {
   max-width: var(--detail-prose-width);

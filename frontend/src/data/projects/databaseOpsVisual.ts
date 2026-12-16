@@ -1,6 +1,6 @@
 import type { Locale } from '../../i18n/translations'
 
-/** Presentation copy only. The case facts, tables and evidence remain in projectDetails. */
+/** 展示文案。项目事实、表格与证据由 databaseOpsDetail 维护。 */
 export function getDatabaseOpsVisualCopy(_locale: Locale) {
   return {
     intro: '围绕新用户自助体验，重构核心任务链路的交互流程',

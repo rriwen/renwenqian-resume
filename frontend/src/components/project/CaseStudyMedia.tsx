@@ -22,7 +22,8 @@ export function CaseStudyMediaFrame({ children, index = 0, item, animated = fals
 }
 
 export function CaseStudyGallery({ items, lightboxItems }: { items: ProjectGalleryItem[]; lightboxItems?: ProjectGalleryItem[] }) {
-  return <ProjectGallery items={items} lightboxItems={lightboxItems} layout="stacked" imageFrame={CaseStudyMediaFrame} />
+  const isCover = Boolean(useContext(HeroPaletteContext))
+  return <ProjectGallery priority={isCover} items={items} lightboxItems={lightboxItems} layout="stacked" imageFrame={CaseStudyMediaFrame} />
 }
 
 export function CaseStudyPrototype({ viewportHeight, showOpenLink = true, children, ...props }: ComponentProps<typeof PrototypePreview> & { showOpenLink?: boolean; children?: ReactNode }) {
