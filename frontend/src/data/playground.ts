@@ -45,7 +45,10 @@ export const labProjects = [
     id: 'personality', title: 'Agent 人设风格', description: '调整语气、篇幅和论证方式，看看 AI 会怎样回答同一个问题',
     details: '发送前，示例回答会随人设参数变化。「对话体验」支持连续追问，AI 回复以 Markdown 格式流式显示。途中切换人设会保留已有对话，新参数从下一次提问生效。',
   },
-  { id: 'agents', title: '多智能体协作', description: '为智能体分配设计、写作和检查任务，逐步查看各自的成果' },
+  {
+    id: 'agents', title: '多智能体协作', description: '为智能体分配设计、写作和检查任务，逐步查看各自的成果',
+    details: '默认任务可直接在本地演示。替换任务后，点击「开 始」即可让 AI 按角色顺序协作。拖动角色图标或使用上下箭头可以调整执行顺序。',
+  },
   { id: 'prompts', ...promptSquare },
 ] as const
 

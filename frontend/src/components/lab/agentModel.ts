@@ -1,4 +1,9 @@
 export const sampleBrief = '给阅读应用设计一周体验计划，让通勤读者每天都能读完一段。'
+
+export function isDemoTask(task: string) {
+  return task.trim() === sampleBrief
+}
+
 export const agents = {
   plan: {
     label: '产品经理', goal: '确定目标和范围',
@@ -27,7 +32,7 @@ export const defaultRoles: Agent[] = ['plan', 'design', 'check']
 
 export function moveRole(order: Agent[], index: number, offset: number) {
   const to = index + offset
-  if (!order[index] || !order[to]) return order
+  if (offset === 0 || !order[index] || !order[to]) return order
   const copy = order.slice()
   copy.splice(to, 0, ...copy.splice(index, 1))
   return copy

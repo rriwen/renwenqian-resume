@@ -12,7 +12,7 @@ import { handleChat } from '../api/chat'
 import { labProjects } from '../frontend/src/data/playground'
 import { buildSiteCorpus } from '../frontend/src/lib/siteCorpus'
 import { calendarFile, parseUIDocument, samples } from '../frontend/src/components/lab/generativeModel'
-import { requestLabText } from '../frontend/src/components/lab/labAI'
+import { LabResponseError, requestLabText } from '../frontend/src/components/lab/labAI'
 
 test('AI Lab has twelve unique interactive experiments, with prompts last and shared Chinese context', () => {
   const section = buildSiteCorpus('zh').split('## AI Lab (/playground)')[1].split('## 联系')[0]
@@ -124,6 +124,24 @@ test('lab transport sends only the current instruction and user input, streaming
   const result = await requestLabText({ system:'指令', prompt:'请求', model:'reasoner', signal:new AbortController().signal, onDelta:d => deltas.push(d) })
   assert.equal(result,'文字')
   assert.deepEqual(deltas,['文字'])
+})
+
+test('lab transport distinguishes empty and incomplete replies from failed requests', async t => {
+  const request = () => requestLabText({
+    system: '指令', prompt: '请求', signal: new AbortController().signal, requireComplete: true,
+  })
+  let response = new Response('data: [DONE]\n\n')
+  t.mock.method(globalThis, 'fetch', async () => response)
+  await assert.rejects(request(), error =>
+    error instanceof LabResponseError && error.message === '模型没有返回内容，请重新生成。')
+
+  response = new Response('data: {"choices":[{"delta":{"content":"未写完"}}]}\n\n')
+  await assert.rejects(request(), error =>
+    error instanceof LabResponseError && error.message === '回复不完整，请缩短选区或重试。')
+
+  response = new Response(null, { status: 503 })
+  await assert.rejects(request(), error =>
+    error instanceof Error && !(error instanceof LabResponseError) && error.message === '暂时无法连接模型，请稍后重试。')
 })
 
 test('lab requests select one of two server-owned models and never change the portfolio default', async t => {

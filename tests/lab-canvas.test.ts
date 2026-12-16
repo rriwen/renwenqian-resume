@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { canvasPrompt, example, fitView, height, layoutIdeas, nextIdea, removeIdea, width, wire, zoomView, type Idea } from '../frontend/src/components/lab/canvasModel'
-import { defaultRoles, handoff, moveRole, demoStep } from '../frontend/src/components/lab/agentModel'
+import { defaultRoles, demoStep, handoff, isDemoTask, moveRole, sampleBrief } from '../frontend/src/components/lab/agentModel'
 
 test('canvas follow-up excludes sibling branches, a merge keeps shared parents only once', () => {
   const items: Idea[] = [...example, { ...example[0], id: 4, parents: [2, 3] }]
@@ -63,6 +63,23 @@ test('canvas routes reversed edges around cards and zooms around the pointer', (
   const pointer = { x: 100, y: 101 }
   const next = zoomView(v, pointer, 1.25)
   assert.ok(Math.abs((pointer.x - v.x) / v.scale - (pointer.x - next.x) / next.scale) < .001)
+})
+
+test('only the default task runs the local demo, ignoring surrounding whitespace', () => {
+  assert.equal(isDemoTask(sampleBrief), true)
+  assert.equal(isDemoTask(`  ${sampleBrief}\n`), true)
+  assert.equal(isDemoTask('设计一款旅行应用'), false)
+  assert.equal(isDemoTask('  '), false)
+})
+
+test('team drag can cross multiple roles in either direction and keeps handoffs in order', () => {
+  const reordered = moveRole(defaultRoles, 0, 2)
+  assert.deepEqual(reordered, ['design', 'check', 'plan'])
+  assert.deepEqual(moveRole(reordered, 2, -2), defaultRoles)
+  assert.equal(moveRole(reordered, 1, 0), reordered)
+  assert.deepEqual(JSON.parse(handoff('方案', reordered, ['草稿'])), {
+    task: '方案', contributions: [{ role: '设计师', text: '草稿' }], next: '产品经理',
+  })
 })
 
 test('team reorder preserves inputs and handoff keeps only completed steps', () => {
