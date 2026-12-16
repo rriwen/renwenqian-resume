@@ -28,8 +28,14 @@ export const labProjects = [
     id: 'generative', title: '生成式 UI', description: '用一句话生成行程表或账单，直接在卡片上调整日程或金额',
     details: generativeHelp.map(section => section.title + '\n' + section.text).join('\n'),
   },
-  { id: 'context', title: '上下文管理', description: '锁定关键信息或压缩历史对话，决定 AI 回答时能参考哪些内容' },
-  { id: 'dna', title: '设计 DNA 提取', description: '从截图中提取配色并估算字号和间距，调整后可导出为 CSS 变量' },
+  {
+    id: 'context', title: '上下文管理', description: '锁定关键信息或压缩历史对话，决定 AI 回答时能参考哪些内容',
+    details: '在上下文列表上方补充偏好或约束，在「对话体验」里继续追问。AI 回复以 Markdown 格式流式显示，可随时停止生成。',
+  },
+  {
+    id: 'dna', title: '设计 DNA 提取', description: '从截图中提取配色并估算字号和间距，调整后可导出为 CSS 变量',
+    details: '调整圆角时，预览里的按钮和分段控制器会同步变化。点击右上角「导出」，选择 DESIGN.md、CSS 或 JSON 即可下载当前设计变量。',
+  },
   { id: 'editor', title: 'AI 文本编辑器', description: '选中一段文字让 AI 润色或精简，确认改写效果后再替换原文', details: '选中文字后可让 DeepSeek 改写或解答问题。改写结果先预览，点击替换才会修改原文。' },
   { id: 'arena', title: '模型 A&B 测试', description: '从两份匿名回答中选出更有用的一份，投票后再揭晓模型名称' },
   {
@@ -39,7 +45,7 @@ export const labProjects = [
   { id: 'canvas', title: '无限画布', description: '沿不同的对话分支继续追问，再把各条思路整合成一份方案' },
   {
     id: 'personality', title: 'Agent 人设风格', description: '调整语气、篇幅和论证方式，看看 AI 会怎样回答同一个问题',
-    details: '发送前，示例回答会随人设参数变化。可以在「对话体验」里连续追问，途中切换人设会保留已有对话，新参数从下一次提问生效',
+    details: '发送前，示例回答会随人设参数变化。「对话体验」支持连续追问，AI 回复以 Markdown 格式流式显示。途中切换人设会保留已有对话，新参数从下一次提问生效。',
   },
   { id: 'trace', title: 'Agent Trace', description: '对照时间轴上每一步的耗时和状态，定位响应慢或出错的环节', details: '耗时、费用与执行数据均为本地模拟，不代表真实业务成果。' },
   { id: 'replay', title: '智能体对话回放', description: '逐轮回放智能体的查询过程，核对每次回答引用了哪些数据', details: '只回放模拟记录，不重新执行工具。' },

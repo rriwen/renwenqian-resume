@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowsLeftRightIcon } from '@phosphor-icons/react/dist/csr/ArrowsLeftRight'
-import { analyzePixels, type Analysis } from './pixelAnalysis'
+import { analyzePixels, defaultDesignSizes, type Analysis } from './pixelAnalysis'
 import './designTools.css'
 
 type Source = {
@@ -68,14 +68,17 @@ async function recognize(file: File | undefined, id: number): Promise<Source> {
   if (photo) ctx.drawImage(photo, 0, 0, canvas.width, canvas.height)
   else sampleScreen(ctx)
   const image = ctx.getImageData(0, 0, canvas.width, canvas.height)
-  return { image, analysis: analyzePixels(image), name: file?.name ?? '示例 · 访问趋势', width, height, id, sample: !file }
+  const analysis = analyzePixels(image)
+  if (!file) analysis.tokens = { ...analysis.tokens, ...defaultDesignSizes }
+  return { image, analysis, name: file?.name ?? '示例 · 访问趋势', width, height, id, sample: !file }
 }
 
 export function DesignSource({ children, mode = 'inspect' }: {
-  children: (source: Source, chooseFile: () => void) => ReactNode
+  children: (source: Source, chooseFile: () => void, toolbar: HTMLDivElement | null) => ReactNode
   mode?: 'dna' | 'inspect'
 }) {
   const [source, setSource] = useState<Source>()
+  const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null)
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
   const [drag, setDrag] = useState(false)
@@ -131,10 +134,11 @@ export function DesignSource({ children, mode = 'inspect' }: {
       </button>}
       <span className="lab-muted">也可拖入 PNG、JPG 或 WebP，图片仅在本机处理</span>
       <span className="lab-status" role="status">{busy ? '正在分析像素…' : ''}</span>
+      {mode === 'dna' && <div className="lab-row design-download" ref={setToolbar} />}
     </div>
     {error && <div className="lab-error" role="alert">{error}</div>}
     {source && <div className="design-columns" key={mode === 'inspect' ? source.id : undefined}>
-      {children(source, chooseFile)}
+      {children(source, chooseFile, toolbar)}
     </div>}
   </div>
 }

@@ -5,16 +5,26 @@ import { LockIcon } from '@phosphor-icons/react/dist/csr/Lock'
 import { LockOpenIcon } from '@phosphor-icons/react/dist/csr/LockOpen'
 import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus'
 import { TrashIcon } from '@phosphor-icons/react/dist/csr/Trash'
-import { demoItinerary, demoMemories, demoQuestion, makeWindow, memoryContent, type Memory } from './conversationModel'
+import { AssistantMarkdown } from '../chat/AssistantMarkdown'
+import { demoItinerary, demoMemories, demoQuestion, makeWindow, memoryContent, type Exchange, type Memory } from './conversationModel'
 import { ConversationPanel, ResetButton, useLabConversation } from './ConversationPanel'
 
-const colors = ['var(--text)', 'var(--accent)', 'var(--architecture-guidance)', 'var(--architecture-delivery)', 'var(--architecture-applications)']
+const colors = ['var(--chart-blue)', 'var(--chart-purple)', 'var(--chart-orange)', 'var(--chart-green)', 'var(--chart-red)']
+
+function MemoryNote({ item, turn }: { item: Memory; turn?: Exchange }) {
+  if (!turn || item.compact) return <>{memoryContent(item)}</>
+  return <>
+    问：{turn.question}
+    <div className="cv-note-answer"><span>答：</span><AssistantMarkdown content={turn.text} /></div>
+  </>
+}
 
 export default function ContextLens() {
   const [items, setItems] = useState(demoMemories)
   const [limit, setLimit] = useState(256)
   const chat = useLabConversation()
   const { answer, input, turns } = chat
+  const exchanges = useMemo(() => new Map(turns.map(turn => [turn.id, turn])), [turns])
   const [note, setNote] = useState('')
   const serial = useRef(0)
   const records = useRef<HTMLUListElement>(null)
@@ -37,8 +47,7 @@ export default function ContextLens() {
     setNote('')
   }
   function clearChatRecords() {
-    const turnIds = new Set(turns.map(turn => turn.id))
-    setItems(current => current.filter(item => !turnIds.has(item.id)))
+    setItems(current => current.filter(item => !exchanges.has(item.id)))
   }
   return <div className="cv-lab cv-context lab-stack">
     <section className="lab-panel cv-meter">
@@ -68,9 +77,22 @@ export default function ContextLens() {
           </div>
           <ResetButton label="重置上下文" onClick={resetContext} />
         </div>
+        <form className="cv-inline" onSubmit={e => {
+          e.preventDefault()
+          if (!note.trim() || answer.busy) return
+          setItems([...items, { type: '长期记忆', id: String(++serial.current), text: note.trim() }])
+          setNote('')
+        }}>
+          <input className="lab-input" value={note} maxLength={300} disabled={answer.busy} placeholder="补充一条偏好或约束" aria-label="新增记忆" onChange={e => setNote(e.target.value)} />
+          <button type="submit" className="lab-button icon-button" aria-label="添加记忆" title="添加记忆" disabled={answer.busy || !note.trim()}>
+            <PlusIcon size={18} aria-hidden="true" />
+          </button>
+        </form>
         <ul className="cv-records" ref={records}>
           {items.map((item, index) => <li key={item.id}>
-            <div className={window.included.has(item.id) ? 'cv-note' : 'cv-note cv-omitted'}>{memoryContent(item)}</div>
+            <div className={window.included.has(item.id) ? 'cv-note' : 'cv-note cv-omitted'}>
+              <MemoryNote item={item} turn={exchanges.get(item.id)} />
+            </div>
             <div className="lab-row cv-between">
               <span className="lab-kicker">{item.type} · {window.included.has(item.id) ? item.locked ? '已锁定' : '已选入' : '已移出'}</span>
               <div className="cv-actions">
@@ -87,17 +109,6 @@ export default function ContextLens() {
             </div>
           </li>)}
         </ul>
-        <form className="cv-inline" onSubmit={e => {
-          e.preventDefault()
-          if (!note.trim() || answer.busy) return
-          setItems([...items, { type: '长期记忆', id: String(++serial.current), text: note.trim() }])
-          setNote('')
-        }}>
-          <input className="lab-input" value={note} maxLength={300} disabled={answer.busy} placeholder="补充一条偏好或约束" aria-label="新增记忆" onChange={e => setNote(e.target.value)} />
-          <button type="submit" className="lab-button icon-button" aria-label="添加记忆" title="添加记忆" disabled={answer.busy || !note.trim()}>
-            <PlusIcon size={18} aria-hidden="true" />
-          </button>
-        </form>
       </section>
       <ConversationPanel
         chat={chat}

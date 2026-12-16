@@ -11,6 +11,8 @@ export type DesignTokens = {
   radius: number
 }
 
+export const defaultDesignSizes = { fontSize: 14, space: 16, radius: 6 } as const
+
 function hex(r: number, g: number, b: number) {
   return '#' + [r, g, b].map(n => Math.round(n).toString(16).padStart(2, '0')).join('').toUpperCase()
 }
@@ -159,9 +161,9 @@ export function analyzePixels(image: Pixels) {
   const radius = colors.accent !== colors.background ? cornerRadius(image, colors.accent) : undefined
   const tokens: DesignTokens = {
     ...colors,
-    fontSize: type ? Math.min(36, Math.max(10, Math.round(type.height * 1.15))) : 16,
-    space: gap ? Math.min(40, gap.height) : 12,
-    radius: radius ?? 8,
+    fontSize: type ? Math.min(36, Math.max(10, Math.round(type.height * 1.15))) : defaultDesignSizes.fontSize,
+    space: gap ? Math.min(40, gap.height) : defaultDesignSizes.space,
+    radius: radius ?? defaultDesignSizes.radius,
   }
   return {
     tokens, tones: tones.slice(0, 6), faint, radiusDetected: radius !== undefined,

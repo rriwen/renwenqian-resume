@@ -44,6 +44,9 @@ test('flat input has no invented regions and exports current edited design value
   assert.equal(result.smallest, undefined)
   assert.equal(result.narrowest, undefined)
   assert.equal(result.tokens.background, '#0A0B0C')
+  assert.equal(result.tokens.fontSize, 14)
+  assert.equal(result.tokens.space, 16)
+  assert.equal(result.tokens.radius, 6)
   const values = { ...result.tokens, radius: 14, text: '#FFFFFF' }
   assert.deepEqual(JSON.parse(exportDesign(values, 'JSON')), values)
   assert.match(exportDesign(values, 'CSS'), /--radius: 14px;/)

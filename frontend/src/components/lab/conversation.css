@@ -26,14 +26,16 @@
 .cv-meter .lab-progress span { box-shadow: inset -2px 0 0 var(--surface); }
 .cv-meter .cv-legend { gap: 6px 20px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .cv-legend i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 2px; }
-.cv-records { list-style: none; padding: 0; margin: 12px 0 16px; max-height: 46dvh; overflow-y: auto; }
-.cv-records li { padding: 12px 0 8px; border-top: 1px solid var(--rule); }
+.cv-memory .cv-inline { margin-block: 20px 12px; }
+.cv-records { list-style: none; padding: 0; margin: 0; max-height: 46dvh; overflow-y: auto; }
+.cv-records > li { padding: 12px 0 8px; border-top: 1px solid var(--rule); }
 .cv-records button:focus-visible { outline-offset: -2px; }
 .cv-note { white-space: pre-wrap; }
+.cv-note-answer { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; }
 .cv-omitted { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--control-border); }
 .cv-actions { display: flex; align-items: center; gap: 4px; transition: opacity var(--motion-fast); }
 @media (hover: hover) and (pointer: fine) {
-  .cv-records li:not(:hover):not(:has(:focus-visible)) .cv-actions { opacity: 0; pointer-events: none; }
+  .cv-records > li:not(:hover):not(:has(:focus-visible)) .cv-actions { opacity: 0; pointer-events: none; }
 }
 .cv-icon { display: grid; place-items: center; width: 32px; height: 32px; color: var(--muted); border-radius: 50%; }
 .cv-icon[aria-pressed=true] { color: var(--accent); }
@@ -47,6 +49,30 @@
 .cv-transcript > * { flex: none; }
 .cv-transcript .cv-answer { max-height: none; overflow: visible; }
 .cv-transcript .cv-question { white-space: pre-wrap; }
+.cv-lab .chatbot-markdown {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: normal;
+}
+.cv-lab .chatbot-markdown :is(p, ul, ol, blockquote, pre, hr, .chatbot-table-scroll) {
+  margin-block: 0 var(--space-3);
+  line-height: inherit;
+}
+.cv-lab .chatbot-markdown :is(h1, h2, h3, h4, h5, h6) { font-size: 1.08em; margin-block: var(--space-4) var(--space-2); }
+.cv-lab .chatbot-markdown :is(li, li > p) { margin-bottom: var(--space-1); }
+.cv-lab .chatbot-markdown > :first-child { margin-top: 0; }
+.cv-lab .chatbot-markdown :last-child { margin-bottom: 0; }
+.cv-lab .chatbot-markdown :is(th, td) { padding: var(--space-2) var(--space-3); }
+.cv-lab .chatbot-markdown .chatbot-link-button {
+  display: inline;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  vertical-align: baseline;
+  text-decoration: underline;
+}
 .cv-composer {
   border: 1px solid var(--control-border);
   border-radius: 16px;
@@ -86,8 +112,8 @@
   .cv-context .lab-panel { padding: 14px 16px; }
   .cv-context .cv-count { font-size: 28px; }
   .cv-meter .lab-progress { height: 12px; margin: 8px 0; }
-  .cv-records { margin: 6px 0 10px; }
-  .cv-records li { padding: 6px 0 4px; }
+  .cv-memory .cv-inline { margin-block: 14px 6px; }
+  .cv-records > li { padding: 6px 0 4px; }
   .cv-transcript { min-height: 80px; }
   .cv-transcript .cv-question { padding: 8px 12px; }
   .cv-transcript .cv-answer { font-size: 14px; line-height: 1.7; }

@@ -4,6 +4,7 @@ import { resolve, sep } from 'node:path'
 import { test } from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { AssistantMarkdown } from '../frontend/src/components/chat/AssistantMarkdown'
 import { ChatMessageContent } from '../frontend/src/components/chat/ChatMessageContent'
 import { getChatProjectImages } from '../frontend/src/lib/chat/projectImages'
 import { buildSiteCorpus } from '../frontend/src/lib/siteCorpus'
@@ -59,6 +60,20 @@ test('assistant Markdown renders emphasis, ordered steps, and GFM tables', () =>
   assert.match(html, /<table>/)
   assert.match(html, /<th>环节<\/th>/)
   assert.match(html, /<td>组件<\/td>/)
+})
+
+test('lab replies render Markdown progressively without loading images or active HTML', () => {
+  const renderReply = (content: string) => renderToStaticMarkup(createElement(AssistantMarkdown, { content }))
+  const first = '- **午餐**：简餐\n- **晚餐**：面食'
+  for (const content of [first, first + '\n\n| 项目 | 预算 |\n| --- | --- |\n| 餐饮 | 80 元 |']) {
+    const html = renderReply(content)
+    assert.match(html, /<ul>\s*<li><strong>午餐<\/strong>：简餐<\/li>/)
+    assert.match(html, /<li><strong>晚餐<\/strong>：面食<\/li>/)
+    if (content !== first) assert.match(html, /class="chatbot-table-scroll".*<table>[\s\S]*<td>80 元<\/td>/)
+  }
+  const html = renderReply('![图示](https://tracker.example/a)\n\n<img src="/image">\n\n[链接](javascript:alert%281%29)')
+  assert.doesNotMatch(html, /<img\b|tracker\.example|href=|src=/)
+  assert.match(html, /图示/)
 })
 
 test('approved project images use catalogue context and cannot become external tracking links', () => {

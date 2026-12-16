@@ -2,6 +2,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/dist/csr/ArrowCounterClockwise'
 import { ArrowUpIcon } from '@phosphor-icons/react/dist/csr/ArrowUp'
 import { StopIcon } from '@phosphor-icons/react/dist/csr/Stop'
+import { AssistantMarkdown } from '../chat/AssistantMarkdown'
 import { ConversationAnswer, useLabAnswer } from './conversationAnswer'
 import type { Exchange } from './conversationModel'
 
@@ -17,7 +18,7 @@ export function useLabConversation() {
   const [question, setQuestion] = useState('')
   const [sent, setSent] = useState('')
   const [turns, setTurns] = useState<Turn[]>([])
-  const answer = useLabAnswer()
+  const answer = useLabAnswer({ reveal: true })
 
   function reset() {
     answer.clear()
@@ -97,18 +98,20 @@ export function ConversationPanel({ chat, example, placeholder, request, error, 
         followLatest.current = log.scrollHeight - log.clientHeight - log.scrollTop < 40
       }}>
       <div className="cv-question">{opening.question}</div>
-      <div className="cv-answer">{opening.text}</div>
+      <div className="cv-answer"><AssistantMarkdown content={opening.text} /></div>
       {turns.map(turn => <Fragment key={turn.id}>
         <div className="cv-question">{turn.question}</div>
         <div>
-          {turn.text && <div className="cv-answer">{turn.text}</div>}
+          {turn.text && <div className="cv-answer"><AssistantMarkdown content={turn.text} /></div>}
           {turn.stopped && <span className="lab-kicker">已停止生成</span>}
         </div>
       </Fragment>)}
       {sent && <>
         <div className="cv-question">{sent}</div>
         <div>
-          <ConversationAnswer answer={answer} />
+          <ConversationAnswer answer={answer}>
+            <AssistantMarkdown content={answer.text} />
+          </ConversationAnswer>
           {answer.status === 'error' && !question && <button className="cv-link" onClick={() => {
             setQuestion(sent)
             composer.current?.focus()

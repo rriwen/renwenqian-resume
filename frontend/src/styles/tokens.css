@@ -69,7 +69,10 @@
   --control-border: #d1d1d1;
   --accent: #0068df;
   --chart-blue: #4196f5;
+  --chart-purple: #9b75f5;
   --chart-orange: #ffa024;
+  --chart-green: #2ac3a2;
+  --chart-red: #fb6373;
   --danger: #b42318;
   --success: #247044;
   --header-bg: rgb(255 255 255 / .88);
@@ -96,7 +99,10 @@
   --control-border: #484848;
   --accent: #70b0ff;
   --chart-blue: #287de0;
+  --chart-purple: #8250dc;
   --chart-orange: #df8510;
+  --chart-green: #0da884;
+  --chart-red: #ff7987;
   --danger: #ff928b;
   --success: #73ce97;
   --header-bg: rgb(0 0 0 / .88);
