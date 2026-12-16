@@ -51,7 +51,7 @@
   gap: 8px;
   border-radius: inherit;
 }
-.ac-node-title, .ac-meta { display: flex; align-items: center; gap: 9px; width: 100% }
+.ac-node-title, .ac-detail-title { display: flex; align-items: center; gap: 9px; width: 100% }
 .ac-icon {
   display: inline-grid;
   flex: none;
@@ -207,8 +207,7 @@
   overflow: auto;
   overscroll-behavior: contain;
 }
-.ac-meta { font-size: 13px; color: var(--muted) }
-.ac-content h4 { margin: 12px 0 0; font-size: 17px; line-height: 1.55; font-weight: 600; white-space: pre-wrap }
+.ac-detail-title { align-items: flex-start; margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere }
 .ac-body { margin-top: 8px; white-space: pre-wrap; font-size: 14px; line-height: 1.8 }
 .ac-relations { margin-top: 18px }
 .ac-relations h5 { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted) }
@@ -244,6 +243,7 @@
   padding: 10px;
   margin: 0 16px;
 }
+.ac-compose:last-child { margin-bottom: 16px }
 .ac-compose:focus-within { border-color: var(--accent) }
 .ac-compose textarea {
   resize: none;

@@ -25,7 +25,6 @@ type Drag = {
   position?: Point
 }
 
-const numberLabel = (id: number) => String(id).padStart(2, '0')
 const translation = (n: Point) => `translate(${n.x}px, ${n.y}px)`
 const initialTask = '把两条思路合成一个完整的首页方案'
 const system = '你是中文头脑风暴搭档。根据 JSON 中的 context 理解上下文，延续 selected 指向的分支。选中多个分支时综合它们的具体观点，回应 task。用 160 字内有行动细节的纯文本，不要 Markdown。'
@@ -39,8 +38,8 @@ function nodeKind(item: Idea) {
 }
 
 function NodeIcon({ item }: { item: Idea }) {
-  const { color, icon: Icon } = nodeKind(item)
-  return <span className="ac-icon" data-color={color} aria-hidden="true"><Icon weight="bold" /></span>
+  const { color, icon: Icon, label } = nodeKind(item)
+  return <span className="ac-icon" data-color={color} title={`${label} · ${item.source}`} aria-hidden="true"><Icon weight="bold" /></span>
 }
 
 function NodeDetails({ item, items, inspect }: { item: Idea; items: Idea[]; inspect: (id: number) => void }) {
@@ -49,10 +48,10 @@ function NodeDetails({ item, items, inspect }: { item: Idea; items: Idea[]; insp
     { label: '下游节点', nodes: items.filter(n => n.parents.includes(item.id)) },
   ]
   return <>
-    <div className="ac-meta">
-      <NodeIcon item={item} />{nodeKind(item).label} {numberLabel(item.id)} · {item.source}
-    </div>
-    {item.prompt !== item.text && <h4>{item.prompt}</h4>}
+    <h4 className="ac-detail-title">
+      <NodeIcon item={item} />
+      <span>{item.prompt === item.text ? '笔记' : item.prompt}</span>
+    </h4>
     <p className="ac-body">{item.text}</p>
     {groups.map(({ label, nodes }) => nodes.length > 0 && (
       <section className="ac-relations" key={label}>
@@ -415,7 +414,7 @@ export default function AICanvas() {
                 </button>}
             </div>
           </div>
-          <p className="lab-kicker ac-status" role="status">{loading ? '正在生成新节点…' : panel.mode === 'new' ? 'AI 仅接收当前输入。' : 'AI 会读取所选节点、上游分支和当前输入。'}</p>
+          {loading && <p className="lab-kicker ac-status" role="status">正在生成新节点…</p>}
           {error && <p className="lab-error ac-status" role="alert">{error}</p>}
         </aside>
       )}
