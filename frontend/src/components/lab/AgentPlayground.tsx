@@ -249,10 +249,8 @@ export default function AgentPlayground() {
                       <button type="button" aria-label={`下移${member.label}`} disabled={busy || index === order.length - 1} onClick={() => updateRoles(moveRole(order, index, 1))}><ArrowDownIcon /></button>
                     </div>
                   </div>
-                  <div className="ag-state">{stages[state]}</div>
                   {text && <p className="ag-result">{text}</p>}
-                  {index > 0 && (done || (current && stage !== 'idle')) ?
-                    <span className="lab-kicker">已接收{agents[order[index - 1]].label}的输出</span> : null}
+                  <div className="ag-state">{stages[state]}</div>
                 </div>
               </li>
             )
