@@ -87,11 +87,11 @@ function CompareColors({ analysis }: { analysis: Analysis }) {
 
 export default function DesignInspector() {
   const [selected, setSelected] = useState(0)
-  return <DesignSource>{source => {
+  return <DesignSource>{(source, chooseFile) => {
     const items = findings(source.analysis)
     return <>
       <div className="lab-stack">
-        <DesignPicture source={source} mark={items[selected].mark} />
+        <DesignPicture source={source} mark={items[selected].mark} showCaption={false} onReplace={chooseFile} />
         <CompareColors analysis={source.analysis} />
       </div>
       <section className="lab-panel lab-stack design-findings">

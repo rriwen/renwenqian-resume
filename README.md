@@ -78,7 +78,7 @@ AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astr
 | 关于页布局与时间线 | [`About.tsx`](frontend/src/pages/About.tsx) 组合 [`components/about/`](frontend/src/components/about/) 中的经历、项目卡片与时间线 |
 | 外部 Notion 博客入口 | [`WritingLink.tsx`](frontend/src/components/WritingLink.tsx) 展示「随便写写」链接与 Notion 图标；地址由 `data/siteLinks.ts` 与聊天语料共用，当前不在导航中展示 |
 | AI Lab 作品卡片 | [`frontend/src/pages/Experiments.tsx`](frontend/src/pages/Experiments.tsx)，导航入口 `/playground`，兼容旧路由 `/experiments`；展示上图下文的作品卡片，桌面三列、窄屏两列或单列，卡片和弹窗共用项目标题，首张为「Token 用量」，「4x 提示词库」位于最后一个作品位，封面为 16:9，样式位于 `styles/components/playground.css` |
-| AI Lab 交互实验 | [项目清单](frontend/src/data/playground.ts) 与聊天语料共用。新增实验在 [components/lab](frontend/src/components/lab/) 按需加载，LabCover、LabDialog 和 lab.css 分别管理封面、弹窗和通用控件。[LabTitle](frontend/src/components/lab/LabTitle.tsx) 按项目 ID 维护各弹窗标题旁的方块标志。 |
+| AI Lab 交互实验 | [项目清单](frontend/src/data/playground.ts) 与聊天语料共用。新增实验在 [components/lab](frontend/src/components/lab/) 按需加载，LabCover、LabDialog 和 lab.css 分别管理封面、弹窗和通用控件。[LabTitle](frontend/src/components/lab/LabTitle.tsx) 仅在「Token 用量」弹窗标题旁显示方块标志。 |
 | AI 文本编辑器 | `components/ai-editor/AIEditorOverlay.tsx` 维护选区工具栏与替换预览，`editorAI.ts` 通过 AI Lab 的 `/api/chat` 流式接口调用 DeepSeek 改写与提问。`styles/components/ai-editor.css` 维护工具栏切换与回复展开动效。 |
 | 个人 PDF 简历归档 | `output/pdf/`：主版本、历史版本与 Qoder 副本集中保存，内容完全相同的原网站附件已去重；网站不再提供 PDF 下载 |
 | 摄影内容 | [`frontend/src/pages/Photography.tsx`](frontend/src/pages/Photography.tsx)、[`frontend/public/data/instagram.json`](frontend/public/data/instagram.json) |

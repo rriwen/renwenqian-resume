@@ -62,6 +62,7 @@
   transition: opacity var(--motion-fast);
 }
 .design-sheet:hover .design-replace,
+.design-source[data-mode="inspect"] .design-stage:hover .design-replace,
 .design-replace:has(:focus-visible) { opacity: 1; }
 .design-replace .lab-button { pointer-events: auto; box-shadow: var(--shadow-sm); }
 @media (hover: none) {

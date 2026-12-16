@@ -103,11 +103,29 @@ export function voicePreview({ warmth, imagination, detail, precision }: Voice) 
 export function voiceInstruction(voice: Voice) {
   return [
     '请用中文直接回答，不要复述设置。各维度取值为 0 到 100。',
+    '仅用 history 理解上下文和指代，按当前参数回答 question。',
     '语气从直接到温暖为 ' + voice.warmth,
     '表达从平实到富有联想为 ' + voice.imagination,
     '篇幅从精炼到详细为 ' + voice.detail + '，约 ' + (40 + 3 * voice.detail) + ' 字。',
     '论证从直观解释到严谨分析为 ' + voice.precision + '。始终尊重事实，不确定时说明限制。',
   ].join('\n')
+}
+
+export type Exchange = { question: string; text: string; stopped?: boolean }
+
+export function voicePrompt(turns: readonly Exchange[], question: string): string {
+  const history: { question: string; answer: string }[] = []
+  // Reserve space for the current voice instruction within the lab's 12,000-token limit.
+  let remaining = 11_000 - estimateTextTokens(JSON.stringify({ history, question }))
+  for (let i = turns.length - 1; i >= 0; i--) {
+    const turn = turns[i]
+    if (turn.stopped || !turn.question.trim() || !turn.text.trim()) continue
+    const exchange = { question: turn.question, answer: turn.text }
+    remaining -= estimateTextTokens(JSON.stringify(exchange) + (history.length ? ',' : ''))
+    if (remaining < 0) break
+    history.push(exchange)
+  }
+  return JSON.stringify({ history: history.reverse(), question })
 }
 
 export function arenaOrder(draw: number) {

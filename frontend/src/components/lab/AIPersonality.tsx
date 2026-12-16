@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { LabSlider } from './LabSlider'
-import { ConversationAnswer, useLabAnswer } from './conversationAnswer'
-import { voiceInstruction, voicePreview, voiceQuestion, voices, type Voice } from './conversationModel'
+import { ConversationPanel, useLabConversation } from './ConversationPanel'
+import { voiceInstruction, voicePreview, voicePrompt, voiceQuestion, voices, type Voice } from './conversationModel'
 
 const axes = [
   ['warmth', '语气', '直接', '温暖'],
@@ -27,18 +27,10 @@ function VoicePrint({ voice }: { voice: Voice }) {
 
 export default function AIPersonality() {
   const [voice, setVoice] = useState(voices['灵感搭子'])
-  const [question, setQuestion] = useState(voiceQuestion)
-  const [sent, setSent] = useState({ text: '', style: '' })
-  const answer = useLabAnswer()
+  const chat = useLabConversation()
   const preset = Object.keys(voices).find(name => axes.every(([key]) => voice[key] === voices[name][key]))
-  const style = voiceInstruction(voice)
-  function generate() {
-    if (!question.trim() || answer.busy) return
-    setSent({ text: question.trim(), style })
-    void answer.run(style, question.trim())
-  }
   return <div className="cv-lab cv-voice cv-columns">
-    <section className="lab-panel lab-stack">
+    <section className="lab-panel lab-stack cv-voice-controls">
       <div className="lab-row cv-between">
         <h3 className="lab-heading">{preset ?? '自定义性格'}</h3>
         <button className="cv-link" onClick={() => setVoice(voices['灵感搭子'])}>重置参数</button>
@@ -54,28 +46,14 @@ export default function AIPersonality() {
           <span className="lab-kicker"><span>{left}</span><span>{right}</span></span>
         </div>)}
     </section>
-    <div className="lab-stack">
-      <section className="lab-panel lab-stack">
-        <div className="lab-row cv-between">
-          <h3 className="lab-heading">语气预览</h3>
-          <span className="lab-kicker">本地示例 · 随参数变化</span>
-        </div>
-        <div className="cv-question">{voiceQuestion}</div>
-        <div className="cv-answer">{voicePreview(voice)}</div>
-      </section>
-      <form className="lab-panel lab-stack" onSubmit={event => { event.preventDefault(); generate() }}>
-        <label className="lab-heading" htmlFor="voice-prompt">用这个性格回答</label>
-        <textarea className="lab-input" id="voice-prompt" maxLength={1000} rows={2} disabled={answer.busy} value={question} onChange={e => setQuestion(e.target.value)} />
-        <div className="lab-row cv-between">
-          <span className="lab-kicker">发送问题和当前性格参数给 AI</span>
-          {answer.busy ? <button key="stop" type="button" className="lab-button" onClick={answer.clear}>停止</button> :
-            <button className="lab-button is-primary" disabled={!question.trim()}>{answer.status === 'idle' ? '生成回答' : '重新生成'}</button>}
-        </div>
-        {answer.status !== 'idle' && <>
-          {(style !== sent.style || question.trim() !== sent.text) && <span className="lab-muted">以下为上次提交的结果，重新生成以应用更改。</span>}
-          <ConversationAnswer answer={answer} />
-        </>}
-      </form>
-    </div>
+    <ConversationPanel
+      chat={chat}
+      example={{ question: voiceQuestion, text: voicePreview(voice) }}
+      placeholder="继续提问，试试不同的人设风格"
+      request={(question, history) => ({
+        system: voiceInstruction(voice),
+        prompt: voicePrompt(history, question),
+      })}
+    />
   </div>
 }

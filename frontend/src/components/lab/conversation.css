@@ -41,6 +41,7 @@
 
 .cv-context { max-width: none; min-height: 100%; }
 .cv-context .cv-reset { margin-block: -6px; }
+.cv-voice .cv-reset { margin-block: -2px; }
 .cv-provider { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
 .cv-transcript { overflow-y: auto; }
 .cv-transcript > * { flex: none; }
@@ -108,7 +109,17 @@
 .cv-winner .cv-letter, .cv-arena .cv-winner .lab-button:disabled { color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); opacity: 1; border-color: transparent; }
 .cv-vote { justify-content: center; }
 
-.cv-voice { max-width: 1060px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.cv-voice { max-width: none; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+@media (min-width: 861px) {
+  .cv-voice { min-height: 100%; align-items: stretch; }
+  .cv-voice-controls { justify-content: space-between; }
+}
+@media (min-width: 861px) and (max-height: 880px) {
+  .cv-voice, .cv-voice .lab-stack { gap: 12px; }
+  .cv-voice .lab-panel { padding: 14px 16px; }
+  .cv-voice .cv-voice-controls { gap: 10px; }
+  .cv-voice .cv-voiceprint { flex: 1 0 40px; max-height: 100px; }
+}
 .cv-voiceprint { display: flex; gap: 1%; align-items: center; height: clamp(66px, 13dvh, 140px); }
 .cv-voiceprint i { flex: 1; border-radius: 8px; background: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {

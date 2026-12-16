@@ -31,7 +31,7 @@ npm run preview
 | `/` | `Home` | 个人介绍与 AI 提问入口 |
 | `/about` | `About`（关于我 / Resume） | 个人简介、工作经历、可展开的项目经历和联系方式 |
 | `/photography` | `Photography` | Instagram 摄影内容 |
-| `/playground`、`/experiments` | `Experiments`（AI Lab） | 三列作品卡，窄屏两列或单列，16:9 黑底封面搭配标题及短介绍。弹窗标题使用 20px 的 TokenHub 风格标志，3×3 网格内的圆角方块随文字颜色切换，单块蓝色强调。沿用全站主题、原生焦点管理与 Escape 关闭。 |
+| `/playground`、`/experiments` | `Experiments`（AI Lab） | 三列作品卡，窄屏两列或单列，16:9 黑底封面搭配标题及短介绍。仅「Token 用量」弹窗标题保留 20px 的 TokenHub 标志，其他弹窗使用纯文字标题。沿用全站主题、原生焦点管理与 Escape 关闭。 |
 | `/project/:slug` | `ProjectDetail` | 项目详情、画廊和章节锚点导航 |
 | `/prototype/text2sql` | `SqlEditorPrototype` | 独立 SQL 编辑器交互原型；AI 回复和执行结果使用本地模拟 |
 

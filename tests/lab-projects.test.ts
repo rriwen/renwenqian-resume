@@ -23,24 +23,28 @@ test('AI Lab has thirteen unique interactive experiments, with prompts last and 
   assert.equal(labProjects[1].title, '生成式 UI')
   assert.equal(new Set(labProjects.map(p => p.title)).size, labProjects.length)
   assert.equal(labProjects[labProjects.length-1].id, 'prompts')
-  for (const project of labProjects) assert.ok(section.includes(project.title + '\n' + project.description))
-  assert.doesNotMatch(section, /杭州三日漫游|访问趋势|一周体验计划/)
+  for (const project of labProjects) {
+    assert.ok(section.includes(project.title + '\n' + project.description))
+    if ('details' in project) assert.ok(section.includes(project.details))
+  }
+  assert.doesNotMatch(section, /杭州三日漫游|访问趋势|一周体验计划|只有十分钟，怎么开始写一篇文章/)
 })
 
-test('AI Lab dialogs use distinct TokenHub-style marks without altering embedded titles', () => {
-  const marks = labProjects.map(({ id, title }) => {
+test('only the Token usage dialog shows a logo and embedded titles stay plain', () => {
+  for (const { id, title } of labProjects) {
     const props = { id: 'title', project: id, children: title }
+    const plain = renderToStaticMarkup(createElement('h2', { id: props.id }, title))
     const html = renderToStaticMarkup(createElement(LabTitle, props))
-    const mark = html.match(/<svg.*?<\/svg>/)?.[0]
-    assert.ok(mark, id)
-    assert.match(mark, /aria-hidden="true"/)
-    assert.equal(mark.match(/#4196f5/g)?.length, 1)
-    if (id === 'trace' || id === 'replay') {
-      assert.equal(renderToStaticMarkup(createElement(LabTitle, { ...props, embedded: true })), `<h2 id="title">${title}</h2>`)
+    if (id === 'token') {
+      assert.match(html, /<svg[^>]+aria-hidden="true"/)
+      assert.equal(html.match(/<rect /g)?.length, 6)
+      assert.equal(html.match(/#4196f5/g)?.length, 1)
+      assert.ok(html.endsWith(title + '</h2>'))
+    } else {
+      assert.equal(html, plain, id)
     }
-    return mark
-  })
-  assert.equal(new Set(marks).size, labProjects.length)
+    assert.equal(renderToStaticMarkup(createElement(LabTitle, { ...props, embedded: true })), plain)
+  }
 })
 
 test('lab sliders reflect their offset range and expose disabled and accessible values', () => {

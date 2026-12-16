@@ -249,7 +249,7 @@ Data Agent 用户使用场景由 `data/projects/dataPilotScenario.ts` 维护，`
 - AI Lab 菜单位于 AI 设计工程下方，保留 /playground 和 /experiments。pages/Experiments.tsx 按 data/playground.ts 顺序展示 13 个作品，卡片和弹窗共用项目标题，首张为「Token 用量」，「4x 提示词库」位于末尾占位卡之前。16:9 深色封面，桌面三列、窄屏两列或单列，沿用 styles/components/playground.css。
 - AI Lab 的下拉框使用 DropdownMenu，参数调节和数值占比分别使用 LabSlider 和 LabProgress，单选和多选使用 LabChoice。颜色与会议日期、时间选择器共用 LabPopover，浮层通过 useAnchoredPanel 避免被滚动区域裁切。Escape 优先关闭当前选择面板并恢复触发按钮焦点。
 - 「生成式 UI」的「智能问数」示例由 ProductionPreview 和 productionReport.ts 复用 frontend/prototype/dataagent/production-data.js。模型只提供日期、产线和展示方式，合格产量、计划达成率与距 98% 的目标缺口均由模拟数据计算，不作为真实生产结果或聊天事实。
-- 八个新增实验按需加载于 components/lab/，LabTitle 按项目 ID 维护 20px 方块标志，保留 TokenHub 原图案及案例内嵌模式的纯文本标题。LabDialog 统一管理焦点、滚动与关闭，labAI.ts 复用 /api/chat，不注入个人语料或首页聊天历史。保留本地示例和实时模型的区分，截图仅在本地分析，模型仅接收测量值。「生成式 UI」只渲染预设结构。siteCorpus.ts 读取项目清单，不纳入模拟结果。测试见 tests/lab-*.test.ts。
+- 八个新增实验按需加载于 components/lab/，LabTitle 仅在「Token 用量」弹窗保留 20px 的 TokenHub 原标志，其他弹窗与案例内嵌模式使用纯文本标题。LabDialog 统一管理焦点、滚动与关闭，labAI.ts 复用 /api/chat，不注入个人语料或首页聊天历史。保留本地示例和实时模型的区分，截图仅在本地分析，模型仅接收测量值。「生成式 UI」只渲染预设结构。siteCorpus.ts 读取项目清单，不纳入模拟结果。测试见 tests/lab-*.test.ts。
 
 - 「AI 文本编辑器」由 `components/ai-editor/AIEditorOverlay.tsx` 维护，修改与提问通过 `editorAI.ts` 复用 AI Lab 的 DeepSeek 流式接口。只发送选中文字与本次指令，不注入站点语料或聊天历史。完整改写结果须预览后由用户确认替换，并保持新文本选中。提问、断流、截断或失败时不提供替换。关闭取消请求并清理高亮。界面动效参考 Kobra AI Editor，支持减少动态效果。
 

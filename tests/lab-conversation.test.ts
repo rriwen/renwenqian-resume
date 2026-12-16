@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { estimateMessagesTokens } from '../frontend/src/lib/chat/context'
+import { estimateMessagesTokens, estimateTextTokens } from '../frontend/src/lib/chat/context'
 import {
-  arenaOrder, demoItinerary, demoMemories, demoQuestion, makeWindow, voiceInstruction, voicePreview, voices,
+  arenaOrder, demoItinerary, demoMemories, demoQuestion, makeWindow, voiceInstruction, voicePreview, voicePrompt, voiceQuestion, voices,
 } from '../frontend/src/components/lab/conversationModel'
 
 test('Context Lens allocates the actual input estimate, with no private records in the system instruction', () => {
@@ -92,4 +92,33 @@ test('AI Personality presets have distinct previews and each slider changes the 
     assert.notEqual(voiceInstruction(other), voiceInstruction(original))
     assert.notEqual(voicePreview(other), voicePreview(original))
   }
+})
+
+test('AI Personality keeps the opening example and complete exchanges separate from the current question', () => {
+  const example = voicePreview(voices['灵感搭子'])
+  const prompt = voicePrompt([
+    { question: voiceQuestion, text: example },
+    { question: '换个方向', text: '未完成的回复', stopped: true },
+    { question: '试着展开', text: '   ' },
+    { question: '', text: '缺少问题' },
+    { question: '给个开头', text: '早上八点，那趟车又没挤上去。' },
+  ], '这句可以再短一点吗？')
+  assert.deepEqual(JSON.parse(prompt), {
+    history: [
+      { question: voiceQuestion, answer: example },
+      { question: '给个开头', answer: '早上八点，那趟车又没挤上去。' },
+    ],
+    question: '这句可以再短一点吗？',
+  })
+})
+
+test('AI Personality drops older exchanges in full to fit the lab prompt budget', () => {
+  const turns = Array.from({ length: 4 }, (_, i) => ({ question: String(i), text: '文'.repeat(8_000) }))
+  const question = '接着写'
+  const prompt = voicePrompt(turns, question)
+  assert.ok(estimateTextTokens(prompt) <= 11_000)
+  assert.deepEqual(JSON.parse(prompt), {
+    history: turns.slice(-2).map(turn => ({ question: turn.question, answer: turn.text })),
+    question,
+  })
 })
