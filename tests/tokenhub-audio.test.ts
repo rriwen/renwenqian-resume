@@ -34,8 +34,21 @@ async function setup() {
   return { play: (sandbox as typeof sandbox & { play: (index: number) => void }).play, starts, nodes, context, listeners, sandbox }
 }
 
+test('TokenHub starts muted on each opening and only plays after opting in', async () => {
+  const audio = await setup()
+  audio.play(0)
+  assert.equal(audio.starts.length, 0)
+  audio.listeners.click()
+  audio.play(0)
+  assert.equal(audio.starts.length, 1)
+  const reopened = await setup()
+  reopened.play(0)
+  assert.equal(reopened.starts.length, 0)
+})
+
 test('TokenHub plays first and rapidly entered columns at the current audio time', async () => {
   const audio = await setup()
+  audio.listeners.click()
   audio.play(0)
   audio.context.currentTime = .02
   audio.play(1)
@@ -48,6 +61,7 @@ test('TokenHub plays first and rapidly entered columns at the current audio time
 
 test('TokenHub mute discards active tones and rapid movement bounds polyphony', async () => {
   const audio = await setup()
+  audio.listeners.click()
   for (let i = 0; i < 12; i++) audio.play(i % 7)
   assert.equal(audio.nodes.filter(node => !node.disconnected).length, 8)
   audio.listeners.click()

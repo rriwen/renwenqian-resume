@@ -44,7 +44,7 @@ parent.postMessage({type:'tokenhub-ready'},location.origin);
 
 // A short C-major tone per entered tile; pointer movement within a tile stays quiet.
 const noteFrequencies=[261.63,293.66,329.63,349.23,392,440,493.88];
-let noteAudio, pianoLoading, soundEnabled=true;
+let noteAudio, pianoLoading, soundEnabled=false;
 const pianoSamples=new Map();
 const pianoKeys=[['C4',0],['Ds4',3],['Fs4',6],['A4',9]];
 const noteSemitones=[0,2,4,5,7,9,11];

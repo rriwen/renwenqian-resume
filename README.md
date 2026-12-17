@@ -48,7 +48,7 @@ npm run dev
 
 AI 设计工程保留首屏五层架构和旧深链接。正文分为「一、项目背景」「二、设计系统改造」「三、AI 工作流应用」。`chapterTitle` 与 `headingLevel` 定义标题层级，章内小标题用阿拉伯数字重新编号。改造部分依次讲设计资产、设计规则、代码映射、Agent 接入、质量保障。AI 工作流应用先按五个环节对照传统和 AI 辅助工作流，再以 OceanBase 云控制台 MaaS 实践说明试点原因、设计师的代码交付、研发协作与上线结果，最后介绍交付 SOP 及产品经理、设计师和前端工程师的分工。
 
-AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astryx/` 本地适配 Meta Astryx 官方 AI Chat Conversation 模板。`frontend/dev/astryxPreview.ts` 将预览的 React 19 与主站的 React 18 隔离，开发和构建均沿用根目录命令。许可保存在 `frontend/public/licenses/astryx/`。预览入口由 `designEngineering.ts` 的 `prototypeEmbed` 维护。`code-delivery` 为独立小节，保留 `delivery-code-delivery-title` 深链接。全宽配图标明 OceanBase 云控制台实例工作台，MaaS 实现和 PR 合并情况由正文说明。Agent 接入以设计稿到页面验收为例，Agent 生成一致性评估仍属后续计划。
+AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astryx/` 本地适配 Meta Astryx 官方 AI Chat Conversation 模板。`frontend/dev/astryxPreview.ts` 将预览的 React 19 与主站的 React 18 隔离，开发和构建均沿用根目录命令。许可保存在 `frontend/public/licenses/astryx/`。预览入口由 `designEngineering.ts` 的 `prototypeEmbed` 维护。`code-delivery` 为独立小节，保留 `delivery-code-delivery-title` 深链接。全宽配图展示 OceanBase 云控制台的记忆空间，MaaS 实现和 PR 合并情况由正文说明。Agent 接入以设计稿到页面验收为例，Agent 生成一致性评估仍属后续计划。
 
 | 要修改的内容 | 入口 |
 | --- | --- |
@@ -330,7 +330,7 @@ AI Lab 的「Token 用量」卡片打开 `TokenHubOverlay` 大卡片；原生 di
 
 TokenHub 工具栏提供刷新按钮：本机 `npm run dev` 通过 `frontend/dev/tokenHubUsage.ts` 调用当前已登录 Codex 的 `account/usage/read`，仅返回每日 Token 汇总，不返回凭据或对话内容。接口仅接受本机同源 POST；并发刷新共用请求，超时或失败保留原图表。线上刷新只重新读取已发布快照，不代表实时账号同步。账号接口存在统计延迟；开发机需要可执行的 `codex`，可用 `TOKEN_CODEX_BIN` 指定路径。
 
-TokenHub 音量按钮默认开启七音阶悬停音效，可手动静音；浏览器限制自动音频时，在首次允许的用户交互后启用；刷新按钮位于工具栏最右侧。本地刷新成功的每日汇总仅缓存于当前浏览会话，重新打开图表时复用，不自动写入公开快照。
+TokenHub 每次打开时默认静音。点击音量按钮可开启七音阶悬停音效，再次点击即可静音。刷新按钮位于工具栏最右侧。本地刷新成功的每日汇总仅缓存于当前浏览会话，重新打开图表时复用，不自动写入公开快照。
 
 「4x 提示词库」卡片打开 `components/PromptStudioOverlay.tsx` 弹窗，支持卡片／列表切换与复制提示词原文。每项包含标题、Markdown 内容与标签，统一维护在 `frontend/public/data/prompts.json`，`data/prompts.ts` 负责校验与筛选；工具栏支持关键词搜索、Filter 下拉菜单中的标签搜索／筛选和重新获取最新提示词，卡片桌面三列、内容最多三行；样式在 `styles/components/prompt-studio.css`，按需加载，支持 Escape、遮罩关闭与焦点恢复。
 
