@@ -20,8 +20,8 @@ export type ProjectGalleryItem = {
   hideCaption?: boolean
   /** 透明配图直接融入页面，不显示画廊底色和边框。 */
   transparentBackground?: boolean
-  /** 正文预览按比例裁去素材留白，全屏预览保留原图。 */
-  sourceRegion?: { x: number; y: number; width: number; height: number; sourceWidth: number; sourceHeight: number }
+  /** 展示原稿的指定区域。可选 tile 为构建生成的等分辨率局部图，也用于放大查看。 */
+  sourceRegion?: { x: number; y: number; width: number; height: number; sourceWidth: number; sourceHeight: number; tile?: string }
   previewCrop?: { aspectRatio: number; objectPosition: string }
 }
 
@@ -144,7 +144,7 @@ export type ProjectDetailSection = {
     prototypeEmbed?: {
       url: string
       title: string
-      preview?: { viewportWidth: number; viewportHeight: number; poster?: string; deferHash?: boolean; showOpenLink?: boolean }
+      preview?: { viewportWidth: number; viewportHeight: number; previewUrl?: string; poster?: string; deferHash?: boolean; showOpenLink?: boolean }
     }
     table?: ProjectDetailTable
     funnel?: ProjectFunnelData

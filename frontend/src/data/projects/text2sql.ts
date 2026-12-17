@@ -86,6 +86,7 @@ export const text2sqlDetail: ProjectDetailBlock = {
               src: '/images/text2sql-interaction-design.png',
               caption: '早期稿局部：输入框位于选中 SQL 的上方，描述需求时仍保留代码参照。',
               sourceRegion: {
+                tile: '/images/text2sql/selection.png',
                 x: 3210,
                 y: 1540,
                 width: 1530,
@@ -99,6 +100,7 @@ export const text2sqlDetail: ProjectDetailBlock = {
               src: '/images/text2sql-interaction-design.png',
               caption: '早期稿局部：四类任务作为输入辅助；选中后以标签回显，仍由用户补充具体需求。',
               sourceRegion: {
+                tile: '/images/text2sql/commands.png',
                 x: 5820,
                 y: 380,
                 width: 1500,
@@ -144,6 +146,7 @@ export const text2sqlDetail: ProjectDetailBlock = {
               src: '/images/text2sql-interaction-design.png',
               caption: '早期稿局部：生成状态与终止按钮位于同一输入区域，等待和退出保持连续。',
               sourceRegion: {
+                tile: '/images/text2sql/generation.png',
                 x: 8730,
                 y: 380,
                 width: 1530,
@@ -189,6 +192,7 @@ export const text2sqlDetail: ProjectDetailBlock = {
               src: '/images/text2sql-interaction-design.png',
               caption: '结果方案探索：删除、新增与未变化代码分开呈现，接受或忽略由用户决定。原稿此部分标注为「待定」。',
               sourceRegion: {
+                tile: '/images/text2sql/review.png',
                 x: 11430,
                 y: 380,
                 width: 2200,

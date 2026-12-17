@@ -131,8 +131,9 @@ AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astr
 
 ## 前端加载与验证
 
-- `ProjectGallery.tsx` 优先加载首图。正文使用 `previewSrc` 作为轻量预览，`previewSize` 为预览图的实际宽高。带尺寸或 `sourceRegion` 的配图预留比例，接近视口 480px 时请求，其余正文图片使用原生懒加载。全屏和聊天继续读取 `src`。
-- `MeshGradientBackground.tsx` 与 `meshSlots.ts` 按可见状态分配两个 WebGL 名额，进入视区并取得名额后加载着色器。离屏立即暂停，短暂滚回可复用画布。普通嵌入预览离屏 4 秒后释放，用户主动打开的全屏交互保留。
+- `ProjectGallery.tsx` 优先加载首图。正文使用 `previewSrc` 作为轻量预览，`previewSize` 为预览图的实际宽高。带尺寸或 `sourceRegion` 的配图预留比例，接近视口 640px 时请求，其余正文图片使用原生懒加载。全屏和聊天继续读取 `src`。Text2SQL 交互示例由 [sqlInteractionTiles.ts](frontend/dev/sqlInteractionTiles.ts) 根据原稿坐标为正文和全屏提供原分辨率局部图，开发时按需响应，生产构建时生成。
+- `PrototypePreview.tsx` 在首次接近视口 640px 时加载并停止观察。同一项目页内滚动保留已加载的 iframe 和交互状态，离屏静态预览由浏览器跳过绘制。Data Agent 内嵌示例用 URL 片段指定视图，共用短期缓存的 HTML，独立链接仍支持查询参数。生产构建为 Astryx 生成无脚本的 `preview.html`，放大时加载交互版 `index.html`。
+- `MeshGradientBackground.tsx` 与 `meshSlots.ts` 按可见状态分配两个 WebGL 名额，进入视区并取得名额后加载着色器。离屏立即暂停，短暂滚回可复用画布。
 - `ChatStoreProvider` 将只需派发命令的调用方和订阅流式状态的调用方分开。输入区复用固定语料的预算计算，关闭时跳过余量计算。跨标签页删除只清理对应会话，保留其他会话的选择与生成状态。
 - 复测时运行 `npm run build -- --manifest`，按 `dist/.vite/manifest.json` 的入口及 `imports` 去重统计脚本和样式，动态导入单列。首页配图另计 `home-previews/` 四个文件。生产预览中验证项目跳转、延迟配图、全屏原图和 Data Agent 图表。
 

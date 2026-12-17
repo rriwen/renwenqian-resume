@@ -163,7 +163,10 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
             prototypeEmbed: {
               url: '/prototype/astryx/index.html',
               title: 'AI 对话组件官方示例',
-              preview: { viewportWidth: 720, viewportHeight: 488, showOpenLink: false },
+              preview: {
+                viewportWidth: 720, viewportHeight: 488, showOpenLink: false,
+                previewUrl: import.meta.env.PROD ? '/prototype/astryx/preview.html' : undefined,
+              },
             },
           },
         ], images: [],

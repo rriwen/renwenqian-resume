@@ -3,6 +3,24 @@
   "outputDirectory": "dist",
   "headers": [
     {
+      "source": "/prototype/dataagent/index.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=120, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/prototype/astryx/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive, nosnippet, noimageindex" }

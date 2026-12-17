@@ -26,13 +26,13 @@ export function CaseStudyGallery({ items, lightboxItems }: { items: ProjectGalle
   return <ProjectGallery priority={isCover} items={items} lightboxItems={lightboxItems} layout="stacked" imageFrame={CaseStudyMediaFrame} />
 }
 
-export function CaseStudyPrototype({ viewportHeight, showOpenLink = true, children, ...props }: ComponentProps<typeof PrototypePreview> & { showOpenLink?: boolean; children?: ReactNode }) {
+export function CaseStudyPrototype({ viewportHeight, previewUrl, showOpenLink = true, children, ...props }: ComponentProps<typeof PrototypePreview> & { previewUrl?: string; showOpenLink?: boolean; children?: ReactNode }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const item = { src: props.poster ?? props.url, caption: props.title }
   return <CaseStudyMediaFrame item={item}>
     <div className="case-study-prototype">
-      {children ?? <PrototypePreview {...props} viewportHeight={viewportHeight} interactive={false} />}
+      {children ?? <PrototypePreview {...props} url={previewUrl ?? props.url} viewportHeight={viewportHeight} interactive={false} />}
       <button ref={trigger} type="button" aria-label={`放大查看${props.title}`} onClick={() => setOpen(true)} />
     </div>
     {open && <ProjectLightbox items={[item]} index={0} onChange={() => {}} onClose={() => setOpen(false)}

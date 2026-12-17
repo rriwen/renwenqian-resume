@@ -7,6 +7,14 @@ import { LoadingImage } from './LoadingImage'
 
 type ImageFrameProps = { children: ReactNode; item: ProjectGalleryItem; index: number }
 const PlainImageFrame = ({ children }: ImageFrameProps) => <>{children}</>
+
+/** Keep the original source for frame colors and labels, but decode only the displayed region. */
+function galleryImage(item: ProjectGalleryItem): ProjectGalleryItem {
+  const region = item.sourceRegion
+  if (!region?.tile) return item
+  return { ...item, src: region.tile, sourceRegion: undefined, previewSize: [region.width, region.height] }
+}
+
 type Props = {
   items: ProjectGalleryItem[]
   lightboxItems?: ProjectGalleryItem[]
@@ -18,7 +26,7 @@ type Props = {
 /** Reserve layout before assigning a URL. Native lazy loading can fetch images several screens ahead. */
 function DeferredImage({ ratio, children }: { ratio: string; children: ReactNode }) {
   const placeholder = useRef<HTMLSpanElement>(null)
-  const near = useNearViewport(placeholder, { rootMargin: '480px 0px', once: true })
+  const near = useNearViewport(placeholder, { rootMargin: '640px 0px', once: true })
   return near ? children : <span ref={placeholder} aria-hidden="true" style={{ display: 'block', aspectRatio: ratio }} />
 }
 
@@ -46,7 +54,7 @@ function GalleryPreview({ item, stacked, priority }: { item: ProjectGalleryItem;
     width={previewSize?.[0]}
     height={previewSize?.[1]}
     alt=""
-    loading={priority ? 'eager' : 'lazy'}
+    loading={priority || previewSize ? 'eager' : 'lazy'}
     decoding="async"
     style={{
       width: '100%',
@@ -110,7 +118,7 @@ export function ProjectGallery({ items, lightboxItems = items, layout = 'grid', 
                     position: 'relative',
                   }}
                 >
-                  <GalleryPreview item={item} stacked={layout === 'stacked'} priority={priority && idx === 0} />
+                  <GalleryPreview item={galleryImage(item)} stacked={layout === 'stacked'} priority={priority && idx === 0} />
                 </button>
               </ImageFrame>
               {!item.hideCaption && (
@@ -131,7 +139,7 @@ export function ProjectGallery({ items, lightboxItems = items, layout = 'grid', 
       </section>
 
       {lightboxIndex !== null && lightboxItems[lightboxIndex] ? (
-        <ProjectLightbox items={lightboxItems} index={lightboxIndex} onChange={setLightboxIndex} onClose={closeLightbox} returnFocusTo={triggerRef.current} />
+        <ProjectLightbox items={lightboxItems.map(galleryImage)} index={lightboxIndex} onChange={setLightboxIndex} onClose={closeLightbox} returnFocusTo={triggerRef.current} />
       ) : null}
     </>
   )

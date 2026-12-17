@@ -112,6 +112,7 @@
 .project-detail-subsection-body > * { min-width: 0; }
 .project-detail-prototype-preview { aspect-ratio: 16 / 9; width: 100%; overflow: hidden; margin-bottom: var(--paragraph-gap); border: 1px solid var(--rule); border-radius: var(--radius-lg); box-sizing: border-box; background: var(--surface); }
 .project-detail-prototype-preview { position: relative; }
+.project-detail-prototype-preview[inert] { content-visibility: auto; }
 .project-detail-prototype-preview iframe { display: block; width: 100%; height: 100%; border: 0; pointer-events: none; }
 .project-detail-prototype-preview.is-interactive iframe { pointer-events: auto; }
 .project-detail-prototype-gate { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; cursor: default; }

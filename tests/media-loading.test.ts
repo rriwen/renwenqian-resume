@@ -4,11 +4,24 @@ import test from 'node:test'
 import { createElement, type ComponentProps } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ProjectGallery } from '../frontend/src/components/project/ProjectGallery'
+import { PrototypePreview } from '../frontend/src/components/project/PrototypePreview'
 import { featuredProjects } from '../frontend/src/data/homeProjects'
 import { LanguageProvider } from '../frontend/src/i18n/LanguageContext'
 
 const renderGallery = (props: ComponentProps<typeof ProjectGallery>) =>
   renderToStaticMarkup(createElement(LanguageProvider, { children: createElement(ProjectGallery, props) }))
+
+test('only nearby demos mount, and embedded views share one document without delaying the cover', () => {
+  const renderPreview = (url: string, eager: boolean, interactive = false) =>
+    renderToStaticMarkup(createElement(PrototypePreview, { url, eager, interactive, title: 'Demo' }))
+  const url = '/prototype/dataagent/?view=application&select=1'
+  assert.doesNotMatch(renderPreview(url, false), /<iframe|media-loading/)
+  const embedded = renderPreview(url, true)
+  assert.match(embedded, /loading="eager"/)
+  assert.ok(embedded.includes('src="/prototype/dataagent/index.html#view=application&amp;select=1"'))
+  assert.ok(renderPreview('/prototype/dataagent/index.html?embed=1', true).includes('index.html#embed=1'))
+  assert.ok(renderPreview(url, true, true).includes('/?view=application&amp;select=1'))
+})
 
 test('featured cards use small local previews and keep the original case covers', () => {
   const size = (path: string) => statSync(new URL(`../frontend/public${path}`, import.meta.url)).size
@@ -41,4 +54,14 @@ test('cropped design sheets wait for the visible frame to approach the viewport'
   }] })
   assert.match(html, /aspect-ratio:900 \/ 600/)
   assert.doesNotMatch(html, /<img/)
+})
+
+test('a precomputed region displays at its source resolution without loading the entire sheet', () => {
+  const html = renderGallery({ priority: true, layout: 'stacked', items: [{
+    src: '/sheet.png', caption: '交互细节',
+    sourceRegion: { tile: '/selection.png', x: 100, y: 250, width: 1530, height: 660, sourceWidth: 14000, sourceHeight: 5120 },
+  }] })
+  assert.match(html, /width="1530" height="660"/)
+  assert.match(html, /src="\/selection.png"/)
+  assert.doesNotMatch(html, /sheet\.png/)
 })

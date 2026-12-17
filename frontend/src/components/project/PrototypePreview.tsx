@@ -37,19 +37,9 @@ export function PrototypePreview({
   poster?: string
 }) {
   const container = useRef<HTMLDivElement>(null)
-  const nearViewport = useNearViewport(container, { rootMargin: '240px 0px', once: false })
-  const [keptAlive, setKeptAlive] = useState(eager)
-  useEffect(() => {
-    if (nearViewport) {
-      setKeptAlive(true)
-      return
-    }
-    if (!keptAlive || (eager && interactive !== false)) return
-    // Keep recently seen demos briefly so short scrolls do not remount iframes.
-    const timer = window.setTimeout(() => setKeptAlive(false), 4000)
-    return () => window.clearTimeout(timer)
-  }, [eager, interactive, nearViewport, keptAlive])
-  const shouldMount = nearViewport || keptAlive || (eager && interactive !== false)
+  // Disconnect after first approach so scrolling never destroys an initialized frame.
+  const hasApproached = useNearViewport(container, { rootMargin: '640px 0px', once: true })
+  const shouldMount = eager || hasApproached
   const [scale, setScale] = useState(1)
   const [fittedHeight, setFittedHeight] = useState<number>()
   useEffect(() => {
@@ -69,6 +59,10 @@ export function PrototypePreview({
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
   const [positionedUrl, setPositionedUrl] = useState<string | null>(null)
   const initialUrl = deferHash ? url.split('#')[0] : url
+  // Only the client needs the view parameters. Share the same document across boards.
+  const frameUrl = interactive === false
+    ? initialUrl.replace(/^\/prototype\/dataagent\/(?:index\.html)?\?/, `${dataAgentDemoUrl}#`)
+    : initialUrl
   const loading = shouldMount && (loadedUrl !== url || (initialUrl !== url && positionedUrl !== url))
   const active = interactive === 'always' ? !loading : activated
   const [slow, setSlow] = useState(false)
@@ -78,12 +72,6 @@ export function PrototypePreview({
     const timeout = setTimeout(() => setSlow(true), 15000)
     return () => clearTimeout(timeout)
   }, [url, loading])
-  useEffect(() => {
-    if (shouldMount) return
-    setLoadedUrl(null)
-    setPositionedUrl(null)
-    setActive(false)
-  }, [shouldMount])
   const [remaining, setRemaining] = useState<number | null>(null)
   const [position, setPosition] = useState({ x: 0, y: 0 })
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -142,12 +130,12 @@ export function PrototypePreview({
   return (
     <div ref={container} style={fitHeight ? { height: '100%' } : viewportWidth && viewportHeight ? { aspectRatio: `${viewportWidth} / ${viewportHeight}` } : undefined} {...(!interactive ? { inert: '' } : {})} className={`project-detail-prototype-preview${active ? ' is-interactive' : ''}`} onPointerLeave={reset} onKeyDown={event => { if (event.key === 'Escape') reset() }}>
       {shouldMount ? (
-        <iframe key={url} ref={frame} className={`media-image${loading ? '' : ' is-ready'}`} onLoad={() => setLoadedUrl(url)} style={viewportWidth ? { position: 'absolute', width: viewportWidth, height: (fitHeight ? fittedHeight : undefined) ?? viewportHeight ?? viewportWidth * 9 / 16, transform: `scale(${scale})`, transformOrigin: 'top left' } : undefined} src={initialUrl} title={title} loading={eager ? 'eager' : 'lazy'} allowFullScreen tabIndex={active ? 0 : -1} />
+        <iframe key={url} ref={frame} className={`media-image${loading ? '' : ' is-ready'}`} onLoad={() => setLoadedUrl(url)} style={viewportWidth ? { position: 'absolute', width: viewportWidth, height: (fitHeight ? fittedHeight : undefined) ?? viewportHeight ?? viewportWidth * 9 / 16, transform: `scale(${scale})`, transformOrigin: 'top left' } : undefined} src={frameUrl} title={title} loading="eager" allowFullScreen tabIndex={active ? 0 : -1} />
       ) : (
         <div className="media-image media-image--deferred" aria-hidden="true" />
       )}
-      {(loading || !shouldMount) && (poster
-        ? <img className="prototype-poster" loading="lazy" src={poster} alt={title} />
+      {loading && (poster
+        ? <img className="prototype-poster" src={poster} alt={title} />
         : <span className="media-loading" role="status" aria-label="Demo 加载中"><span className="media-loading-dot" aria-hidden="true" /></span>)}
       {loading && slow && <a className="media-load-fallback" href={url} target="_blank" rel="noopener noreferrer">加载较慢，单独打开 Demo ↗</a>}
       {interactive === true && !active && <button type="button" disabled={loading || !shouldMount} className="project-detail-prototype-gate"

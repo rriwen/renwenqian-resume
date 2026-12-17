@@ -9,6 +9,21 @@ import { ICONS } from './icons.js';
 import { DataAgentChart } from '../../src/components/dataagent-prototype/DataAgentChart';
 // Standalone UI prototype. All records and replies are local demonstration data.
 const $ = selector => document.querySelector(selector);
+// Embedded views share one cacheable document. Standalone links still accept ?view=.
+const params = new URLSearchParams(location.search || location.hash.slice(1));
+const view = params.get('view');
+const isClarification = ['clarification-direct', 'clarification-clarify', 'clarification-chart', 'clarification-missing'].includes(view);
+const isVerification = ['verification-number', 'verification-details', 'verification-reason'].includes(view);
+const reportView = view?.replace(/^report-/, '');
+const isReportDemo = reportDemoViews.includes(reportView);
+const customChat = isClarification || isVerification || isReportDemo;
+const chatOnly = customChat || ['welcome', 'follow-up', 'slash-menu', 'reference-menu'].includes(view);
+const reportOnly = view === 'application' || view === 'report-version-preview';
+const reportWithChat = ['report-chat', 'report-change-workspace', 'content-selection'].includes(view);
+const fullWorkbench = !chatOnly && !reportOnly && !reportWithChat && view !== 'report-workspace';
+
+// Apply the isolated layout before measuring panels. Verification opens its resource tree on demand.
+if (chatOnly) document.body.classList.add('welcome-embed');
 document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = node.dataset.icon==='Skill' ? RESOURCE_ICONS.Skill : ICONS[node.dataset.icon] || ''; });
 document.querySelectorAll('button[aria-label]').forEach(button => { button.title = button.getAttribute('aria-label'); });
 const assetPanel = $('.assets');
@@ -159,10 +174,11 @@ $('#undo-report').onclick=()=>navigateReportHistory(-1);
 $('#redo-report').onclick=()=>navigateReportHistory(1);
 
 
-const salesChart = new DataAgentChart($('#sales-chart'), { name: '实际产量', values: productionDay.hourly, labels: productionHours, colorToken: '--chart-sales', max: 2500, unit: '台', type: 'bar' });
-const shareChart = new DataAgentChart($('#share-chart'), { name: '计划达成率', values: productionDay.lines.map(line=>Number(line.rate.toFixed(1))), labels: productionDay.lines.map(line=>line.name.replace(' 产线','')), colorToken: '--chart-share', max: 110, unit: '%', type: 'bar', target: 98 });
+const salesChart = chatOnly ? null : new DataAgentChart($('#sales-chart'), { name: '实际产量', values: productionDay.hourly, labels: productionHours, colorToken: '--chart-sales', max: 2500, unit: '台', type: 'bar' });
+const shareChart = chatOnly ? null : new DataAgentChart($('#share-chart'), { name: '计划达成率', values: productionDay.lines.map(line=>Number(line.rate.toFixed(1))), labels: productionDay.lines.map(line=>line.name.replace(' 产线','')), colorToken: '--chart-share', max: 110, unit: '%', type: 'bar', target: 98 });
 let detailChart;
 function renderCharts() {
+  if (chatOnly) return;
   $('.detail table').hidden=detailType!=='table';
   $('#detail-chart-view').hidden=detailType==='table';
   if(detailType!=='table'){
@@ -276,7 +292,7 @@ sectionTabs.forEach((button,index)=>{
   button.onclick=()=>selectSection(button.dataset.section);
   button.onkeydown=event=>{let next;if(event.key==='ArrowRight')next=(index+1)%sectionTabs.length;else if(event.key==='ArrowLeft')next=(index+sectionTabs.length-1)%sectionTabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=sectionTabs.length-1;else return;event.preventDefault();selectSection(sectionTabs[next].dataset.section);sectionTabs[next].focus();};
 });
-selectSection(section);
+if (fullWorkbench) selectSection(section);
 let productionSort={key:null,direction:0};
 const sortKeys=[null,'planned','output','qualified','rate',null];
 document.querySelectorAll('.detail table thead th').forEach((header,index)=>{
@@ -311,6 +327,7 @@ function renderProductionDay(date) {
   const next=getProductionDay(date);
   if(!next)return;
   productionDate=date;productionDay=next;
+  if (chatOnly) return;
   $('#production-date-label').textContent=date.replaceAll('-','/');
   $('#previous-day').disabled=date===productionDates[0];$('#next-day').disabled=date===productionDates.at(-1);
   $('#metric-qualified').textContent=next.qualified.toLocaleString();
@@ -335,7 +352,7 @@ function renderDailyReport(day) {
   const overview=$('#report-overview');
   const overviewBody=$('#report-overview-body');
   if(overview&&overviewBody){
-    const showOverview=document.body.classList.contains('content-selection-embed')||document.body.classList.contains('application-embed');
+    const showOverview = view === 'content-selection' || reportOnly;
     overview.hidden=!showOverview;
     if(showOverview){
       const gapText=day.gap?`距 98% 达标线还差 ${count(day.gap)} 台`:'已达到 98% 达标线';
@@ -394,7 +411,7 @@ $('#date-calendar').onkeydown=event=>{
 window.addEventListener('resize',()=>$('#date-calendar').hidePopover());
 $('#previous-day').onclick=()=>setReportState(productionDates[productionDates.indexOf(productionDate)-1]);
 $('#next-day').onclick=()=>setReportState(productionDates[productionDates.indexOf(productionDate)+1]);
-renderProductionDay(productionDate);
+if (!chatOnly) renderProductionDay(productionDate);
 function saveReportVersion(status){
   if(activeResource?.id==='dashboard'){
     const current=reportVersions.find(version=>version.id===reportVersion);
@@ -436,7 +453,7 @@ function message(text,cls){const p=document.createElement('div');p.className=cls
 $('#prompt').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();$('#chat-form').requestSubmit();}});
 $('#chat-form').onsubmit=event=>{event.preventDefault();const text=$('#prompt').value.trim();if(!text)return;const verification=verificationMode(text);if(verification){$('#messages').append(createVerificationDemo(verification,productionDay));$('#prompt').value='';syncChatWelcome();$('#messages').scrollTop=$('#messages').scrollHeight;return;}const clarification=clarificationMode(text);if(clarification){$('#messages').append(createClarificationDemo(clarification,productionDay,text));$('#prompt').value='';syncChatWelcome();$('#messages').scrollTop=$('#messages').scrollHeight;return;}message(text,'user-message');$('#prompt').value='';let reply=`${productionDate} 的模拟数据：计划 ${productionDay.planned.toLocaleString()} 台，合格 ${productionDay.qualified.toLocaleString()} 台，计划达成率 ${productionDay.rate.toFixed(1)}%。可继续核对产线明细与统计口径。`;if(/折线|柱状/.test(text)){openDashboard();setReportState(productionDate,text.includes('折线')?'line':'bar');reply=`已将 ${productionDate} 的分时段产量切换为${chartType==='line'?'折线图':'柱状图'}。`;}else if(/口径|来源/.test(text)){reply='本报告使用本地模拟数据。计划达成率 = 合格产量 ÷ 晨会冻结计划产量，达标线为 98%；生产合格率 = 合格产量 ÷ 实际产量。';}message(reply,'assistant-reply');};
 $('#open-dashboard').onclick=()=>{openDashboard();document.body.classList.remove('preview-mode');$('.dashboard').scrollTo({top:0});};
-renderCharts();renderAssets();
+renderCharts();
 
 // Keep each tab's DOM alive so edits, expanded details and messages survive switching.
 let nextTabId = 2;
@@ -447,11 +464,14 @@ let activeResource = resources[0];
 const initialMessages=[...$('#messages').childNodes];
 const factoryExample=$('.factory-example');
 const resultDay=getProductionDay('2026-12-03');
-const resultNumber=value=>value.toLocaleString('zh-CN');
-const factoryResult=document.createElement('section');
-factoryResult.className='factory-result';
-factoryResult.setAttribute('aria-label','冰箱工厂达标结论');
-factoryResult.innerHTML=`<div class="factory-result-card">
+// The dedicated examples replace this thread with their own conversation.
+const equipmentConversation = customChat || reportOnly || reportWithChat ? null : buildFactoryConversation();
+function buildFactoryConversation() {
+  const resultNumber=value=>value.toLocaleString('zh-CN');
+  const factoryResult=document.createElement('section');
+  factoryResult.className='factory-result';
+  factoryResult.setAttribute('aria-label','冰箱工厂达标结论');
+  factoryResult.innerHTML=`<div class="factory-result-card">
 <div class="factory-result-heading"><h3>冰箱工厂产量</h3><span class="factory-status">未达标</span></div>
 <p class="factory-result-period">2026/12/03 08:00 ～ 12/04 07:59</p>
 <div class="factory-result-metrics"><div><span class="metric-label">计划达成率<span class="metric-info"><button type="button" class="metric-info-button" aria-label="查看回复指标计算公式" aria-describedby="factory-result-formula">${ICONS.Info}</button><span class="metric-formula" id="factory-result-formula" role="tooltip">计划达成率 = 合格产量 ÷ 晨会冻结计划产量 × 100%</span></span></span><strong>${resultDay.rate.toFixed(1)}<em>%</em></strong></div><div><span>合格产量 / 台</span><strong>${resultNumber(resultDay.qualified)}</strong></div></div>
@@ -461,25 +481,25 @@ factoryResult.innerHTML=`<div class="factory-result-card">
 <div class="factory-gap-grid"><div><span>距达标还差</span><strong>${resultNumber(resultDay.gap)}<small> 台</small></strong><p>达标目标 ${resultNumber(Math.ceil(resultDay.planned*.98))} 台</p></div><div><span>距完成计划还差</span><strong>${resultNumber(resultDay.planned-resultDay.qualified)}<small> 台</small></strong><p>计划产量 ${resultNumber(resultDay.planned)} 台</p></div></div>
 <div class="factory-result-basis">计算口径：合格产量 ÷ 晨会冻结计划产量</div>
 </div>`;
-factoryExample.append(factoryResult);
-const shiftOutputs=resultDay.lines.map((line,index)=>{
-  const day=Math.round(line.output*[.54,.52,.55,.53][index%4]);
-  return {name:line.name,day,night:line.output-day,total:line.output};
-});
-const dayOutput=shiftOutputs.reduce((sum,line)=>sum+line.day,0);
-const shiftConversation=document.createElement('section');
-shiftConversation.className='factory-shift-conversation';
-shiftConversation.setAttribute('aria-label','按产线和班次查看产量');
-shiftConversation.innerHTML=`<div class="user-message">看下不同产线不同班次的产量情况</div>
+  factoryExample.append(factoryResult);
+  const shiftOutputs=resultDay.lines.map((line,index)=>{
+    const day=Math.round(line.output*[.54,.52,.55,.53][index%4]);
+    return {name:line.name,day,night:line.output-day,total:line.output};
+  });
+  const dayOutput=shiftOutputs.reduce((sum,line)=>sum+line.day,0);
+  const shiftConversation=document.createElement('section');
+  shiftConversation.className='factory-shift-conversation';
+  shiftConversation.setAttribute('aria-label','按产线和班次查看产量');
+  shiftConversation.innerHTML=`<div class="user-message">看下不同产线不同班次的产量情况</div>
 <div class="assistant-reply"><p>继续看昨天冰箱工厂的<strong>实际产量</strong>，按产线和白班、夜班拆分如下。白班为 08:00–20:00，夜班为 20:00–次日 08:00。</p>
 <div class="shift-output-table"><table aria-label="各产线班次实际产量（台）"><thead><tr><th scope="col">产线</th><th scope="col">白班</th><th scope="col">夜班</th><th scope="col">合计 / 台</th></tr></thead><tbody>${shiftOutputs.map(line=>`<tr><th scope="row">${line.name}</th><td>${resultNumber(line.day)}</td><td>${resultNumber(line.night)}</td><td>${resultNumber(line.total)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">合计</th><td>${resultNumber(dayOutput)}</td><td>${resultNumber(resultDay.output-dayOutput)}</td><td>${resultNumber(resultDay.output)}</td></tr></tfoot></table></div>
 <p>白班产量 <strong>${resultNumber(dayOutput)} 台</strong>，夜班 <strong>${resultNumber(resultDay.output-dayOutput)} 台</strong>，合计 <strong>${resultNumber(resultDay.output)} 台</strong>。${[...resultDay.lines].sort((a,b)=>b.output-a.output)[0].name}产量最高；班次产量差异还需结合排班时长和计划量判断。</p>
 </div>`;
-factoryExample.append(shiftConversation);
-const equipmentConversation=document.createElement('section');
-equipmentConversation.className='factory-shift-conversation';
-equipmentConversation.setAttribute('aria-label','未达标产线班次与设备异常分析');
-equipmentConversation.innerHTML=`<div class="user-message">看下产量未达标的产线在不同班次的情况，和设备异常有关系吗？</div>
+  factoryExample.append(shiftConversation);
+  const equipmentConversation=document.createElement('section');
+  equipmentConversation.className='factory-shift-conversation';
+  equipmentConversation.setAttribute('aria-label','未达标产线班次与设备异常分析');
+  equipmentConversation.innerHTML=`<div class="user-message">看下产量未达标的产线在不同班次的情况，和设备异常有关系吗？</div>
 <div class="assistant-reply"><p>继续按昨天的<strong>晨会冻结版计划</strong>、<strong>98% 达标线</strong>先看 B 产线和 D 产线。这里按合格产量计算达成率，两条产线的缺口都集中在<strong>夜班</strong>。</p>
 <div class="shift-output-table"><table aria-label="未达标产线各班次计划与合格产量"><thead><tr><th scope="col">产线 / 班次</th><th scope="col">计划 / 台</th><th scope="col">合格 / 台</th><th scope="col">达成率</th></tr></thead><tbody>
 <tr><th scope="row">B 产线 · 白班</th><td>1,000</td><td>980</td><td>98.0%</td></tr>
@@ -491,7 +511,9 @@ equipmentConversation.innerHTML=`<div class="user-message">看下产量未达标
 <p>对照同一时段的设备异常记录：</p>
 <ul><li><strong>B 产线夜班：</strong>21:10–21:58，灌注设备报警停机 48 分钟，对应时段产出下降。</li><li><strong>D 产线夜班：</strong>次日 02:15–02:47，输送设备卡料停机 32 分钟，恢复后产出回升。</li></ul>
 <p><strong>设备异常与夜班减产存在时间上的关联，可能是影响因素。</strong>但仅凭停机记录还不能确认全部缺口由设备造成，建议继续核对停机前后小时产量、标准节拍、缺料和不良品记录。</p></div>`;
-factoryExample.append(equipmentConversation);
+  factoryExample.append(equipmentConversation);
+  return equipmentConversation;
+}
 const factoryEnd=initialMessages.indexOf(factoryExample)+1;
 const chats = [{id:'chat-1',title:'生产日报',nodes:initialMessages.slice(0,factoryEnd),draft:'',context:false,scroll:0}, {id:'chat-2',title:'销量监控',nodes:initialMessages.slice(factoryEnd),draft:'',context:false,scroll:0}];
 let activeChat = chats[0];
@@ -595,6 +617,7 @@ $('#chat-form').after(welcomeQuestions);
 const welcomeExamples=document.createElement('section');
 welcomeExamples.className='chat-welcome-examples';welcomeExamples.hidden=true;
 welcomeExamples.setAttribute('aria-label','对话示例');
+function buildWelcomeExamples() {
 const examplesHeader=document.createElement('div');examplesHeader.className='chat-examples-header';
 examplesHeader.innerHTML='<h3>看看可以怎么问</h3>';welcomeExamples.append(examplesHeader);
 const exampleConversations=[
@@ -611,7 +634,7 @@ exampleConversations.forEach((example,index)=>{
  caption.append(typeIcon,document.createTextNode(index===0?'智能报告':'智能看板'));
  text.append(title,caption);
  const cover=document.createElement('span');cover.className='chat-example-cover';
- const coverImage=document.createElement('img');coverImage.src=index===0?'/images/dataagent-report-slp.png':'/images/dataagent-report-gaming.png';coverImage.alt=index===0?'双周服务绩效报告封面':'游戏主机市场研究报告封面';coverImage.className='chat-example-cover-image';
+ const coverImage=document.createElement('img');coverImage.loading='lazy';coverImage.src=index===0?'/images/dataagent-report-slp.png':'/images/dataagent-report-gaming.png';coverImage.alt=index===0?'双周服务绩效报告封面':'游戏主机市场研究报告封面';coverImage.className='chat-example-cover-image';
  cover.append(coverImage);summary.append(cover,text);card.append(summary);
  const preview=document.createElement('div');preview.className='chat-example-preview';
  const note=document.createElement('p');note.className='chat-example-note';note.textContent='模拟对话 · 仅供参考';preview.append(note);
@@ -619,10 +642,12 @@ exampleConversations.forEach((example,index)=>{
  const use=document.createElement('button');use.type='button';use.className='chat-example-use';use.textContent='试试这个问题';use.onclick=()=>{$('#prompt').value=example.turns[0][0];activeChat.draft=example.turns[0][0];$('#prompt').focus();};preview.append(use);card.append(preview);
  card.addEventListener('toggle',()=>{if(card.open)welcomeExamples.querySelectorAll('details').forEach(other=>{if(other!==card)other.open=false;});});welcomeExamples.append(card);
 });
+}
 welcomeQuestions.after(welcomeExamples);
 
 function syncChatWelcome(){
   const empty=$('#messages').childElementCount===0;
+  if (empty && !welcomeExamples.childElementCount) buildWelcomeExamples();
   $('.conversation').classList.toggle('is-new-chat',empty);
   welcomeTitle.hidden=!empty;welcomeQuestions.hidden=!empty;welcomeExamples.hidden=!empty;
   $('#messages').hidden=empty;
@@ -683,7 +708,8 @@ conversationResizer.onpointerup=endConversationResize;conversationResizer.onpoin
 conversationResizer.ondblclick=()=>resizeConversation(380);
 conversationResizer.onkeydown=event=>{let width;if(event.key==='ArrowLeft')width=conversationWidth+10;else if(event.key==='ArrowRight')width=conversationWidth-10;else if(event.key==='Home')width=280;else if(event.key==='End')width=560;else return;event.preventDefault();resizeConversation(width);};
 window.addEventListener('resize',()=>resizeConversation(conversationWidth));resizeConversation(conversationWidth);
-renderResources();renderChats();
+if (fullWorkbench) renderResources();
+if (!reportOnly) renderChats();
 
 $('.resource').addEventListener('input', event => { if (event.target.matches('[contenteditable]')) { activeResource.dirty=true;$('#save').disabled=false; } });
 
@@ -711,14 +737,12 @@ document.querySelectorAll('[data-report-context]').forEach(button=>button.addEve
 }));
 
 // Isolated welcome view shared by the portfolio and the full demo.
-if(new URLSearchParams(location.search).get('view')==='welcome'){
- document.body.classList.add('welcome-embed');
+if(view==='welcome'){
  addChat();
  document.activeElement?.blur();
 }
-if(new URLSearchParams(location.search).get('view')==='follow-up'){
- document.body.classList.add('welcome-embed','follow-up-embed');
- selectChat(chats[0]);
+if(view==='follow-up'){
+ document.body.classList.add('follow-up-embed');
  $('#messages').scrollTop=0;
 }
 
@@ -811,29 +835,25 @@ slashPrompt.addEventListener('keydown',event=>{
 document.addEventListener('pointerdown',event=>{if(!slashMenu.contains(event.target)&&event.target!==slashPrompt)closeSlashMenu();});
 window.addEventListener('resize',()=>{if(slashMenu.matches(':popover-open'))positionSlashMenu();});
 new ResizeObserver(()=>{if(slashMenu.matches(':popover-open'))positionSlashMenu();}).observe($('#chat-form'));
-const composerDemoView=new URLSearchParams(location.search).get('view');
-if(composerDemoView==='slash-menu'||composerDemoView==='reference-menu'){
- document.body.classList.add('welcome-embed','slash-menu-embed');
- selectChat(chats[0]);
+if(view==='slash-menu'||view==='reference-menu'){
+ document.body.classList.add('slash-menu-embed');
  const previewMessages=$('#messages');
  previewMessages.scrollTop+=equipmentConversation.getBoundingClientRect().top-previewMessages.getBoundingClientRect().top-16;
- slashPrompt.value=composerDemoView==='reference-menu'?'@生产':'/';slashPrompt.setSelectionRange(slashPrompt.value.length,slashPrompt.value.length);
+ slashPrompt.value=view==='reference-menu'?'@生产':'/';slashPrompt.setSelectionRange(slashPrompt.value.length,slashPrompt.value.length);
  syncSlashMenu();
 }
 
 // Dedicated preview routes use the same interactive scenarios as the full composer.
-const clarificationView = new URLSearchParams(location.search).get('view');
-if (['direct', 'clarify', 'chart', 'missing'].some(mode => clarificationView === `clarification-${mode}`)) {
- document.body.classList.add('welcome-embed', 'clarification-embed');
- if (clarificationView === 'clarification-chart') {
+if (isClarification) {
+ document.body.classList.add('clarification-embed');
+ if (view === 'clarification-chart') {
   document.body.classList.add('clarification-process-only');
  }
- if (clarificationView === 'clarification-missing') {
+ if (view === 'clarification-missing') {
   document.body.classList.add('clarification-hide-composer');
  }
- selectChat(chats[0]);
- $('#messages').replaceChildren(createClarificationDemo(clarificationView.replace('clarification-', ''), resultDay));
- if (clarificationView === 'clarification-chart') $('#messages .chart-type-dropdown').open = true;
+ $('#messages').replaceChildren(createClarificationDemo(view.replace('clarification-', ''), resultDay));
+ if (view === 'clarification-chart') $('#messages .chart-type-dropdown').open = true;
  syncChatWelcome();
  $('#messages').scrollTop = 0;
 }
@@ -845,13 +865,11 @@ $('#prompt').addEventListener('keydown',event=>{
  }
 });
 
-const verificationView = new URLSearchParams(location.search).get('view');
-if (['number', 'details', 'reason'].some(mode => verificationView === `verification-${mode}`)) {
- document.body.classList.add('welcome-embed', 'verification-embed');
- if (verificationView === 'verification-number') document.body.classList.add('verification-number-embed');
- if (verificationView === 'verification-reason') document.body.classList.add('verification-reason-embed');
- selectChat(chats[0]);
- $('#messages').replaceChildren(createVerificationDemo(verificationView.replace('verification-', ''), resultDay));
+if (isVerification) {
+ document.body.classList.add('verification-embed');
+ if (view === 'verification-number') document.body.classList.add('verification-number-embed');
+ if (view === 'verification-reason') document.body.classList.add('verification-reason-embed');
+ $('#messages').replaceChildren(createVerificationDemo(view.replace('verification-', ''), resultDay));
  syncChatWelcome();
  $('#messages').scrollTop=0;
 }
@@ -868,13 +886,11 @@ function locateVerificationResource(name) {
  target.classList.add('verification-resource-selected');target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});
 }
 document.addEventListener('locate-verification-resource',event=>locateVerificationResource(event.detail));
-if(verificationView==='verification-details' || verificationView==='verification-number') locateVerificationResource('MES Reporting');
+if(view==='verification-details' || view==='verification-number') locateVerificationResource('MES Reporting');
 
-const reportView = new URLSearchParams(location.search).get('view')?.replace(/^report-/, '');
-if (reportDemoViews.includes(reportView)) {
- document.body.classList.add('welcome-embed', 'clarification-embed', 'report-embed');
+if (isReportDemo) {
+ document.body.classList.add('clarification-embed', 'report-embed');
  if (reportView === 'document') document.body.classList.add('report-document-embed');
- selectChat(chats[0]);
  $('#messages').replaceChildren(createReportDemo(reportView, resultDay, productionDates, getDemoProductionDay));
  syncChatWelcome();
  $('#messages').scrollTop = 0;
@@ -922,23 +938,20 @@ function applyApplicationReport() {
 }
 
 // Isolate the existing central application without recreating its report UI.
-if (new URLSearchParams(location.search).get('view') === 'report-workspace') {
+if (view === 'report-workspace') {
  document.body.classList.add('report-workspace-embed', 'assets-collapsed');
  openDashboard();
- renderDailyReport(productionDay);
  $('#messages').scrollTop = 0;
 }
-if (new URLSearchParams(location.search).get('view') === 'report-version-preview') {
+if (view === 'report-version-preview') {
  document.body.classList.add('application-embed', 'report-version-preview');
  openDashboard();
- renderDailyReport(productionDay);
  openVersionMenu();
 }
 
-if (new URLSearchParams(location.search).get('view') === 'report-change-workspace') {
+if (view === 'report-change-workspace') {
  document.body.classList.add('report-chat-embed', 'report-change-embed', 'assets-collapsed');
  openDashboard();
- renderDailyReport(productionDay);
  const target = $('#share-chart').closest('.chart-panel');
  target.classList.add('report-change-target');
  const changeChat = document.createElement('section');
@@ -975,7 +988,7 @@ if (new URLSearchParams(location.search).get('view') === 'report-change-workspac
  $('#messages').scrollTop = 0;
 }
 
-if (new URLSearchParams(location.search).get('view') === 'report-chat') {
+if (view === 'report-chat') {
  document.body.classList.add('report-chat-embed', 'assets-collapsed');
  const publishCursor = document.createElement('span');
  publishCursor.className = 'report-publish-cursor';
@@ -983,7 +996,6 @@ if (new URLSearchParams(location.search).get('view') === 'report-chat') {
  publishCursor.innerHTML = '<svg viewBox="0 0 32 40" fill="none"><path d="M3 2L27 23L16 24L22 36L16 39L10 27L3 35V2Z" fill="#202124" stroke="white" stroke-width="2.5" stroke-linejoin="round"/></svg>';
  $('.report-publish-actions').append(publishCursor);
  openDashboard();
- renderDailyReport(productionDay);
  const reportChat = document.createElement('section');
  reportChat.className = 'report-chat-demo';
  reportChat.setAttribute('aria-label', '创建冰箱生产日报');
@@ -1004,12 +1016,11 @@ if (new URLSearchParams(location.search).get('view') === 'report-chat') {
  $('#messages').scrollTop = 0;
 }
 
-if (new URLSearchParams(location.search).get('view') === 'application') {
+if (view === 'application') {
  document.body.classList.add('application-embed');
  openDashboard();
- renderDailyReport(productionDay);
  applyApplicationReport();
- if (new URLSearchParams(location.search).get('select') === '1') {
+ if (params.get('select') === '1') {
   const presentSelection = () => {
    const block = $('#share-chart')?.closest('.chart-panel');
    const report = $('.dashboard:not([hidden])') || $('.dashboard');
@@ -1036,10 +1047,9 @@ if (new URLSearchParams(location.search).get('view') === 'application') {
 }
 
 // First-screen workbench copy for「选对内容」; keep content editable without changing the hero embed.
-if (new URLSearchParams(location.search).get('view') === 'content-selection') {
+if (view === 'content-selection') {
  document.body.classList.add('content-selection-embed', 'assets-collapsed');
  openDashboard();
- renderDailyReport(productionDay);
  const salesPanel = $('#sales-chart')?.closest('.chart-panel');
  if (salesPanel) {
   salesPanel.classList.add('content-selection-insert-card');
