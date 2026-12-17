@@ -6,6 +6,21 @@
 @import './components/case-study.css';
 @import './components/design-engineering.css';
 
+/* Align reading text to its column without changing diagrams or demo controls. */
+@container site-main (max-width: 1024px) {
+  :is(.case-study-page, .dbv-page) :is(
+    .case-study-lead, .dbv-lead,
+    .case-study-introduction > p, .project-detail-section-copy > p,
+    .project-detail-subsection-text > p, .dbv-copy > p, .dbv-funnel > p,
+    .datapilot-board-description, .datapilot-diagnosis-description,
+    .datapilot-trust-copy > p, .datapilot-results > p:not(.datapilot-results-formula),
+    .project-detail-subsection-list > li, .dbv-journey-notes > li
+  ) {
+    text-align: justify;
+    text-align-last: start;
+  }
+}
+
 @media (max-width: 700px) {
   .datapilot-case-hero { padding-bottom: var(--space-10); }
   .datapilot-meta { display: grid; gap: var(--space-2); }

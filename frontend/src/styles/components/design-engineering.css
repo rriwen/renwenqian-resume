@@ -1,7 +1,7 @@
 /* The three chapters share a continuous set of deep links and reading markers. */
 .case-study-page[data-project-slug="aidesignsystem"] .project-case-content {
   counter-reset: engineering-chapter engineering-topic;
-  --step-indent: clamp(20px, 2.5vw, 28px);
+  --step-indent: clamp(20px, 2.5cqi, 28px);
   --step-gap: 64px;
 }
 .case-study-page[data-project-slug="aidesignsystem"] .project-detail-section-copy > h2 {
@@ -123,10 +123,6 @@
     column-gap: 36px;
     align-items: start;
   }
-  .case-study-page[data-project-slug="aidesignsystem"] :is(#foundations .project-detail-subsection, [data-subsection="rule-practice"], #guidance .project-detail-section-copy) {
-    margin-inline-start: var(--space-4);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .case-study-page[data-project-slug="aidesignsystem"] :is(#guidance, #agent-access) .project-detail-section-copy {
     width: auto;
     justify-self: stretch;
@@ -143,6 +139,17 @@
     grid-column: 2;
     grid-row: 1 / 3;
   }
+}
+@container site-main (width > 1024px) {
+  .case-study-page[data-project-slug="aidesignsystem"] :is(#foundations .project-detail-subsection, [data-subsection="rule-practice"], #guidance .project-detail-section-copy) {
+    margin-inline-start: var(--space-4);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container site-main (800px < width <= 1024px) {
+  /* The mapping steps share one illustration. Reserve the marker gutter before dividing the columns. */
+  .design-mapping-layout { padding-inline-start: var(--step-indent); }
+  .design-mapping-steps { margin-inline-start: calc(-1 * var(--step-indent)); }
 }
 @container site-main (max-width: 800px) {
   .case-study-page[data-project-slug="aidesignsystem"] :is(#foundations, #design-rule-consolidation, #guidance, #code-mapping, #skill-design, #agent-access) .project-detail-subsection-body {
