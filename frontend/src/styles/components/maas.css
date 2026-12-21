@@ -49,8 +49,8 @@
 }
 
 .maas-design-map {
-  --map-gap: clamp(34px, 4cqi, 46px);
-  grid-template-columns: minmax(112px, .72fr) repeat(3, minmax(0, 1fr));
+  --map-gap: clamp(42px, 6cqi, 68px);
+  grid-template-columns: minmax(112px, .78fr) repeat(2, minmax(0, 1fr));
   gap: 16px var(--map-gap);
   margin: 0;
 }
@@ -113,9 +113,8 @@
   background: linear-gradient(var(--goal-tint), rgb(255 255 255 / .18));
 }
 .maas-design-row .datapilot-goal-column--1 .datapilot-goal-body { font-weight: 400; }
-.maas-design-difficulty .datapilot-goal-node { background: rgb(255 255 255 / .85); }
 @container site-main (max-width: 900px) {
-  .maas-design-map { padding: 40px 20px 32px; grid-template-columns: 112px repeat(3, minmax(0, 1fr)); }
+  .maas-design-map { padding: 40px 20px 32px; }
   .maas-design-head .datapilot-goal-column h3 { font-size: var(--text-base); }
   .maas-design-row .datapilot-goal-body { font-size: 13px; }
   .maas-design-row .maas-feature-arrow { width: 20px; left: calc(var(--map-gap) * -.42); }

@@ -35,7 +35,7 @@ function DeveloperJourney() {
 
 function DesignDecisions() {
   return (
-    <figure className="datapilot-goal-derivation maas-design-map" aria-label="结合产品功能、用户目的和体验难点推导设计目标">
+    <figure className="datapilot-goal-derivation maas-design-map" aria-label="结合产品功能与用户目的推导设计目标">
       <div className="maas-design-head">
         {maasDesignColumns.map(label => (
           <div className="datapilot-goal-column" key={label}><h3>{label}</h3></div>
@@ -48,18 +48,12 @@ function DesignDecisions() {
           </div>
         ))}
       </div>
-      {maasDesignDecisions.map(({ features, purpose, difficulty, dimension }) => (
+      {maasDesignDecisions.map(({ features, purpose, dimension }) => (
         <div className="maas-design-row" key={purpose} role="group" aria-label={features.join('、')}>
           <ArrowRight className="maas-feature-arrow" aria-hidden="true" />
           <div className="datapilot-goal-column--1">
             <div className="datapilot-goal-node">
               <div className="datapilot-goal-body">{purpose}</div>
-            </div>
-            <ArrowRight aria-hidden="true" />
-          </div>
-          <div className="maas-design-difficulty">
-            <div className="datapilot-goal-node">
-              <div className="datapilot-goal-body">{difficulty}</div>
             </div>
             <ArrowRight aria-hidden="true" />
           </div>

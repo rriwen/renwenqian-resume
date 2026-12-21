@@ -338,7 +338,8 @@ test('MaaS preserves developer tasks and distinguishes illustrative data from de
   const maas = corpus.split('### OceanBase MaaS (slug: maas)')[1].split(/\n### [^#]/)[0]
   const sectionText = (title: string) => maas.split(`#### ${title}\n`)[1].split('\n#### ')[0]
   assert.ok(sectionText(scenario.title).includes('P90 首字延迟 / 平均吞吐量'))
-  assert.ok(sectionText('如何设计').includes('产品功能 → 用户目的 → 体验难点 → 设计目标'))
+  assert.ok(sectionText('如何设计').includes('产品功能 → 用户目的 → 设计目标'))
+  assert.ok(!maas.includes('体验难点'))
   assert.ok(sectionText(rateLimits.title).includes(maasLimitExample.title))
   assert.ok(sectionText(monitoring.title).includes('适合实时对话 / 适合长文本'))
   assert.ok(sectionText(delivery.title).includes('AI 设计系统 (/project/aidesignsystem)'))
@@ -346,8 +347,7 @@ test('MaaS preserves developer tasks and distinguishes illustrative data from de
   assert.ok(!maas.includes('/releaseNote'))
   for (const text of ['OceanBase MaaS (slug: maas)', 'PR 已合并，平台已上线', '不代表线上实测结果', ...maasLimitExample.steps.flat(),
     '模型性能对比均为模拟示意',
-    '产品功能 → 用户目的 → 体验难点 → 设计目标',
-    ...maasDesignDecisions.map(item => [item.features.join('、'), item.purpose, item.difficulty, item.dimension].join(' → '))]) {
+    ...maasDesignDecisions.map(item => [item.features.join('、'), item.purpose, item.dimension].join(' → '))]) {
     assert.ok(corpus.includes(text), text)
   }
   for (const section of [selection, rateLimits, monitoring]) {

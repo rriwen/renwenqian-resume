@@ -58,7 +58,7 @@ function serializeMaasExamples(sectionId: string): string[] {
     case 'design-approach':
       return [
         maasDesignColumns.join(' → '),
-        ...maasDesignDecisions.map(item => [item.features.join('、'), item.purpose, item.difficulty, item.dimension].join(' → ')),
+        ...maasDesignDecisions.map(item => [item.features.join('、'), item.purpose, item.dimension].join(' → ')),
       ]
     case 'rate-limits':
       return [maasLimitExample.title, maasLimitExample.summary, maasLimitExample.steps.map(step => step.join(' · ')).join(' → ')]

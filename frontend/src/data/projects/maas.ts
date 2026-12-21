@@ -55,25 +55,22 @@ const selectionGoal = '让模型接入更简单'
 const usageGoal = '让批量调用更可控'
 const performanceGoal = '让模型对比更直观'
 
-export const maasDesignColumns = ['产品功能', '用户目的', '体验难点', '设计目标']
+export const maasDesignColumns = ['产品功能', '用户目的', '设计目标']
 
 export const maasDesignDecisions = [
   {
     features: ['模型市场'],
     purpose: '为应用接入合适的模型',
-    difficulty: '选型后需另查调用参数',
     dimension: selectionGoal,
   },
   {
     features: ['用量监控', '限速限额'],
     purpose: '在限额内按时完成批量任务',
-    difficulty: '每分钟可调用次数难估算',
     dimension: usageGoal,
   },
   {
     features: ['模型性能对比'],
     purpose: '按任务选择响应快的模型',
-    difficulty: '首字返回快，整段未必快',
     dimension: performanceGoal,
   },
 ]
