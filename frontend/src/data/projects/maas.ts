@@ -20,16 +20,6 @@ export const maasBoards = {
   usage: board('usage-limits', '对照同一 API Key 的用量监控与限速限额', 2098),
 }
 
-export const maasLimitExample = {
-  title: '限流排查示例',
-  summary: '请求次数未超限，仍返回 429',
-  steps: [
-    ['查看错误详情', '定位项目和 API Key'],
-    ['核对同一分钟的用量', '长工单增加，确认 Token 超限'],
-    ['错开发送长工单', '复查重试次数和整批耗时'],
-  ],
-}
-
 // Illustrative coordinates only. Keep model values out of the site corpus.
 export const maasModelPerformance = {
   description: '不同模型的平均吞吐量与 P90 首字延迟对比（示例数据）',

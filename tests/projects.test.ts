@@ -5,7 +5,7 @@ import { getAdjacentProjects, getProjectBySlug, getProjectGroups, getProjectTitl
 import { DATABASE_OPS_PROTOTYPE_URL, getProjectDetail, type ProjectGalleryItem } from '../frontend/src/data/projectDetails'
 import { getProjectAnchors } from '../frontend/src/data/projectAnchors'
 import { DATA_PILOT_DEMO_URL, DATA_PILOT_VISIBLE_PARTS, getDataPilotContent } from '../frontend/src/data/projects/dataPilot'
-import { maasBoards, maasCover, maasDesignDecisions, maasFlow, maasJourney, maasLimitExample, maasModelPerformance } from '../frontend/src/data/projects/maas'
+import { maasBoards, maasCover, maasDesignDecisions, maasFlow, maasJourney, maasModelPerformance } from '../frontend/src/data/projects/maas'
 import { getDatabaseOpsFunnel, getFunnelStageMetrics } from '../frontend/src/data/projects/databaseOps'
 import { translations } from '../frontend/src/i18n/translations'
 import { interviewSystemPrompts } from '../frontend/src/lib/chat/interviewPrompt'
@@ -340,12 +340,12 @@ test('MaaS preserves developer tasks and distinguishes illustrative data from de
   assert.ok(sectionText(scenario.title).includes('P90 首字延迟 / 平均吞吐量'))
   assert.ok(sectionText('如何设计').includes('产品功能 → 用户目的 → 设计目标'))
   assert.ok(!maas.includes('体验难点'))
-  assert.ok(sectionText(rateLimits.title).includes(maasLimitExample.title))
+  assert.equal(sectionText(rateLimits.title).trim(), rateLimits.paragraphs[0])
   assert.ok(sectionText(monitoring.title).includes('适合实时对话 / 适合长文本'))
   assert.ok(sectionText(delivery.title).includes('AI 设计系统 (/project/aidesignsystem)'))
   assert.ok(!models.some(model => maas.includes(model.name)))
   assert.ok(!maas.includes('/releaseNote'))
-  for (const text of ['OceanBase MaaS (slug: maas)', 'PR 已合并，平台已上线', '不代表线上实测结果', ...maasLimitExample.steps.flat(),
+  for (const text of ['OceanBase MaaS (slug: maas)', 'PR 已合并，平台已上线', '不代表线上实测结果',
     '模型性能对比均为模拟示意',
     ...maasDesignDecisions.map(item => [item.features.join('、'), item.purpose, item.dimension].join(' → '))]) {
     assert.ok(corpus.includes(text), text)

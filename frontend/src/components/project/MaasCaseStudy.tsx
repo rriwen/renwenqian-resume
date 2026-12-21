@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { ArrowRight, ArrowsOut, CaretDown } from '@phosphor-icons/react'
+import { ArrowRight, ArrowsOut } from '@phosphor-icons/react'
 import type { ProjectDetailBlock } from '../../data/projectDetails'
 import type { Project } from '../../data/projects'
 import {
   maasBoards, maasCover,
-  maasDesignColumns, maasDesignDecisions, maasFlow, maasJourney, maasLimitExample, maasModelPerformance,
+  maasDesignColumns, maasDesignDecisions, maasFlow, maasJourney, maasModelPerformance,
 } from '../../data/projects/maas'
 import { CaseStudyGallery, CaseStudyMediaFrame } from './CaseStudyMedia'
 import { DataPilotJourney } from './DataPilotJourney'
@@ -85,26 +85,6 @@ function ProductBoard({ board }: { board: (typeof maasBoards)[keyof typeof maasB
   </div>
 }
 
-function ApplicationLimits() {
-  return <>
-    <ProductBoard board={maasBoards.usage} />
-    <details className="maas-incident">
-      <summary>
-        <strong>{maasLimitExample.title}</strong>
-        <span>{maasLimitExample.summary}</span>
-        <CaretDown size={16} aria-hidden="true" />
-      </summary>
-      <ol>
-        {maasLimitExample.steps.map(([label, detail], index) =>
-          <li key={label}>
-            <strong>{label}</strong><span>{detail}</span>
-            {index < maasLimitExample.steps.length - 1 && <ArrowRight size={22} aria-hidden="true" />}
-          </li>)}
-      </ol>
-    </details>
-  </>
-}
-
 function ModelPerformance() {
   const { description, models, maxThroughput, maxLatency } = maasModelPerformance
   const [active, setActive] = useState(0)
@@ -156,7 +136,7 @@ export function MaasCaseStudy({ project, detail }: { project: Project; detail: P
         'service-scenario': <DeveloperJourney />,
         'design-approach': <DesignDecisions />,
         'model-selection': <ProductBoard board={maasBoards.selection} />,
-        'rate-limits': <ApplicationLimits />,
+        'rate-limits': <ProductBoard board={maasBoards.usage} />,
         monitoring: <ModelPerformance />,
       }}
     />

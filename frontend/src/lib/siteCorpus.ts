@@ -4,7 +4,7 @@ import { projectDescriptions } from '../data/homeProjects'
 import { getProjectCasePath, getProjectNavigationTitle, getProjectTitle, projects } from '../data/projects'
 import { getProjectDetail, type ProjectDetailBlock, type ProjectDetailParagraph, type ProjectDetailTable } from '../data/projectDetails'
 import { DATA_PILOT_VISIBLE_PARTS, getDataPilotContent } from '../data/projects/dataPilot'
-import { maasDesignColumns, maasDesignDecisions, maasJourney, maasLimitExample, maasModelPerformance } from '../data/projects/maas'
+import { maasDesignColumns, maasDesignDecisions, maasJourney, maasModelPerformance } from '../data/projects/maas'
 import { getAboutContent, stripMarkdownInline } from '../content/about'
 import { translations, type Locale } from '../i18n/translations'
 import { getCaseStudyIntroduction, getCaseStudyMethods } from '../data/projects/caseStudyPresentation'
@@ -50,7 +50,7 @@ function serializeMaasExamples(sectionId: string): string[] {
   switch (sectionId) {
     case 'service-scenario':
       return [
-        'MaaS 设计复盘示例。客服应用、限流排查和模型性能对比均为模拟示意，不代表线上实测结果。',
+        'MaaS 设计复盘示例。客服应用、批量调用和模型性能对比均为模拟示意，不代表线上实测结果。',
         ...maasJourney.lanes.map(lane => [
           lane.title, ...lane.steps.map(step => step.detail ? `${step.title}（${step.detail}）` : step.title), lane.processingLabel,
         ].join(' → ')),
@@ -60,8 +60,6 @@ function serializeMaasExamples(sectionId: string): string[] {
         maasDesignColumns.join(' → '),
         ...maasDesignDecisions.map(item => [item.features.join('、'), item.purpose, item.dimension].join(' → ')),
       ]
-    case 'rate-limits':
-      return [maasLimitExample.title, maasLimitExample.summary, maasLimitExample.steps.map(step => step.join(' · ')).join(' → ')]
     case 'monitoring':
       return [maasModelPerformance.description, maasModelPerformance.models.map(model => model.callout).filter(Boolean).join(' / ')]
     default:
