@@ -108,7 +108,7 @@ export function ChatPanel({ open, commands, onCommandsConsumed }: ChatPanelProps
   )
 
   return (
-    <main aria-label={m.chatbot.dialogAria} className="chatbot-view">
+    <main aria-label={m.chatbot.dialogAria} className="chatbot-view" data-clarity-mask="true">
       <div aria-hidden="true" className={`chatbot-toolbar${toolbarScrolled ? ' is-scrolled' : ''}`} />
       {storageError && <p className="chatbot-storage-warning" role="status">{m.chatbot.storageError}</p>}
 

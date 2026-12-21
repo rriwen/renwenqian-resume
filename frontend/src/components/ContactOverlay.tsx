@@ -59,7 +59,7 @@ export function ContactOverlay({ dark, open, close }: { dark: boolean; open: boo
       <div ref={panelRef} className="contact-panel" onClick={(event) => event.stopPropagation()}>
         <div className="contact-copy">
           <h2>{m.contact.title}</h2>
-          <div className="contact-details">
+          <div className="contact-details" data-clarity-mask="true">
             <a href="mailto:rriwen@gmail.com">rriwen@gmail.com</a>
             <span aria-label={m.contact.wechatAria}>18362976211</span>
           </div>

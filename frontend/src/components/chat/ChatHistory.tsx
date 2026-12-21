@@ -61,7 +61,7 @@ export function ChatHistory({ conversations, activeId, onSelect, onDelete }: Pro
     return () => { document.removeEventListener('pointerdown', onPointer); root?.removeEventListener('keydown', onKey) }
   }, [open])
 
-  return <div className="chatbot-history" ref={rootRef} onBlur={(event) => {
+  return <div className="chatbot-history" data-clarity-mask="true" ref={rootRef} onBlur={(event) => {
     if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
   }}>
     <button ref={triggerRef} className="icon-button chatbot-history-trigger" type="button" aria-label={m.chatbot.history} title={m.chatbot.history} aria-haspopup="dialog" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((value) => !value)}>
@@ -75,17 +75,17 @@ export function ChatHistory({ conversations, activeId, onSelect, onDelete }: Pro
       </div>
       {history.length === 0 ? <p className="chatbot-history-empty">{m.chatbot.historyEmpty}</p> :
         <ul className="chatbot-history-list" onScroll={() => setPendingDelete(null)}>
-          {history.map((conversation) => <li key={conversation.id} className="chatbot-history-row">
+          {history.map((conversation, index) => <li key={conversation.id} className="chatbot-history-row">
             <button type="button" className="chatbot-history-item" aria-current={conversation.id === activeId ? 'true' : undefined}
               onClick={() => { setOpen(false); onSelect(conversation.id) }}>
-              <span className="chatbot-history-title">{conversation.title}</span>
+              <span id={`${panelId}-${index}`} className="chatbot-history-title">{conversation.title}</span>
               <span className="chatbot-history-meta">
                 <time dateTime={new Date(conversation.updatedAt).toISOString()}>{dateFormat.format(conversation.updatedAt)}</time>
                 {conversation.status === 'generating' && <span className="chatbot-history-generating">{m.chatbot.generating}</span>}
               </span>
             </button>
             <button type="button" className="icon-button chatbot-history-delete" title={m.chatbot.deleteConversation}
-              aria-label={`${m.chatbot.deleteConversation}：${conversation.title}`} aria-expanded={pendingDelete === conversation.id}
+              aria-label={m.chatbot.deleteConversation} aria-describedby={`${panelId}-${index}`} aria-expanded={pendingDelete === conversation.id}
               aria-haspopup="dialog" aria-controls={pendingDelete === conversation.id ? confirmId : undefined}
               onClick={(event) => { deleteTriggerRef.current = event.currentTarget; setDeleteFailed(false); setPendingDelete((current) => current === conversation.id ? null : conversation.id) }}>
               <TrashIcon size={18} aria-hidden="true" />

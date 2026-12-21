@@ -49,7 +49,7 @@ export function Home({ onAsk, dark, onToggleTheme }: Props) {
           ><span key={waveVersion} className={`home-wave${waveVersion ? " is-clicked" : ""}`} aria-hidden="true">👋🏻</span></button></h1>
           <p className="home-intro">{m.home.description}</p>
           <div className="home-chat-entry">
-            <form className="home-chat-form prompt-composer" aria-label={"向我提问"} onSubmit={(event) => {
+            <form className="home-chat-form prompt-composer" data-clarity-mask="true" aria-label={"向我提问"} onSubmit={(event) => {
               event.preventDefault();
               if (!question.trim()) return;
               questionRef.current?.focus();

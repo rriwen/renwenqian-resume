@@ -5,6 +5,7 @@ import { getProjectNavigationGroups, getProjectViewBySlug } from '../data/projec
 import { useLanguage } from '../i18n/LanguageContext'
 import { IconClose, IconPlayground, IconFileText, IconNewChat, IconPalette, IconSidebarToggle, IconSparkle, IconTerminal } from './Icons'
 import { SidebarRail } from './SidebarRail'
+import { ClaritySettings } from './ClaritySettings'
 
 type Props = {
   onNewChat: () => void
@@ -110,6 +111,7 @@ export function SiteSidebar({ onNewChat, open, onClose, triggerRef, launcherRef,
           <Link to="/playground" className="sidebar-link" aria-current={selectedPathname === '/playground' || selectedPathname === '/experiments' ? 'page' : undefined}><IconPlayground /><span>AI Lab</span></Link>
         </nav>
         {desktopCollapsed && <SidebarRail onNewChat={onNewChat} />}
+        <ClaritySettings drawerOpen={open} />
       </aside>
     </>
   )

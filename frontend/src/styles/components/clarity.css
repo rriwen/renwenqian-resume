@@ -1,0 +1,47 @@
+.privacy-settings {
+  align-self: flex-start;
+  padding: var(--space-3) var(--space-6) max(var(--space-4), env(safe-area-inset-bottom));
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.privacy-settings:hover { color: var(--text); }
+.privacy-notice {
+  flex: none;
+  max-height: 48dvh;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-6) max(var(--space-4), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.65;
+}
+.privacy-notice p { margin: 0; }
+.privacy-notice summary { cursor: pointer; padding-block: var(--space-1); }
+.privacy-notice a { text-decoration: underline; text-underline-offset: 3px; }
+.privacy-notice > div { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.privacy-notice .ui-button { flex: 1; padding: var(--space-1); border-radius: var(--radius-pill); font-size: var(--text-xs); }
+.privacy-notice .ui-button[aria-pressed="true"] { border-color: var(--text); background: var(--subtle); }
+.privacy-mobile { display: none; }
+@media (min-width: 901px) {
+  .site-sidebar.is-collapsed :is(.privacy-settings, .privacy-notice) { display: none; }
+}
+@media (max-width: 900px) {
+  /* Leave the last project and links reachable even before the visitor chooses. */
+  body:has(.privacy-mobile):not(:has(.chatbot-view)) .app-frame:has(.home-redesign),
+  body:has(.privacy-mobile):not(:has(.chatbot-view)) .home-redesign {
+    min-height: calc(100dvh - 156px);
+  }
+  body:not(:has(.chatbot-view, [aria-modal="true"], dialog[open])) .privacy-mobile {
+    display: block;
+    position: sticky;
+    z-index: 45;
+    bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    margin: 0 auto max(var(--space-3), env(safe-area-inset-bottom));
+    width: min(420px, calc(100% - 24px));
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+  .privacy-mobile .privacy-notice { border: 0; padding: var(--space-3) var(--space-4); }
+}
