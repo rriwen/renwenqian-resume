@@ -2,8 +2,8 @@ import type { Locale } from '../i18n/translations'
 
 export const projectCategories = [
   { id: 'ai-products', label: { zh: 'AI 产品',} },
-  { id: 'data-tools', label: { zh: '平台工具',} },
   { id: 'design-systems', label: { zh: 'AI 设计工程',} },
+  { id: 'data-tools', label: { zh: '平台工具',} },
 ] as const
 
 export type ProjectCategory = (typeof projectCategories)[number]['id']
@@ -30,6 +30,13 @@ export const projects: Project[] = [
     category: 'ai-products',
     image: '/images/datapilot-hero.png',
     tags: { zh: ['AI Native', '用户增长', '商业化'],},
+  },
+  {
+    id: 12, slug: 'maas', title: 'OceanBase MaaS',
+    navigationTitle: { zh: 'MaaS 平台' },
+    category: 'ai-products',
+    image: '/images/maas/market.png',
+    tags: { zh: ['开发者体验', '模型服务', '前端实现'] },
   },
   {
     navigationTitle: { zh: 'AgentOps',},

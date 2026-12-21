@@ -1,12 +1,12 @@
 import { MeshGradientBackground } from './MeshGradientBackground'
 import type { DataPilotSection } from '../../data/projects/dataPilot'
 
-export function DataPilotJourney({ diagram }: { diagram: NonNullable<DataPilotSection['diagram']> }) {
-  const legend = diagram.kind === 'paths'
+export function DataPilotJourney({ diagram, showLegend = true, mesh = true }: { diagram: NonNullable<DataPilotSection['diagram']>; showLegend?: boolean; mesh?: boolean }) {
+  const legend = showLegend && diagram.kind === 'paths'
     ? Array.from(new Map(diagram.lanes.flatMap(lane => lane.steps).filter(step => step.actor).map(step => [step.actor, step.actorLabel])).entries())
     : []
   return <figure className={`datapilot-journey datapilot-journey--${diagram.kind === 'flow' ? 'paths datapilot-journey--flow' : diagram.kind}`} aria-label={diagram.caption}>
-    {diagram.kind !== 'journey' && <MeshGradientBackground speed={0.4} />}
+    {mesh && diagram.kind !== 'journey' && <MeshGradientBackground speed={0.4} />}
     {diagram.kind === 'paths' && (diagram.example || legend.length > 0) && <div className="datapilot-path-meta">
       {diagram.example ? <span className="datapilot-path-example">{diagram.example}</span> : <span />}
       {legend.length > 0 && <div className="datapilot-path-legend" aria-label="角色图例">

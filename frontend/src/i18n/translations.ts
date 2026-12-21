@@ -128,7 +128,7 @@ export const translations: Record<Locale, Messages> = {
     home: {
       title: '泗澄 | 产品设计师',
       greeting: '你好，我是泗澄',
-      description: 'AI 产品设计师，专注 AI 产品、效率工具和复杂系统',
+      description: '产品设计师，专注企业级 AI 产品、开发者工具与设计工程',
     },
     experiments: {
       title: 'AI Lab',

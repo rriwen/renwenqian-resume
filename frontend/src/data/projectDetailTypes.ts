@@ -18,6 +18,10 @@ export type ProjectGalleryItem = {
   caption: string
   /** 在正文画廊中隐藏图注，仍保留图片按钮与全屏预览的说明。 */
   hideCaption?: boolean
+  /** 设计复盘示意，不用作聊天中的真实产品截图。 */
+  simulated?: boolean
+  /** 允许在灯箱中放大查看细节，适合宽幅控制台截图。 */
+  zoomable?: boolean
   /** 透明配图直接融入页面，不显示画廊底色和边框。 */
   transparentBackground?: boolean
   /** 展示原稿的指定区域。可选 tile 为构建生成的等分辨率局部图，也用于放大查看。 */
@@ -95,6 +99,7 @@ export type ProjectDetailComparison = {
 }
 
 export type ProjectWorkflowData = {
+  variant?: 'delivery'
   limitation?: { title: string; body: string }
   title?: string
   steps: { title: string; body: string; branch?: { title: string; body: string } }[]

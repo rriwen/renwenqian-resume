@@ -6,6 +6,7 @@ import { getProjectViewBySlug } from '../data/projectViews'
 import { useLanguage } from '../i18n/LanguageContext'
 import '../styles/project.css'
 
+const MaasCaseStudy = lazy(() => import('../components/project/MaasCaseStudy').then(module => ({ default: module.MaasCaseStudy })))
 const DataPilotCaseStudy = lazy(() => import('../components/project/DataPilotCaseStudy').then(module => ({ default: module.DataPilotCaseStudy })))
 const DevelopmentEditorsCaseStudy = lazy(() => import('../components/project/DevelopmentEditorsCaseStudy').then(module => ({ default: module.DevelopmentEditorsCaseStudy })))
 const DatabaseOpsVisualCaseStudy = lazy(() => import('../components/project/DatabaseOpsVisualCaseStudy').then(module => ({ default: module.DatabaseOpsVisualCaseStudy })))
@@ -61,6 +62,10 @@ export function ProjectDetail() {
       }
     }
     return <Suspense fallback={fallback}><DevelopmentEditorsCaseStudy /></Suspense>
+  }
+
+  if (project.slug === 'maas') {
+    return <Suspense fallback={fallback}><MaasCaseStudy project={project} detail={detail} /></Suspense>
   }
 
   if (project.slug === 'dataagent') {

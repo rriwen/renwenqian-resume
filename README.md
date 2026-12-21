@@ -60,7 +60,7 @@ AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astr
 | 首页精选项目与缩略图 | [`homeProjects.ts`](frontend/src/data/homeProjects.ts) 按 slug 关联项目与 [800px 预览图](frontend/public/images/home-previews/)。更新首页封面时沿用 Data Agent 应用对话图及其余三项的项目原图，生成宽 800px、质量 84 的 JPEG |
 | 同一项目的独立展示入口 | [`frontend/src/data/projectViews.ts`](frontend/src/data/projectViews.ts) 维护导航视图与来源项目映射；`getProjectNavigationGroups` 使用项目正式地址且不再增加别名入口，桌面侧栏、收起栏和移动抽屉共用；视图不加入 `projects` 清单，不重复生成聊天语料 |
 | 通用项目详情与类型 | [`projectDetails.ts`](frontend/src/data/projectDetails.ts) 按 slug 分派项目并保留原有导出。[`projectDetailTypes.ts`](frontend/src/data/projectDetailTypes.ts) 定义章节、正文、表格与配图类型，供详情页和聊天共用 |
-| 具体案例正文 | [Text2SQL](frontend/src/data/projects/text2sql.ts)、[任务流编辑器](frontend/src/data/projects/workflowEditor.ts)、[SQL 编辑器](frontend/src/data/projects/sqlEditor.ts)、[数据库运维平台](frontend/src/data/projects/databaseOpsDetail.ts)、[AgentOps](frontend/src/data/projects/agentOps.ts) |
+| 具体案例正文 | [OceanBase MaaS](frontend/src/data/projects/maas.ts)（[双路径图与封面](frontend/src/components/project/MaasCaseStudy.tsx)、[模拟配图](frontend/public/images/maas/)）、[Text2SQL](frontend/src/data/projects/text2sql.ts)、[任务流编辑器](frontend/src/data/projects/workflowEditor.ts)、[SQL 编辑器](frontend/src/data/projects/sqlEditor.ts)、[数据库运维平台](frontend/src/data/projects/databaseOpsDetail.ts)、[AgentOps](frontend/src/data/projects/agentOps.ts) |
 | DataPilot 文案、链接、配图 | [`frontend/src/data/projects/dataPilot.ts`](frontend/src/data/projects/dataPilot.ts)，页面与聊天共用；POC 以制造业为主线，依据演示准备材料组织业务理解、场景筛选、指标映射、演示数据、连续任务、评价要求和阶段产出；保留六个原章节深链接，新增 `poc-demo-data`，区分意向演示、正式验证与模拟数据；`DataPilotPocSection.tsx` 复用产品体验的单标题正文、加粗标签列表与 `DetailTable.tsx`，任务示例说明和验证边界同步进入聊天语料 |
 | Data Agent 对话体验设计 Tab | [`data/projects/dataPilotNarrative.ts`](frontend/src/data/projects/dataPilotNarrative.ts) 提供独立叙事，复用原版演进素材与结果指标；默认展示 narrative，仅展示对话体验设计与海外 SaaS 探索；旧正文深链接保留，`editorialNotes` 仅展示待补材料，不进入聊天事实 |
 | Data Agent 生产晨会场景 | `data/projects/dataPilotScenario.ts` 保存五步示例与截图要求；`DataPilotScenario.tsx` 手动切换提出问题、持续追问、分析原因、生成应用、修改应用。步骤以编号、连接线与当前态展示，可直接跳转；示例数据与截图占位不进入聊天事实或媒体清单。 |
@@ -313,7 +313,7 @@ Data Agent 当前仅展示对话体验设计，隐藏海外 SaaS 探索及正文
 
 Data Agent「成果可用」沿用「分析可信」的展开式 Tab 与圆角外框，复用已有正文和真实配图，缺少对应截图的条目保留占位；章节 ID `narrative-exploration` 保持不变。
 
-- 项目导航依次为 AI 产品、平台工具、AI 设计工程，AI Lab 菜单位于 AI 设计工程下方，桌面、收起栏与移动菜单均展示；`/playground` 复用 `pages/Experiments.tsx`，展示上图下文的作品卡片，桌面三列、窄屏两列或单列，卡片和弹窗共用项目标题，首张为「Token 用量」，「4x 提示词库」位于最后一个作品位，封面为 16:9，样式位于 `styles/components/playground.css`，保留 `/experiments` 旧路由。
+- 项目导航依次为 AI 产品、AI 设计工程、平台工具，AI Lab 菜单位于平台工具下方，桌面、收起栏与移动菜单均展示；`/playground` 复用 `pages/Experiments.tsx`，展示上图下文的作品卡片，桌面三列、窄屏两列或单列，卡片和弹窗共用项目标题，首张为「Token 用量」，「4x 提示词库」位于最后一个作品位，封面为 16:9，样式位于 `styles/components/playground.css`，保留 `/experiments` 旧路由。
 
 ### TokenHub 交互预览
 

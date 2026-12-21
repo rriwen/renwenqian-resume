@@ -2,6 +2,7 @@ import type { Locale } from '../i18n/translations'
 import type { ProjectDetailBlock } from './projectDetailTypes'
 import { getDataPilotContent } from './projects/dataPilot'
 import { getDesignEngineeringContent } from './projects/designEngineering'
+import { maasDetail } from './projects/maas'
 import { text2sqlDetail } from './projects/text2sql'
 import { workflowEditorDetail } from './projects/workflowEditor'
 import { databaseOpsDetail } from './projects/databaseOpsDetail'
@@ -37,6 +38,7 @@ const details = new Map<string, ProjectDetailBlock>([
       { src: '/images/memory-m0-experience-flow.png', previewSize: [1024, 1024], caption: '经验沉淀逻辑' },
     ],
   }],
+  ['maas', maasDetail],
   ['text2sql', text2sqlDetail],
   ['workflow-editor', workflowEditorDetail],
   ['design-token', { tags: ['设计系统'], paragraphs: ['内容准备中。'], gallery: [] }],

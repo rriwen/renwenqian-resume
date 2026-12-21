@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { getAdjacentProjects, getProjectBySlug, getProjectGroups, getProjectTitle, projectCategories, projects } from '../frontend/src/data/projects'
 import { DATABASE_OPS_PROTOTYPE_URL, getProjectDetail, type ProjectGalleryItem } from '../frontend/src/data/projectDetails'
 import { getProjectAnchors } from '../frontend/src/data/projectAnchors'
 import { DATA_PILOT_DEMO_URL, DATA_PILOT_VISIBLE_PARTS, getDataPilotContent } from '../frontend/src/data/projects/dataPilot'
+import { maasBoards, maasCover, maasDesignDecisions, maasFlow, maasJourney, maasLimitExample, maasModelPerformance } from '../frontend/src/data/projects/maas'
 import { getDatabaseOpsFunnel, getFunnelStageMetrics } from '../frontend/src/data/projects/databaseOps'
 import { translations } from '../frontend/src/i18n/translations'
 import { interviewSystemPrompts } from '../frontend/src/lib/chat/interviewPrompt'
@@ -278,12 +279,92 @@ test('case-study anchors cover actual content and retain stable section identiti
   }
 })
 
+test('MaaS preserves developer tasks and distinguishes illustrative data from delivery facts', () => {
+  const project = getProjectBySlug('maas')!
+  assert.equal(project.category, 'ai-products')
+  assert.ok(!project.hiddenFromNavigation)
+  const detail = getProjectDetail(project.slug, 'zh')!
+  assert.deepEqual(getProjectAnchors(detail, 'zh').map(anchor => anchor.id),
+    ['project-overview', 'project-background', 'service-scenario', 'design-approach', 'model-selection', 'rate-limits', 'monitoring', 'delivery'])
+  assert.deepEqual(maasDesignDecisions.map(item => item.features), [['模型市场'], ['用量监控', '限速限额'], ['模型性能对比']])
+  const rateLimits = detail.sections!.find(section => section.id === 'rate-limits')!
+  assert.equal(rateLimits.title, maasDesignDecisions[1].dimension)
+  assert.deepEqual(rateLimits.images.map(image => image.src), ['/images/maas/usage-limits.png'])
+  const monitoring = detail.sections!.find(section => section.id === 'monitoring')!
+  assert.equal(monitoring.title, maasDesignDecisions[2].dimension)
+  assert.deepEqual(monitoring.images, [])
+  const { models, maxThroughput, maxLatency, description } = maasModelPerformance
+  assert.match(description, /示例数据/)
+  assert.ok(models.length > 1)
+  assert.equal(new Set(models.map(item => item.name)).size, models.length)
+  assert.equal(new Set(models.map(item => item.color)).size, models.length)
+  for (const model of models) {
+    assert.ok(model.throughput > 0 && model.throughput <= maxThroughput)
+    assert.ok(model.latency > 0 && model.latency <= maxLatency)
+  }
+  assert.ok(maasDesignDecisions.every(item => item.purpose && item.dimension && item.purpose !== item.dimension && !item.dimension.includes('\n')))
+  const delivery = detail.sections!.find(section => section.id === 'delivery')!
+  assert.equal(delivery.workflow, undefined)
+  const links = delivery.paragraphs.flatMap(para => typeof para === 'string' ? [] : para.map(run => run.href).filter(Boolean))
+  assert.deepEqual(links, ['/project/aidesignsystem'])
+  const selection = detail.sections!.find(section => section.id === 'model-selection')!
+  assert.equal(selection.title, maasDesignDecisions[0].dimension)
+  assert.deepEqual(selection.legacyIds, ['first-call'])
+  assert.deepEqual(selection.images.map(image => image.src), ['/images/maas/chooser.png'])
+  for (const section of [selection, rateLimits, monitoring]) {
+    assert.equal(section.paragraphs.length, 1)
+    assert.equal(section.subsections?.length ?? 0, 0)
+  }
+  assert.equal(project.image, maasCover.src)
+  const scenario = detail.sections!.find(section => section.id === 'service-scenario')!
+  assert.equal(scenario.paragraphs.length, 1)
+  assert.match(String(scenario.paragraphs[0]), /智能客服.*在线答疑.*夜间工单摘要/)
+  assert.equal(maasJourney.example, undefined)
+  assert.equal(maasJourney.lanes.length, 2)
+  assert.ok(maasJourney.lanes.every(lane => lane.processingLabel))
+  const compact = Object.values(maasBoards).map(board => board.compact)
+  assert.ok(compact.every(image => image.previewSize![0] < image.previewSize![1]))
+  const images = [maasCover, maasFlow, ...compact, ...detail.sections!.flatMap(section => [
+    ...section.images, ...(section.subsections ?? []).flatMap(part => part.images ?? []),
+  ])]
+  assert.equal(new Set(images.map(image => image.src)).size, 2 + 2 * Object.keys(maasBoards).length)
+  for (const image of images) {
+    assert.ok(image.simulated && image.zoomable && image.previewSize && image.caption)
+    const png = readFileSync(new URL(`../frontend/public${image.src}`, import.meta.url))
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], image.previewSize, image.src)
+  }
+  const corpus = buildSiteCorpus('zh')
+  assert.equal(new Set(Object.values(maasBoards).map(board => board.wide.previewSize?.join('/'))).size, 1)
+  const maas = corpus.split('### OceanBase MaaS (slug: maas)')[1].split(/\n### [^#]/)[0]
+  const sectionText = (title: string) => maas.split(`#### ${title}\n`)[1].split('\n#### ')[0]
+  assert.ok(sectionText(scenario.title).includes('P90 首字延迟 / 平均吞吐量'))
+  assert.ok(sectionText('如何设计').includes('产品功能 → 用户目的 → 体验难点 → 设计目标'))
+  assert.ok(sectionText(rateLimits.title).includes(maasLimitExample.title))
+  assert.ok(sectionText(monitoring.title).includes('适合实时对话 / 适合长文本'))
+  assert.ok(sectionText(delivery.title).includes('AI 设计系统 (/project/aidesignsystem)'))
+  assert.ok(!models.some(model => maas.includes(model.name)))
+  assert.ok(!maas.includes('/releaseNote'))
+  for (const text of ['OceanBase MaaS (slug: maas)', 'PR 已合并，平台已上线', '不代表线上实测结果', ...maasLimitExample.steps.flat(),
+    '模型性能对比均为模拟示意',
+    '产品功能 → 用户目的 → 体验难点 → 设计目标',
+    ...maasDesignDecisions.map(item => [item.features.join('、'), item.purpose, item.difficulty, item.dimension].join(' → '))]) {
+    assert.ok(corpus.includes(text), text)
+  }
+  for (const section of [selection, rateLimits, monitoring]) {
+    const description = section.paragraphs[0]
+    assert.ok(typeof description === 'string' && description.length > 0 && corpus.includes(description), section.id)
+  }
+  assert.ok(!corpus.includes(models[0].name))
+  assert.ok(!corpus.includes('swift-8k'))
+  assert.ok(!getChatProjectImages('zh').some(image => image.projectPath.startsWith('/project/maas')))
+})
+
 test('project categories cover every project once with stable groups', () => {
   const groups = getProjectGroups()
   assert.deepEqual(groups.map(({ id, projects: items }) => [id, items.map(({ slug }) => slug)]), [
-    ['ai-products', ['dataagent', 'agentops', 'text2sql', 'Memory']],
-    ['data-tools', ['databaseops', 'datadevelop', 'workflow-editor']],
+    ['ai-products', ['dataagent', 'maas', 'agentops', 'text2sql', 'Memory']],
     ['design-systems', ['aidesignsystem', 'design-token', 'skills', 'design-md']],
+    ['data-tools', ['databaseops', 'datadevelop', 'workflow-editor']],
   ])
   assert.equal(new Set(projectCategories.map(({ id }) => id)).size, projectCategories.length)
   const grouped = groups.flatMap((group) => group.projects)

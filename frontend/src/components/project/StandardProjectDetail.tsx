@@ -10,7 +10,7 @@ import { WorkflowOperationCards } from './WorkflowOperationCards'
 import { WorkflowExecutionCards } from './WorkflowExecutionCards'
 import { CaseStudyHeroPalette, CaseStudyGallery, CaseStudyMediaFrame, CaseStudyPlaceholder, CaseStudyPrototype } from './CaseStudyMedia'
 import { ProjectFunnel } from './ProjectFunnel'
-import { DesignEngineeringFigures, DesignTokenDiagram } from './DesignEngineeringFigures'
+import { DesignEngineeringFigures, DesignFlow, DesignTokenDiagram } from './DesignEngineeringFigures'
 import { DesignCliDemo } from './DesignCliDemo'
 import { DesignMappingDemo } from './DesignMappingDemo'
 import { DesignRuleDemo } from './DesignRuleDemo'
@@ -130,11 +130,14 @@ type Props = {
   beforeTabsParagraphs?: ProjectDetailParagraph[]
   tabs?: ReactNode
   headerControls?: ReactNode
+  readingTitle?: string
+  overviewMedia?: ReactNode
+  sectionMedia?: Partial<Record<string, ReactNode>>
   panelId?: string
   labelledBy?: string
 }
 
-export function StandardProjectDetail({ project, detail, presentation, beforeTabsParagraphs, tabs, headerControls, panelId, labelledBy }: Props) {
+export function StandardProjectDetail({ project, detail, presentation, beforeTabsParagraphs, tabs, headerControls, readingTitle, overviewMedia, sectionMedia, panelId, labelledBy }: Props) {
   const { locale, m } = useLanguage()
   const titleRef = useRef<HTMLHeadingElement>(null)
   const heroProject = presentation?.project ?? project
@@ -157,6 +160,8 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
     const Heading = `h${section.headingLevel ?? 2}` as const
     const Subheading = section.headingLevel === 4 ? 'h5' : section.headingLevel === 3 ? 'h4' : 'h3'
     const sharedMappingDemo = isEngineering && section.id === 'code-mapping'
+    const showBackgroundFacts = (project.slug === 'workflow-editor' && section.id === 'context')
+      || (project.slug === 'maas' && section.id === 'project-background')
     const SubsectionLayout = sharedMappingDemo ? MappingSteps : Fragment
     return <section key={section.id} id={section.id} className="project-detail-section" aria-labelledby={`${section.id}-title`}>
       <div className="project-detail-section-copy">
@@ -169,7 +174,7 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
         {project.slug === 'agentops' && section.id === 'project-origin' && overviewFacts}
         {isEngineering && section.id !== 'context'
           ? <DesignEngineeringFigures section={section} />
-          : section.table && (project.slug === 'workflow-editor' && section.id === 'context'
+          : section.table && (showBackgroundFacts
           ? <BackgroundFacts table={section.table} />
           : project.slug === 'workflow-editor' && section.id === 'core-problems'
             ? <dl className="workflow-problem-cards" aria-labelledby={`${section.id}-title`}>
@@ -180,7 +185,9 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
               </dl>
             : <DetailTable table={section.table} titleId={`${section.id}-title`} />)}
         {section.architecture && section.architecture !== heroArchitecture && <ProjectArchitecture architecture={section.architecture} />}
-        {!isEngineering && section.workflow && <ProjectWorkflow workflow={section.workflow} />}
+        {!isEngineering && section.workflow && (section.workflow.variant === 'delivery'
+          ? <DesignFlow data={section.workflow} delivery />
+          : <ProjectWorkflow workflow={section.workflow} />)}
         <SubsectionLayout>{section.subsections?.map((subsection) => (
           <div key={subsection.id} data-subsection={subsection.id} className="project-detail-subsection">
             <Subheading id={`${section.id}-${subsection.id}-title`} hidden={subsection.hideTitle || (project.slug === 'workflow-editor' && ['layout', 'canvas', 'task-configuration', 'nodes-and-connections', 'task-status', 'failed-task'].includes(subsection.id))}>{subsection.title}</Subheading>
@@ -278,12 +285,12 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
         ))}</SubsectionLayout>
       </div>
       {section.screenshotPlaceholder && <CaseStudyPlaceholder title={section.screenshotPlaceholder} />}
-      {section.images.length > 0 && <SectionGallery items={section.images} disclosure={section.imagesDisclosure} />}
+      {sectionMedia?.[section.id] ?? (section.images.length > 0 && <SectionGallery items={section.images} disclosure={section.imagesDisclosure} />)}
     </section>
   }
   return (
     <main className="datapilot-case-page project-detail-standard-page case-study-page" data-project-slug={project.slug}>
-      <ReadingPageHeader title={title} titleRef={titleRef} controls={headerControls} />
+      <ReadingPageHeader title={readingTitle ?? title} titleRef={titleRef} controls={headerControls} />
       <div className="page-shell datapilot-case-shell">
         <header id="project-overview" className="datapilot-case-hero project-case-overview">
           <h1 ref={titleRef} className="page-title">
@@ -295,10 +302,10 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
             {getCaseStudyMethods(heroProject.slug, locale).map(tag => <span className="project-case-tag" key={tag}>{tag}</span>)}
           </div>
           {!detail.hideOverviewMedia && <div className="project-case-cover"><CaseStudyHeroPalette slug={heroProject.slug}>
-            {heroArchitecture ? <ProjectArchitecture architecture={heroArchitecture} />
+            {overviewMedia ?? (heroArchitecture ? <ProjectArchitecture architecture={heroArchitecture} />
               : detail.overviewPrototype ? <CaseStudyMediaFrame><PrototypePreview {...detail.overviewPrototype} /></CaseStudyMediaFrame>
               : ['design-token', 'design-md'].includes(project.slug) ? <CaseStudyPlaceholder title={title} />
-              : <CaseStudyGallery items={[{ ...heroImage, hideCaption: true, previewCrop: { aspectRatio: heroProject.slug === 'text2sql' ? 2 : 1.88, objectPosition: 'top' } }]} />}
+              : <CaseStudyGallery items={[{ ...heroImage, hideCaption: true, previewCrop: { aspectRatio: heroProject.slug === 'text2sql' ? 2 : 1.88, objectPosition: 'top' } }]} />)}
           </CaseStudyHeroPalette></div>}
           {(detail.demoUrl || detail.externalUrl) && <a className="ui-button case-study-demo" href={detail.demoUrl || detail.externalUrl} target="_blank" rel="noopener noreferrer">{detail.demoUrl ? ('体验交互原型') : m.workDetail.viewSite} ↗</a>}
         </header>

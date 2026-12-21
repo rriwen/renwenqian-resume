@@ -188,7 +188,7 @@
 .case-study-page #design-highlights > ul > li { padding: 24px 0; margin: 0 !important; border-bottom: 1px solid var(--rule); }
 
 /* Project-specific hero hues share one mesh shader and motion rhythm. */
-[data-hero-palette="dataagent"] { --showcase-ice: #c5f4ff; --showcase-sky: #91cfff; --showcase-blue: #438fff; --showcase-lavender: #d5e4ff; }
+[data-hero-palette="dataagent"], [data-hero-palette="maas"] { --showcase-ice: #c5f4ff; --showcase-sky: #91cfff; --showcase-blue: #438fff; --showcase-lavender: #d5e4ff; }
 [data-hero-palette="databaseops"] { --showcase-ice: #dcf9f6; --showcase-sky: #a1e7ec; --showcase-blue: #53b9d5; --showcase-lavender: #c4e9ff; }
 [data-hero-palette="agentops"] { --showcase-ice: #eee4ff; --showcase-sky: #c9b5f5; --showcase-blue: #9371df; --showcase-lavender: #f1d6ef; }
 [data-hero-palette="text2sql"] { --showcase-ice: #e4f6dc; --showcase-sky: #bee8ce; --showcase-blue: #6bbcaa; --showcase-lavender: #d7f5ec; }

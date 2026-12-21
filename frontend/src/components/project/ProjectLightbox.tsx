@@ -18,6 +18,9 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
   const { m } = useLanguage()
   const galleryLen = items.length
   const region = items[index].sourceRegion
+  const canZoom = items[index].zoomable && !region && !preview
+  const [zoomed, setZoomed] = useState(false)
+  const zoomArea = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
   const [lightboxIntrinsic, setLightboxIntrinsic] = useState<{ w: number; h: number } | null>(null)
 
@@ -35,14 +38,19 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
   }, [returnFocusTo])
 
   useEffect(() => {
+    setZoomed(false)
     setLightboxIntrinsic(null)
     if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.querySelector('button')?.focus()
   }, [index])
 
   useEffect(() => {
+    if (zoomed) zoomArea.current?.focus({ preventScroll: true })
+  }, [zoomed])
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      if (event.target !== zoomArea.current && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
         event.preventDefault()
         if (event.key === 'ArrowLeft' && index > 0) onChange(index - 1)
         if (event.key === 'ArrowRight' && index < galleryLen - 1) onChange(index + 1)
@@ -179,7 +187,12 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
           minHeight: 0,
         }}
       >
-        {preview ?? (region ? (
+        {canZoom && zoomed ? (
+          <div ref={zoomArea} tabIndex={0} role="region" aria-label="放大图片，使用方向键或滑动查看"
+            className="project-lightbox-zoom-area">
+            <img src={items[index].src} alt={items[index].caption} />
+          </div>
+        ) : preview ?? (region ? (
           <div style={{ position: 'relative', overflow: 'hidden', flexShrink: 0, width: `min(calc(100vw - 3rem), calc((100dvh - 9rem) * ${region.width / region.height}))`, aspectRatio: `${region.width} / ${region.height}`, borderRadius: 'var(--radius-sm)', background: '#fff' }}>
             <img src={items[index].src} alt={items[index].caption} style={{ position: 'absolute', display: 'block', maxWidth: 'none', width: `${100 * region.sourceWidth / region.width}%`, height: 'auto', left: `${-100 * region.x / region.width}%`, top: `${-100 * region.y / region.height}%` }} />
           </div>
@@ -227,6 +240,12 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
         >
           {items[index].caption}
         </p>
+        {canZoom && (
+          <button type="button" className="ui-button" aria-pressed={zoomed}
+            onClick={() => setZoomed(value => !value)}>
+            {zoomed ? '适应屏幕' : '放大查看'}
+          </button>
+        )}
         {captionAction}
       </div>
     </div>,

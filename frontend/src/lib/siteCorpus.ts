@@ -4,6 +4,7 @@ import { projectDescriptions } from '../data/homeProjects'
 import { getProjectCasePath, getProjectNavigationTitle, getProjectTitle, projects } from '../data/projects'
 import { getProjectDetail, type ProjectDetailBlock, type ProjectDetailParagraph, type ProjectDetailTable } from '../data/projectDetails'
 import { DATA_PILOT_VISIBLE_PARTS, getDataPilotContent } from '../data/projects/dataPilot'
+import { maasDesignColumns, maasDesignDecisions, maasJourney, maasLimitExample, maasModelPerformance } from '../data/projects/maas'
 import { getAboutContent, stripMarkdownInline } from '../content/about'
 import { translations, type Locale } from '../i18n/translations'
 import { getCaseStudyIntroduction, getCaseStudyMethods } from '../data/projects/caseStudyPresentation'
@@ -45,7 +46,30 @@ function serializeTable(table: ProjectDetailTable): string[] {
   return lines
 }
 
-function serializeProjectBlock(block: ProjectDetailBlock): string {
+function serializeMaasExamples(sectionId: string): string[] {
+  switch (sectionId) {
+    case 'service-scenario':
+      return [
+        'MaaS 设计复盘示例。客服应用、限流排查和模型性能对比均为模拟示意，不代表线上实测结果。',
+        ...maasJourney.lanes.map(lane => [
+          lane.title, ...lane.steps.map(step => step.detail ? `${step.title}（${step.detail}）` : step.title), lane.processingLabel,
+        ].join(' → ')),
+      ]
+    case 'design-approach':
+      return [
+        maasDesignColumns.join(' → '),
+        ...maasDesignDecisions.map(item => [item.features.join('、'), item.purpose, item.difficulty, item.dimension].join(' → ')),
+      ]
+    case 'rate-limits':
+      return [maasLimitExample.title, maasLimitExample.summary, maasLimitExample.steps.map(step => step.join(' · ')).join(' → ')]
+    case 'monitoring':
+      return [maasModelPerformance.description, maasModelPerformance.models.map(model => model.callout).filter(Boolean).join(' / ')]
+    default:
+      return []
+  }
+}
+
+function serializeProjectBlock(block: ProjectDetailBlock, slug: string): string {
   const parts: string[] = []
   if (block.tags.length) parts.push(`Tags: ${block.tags.join(', ')}`)
   for (const fact of block.overviewFacts ?? []) parts.push(`${fact.label}: ${fact.value}`)
@@ -132,7 +156,8 @@ function serializeProjectBlock(block: ProjectDetailBlock): string {
       }
       parts.push(...(subsection.images ?? []).map((image) => image.caption).filter(Boolean))
     }
-    parts.push(...section.images.map((image) => image.caption).filter(Boolean))
+    parts.push(...section.images.filter(image => !image.simulated).map(image => image.caption).filter(Boolean))
+    if (slug === 'maas') parts.push(...serializeMaasExamples(section.id))
   }
   if (block.externalUrl) parts.push(`Link: ${block.externalUrl}`)
   if (block.gallery?.length) {
@@ -358,7 +383,7 @@ export function buildSiteCorpus(locale: Locale): string {
       const introduction = getCaseStudyIntroduction(p.slug, locale)
       if (introduction) lines.push(introduction)
       const methods = getCaseStudyMethods(p.slug, locale)
-      lines.push(serializeProjectBlock({ ...detail, tags: methods.length ? methods : detail.tags }))
+      lines.push(serializeProjectBlock({ ...detail, tags: methods.length ? methods : detail.tags }, p.slug))
     } else {
       lines.push('（无详情文案）')
     }

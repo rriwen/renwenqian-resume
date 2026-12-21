@@ -16,6 +16,7 @@ export const getCaseStudyIntroduction = (slug: string, locale: Locale) => introd
 const methods: Record<string, string[]> = {
   dataagent: ['AI Native', '产品判断', '智能交互', '场景验证'],
   databaseops: ['复杂系统', '问题诊断', '流程重构', '体验度量'],
+  maas: ['AI 基础设施', '开发者体验', '性能监控', '前端实现'],
   agentops: ['产品孵化', '场景分析', '原型设计'],
   text2sql: ['产品设计', 'AI 交互', '专业工具'],
   datadevelop: ['开发者体验', '用户访谈', '可用性测试', '设计规范'],

@@ -370,3 +370,17 @@
 .project-detail-table-decision { margin-right: var(--space-2); font-weight: 600; }
 .project-detail-table-decision.is-selected { color: var(--success); }
 .project-detail-table-decision.is-excluded { color: var(--danger); }
+
+.project-lightbox-zoom-area {
+  width: calc(100vw - var(--space-12));
+  max-height: calc(100dvh - 11rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-sm);
+}
+.project-lightbox-zoom-area img {
+  display: block;
+  width: max(1280px, 150vw);
+  max-width: none;
+  height: auto;
+}

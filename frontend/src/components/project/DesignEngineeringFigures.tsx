@@ -9,7 +9,7 @@ import '../../styles/components/design-approach.css'
 const developmentIcons = [ClipboardTextIcon, SquaresFourIcon, MagnifyingGlassIcon, CodeIcon, ChecksIcon, ArrowsClockwiseIcon]
 const deliveryIcons = [ClipboardTextIcon, PencilRulerIcon, GitPullRequestIcon, PlugsConnectedIcon]
 
-function DesignFlow({ data, delivery }: { data: ProjectWorkflowData; delivery: boolean }) {
+export function DesignFlow({ data, delivery }: { data: ProjectWorkflowData; delivery: boolean }) {
   const icons = delivery ? deliveryIcons : developmentIcons
   return <figure className="engineering-flow" data-delivery={delivery}>
     {data.title && <figcaption>{data.title}</figcaption>}
