@@ -293,12 +293,13 @@ test('MaaS preserves developer tasks and distinguishes illustrative data from de
   const monitoring = detail.sections!.find(section => section.id === 'monitoring')!
   assert.equal(monitoring.title, maasDesignDecisions[2].dimension)
   assert.deepEqual(monitoring.images, [])
-  const { models, maxThroughput, maxLatency, description } = maasModelPerformance
+  const { models, maxThroughput, maxLatency, description, regions } = maasModelPerformance
   assert.match(description, /示例数据/)
   assert.ok(models.length > 1)
   assert.equal(new Set(models.map(item => item.name)).size, models.length)
   assert.equal(new Set(models.map(item => item.color)).size, models.length)
   for (const model of models) {
+    assert.ok(!('callout' in model), '场景提示应关联性能区域，避免推荐具体模型')
     assert.ok(model.throughput > 0 && model.throughput <= maxThroughput)
     assert.ok(model.latency > 0 && model.latency <= maxLatency)
   }
@@ -341,7 +342,11 @@ test('MaaS preserves developer tasks and distinguishes illustrative data from de
   assert.ok(sectionText('如何设计').includes('产品功能 → 用户目的 → 设计目标'))
   assert.ok(!maas.includes('体验难点'))
   assert.equal(sectionText(rateLimits.title).trim(), rateLimits.paragraphs[0])
-  assert.ok(sectionText(monitoring.title).includes('适合实时对话 / 适合长文本'))
+  assert.match(String(detail.paragraphs[0]), /接入.*批量调用.*模型性能/)
+  assert.doesNotMatch(maas, /渠道对比|不同渠道|每条摘要的成本/)
+  const performance = sectionText(monitoring.title)
+  assert.ok(performance.includes(description))
+  assert.ok(performance.includes(regions.lowLatency) && performance.includes(regions.highThroughput))
   assert.ok(sectionText(delivery.title).includes('AI 设计系统 (/project/aidesignsystem)'))
   assert.ok(!models.some(model => maas.includes(model.name)))
   assert.ok(!maas.includes('/releaseNote'))

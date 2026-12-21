@@ -60,8 +60,10 @@ function serializeMaasExamples(sectionId: string): string[] {
         maasDesignColumns.join(' → '),
         ...maasDesignDecisions.map(item => [item.features.join('、'), item.purpose, item.dimension].join(' → ')),
       ]
-    case 'monitoring':
-      return [maasModelPerformance.description, maasModelPerformance.models.map(model => model.callout).filter(Boolean).join(' / ')]
+    case 'monitoring': {
+      const { description, regions } = maasModelPerformance
+      return [description, `首字延迟低，${regions.lowLatency}。吞吐量高，${regions.highThroughput}。右上区域兼顾两者。`]
+    }
     default:
       return []
   }

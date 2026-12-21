@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { ArrowRight, ArrowsOut } from '@phosphor-icons/react'
+import { ArrowRight, ArrowsOut, ArrowUp } from '@phosphor-icons/react'
 import type { ProjectDetailBlock } from '../../data/projectDetails'
 import type { Project } from '../../data/projects'
 import {
@@ -86,8 +86,8 @@ function ProductBoard({ board }: { board: (typeof maasBoards)[keyof typeof maasB
 }
 
 function ModelPerformance() {
-  const { description, models, maxThroughput, maxLatency } = maasModelPerformance
-  const [active, setActive] = useState(0)
+  const { description, regions, models, maxThroughput, maxLatency } = maasModelPerformance
+  const [active, setActive] = useState<number | null>(null)
 
   return (
     <figure className="maas-performance" aria-label={description}>
@@ -95,6 +95,7 @@ function ModelPerformance() {
         <div className="maas-chart-head">
           <span><img src="/images/oceanbase-icon.svg" alt="" width="15" />OceanBase MaaS</span>
           <span>平均吞吐量 (tokens/s)</span>
+          <span>示例数据</span>
         </div>
         <div className="maas-scatter">
           <span className="maas-y-title">P90 首字延迟 (s)</span>
@@ -104,12 +105,18 @@ function ModelPerformance() {
           {[0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4].map(value => (
             <span className="maas-y-tick" key={value} style={{ top: value / maxLatency * 100 + '%' }}>{value}</span>
           ))}
-          {models.map(({ name, color, throughput, latency, callout }, index) => (
+          <span className="maas-region-callout maas-region-latency">
+            <ArrowUp aria-label="首字延迟低" weight="bold" />{regions.lowLatency}
+          </span>
+          <span className="maas-region-callout maas-region-throughput">
+            {regions.highThroughput}<ArrowRight aria-label="吞吐量高" weight="bold" />
+          </span>
+          <span className="maas-region-balanced">{regions.balanced}</span>
+          {models.map(({ name, color, throughput, latency }, index) => (
             <button type="button" key={name} className="maas-model-point" aria-pressed={active === index}
-              onClick={() => setActive(index)} data-side={throughput > maxThroughput / 2 ? 'left' : 'right'}
+              onClick={() => setActive(active === index ? null : index)} data-side={throughput > maxThroughput / 2 ? 'left' : 'right'}
               title={`示例数据 · ${throughput} tokens/s · ${latency} s`}
               aria-label={`${name}，平均吞吐量 ${throughput} tokens/s，P90 首字延迟 ${latency} 秒`}
-              aria-description={callout}
               style={{
                 '--model-color': color,
                 '--label-space': Math.max(throughput, maxThroughput - throughput) / maxThroughput,
@@ -118,7 +125,6 @@ function ModelPerformance() {
               } as CSSProperties}>
               <span className="maas-model-dot" />
               <span className="maas-point-label">{name}</span>
-              {callout && <span className="maas-point-callout">{callout}</span>}
             </button>
           ))}
         </div>

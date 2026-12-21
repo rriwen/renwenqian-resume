@@ -23,18 +23,23 @@ export const maasBoards = {
 // Illustrative coordinates only. Keep model values out of the site corpus.
 export const maasModelPerformance = {
   description: '不同模型的平均吞吐量与 P90 首字延迟对比（示例数据）',
+  regions: {
+    lowLatency: '适合实时对话',
+    highThroughput: '适合长文本生成',
+    balanced: '低延迟 · 高吞吐',
+  },
   maxThroughput: 170,
   maxLatency: 4,
   models: [
     { name: 'DeepSeek-V4.1-Flash-1017', throughput: 158, latency: 0.28, color: '#4b72de' },
     { name: 'DeepSeek-V4-Pro', throughput: 62, latency: 1.15, color: '#139b77' },
-    { name: 'Qwen3.5-Plus', throughput: 81, latency: 0.64, color: '#ff8546', callout: '适合实时对话' },
+    { name: 'Qwen3.5-Plus', throughput: 81, latency: 0.64, color: '#ff8546' },
     { name: 'Qwen3.5-Flash', throughput: 128, latency: 0.91, color: '#825ace' },
     { name: 'GLM-5.3', throughput: 109, latency: 1.66, color: '#df60be' },
     { name: 'GLM-5.3-Flash', throughput: 138, latency: 1.4, color: '#e8545c' },
     { name: 'GLM-5.2', throughput: 43, latency: 1.88, color: '#47aed7' },
     { name: 'Doubao-Seed-2.1-Pro', throughput: 88, latency: 2.13, color: '#80b54c' },
-    { name: 'MiniMax-M2.5', throughput: 141, latency: 2.39, color: '#219baf', callout: '适合长文本' },
+    { name: 'MiniMax-M2.5', throughput: 141, latency: 2.39, color: '#219baf' },
     { name: 'Kimi-K2.5', throughput: 39, latency: 2.68, color: '#cc5482' },
     { name: 'DeepSeek-V3.2', throughput: 25, latency: 3.12, color: '#6156af' },
     { name: 'Doubao-Seed-2.0-Lite', throughput: 105, latency: 3.58, color: '#efb023' },
@@ -50,7 +55,7 @@ export const maasDesignColumns = ['产品功能', '用户目的', '设计目标'
 export const maasDesignDecisions = [
   {
     features: ['模型市场'],
-    purpose: '为应用接入合适的模型',
+    purpose: '用业务样本验证模型效果',
     dimension: selectionGoal,
   },
   {
@@ -60,7 +65,7 @@ export const maasDesignDecisions = [
   },
   {
     features: ['模型性能对比'],
-    purpose: '按任务选择响应快的模型',
+    purpose: '权衡首字延迟与输出速度',
     dimension: performanceGoal,
   },
 ]
@@ -79,7 +84,7 @@ export const maasJourney: NonNullable<DataPilotSection['diagram']> = {
         { title: '试用候选模型' },
         { title: '实测响应' },
       ],
-      processingLabel: '关注用户多久看到第一段回复、后续输出是否流畅',
+      processingLabel: '关注用户要等多久才能看到回复，以及后续输出是否流畅',
     },
     {
       title: '离线工单处理',
@@ -91,7 +96,7 @@ export const maasJourney: NonNullable<DataPilotSection['diagram']> = {
         { title: '调整批次与间隔' },
         { title: '复测耗时' },
       ],
-      processingLabel: '关注整批任务能否按时完成，以及每条摘要的成本',
+      processingLabel: '关注每分钟能处理多少条工单，整批摘要能否按时完成',
     },
   ],
 }
@@ -99,7 +104,7 @@ export const maasJourney: NonNullable<DataPilotSection['diagram']> = {
 export const maasDetail: ProjectDetailBlock = {
   tags: ['AI 基础设施', '开发者体验', '性能监控', '前端实现'],
   paragraphs: [
-    '为应用开发者设计模型服务控制台，让选型有依据、限流有迹可查、不同渠道的性能可以比较。',
+    '为应用开发者设计模型服务控制台，帮助他们接入并验证模型、规划批量调用、对比模型性能。',
   ],
   sections: [
     {
@@ -125,7 +130,7 @@ export const maasDetail: ProjectDetailBlock = {
       id: 'service-scenario',
       title: '用户场景',
       paragraphs: [
-        '以智能客服为例，开发者要为在线答疑和夜间工单摘要选择模型。在线答疑要尽快回复用户，夜间则要按调用限额分批处理工单，在早班交接前生成摘要。',
+        '以智能客服为例，开发者先用典型问答和工单验证模型效果。在线答疑要尽快响应，夜间工单摘要则要按调用限额分批生成，在早班交接前完成。',
       ],
       images: [],
     },
@@ -140,7 +145,7 @@ export const maasDetail: ProjectDetailBlock = {
       legacyIds: ['first-call'],
       title: selectionGoal,
       paragraphs: [
-        '选定模型后，开发者可直接用对应的示例代码验证业务效果，省去查文档、核对参数的步骤。',
+        '开发者可按近期性能和可用率初筛模型，直接用调用示例验证效果，减少查文档、核对参数的步骤。',
       ],
       images: [maasBoards.selection.wide],
     },
@@ -148,7 +153,7 @@ export const maasDetail: ProjectDetailBlock = {
       id: 'rate-limits',
       title: usageGoal,
       paragraphs: [
-        '按单次平均消耗将每分钟的 Token 上限换算成调用次数，再与请求数上限比较，按较低值安排批次。',
+        '长工单可能先触发 Token 限流。开发者可对照请求数和 Token 上限，估算每分钟能处理多少条工单。',
       ],
       images: [maasBoards.usage.wide],
     },
@@ -156,7 +161,7 @@ export const maasDetail: ProjectDetailBlock = {
       id: 'monitoring',
       title: performanceGoal,
       paragraphs: [
-        '将首字延迟和吞吐量放在一起对比，帮助开发者判断哪些模型适合实时对话，哪些更适合生成长文本。',
+        '首字返回快，整段内容未必生成得快。开发者可结合首字延迟和吞吐量初筛模型，再用业务样本验证。',
       ],
       images: [],
     },

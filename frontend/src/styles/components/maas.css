@@ -246,6 +246,7 @@
 .maas-chart-head span { display: flex; align-items: center; gap: 7px; }
 .maas-chart-head span:first-child { font-weight: var(--weight-medium); margin-left: -5cqi; }
 .maas-chart-head span:nth-child(2) { font-size: clamp(12px, 1.5cqi, 15px); font-weight: var(--weight-medium); }
+.maas-chart-head span:last-child { justify-self: end; }
 .maas-scatter {
   position: relative;
   height: clamp(410px, 54cqi, 540px);
@@ -289,32 +290,31 @@
   line-height: 1.45;
 }
 .maas-model-point[data-side="left"] .maas-point-label { left: auto; right: 100%; }
-.maas-point-callout {
+.maas-region-callout, .maas-region-balanced {
   position: absolute;
+  transform: translateY(-50%);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+.maas-region-callout {
   display: flex;
   align-items: center;
+  gap: 5px;
   padding: 9px 13px;
   border-radius: 10px;
-  background: #191b20;
+  background: var(--maas-ink);
   color: white;
   font-size: clamp(12px, 1.6cqi, 14px);
-  font-weight: var(--weight-medium);
   line-height: 1.4;
-  white-space: nowrap;
   box-shadow: 0 6px 16px rgb(15 22 40 / .2);
 }
-.maas-point-callout::after {
-  content: '';
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  background: inherit;
-  transform: rotate(45deg);
+.maas-region-latency { top: 16%; left: 4%; }
+.maas-region-throughput { top: 78%; right: 4%; }
+.maas-region-balanced {
+  top: 46%;
+  right: 2%;
+  color: var(--plot-muted);
 }
-.maas-model-point[data-side="right"] .maas-point-callout { right: calc(100% + 6px); }
-.maas-model-point[data-side="right"] .maas-point-callout::after { right: -4px; }
-.maas-model-point[data-side="left"] .maas-point-callout { top: calc(100% + 6px); right: -16px; }
-.maas-model-point[data-side="left"] .maas-point-callout::after { top: -4px; right: 26px; }
 .maas-model-point:is(:hover, :focus-visible, [aria-pressed="true"]) .maas-model-dot {
   outline: 3px solid color-mix(in srgb, var(--model-color) 28%, transparent);
   outline-offset: 2px;
@@ -326,15 +326,15 @@
 }
 @container (max-width: 620px) {
   .maas-chart { padding: 14px 14px 18px 50px; }
-  .maas-chart-head { display: flex; justify-content: center; }
+  .maas-chart-head { display: flex; justify-content: space-between; margin-left: -36px; }
   .maas-chart-head span:first-child { display: none; }
   .maas-y-title { left: -38px; }
   .maas-scatter { font-size: 11px; }
-  .maas-point-callout { padding: 7px 10px; border-radius: 8px; }
+  .maas-region-callout { padding: 7px 10px; border-radius: 8px; }
 }
 @container (max-width: 385px) {
-  .maas-point-callout { padding: 6px; font-size: 11px; border-radius: 6px; }
-  .maas-model-point[data-side="right"] .maas-point-callout { right: calc(100% + 2px); }
+  .maas-region-callout { padding: 6px; font-size: 11px; border-radius: 6px; gap: 3px; }
+  .maas-region-throughput { top: 72.5%; }
 }
 @container (max-width: 360px) {
   .maas-chart-head span:nth-child(2) { font-size: 11px; }
@@ -349,4 +349,8 @@
     white-space: normal;
     text-wrap: balance;
   }
+}
+@container (max-width: 300px) {
+  .maas-region-latency { left: 1%; padding-inline: 4px; font-size: 10px; gap: 2px; }
+  .maas-region-balanced { font-size: 10px; }
 }
