@@ -26,7 +26,7 @@ test('only nearby demos mount, and embedded views share one document without del
 test('featured cards use small local previews and keep the original case covers', () => {
   const size = (path: string) => statSync(new URL(`../frontend/public${path}`, import.meta.url)).size
   assert.deepEqual(featuredProjects.map(({ project }) => project.slug),
-    ['dataagent', 'aidesignsystem', 'databaseops', 'datadevelop'])
+    ['dataagent', 'aidesignsystem', 'databaseops'])
   for (const { project, thumbnail } of featuredProjects) {
     assert.ok(size(thumbnail) < size(project.image), thumbnail)
     assert.notEqual(thumbnail, project.overviewImage?.src)

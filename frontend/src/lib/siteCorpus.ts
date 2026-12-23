@@ -101,8 +101,19 @@ function serializeProjectBlock(block: ProjectDetailBlock, slug: string): string 
       parts.push(steps.join(' → '), returnLabel)
     }
     if (section.workflowComparison) {
-      const { columns: [stage, before, after], rows } = section.workflowComparison
-      parts.push(`${stage} | Before · ${before} | After · ${after}`, ...rows.map(row => row.join(' | ')))
+      const { label, handoff, changes, stages } = section.workflowComparison
+      parts.push(label, `改造前｜${handoff.before} → 改造后｜${handoff.after}`)
+      for (const { issue, before, after } of changes) {
+        parts.push(`${issue}｜改造前：${before} → 改造后：${after}`)
+      }
+      const path = (tasks: typeof stages[number]['after']) => tasks.map(([role, action]) =>
+        role === 'Agent'
+          ? `Agent · 调用 ${action.rule}，产出${action.output}`
+          : role + ' · ' + action,
+      ).join(' → ')
+      for (const stage of stages) {
+        parts.push([stage.title, '改造前｜' + path(stage.before), '改造后｜' + path(stage.after)].join('\n'))
+      }
     }
     if (section.table) parts.push(...serializeTable(section.table))
     if (section.workflow) {

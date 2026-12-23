@@ -9,6 +9,34 @@ export const designMdIllustration = {
   hideCaption: true,
 }
 
+// 同一任务的界面推演。模拟输出和提示词不作为实测结果进入聊天资料。
+export const generationExample = {
+  title: '列表工具栏 · 布局示意',
+  task: '新建项目',
+  rows: ['数据分析', '应用开发', '体验测试'],
+  toolbar: {
+    search: '搜索项目', status: '状态', team: '所属团队', refresh: '刷新', export: '导出',
+    generated: {
+      title: 'AI 生成',
+      description: '出现不同控件的不同组合模式',
+      layouts: [
+        ['create', 'export', 'space', 'status', 'owner', 'team', 'search', 'refresh'],
+        ['owner', 'status', 'team', 'refresh', 'space', 'search', 'create', 'export'],
+        ['search', 'refresh', 'space', 'team', 'owner', 'status', 'export', 'create'],
+      ],
+    },
+    standard: {
+      title: '设计规范',
+      description: '已有固定的组合模式，但依赖设计师经验和判断',
+      create: '新建',
+      layout: ['search', 'status', 'owner', 'team', 'space', 'export', 'create', 'refresh'],
+    },
+  },
+  before: '改造前', after: '改造后',
+  page: '项目列表', field: '项目名称', owner: '负责人', owners: ['林沫', '陈曦', '顾北'],
+  submit: '创建', cancel: '取消', error: '请填写项目名称',
+} as const
+
 // 仅用于输入框布局示意，正反例共用同一份输入内容。
 export const dataAgentRuleExample = {
   attachment: '日报.xlsx',
@@ -18,6 +46,14 @@ export const dataAgentRuleExample = {
   avoid: '把附件和引用混在底部操作区',
 } as const
 
+function designApproach(capability: string, action: string) {
+  return {
+    rowSpan: 1,
+    text: `${capability} · ${action}`,
+    groups: [{ title: capability, items: [action] }],
+  }
+}
+
 /** 正文与建设状态供页面和聊天共用；截图占位仅在页面展示。 */
 export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock {
   return {
@@ -26,13 +62,13 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
     sections: [
       {
         id: 'context',
-        legacyIds: ['architecture'],
+        legacyIds: ['architecture', 'design-approach-goals-and-role-title'],
         title: '项目背景',
         paragraphs: [
-          '过去，设计系统主要服务于设计师和前端工程师。即使规范不完整，团队也可以依靠经验、沟通和设计走查来弥补。而当 AI 开始参与产品研发流程，过去默认成立的设计判断需要被 Agent 重新理解。',
+          '产品经理（PD）、设计师和工程师都开始用 AI 生成页面。过去，设计系统主要服务于设计师和前端，即使规范不完整，团队也可以依靠经验、沟通和设计走查来弥补。当 AI 开始参与产品研发流程，过去默认成立的设计判断需要被 Agent 重新理解。',
           [
             { text: '如何让已有的设计系统具备服务于 Agent 的能力？', bold: true },
-            { text: '结合团队利用 AI 辅助开发过程观察，我主要发现以下问题：' },
+            { text: '让团队和 AI Agent 能够遵循统一的设计与开发标准。这是 AI 设计工作流转型中最大的命题。' },
           ],
         ],
         architecture: {
@@ -83,28 +119,9 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
             },
           ],
         },
-        images: [],
-      },
-      {
-        id: 'design-approach',
-        headingLevel: 3,
-        title: '系统构思',
-        paragraphs: [],
-        table: {
-          columns: ['问题', '改造思路', '对应能力'],
-          rows: [
-            { id: 'foundations', cells: ['同一用途混用多个颜色变量\n只看色号难以判断状态', '用语义明确设计意图', '设计资产'] },
-            { id: 'design-rule-consolidation', cells: ['相同需求，组件组合不一\n同类工具栏按钮顺序不同', '定义组件选用与组合规则', '设计规则'] },
-            { id: 'code-mapping', cells: ['界面相似，未复用已有组件', '建立设计属性与代码 API 的对应关系', '代码映射'] },
-            { id: 'skill-design', cells: ['Agent 难以查到组件用法\n组件名称相近，容易选错', '按任务提供必要的设计知识', 'Agent 接入'] },
-            { id: 'quality', cells: ['同一问题在多页反复出现', '将问题反馈到公共设计系统', '质量保障'] },
-          ],
-        },
         subsections: [{
           id: 'goals-and-role', title: '项目角色、职责与成果', hideTitle: true,
-          paragraphs: [
-            '我希望将现有设计系统改造为 Agent Ready，让团队和 AI Agent 能够遵循统一的设计与开发标准。',
-          ],
+          paragraphs: [],
           table: {
             columns: ['角色', '职责', '成果'],
             rows: [{ id: 'goals-and-role', cells: [
@@ -114,6 +131,55 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
             ] }],
           },
         }],
+        images: [],
+      },
+      {
+        id: 'generation-example',
+        chapterTitle: '现状问题',
+        headingLevel: 3,
+        title: '同个需求的不同生成结果',
+        paragraphs: [
+          '以简单的项目列表为例，即使工具栏功能相同，通过 AI 生成的搜索、筛选、刷新和按钮组的位置可能各不相同。',
+        ],
+        images: [],
+      },
+      {
+        id: 'design-approach',
+        headingLevel: 3,
+        title: '产研协作中的设计信息缺口',
+        paragraphs: [
+          '设计说明中可能没写页面信息、可能缺少状态也可能与现行规范冲突，逐步梳理每个环节需要补给 Agent 的信息。',
+        ],
+        table: {
+          columns: ['协作环节', '问题', '改造思路'],
+          rows: [
+            { id: 'foundations', cells: [
+              { text: '方案设计', rowSpan: 2 },
+              '无法区分颜色用途，导致混用\nAI 产品中，相同场景不同交互',
+              designApproach('设计资产', '设计变量语义化，AI 场景组件补齐'),
+            ] },
+            { id: 'design-rule-consolidation', cells: [
+              null,
+              '同类交互的组件布局模式不一致\n异常情况，提示的位置和时机不同',
+              designApproach('设计规则', '面向 Agent 沉淀设计规范，包括组件用法和组合模式'),
+            ] },
+            { id: 'code-mapping', cells: [
+              { text: '开发实现', rowSpan: 2 },
+              '外观相似，但代码没有使用组件',
+              designApproach('代码映射', '打通设计意图和代码实现'),
+            ] },
+            { id: 'skill-design', cells: [
+              null,
+              '组件名称类似导致选错\n违背原有的规范',
+              designApproach('Agent 接入', 'Skill 提供用法，CLI 提供查询组件和参数'),
+            ] },
+            { id: 'quality', cells: [
+              '产品验收',
+              '同一问题在多个页面反复出现',
+              designApproach('质量保障', '持续迭代更新'),
+            ] },
+          ],
+        },
         images: [],
       },
       {
@@ -208,7 +274,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         ], images: [],
       },
       {
-        id: 'code-mapping', legacyIds: ['guidance-code-connect-title', 'foundations-agent-ready-components-title', 'code-mapping-agent-ready-components-title'],
+        id: 'code-mapping', legacyIds: ['component-api', 'code-connect', 'guidance-code-connect-title', 'foundations-agent-ready-components-title', 'code-mapping-agent-ready-components-title'],
         headingLevel: 3,
         title: '代码映射',
         paragraphs: [
@@ -317,25 +383,71 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           'implementation', 'implementation-implementation-review-title', 'implementation-agent-usage-evaluation-title',
           'datapilot-design-collaboration', 'delivery-datapilot-design-collaboration-title',
         ],
-        chapterTitle: 'AI 工作流应用',
+        chapterTitle: '工作流应用',
         headingLevel: 3,
-        title: '从交付设计稿到交付可运行的页面',
+        title: '从交付设计稿到提交页面代码',
         paragraphs: [
-          [
-            { text: '过去，设计师交付设计稿和交互标注，等前端实现页面后再做多轮设计走查。现在，' },
-            { text: '设计师需要把设计判断写成规则，并借助 Agent 实现页面，边开发边验证交互状态。', bold: true },
-            { text: '遇到多处重复出现的问题，和研发一起改进公共组件与规则。' },
-          ],
+          '设计师把交互走查提前到实现阶段，借助 Agent 提交可运行的页面代码。前端接手评审和联调，产品经理验收完整流程。',
         ],
         workflowComparison: {
-          label: '设计与开发工作流对比',
-          columns: ['环节', '传统工作流', 'AI 辅助工作流'],
-          rows: [
-            ['设计表达', '设计稿与交互标注', '设计规则与可运行页面'],
-            ['页面实现', '前端根据设计稿实现', '设计师等角色借助 Agent 实现'],
-            ['体验验收', '页面完成后设计走查', '实现过程中验证交互状态'],
-            ['工程审核', '前端负责实现与调整', '前端审核代码并完成联调'],
-            ['问题沉淀', '修复当前页面', '同步改进公共组件与规则'],
+          label: '项目列表页的设计与研发协作示例',
+          handoff: { before: '交付设计稿', after: '提交页面 PR' },
+          changes: [
+            { issue: '各自指定新建方式', before: '开发时再问用哪种', after: '评审时确认共用模板' },
+            { issue: '设计交付止于图稿', before: '前端按图开发', after: '设计师提交页面 PR' },
+            { issue: '三版校验反馈不同', before: '走查时对照图稿', after: '三版共测空值提交' },
+            { issue: '走查发现交互偏差', before: '只修当前页面', after: '补进共用回归检查项' },
+          ],
+          stages: [
+            {
+              title: '需求评审',
+              highlight: { after: '产品' },
+              before: [['产品', '演示原型'], ['设计', '记录需求']],
+              after: [
+                ['Agent', { rule: 'Skill 查模板', output: '列表页模板' }],
+                ['产品', '确认新建任务'],
+              ],
+            },
+            {
+              title: '设计交接',
+              highlight: { before: '研发' },
+              before: [['设计', '交付图稿'], ['研发', '追问打开方式']],
+              after: [
+                ['Agent', { rule: 'DESIGN.md', output: '布局与交互约定' }],
+                ['设计', '核对入口和抽屉'],
+              ],
+            },
+            {
+              title: '页面实现',
+              highlight: { before: '研发', after: '设计' },
+              before: [['研发', '按图开发'], ['设计', '走查页面']],
+              after: [
+                ['Agent', { rule: 'CLI 查表单参数', output: '可运行页面' }],
+                ['研发', '核对组件兼容性'],
+                ['设计', '走查并提交 PR'],
+              ],
+            },
+            {
+              title: '联合验收',
+              highlight: { before: '设计', after: '设计' },
+              before: [['研发', '接口联调'], ['设计', '对照图稿'], ['产品', '业务验收']],
+              after: [
+                ['Agent', { rule: 'Skill 查验收项', output: '联调检查清单' }],
+                ['研发', '评审代码并联调'],
+                ['设计', '复验必填提示'],
+                ['产品', '验收新建流程'],
+              ],
+            },
+            {
+              title: '后续复用',
+              highlight: { before: '研发', after: 'Agent' },
+              before: [['设计', '反馈偏差'], ['研发', '单页修复']],
+              after: [
+                ['设计', '用原需求复测规则'],
+                ['研发', '审核规则并合入'],
+                ['Agent', { rule: 'Skill 排除特例', output: '通用回归检查项' }],
+              ],
+            },
           ],
         },
         images: [],
@@ -344,10 +456,20 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         id: 'code-delivery',
         legacyIds: ['delivery-code-delivery-title'],
         headingLevel: 3,
-        title: 'OceanBase 云控制台实践',
+        title: 'MaaS 前端代码交付与上线',
         paragraphs: [
-          'MaaS 是云控制台需要快速上线的新模块，可以复用现有设计系统，适合试点。我借助 Agent 完成了模型市场、API Key 管理、限速限流和模型性能监控的页面设计与前端实现。前端审核代码并与后端联调后，我验收并优化了异常流程。我提交的 PR 已合并，模块已上线。',
+          'OceanBase 云控制台的 MaaS 上线时间紧，又能复用现有组件。我们选它做试点，验证前端能否直接接手我提交的代码。',
+          [
+            { text: '我用 Skill 引导 Agent 读取规则、通过 CLI 查询组件，完成了' },
+            { text: 'MaaS 四项功能的页面设计与前端实现', href: '/project/maas#delivery' },
+            { text: '，包括模型市场、API Key 管理、限速限流和模型性能监控。' },
+          ],
+          [
+            { text: '前端工程师评审代码并与后端联调，我负责验收和优化异常流程。' },
+            { text: '我提交的 PR 已合并，MaaS 模块已上线。', bold: true },
+          ],
         ],
+        imagesDisclosure: '查看云控制台的其他界面 · 记忆空间',
         images: [{
           src: '/images/design-engineering-oceanbase-memory-space.png', previewSize: [3360, 1856],
           caption: 'OceanBase 云控制台 · 记忆空间',
@@ -357,26 +479,35 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
       {
         id: 'outcomes',
         headingLevel: 3,
-        title: '项目成果与团队推广',
+        title: '团队培训与交付 SOP',
         paragraphs: [
-          [{ text: '云控制台项目跑通了从设计稿到前端代码的交付 SOP。', bold: true }, { text: ' 经过培训，产品经理、设计师和前端工程师开始共用这套 SOP，不同角色都可以直接交付可运行的关键页面和前端代码。' }],
+          [
+            { text: 'MaaS 上线后，我把这套流程整理成交付 SOP，在团队内开展培训。' },
+            { text: '产品经理、设计师和前端工程师开始共用这套 AI 工作流。', bold: true },
+          ],
         ],
         workflow: {
           steps: [
-            { title: '确认需求', body: '明确任务优先级与验收条件' },
-            { title: '设计与实现', body: '利用 Skill 交付可运行的关键页面' },
-            { title: '走查与提交', body: '验证交互并提交 PR' },
-            { title: '接口联调', body: '核对数据和页面反馈' },
+            { title: '确认需求', body: '写清用户任务和验收条件' },
+            { title: '设计与实现', body: '借助 Skill 和 CLI 实现关键页面' },
+            { title: '走查与提交', body: '验证交互状态，提交 PR' },
+            { title: '评审与联调', body: '审核代码，联调后复查异常' },
           ],
         },
         table: {
           columns: ['产品经理', '设计师', '前端工程师'],
           rows: [{ id: 'shared-sop', cells: [
-            '明确功能范围和优先级，以及产品验收条件。',
-            '判断哪些模式可以复用、哪些需要单独设计，验证交互并提交代码。',
-            '审核实现与现有工程的兼容性，完成接口联调，确认代码能否合入。',
+            '确定功能范围和优先级，验收用户能否完成任务。',
+            '确定复用方案，实现页面、提交代码并验收异常流程。',
+            '检查复用与兼容性，联调接口并决定代码能否合入。',
           ] }],
         },
+        subsections: [{
+          id: 'shared-practice', title: '双周评审与规则更新', hideTitle: true,
+          paragraphs: [
+            '双周评审时，我们把反复遇到的问题补进设计规则和 Skill。后续需求换人接手，也能沿用同一套检查方法。',
+          ],
+        }],
         images: [],
       },
     ],

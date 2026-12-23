@@ -46,9 +46,9 @@ npm run dev
 
 临时目录由 Git 和部署忽略，`output/` 不参与部署。历史脚本包含旧文案、旧页面选择器和本机依赖路径，不属于受支持的项目命令；尤其不要直接运行简历生成与同步脚本覆盖当前文件，已移除的下载功能也不再使用旧下载检查脚本验证。后续页面截图统一写入 `tmp/screenshots/`，避免与简历材料混放。
 
-AI 设计工程保留首屏五层架构和旧深链接。正文分为「一、项目背景」「二、设计系统改造」「三、AI 工作流应用」。`chapterTitle` 与 `headingLevel` 定义标题层级，章内小标题用阿拉伯数字重新编号。改造部分依次讲设计资产、设计规则、代码映射、Agent 接入、质量保障。AI 工作流应用先按五个环节对照传统和 AI 辅助工作流，再以 OceanBase 云控制台 MaaS 实践说明试点原因、设计师的代码交付、研发协作与上线结果，最后介绍交付 SOP 及产品经理、设计师和前端工程师的分工。
+AI 设计工程保留原首屏文案、五层架构和旧深链接。正文分为「一、项目背景」「二、现状问题」「三、设计系统改造」「四、工作流应用」。角色与交付成果位于背景，现状问题包含工具栏布局对比和协作信息缺口。`chapterTitle` 与 `headingLevel` 定义标题层级，章内小标题用阿拉伯数字重新编号。只讲产品、设计与前端如何协作，从需求评审到代码合入逐步说明 Agent 缺什么信息、如何应用规则、何时需要人确认。MaaS 仅说明设计师的代码交付、研发评审与联调、PR 合并上线和三方共用 SOP。保留组件 API 对齐、Code Connect 方案和后续一致性评估的区别。现状问题中的 `DesignGenerationDemo.tsx` 读取 `designEngineering.ts` 的 `generationExample`，对照三种 AI 生成的工具栏布局与已有设计规范，窄屏逐行展示。示意页面和提示词不作为实测结果进入聊天语料。设计系统改造采用线上版的设计资产、设计规则、代码映射、Agent 接入、质量保障五节。质量反馈由 `feedbackLoop` 提供五个步骤和复用说明。行业参照和叙事取舍见[调研笔记](docs/ai-design-workflow.md)。
 
-AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astryx/` 本地适配 Meta Astryx 官方 AI Chat Conversation 模板。`frontend/dev/astryxPreview.ts` 将预览的 React 19 与主站的 React 18 隔离，开发和构建均沿用根目录命令。许可保存在 `frontend/public/licenses/astryx/`。预览入口由 `designEngineering.ts` 的 `prototypeEmbed` 维护。`code-delivery` 为独立小节，保留 `delivery-code-delivery-title` 深链接。全宽配图展示 OceanBase 云控制台的记忆空间，MaaS 实现和 PR 合并情况由正文说明。Agent 接入以设计稿到页面验收为例，Agent 生成一致性评估仍属后续计划。
+AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astryx/` 本地适配 Meta Astryx 官方 AI Chat Conversation 模板。`frontend/dev/astryxPreview.ts` 将预览的 React 19 与主站的 React 18 隔离，开发和构建均沿用根目录命令。许可保存在 `frontend/public/licenses/astryx/`。预览入口由 `designEngineering.ts` 的 `prototypeEmbed` 维护。`code-delivery` 为独立小节，保留 `delivery-code-delivery-title` 深链接。正文链接到 `/project/maas#delivery`，云控制台「记忆空间」全宽配图作为其他界面参考默认折叠。Token 三层映射、AI 对话组件与 CLI 模拟终端直接展示。设计规则以 Data Agent 输入框的正反例说明组件组合，设计组件与前端 API 的映射用按钮属性演示。正文和流程同步给聊天。
 
 | 要修改的内容 | 入口 |
 | --- | --- |
@@ -57,7 +57,7 @@ AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astr
 | 首页介绍、推荐问题与提问输入框 | [`frontend/src/pages/Home.tsx`](frontend/src/pages/Home.tsx)；首页文案读取 `translations.home`，推荐问题复用 `translations.chatbot`；点击推荐问题仅回填并聚焦输入框，Enter / 发送后在当前内容区展开聊天，Shift+Enter 换行，⌘K / Ctrl+K 聚焦；发送按钮位于输入框右下角 |
 | 联系弹窗的 3D 工牌组件（首页不加载） | [`Lanyard.tsx`](frontend/src/components/Lanyard/Lanyard.tsx) 为 React 入口，由 `ContactOverlay` 打开时懒加载；通过 `renderContainerRef` 将整个弹窗作为画布，本地布局框仅确定工牌初始位置与大小；同目录 `scene.ts` 管生命周期、扩展画布和拖拽命中区域，`simulation.ts` 管物理，`textures.ts` 管纹理；保留许可证 |
 | 项目名称、slug、分类、封面、顺序、中文标签 | [`frontend/src/data/projects.ts`](frontend/src/data/projects.ts) 中的 `image` 是项目封面原图，开发编辑器的两个 Tab 共用 `overviewImage` 作为详情页首图 |
-| 首页精选项目与缩略图 | [`homeProjects.ts`](frontend/src/data/homeProjects.ts) 按 slug 关联项目与 [800px 预览图](frontend/public/images/home-previews/)。更新首页封面时沿用 Data Agent 应用对话图及其余三项的项目原图，生成宽 800px、质量 84 的 JPEG |
+| 首页精选项目与缩略图 | [`homeProjects.ts`](frontend/src/data/homeProjects.ts) 按 slug 关联项目与 [800px 预览图](frontend/public/images/home-previews/)。更新首页封面时沿用 Data Agent 应用对话图及其余两项的项目原图，生成宽 800px、质量 84 的 JPEG |
 | 同一项目的独立展示入口 | [`frontend/src/data/projectViews.ts`](frontend/src/data/projectViews.ts) 维护导航视图与来源项目映射；`getProjectNavigationGroups` 使用项目正式地址且不再增加别名入口，桌面侧栏、收起栏和移动抽屉共用；视图不加入 `projects` 清单，不重复生成聊天语料 |
 | 通用项目详情与类型 | [`projectDetails.ts`](frontend/src/data/projectDetails.ts) 按 slug 分派项目并保留原有导出。[`projectDetailTypes.ts`](frontend/src/data/projectDetailTypes.ts) 定义章节、正文、表格与配图类型，供详情页和聊天共用 |
 | 具体案例正文 | [OceanBase MaaS](frontend/src/data/projects/maas.ts)（[双路径图与封面](frontend/src/components/project/MaasCaseStudy.tsx)、[模拟配图](frontend/public/images/maas/)）、[Text2SQL](frontend/src/data/projects/text2sql.ts)、[任务流编辑器](frontend/src/data/projects/workflowEditor.ts)、[SQL 编辑器](frontend/src/data/projects/sqlEditor.ts)、[数据库运维平台](frontend/src/data/projects/databaseOpsDetail.ts)、[AgentOps](frontend/src/data/projects/agentOps.ts) |
@@ -65,7 +65,7 @@ AI 设计工程的「扩展 AI 对话组件」预览在 `frontend/prototype/astr
 | Data Agent 对话体验设计 Tab | [`data/projects/dataPilotNarrative.ts`](frontend/src/data/projects/dataPilotNarrative.ts) 提供独立叙事，复用原版演进素材与结果指标；默认展示 narrative，仅展示对话体验设计与海外 SaaS 探索；旧正文深链接保留，`editorialNotes` 仅展示待补材料，不进入聊天事实 |
 | Data Agent 生产晨会场景 | `data/projects/dataPilotScenario.ts` 保存五步示例与截图要求；`DataPilotScenario.tsx` 手动切换提出问题、持续追问、分析原因、生成应用、修改应用。步骤以编号、连接线与当前态展示，可直接跳转；示例数据与截图占位不进入聊天事实或媒体清单。 |
 | 设计工程案例与分层架构图 | [`frontend/src/data/projects/designEngineering.ts`](frontend/src/data/projects/designEngineering.ts) 保存中文文案与架构数据，正文与三方协作分工由同一份数据维护，页面和聊天共用；[`ProjectArchitecture.tsx`](frontend/src/components/project/ProjectArchitecture.tsx) 与 [`project-architecture.css`](frontend/src/styles/components/project-architecture.css) 绘制五层架构，保留旧 `design-highlights` / `project-gallery` / `connections` 深链接 |
-| 设计工程图示 | [`DesignEngineeringFigures.tsx`](frontend/src/components/project/DesignEngineeringFigures.tsx) 渲染系统构思、质量反馈循环、Skill 流程与交付 SOP。系统构思用 [`DesignIssueSketch.tsx`](frontend/src/components/project/DesignIssueSketch.tsx) 和 [`design-approach.css`](frontend/src/styles/components/design-approach.css) 在动态渐变展板中串联问题、判断与能力。[`DesignRuleDemo.tsx`](frontend/src/components/project/DesignRuleDemo.tsx)、[`DesignMappingDemo.tsx`](frontend/src/components/project/DesignMappingDemo.tsx) 与 [`DesignCliDemo.tsx`](frontend/src/components/project/DesignCliDemo.tsx) 分别演示输入框布局正反例、属性映射和命令查询。设计规则正文读取 `rule-practice` 和 `project-design-rules`，`designMdIllustration` 通过 `CaseStudyGallery` 展示 DESIGN.md 结构图，仅用于页面预览。`DesignWorkflowFigures.tsx` 读取 `workflowComparison` 和 `feedbackLoop` 展示 Before / After 五个环节的对照表与质量反馈循环，`siteCorpus.ts` 同步读取。章节与小节的 `screenshotPlaceholder` 仅用于页面占位。 |
+| 设计工程图示 | [`DesignEngineeringFigures.tsx`](frontend/src/components/project/DesignEngineeringFigures.tsx) 渲染系统构思、质量反馈循环、Skill 流程与交付 SOP。系统构思用 [`design-approach.css`](frontend/src/styles/components/design-approach.css) 在动态渐变展板中按协作环节、问题、改造思路三列展示，按方案设计、开发实现、产品验收分为三组。改造思路静态展示能力名称和具体做法。方案设计与开发实现分别通过 `rowSpan` 对应两项能力。[`DesignRuleDemo.tsx`](frontend/src/components/project/DesignRuleDemo.tsx)、[`DesignMappingDemo.tsx`](frontend/src/components/project/DesignMappingDemo.tsx) 与 [`DesignCliDemo.tsx`](frontend/src/components/project/DesignCliDemo.tsx) 分别演示对话输入框布局、按钮属性映射和组件查询。设计规则正文读取 `rule-practice` 和 `project-design-rules`，`designMdIllustration` 通过 `CaseStudyGallery` 展示 DESIGN.md 结构图，仅用于页面预览。`DesignWorkflowFigures.tsx` 读取 `workflowComparison` 和 `feedbackLoop` 展示四角色协作泳道图与质量反馈循环。泳道图按五个环节对齐改造前后两条路径，Agent 泳道只展示调用和产出，验收动作写入对应角色节点。点击说明卡或分区标签时，对应的关键节点同步高亮。窄屏按环节纵向排列，保留行名。`siteCorpus.ts` 同步读取前后变化、交接顺序、规则调用、交付物与验收职责。章节与小节的 `screenshotPlaceholder` 仅用于页面占位。 |
 | 开发编辑器合集 | [`DevelopmentEditorsCaseStudy.tsx`](frontend/src/components/project/DevelopmentEditorsCaseStudy.tsx) 在 `/project/datadevelop` 以 SQL 编辑器、任务流编辑器两个 Tab 复用原案例；默认选中任务流编辑器，`?editor=sql` 打开 SQL 编辑器，旧 `/project/workflow-editor` 保留查询与 Hash 重定向到对应 Tab；导航仅展示「开发编辑器」 |
 | 项目详情布局 | [`ProjectDetail.tsx`](frontend/src/pages/ProjectDetail.tsx) 分派；[`components/project/`](frontend/src/components/project/) 包含通用详情、DataPilot、画廊、图片查看器和共用锚点导航；DataPilot 正文 tab 切换保持滚动位置，顶部下拉菜单和深链接仍定位章节 |
 | 数据库运维视觉版 | [`DatabaseOpsVisualCaseStudy.tsx`](frontend/src/components/project/DatabaseOpsVisualCaseStudy.tsx) 在 `/project/databaseops` 按需加载，并导入 [`databaseops-visual.css`](frontend/src/styles/components/databaseops-visual.css)；[`data/projects/databaseOpsVisual.ts`](frontend/src/data/projects/databaseOpsVisual.ts) 保存中文展示标题、图注与素材入口，案例正文继续读取原 `databaseops` 详情；[`databaseops-visual-source-setup.jpg`](frontend/public/images/databaseops-visual-source-setup.jpg) 为现有原型的真实截图 |
@@ -261,7 +261,7 @@ Text2SQL 工作流按 OBCloud 技术文章（https://open.oceanbase.com/blog/177
 
 关于我标题下展示「AI 产品、企业级工具、设计工程」三个领域标签，文案来自 translations.about.tags；各端导航统一显示「设计工程」，项目名称与路由保留。摄影入口在展开侧栏、收起栏和移动抽屉隐藏，/photography 页面仍可直达。
 
-设计工程按通用方法呈现：首屏整体四层架构，正文依次为方法概览、设计资产、规则映射、代码交付、项目应用、方法验证与迭代。Data Agent 与记忆插件作为应用例子，不再作为全文主线；保持简洁、原锚点及待补证据隔离。
+设计工程以产研协作中的信息缺口串联五层架构。协作推演只用于讲解方法，实际交付以 code-delivery 为准。
 
 设计工程移除「方法验证与迭代」章节，正文在项目应用结束；各模块的待补证据标注保留。
 
@@ -273,13 +273,13 @@ Text2SQL 工作流按 OBCloud 技术文章（https://open.oceanbase.com/blog/177
 
 设计工程架构参照用户提供的 OAgent 截图：连续黑色层级栏与细分隔线，右侧连续虚线分区和半透明模块，恢复简短模块说明。补充组合模式、选择规则、API 契约、组件索引与项目上下文、检查反馈，新增内容明确为待建设；sharedPractices 展示贯穿机制并同步进入聊天语料。
 
-设计工程详情围绕跨角色 AI 开发的一致性更新，保留整体架构，开篇说明不同角色用 AI 生成的界面不一致，云控制台和 Data Agent 的具体做法放在项目应用。组件 API 已与前端确认，Code Connect 为映射方案阶段；CLI 规则内容和交互由设计负责，工具实现由研发负责。Data Agent 的输入框为组件选用与组合模式示例，Astryx 查询范围为方法参考。`screenshotPlaceholder` 复用 `CaseStudyPlaceholder` 展示配图占位，仅供页面展示，不进入聊天语料或真实媒体清单；正文不再展示证据索取清单。
+设计工程详情围绕跨角色 AI 开发的一致性更新，保留整体架构，以评审结论如何被 Agent 执行和检查贯穿全文。组件 API 已与前端确认，Code Connect 为映射方案阶段；CLI 规则内容和交互由设计负责，工具实现由研发负责。组件复用、能力缺口与材料冲突用于协作推演，Astryx 对话预览保留在折叠的设计资产中。`screenshotPlaceholder` 复用 `CaseStudyPlaceholder` 展示配图占位，仅供页面展示，不进入聊天语料或真实媒体清单；正文不再展示证据索取清单。
 
-设计工程正文布局由 `styles/components/design-engineering.css` 限定作用域：Token、DESIGN.md、Skill 与 CLI 使用通栏总述和图文并排，代码映射与项目应用双列对照；窄屏回到单列。工具栏规则表已移除，旧锚点保留；配图采用浅蓝、青蓝与淡紫渐变。保留截图占位和共享中文语料，正文总述使用正文字号，短描述使用次级文字且不加句号。
+设计工程正文布局由 `styles/components/design-engineering.css` 限定作用域：Token、DESIGN.md、Skill 与 CLI 使用通栏总述和图文并排，代码映射通过三种可切换的协作情形说明决策分工；窄屏回到单列。工具栏规则表已移除，旧锚点保留；配图采用浅蓝、青蓝与淡紫渐变。保留截图占位和共享中文语料，正文总述使用正文字号，短描述使用次级文字且不加句号。
 
 设计工程的「Design Token 重构」由 `designEngineering.ts` 的 `tokenLayers` 提供基础层、语义层和组件层示例。`DesignTokenDiagram` 在 `CaseStudyPrototype` 内展示三层映射，点开后仍显示原语义颜色原型。`siteCorpus.ts` 读取三层说明，原型加载图不进入聊天媒体清单。
 
-设计工程的「设计规范 Skill」（`skill-design`）放在代码映射与 CLI 查询工具之间，沿用同一个按钮示例说明开发与验收。保留旧 Skill 小节锚点，正文和聊天共用。
+设计工程的「设计规范 Skill」（`skill-design`）放在代码映射与 CLI 查询工具之间，沿用同一条评审结论说明开发与验收。保留旧 Skill 小节锚点，正文和聊天共用。
 
 设计工程 CLI 章节通过 `frontend/src/components/project/DesignCliDemo.tsx` 展示 OBDesign 本地交互模拟，`obdesign/help` 列出命令，采用 macOS 终端样式，初始为空，输入后回车返回六项指令（search、component、docs、theme、build、upgrade）；支持连续输出、上下键历史、Tab 补全、clear / Ctrl+L / Cmd+K 清屏与 Ctrl+C 取消输入，窗口按钮提供关闭重开、最小化恢复和高度切换。命令数据来自 `designEngineering.ts` 的 `designCliCommands`，不进入聊天事实；样式复用 `design-engineering.css` 与全站主题变量，不执行真实命令。
 
@@ -289,7 +289,7 @@ Text2SQL 工作流按 OBCloud 技术文章（https://open.oceanbase.com/blog/177
 
 关于页展开的项目经历由 `siteCorpus.ts` 读取同一 Markdown 解析结果，完整保留项目背景、职责、成果、角色与时间，供聊天使用。
 
-首页下方通过 `Home.tsx` 的精选项目卡片依次展示 Data Agent、AI 设计工程、数据库运维平台、开发编辑器，按稳定 slug 读取 `projects.ts` 名称并链接正式详情路由；样式在 `home.css`，卡片上图下标题，图片顶部及两侧留白 12px、比例 2.4:1、底部直角 并按项目使用不同配色的 `MeshGradientBackground` 动画（按需加载，保留减少动效、离屏暂停及静态回退），整组最大宽度 960px；桌面四列、内容区 700px 及以下单行横向滚动，默认露出约 1.5 张卡片。
+首页下方通过 `Home.tsx` 的精选项目卡片依次展示 Data Agent、AI 设计工程、数据库运维平台，按稳定 slug 读取 `projects.ts` 名称并链接正式详情路由；样式在 `home.css`，卡片上图下标题，图片顶部及两侧留白 12px、比例 2.4:1、底部直角 并按项目使用不同配色的 `MeshGradientBackground` 动画（按需加载，保留减少动效、离屏暂停及静态回退），整组最大宽度 960px；桌面三列、内容区 700px 及以下单行横向滚动，默认露出约 1.5 张卡片。
 
 首页精选项目描述来自 `frontend/src/data/homeProjects.ts`，由首页与聊天语料共享。DESIGN.md 黑色文档结构图为模拟界面，保留示意图语境并排除聊天真实媒体清单。
 

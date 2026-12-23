@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { DesignGenerationDemo } from '../frontend/src/components/project/DesignGenerationDemo'
+import { DesignMappingDemo } from '../frontend/src/components/project/DesignMappingDemo'
+import { DesignRuleDemo } from '../frontend/src/components/project/DesignRuleDemo'
+import { DesignEngineeringFigures } from '../frontend/src/components/project/DesignEngineeringFigures'
+import { DesignFeedbackLoop, DesignWorkflowComparison } from '../frontend/src/components/project/DesignWorkflowFigures'
 import { getAdjacentProjects, getProjectBySlug, getProjectGroups, getProjectTitle, projectCategories, projects } from '../frontend/src/data/projects'
 import { DATABASE_OPS_PROTOTYPE_URL, getProjectDetail, type ProjectGalleryItem } from '../frontend/src/data/projectDetails'
 import { getProjectAnchors } from '../frontend/src/data/projectAnchors'
 import { DATA_PILOT_DEMO_URL, DATA_PILOT_VISIBLE_PARTS, getDataPilotContent } from '../frontend/src/data/projects/dataPilot'
+import { dataAgentRuleExample, designCliCommands, generationExample } from '../frontend/src/data/projects/designEngineering'
 import { maasBoards, maasCover, maasDesignDecisions, maasFlow, maasJourney, maasModelPerformance } from '../frontend/src/data/projects/maas'
 import { getDatabaseOpsFunnel, getFunnelStageMetrics } from '../frontend/src/data/projects/databaseOps'
 import { translations } from '../frontend/src/i18n/translations'
@@ -87,12 +95,32 @@ test('design tokens map a base color to the button in the diagram and chat, pres
   assert.ok(!getChatProjectImages('zh').some(image => image.src === embed.preview?.poster))
 })
 
-test('design engineering screenshot briefs stay outside chat facts and media', () => {
+test('design system examples keep the input comparison, component mapping and CLI simulation out of chat facts', () => {
+  const sections = getProjectDetail('aidesignsystem', 'zh')!.sections!
+  const corpus = buildSiteCorpus('zh').split('(slug: aidesignsystem)')[1].split('\n### ')[0]
+  const rules = renderToStaticMarkup(createElement(DesignRuleDemo))
+  for (const value of Object.values(dataAgentRuleExample)) {
+    assert.ok(rules.includes(value))
+    assert.ok(!corpus.includes(value))
+  }
+  const mapping = sections.find(section => section.id === 'code-mapping')!
+  assert.deepEqual(mapping.subsections!.map(item => item.id), ['component-api', 'code-connect'])
+  const demo = renderToStaticMarkup(createElement(DesignMappingDemo))
+  assert.match(demo, /按钮层级[\s\S]*危险操作[\s\S]*禁用状态[\s\S]*组件 API 示意/)
+  assert.deepEqual(designCliCommands.slice(0, 2).map(row => row[2]), ['search button', 'component Button'])
+  assert.doesNotMatch(corpus, /删除按钮|删除确认|obdesign\/|search button|component Button/)
+  const loop = sections.find(s => s.id === 'quality')!.feedbackLoop!
+  const diagram = renderToStaticMarkup(createElement(DesignFeedbackLoop, { data: loop }))
+  for (const title of loop.steps) assert.ok(diagram.includes(title))
+  assert.ok(diagram.includes(loop.returnLabel))
+})
+
+test('design engineering keeps illustrative material separate from delivery evidence', () => {
   const detail = getProjectDetail('aidesignsystem', 'zh')!
   const corpus = buildSiteCorpus('zh')
-  const items = detail.sections!.flatMap(section => [section, ...(section.subsections ?? [])])
-  const requests = items.filter(item => item.screenshotPlaceholder)
-  assert.deepEqual(requests.map(item => item.id), ['code-connect'])
+  const placeholders = detail.sections!.flatMap(s => [s, ...(s.subsections ?? [])]).filter(item => item.screenshotPlaceholder)
+  assert.deepEqual(placeholders.map(item => item.id), ['code-connect'])
+  for (const item of placeholders) assert.ok(!corpus.includes(item.screenshotPlaceholder!))
   const consoleImage = getChatProjectImages('zh').find(image => image.src.endsWith('design-engineering-oceanbase-memory-space.png'))
   assert.equal(consoleImage?.caption, 'OceanBase 云控制台 · 记忆空间')
   assert.equal(consoleImage.projectPath, '/project/aidesignsystem#code-delivery')
@@ -101,13 +129,9 @@ test('design engineering screenshot briefs stay outside chat facts and media', (
   assert.ok(!corpus.includes('DESIGN.md 文档结构示意（模拟界面）'))
   assert.ok(!getChatProjectImages('zh').some(image => image.src.endsWith('design-engineering-design-md.svg')))
   for (const description of Object.values(projectDescriptions)) assert.ok(corpus.includes(description))
-  for (const { screenshotPlaceholder } of requests) {
-    assert.ok(!corpus.includes(screenshotPlaceholder!))
-    assert.ok(!getChatProjectImages('zh').some(image => image.caption.includes(screenshotPlaceholder!)))
-  }
   assert.ok(corpus.includes('OceanBase 云控制台'))
   assert.equal(detail.sections!.find(section => section.id === 'context')!.title, '项目背景')
-  assert.ok(corpus.includes('交付可运行的关键页面和前端代码'))
+  assert.match(detail.sections!.find(section => section.id === 'code-delivery')!.imagesDisclosure!, /其他界面.*记忆空间/)
 })
 
 test('design engineering connects design decisions, real deliveries and shared SOP in chat', () => {
@@ -115,137 +139,203 @@ test('design engineering connects design decisions, real deliveries and shared S
   const text = buildSiteCorpus('zh').split('(slug: aidesignsystem)')[1].split('\n### ')[0]
   const anchors = getProjectAnchors(detail, 'zh')
   assert.deepEqual(anchors.map(anchor => anchor.id), [
-    'project-overview', 'context', 'design-approach', 'foundations', 'design-rule-consolidation',
+    'project-overview', 'context', 'generation-example', 'design-approach', 'foundations', 'design-rule-consolidation',
     'guidance', 'code-mapping', 'skill-design', 'agent-access', 'agent-workflow', 'quality', 'delivery', 'code-delivery', 'outcomes',
   ])
   const headings = text.split('\n').filter(line => line.startsWith('#### '))
-  assert.deepEqual(headings, ['#### 项目背景', '#### 设计系统改造', '#### AI 工作流应用'])
+  assert.deepEqual(headings, ['#### 项目背景', '#### 现状问题', '#### 设计系统改造', '#### 工作流应用'])
   for (const section of detail.sections!) {
     assert.ok(text.split('\n').includes('#'.repeat((section.headingLevel ?? 2) + 2) + ' ' + section.title))
   }
-  const context = text.split('#### 项目背景')[1].split('#### 设计系统改造')[0]
-  assert.ok(text.includes('将现有设计系统改造为 Agent Ready，关联设计资产、规范与前端实现，支撑团队向 AI 辅助的产品设计开发工作流转型'))
-  const question = '如何让已有的设计系统具备服务于 Agent 的能力？'
-  const observation = '结合团队利用 AI 辅助开发过程观察，我主要发现以下问题：'
-  assert.deepEqual(detail.sections!.find(section => section.id === 'context')!.paragraphs[1], [
-    { text: question, bold: true }, { text: observation },
-  ])
-  assert.match(context, /过去，设计系统主要服务于设计师和前端工程师。.*经验、沟通和设计走查.*AI 开始参与产品研发流程.*设计判断需要被 Agent 重新理解。/)
-  assert.ok(context.includes(question + observation))
-  assert.doesNotMatch(context, /设计意图的还原仍依赖|并主导对设计资产、组件规范与代码映射的改造|在云控制台 MaaS 项目中/)
-  assert.ok(context.includes([
-    '问题 | 改造思路 | 对应能力',
-    '同一用途混用多个颜色变量\n只看色号难以判断状态 | 用语义明确设计意图 | 设计资产',
-    '相同需求，组件组合不一\n同类工具栏按钮顺序不同 | 定义组件选用与组合规则 | 设计规则',
-    '界面相似，未复用已有组件 | 建立设计属性与代码 API 的对应关系 | 代码映射',
-    'Agent 难以查到组件用法\n组件名称相近，容易选错 | 按任务提供必要的设计知识 | Agent 接入',
-    '同一问题在多页反复出现 | 将问题反馈到公共设计系统 | 质量保障',
-    '我希望将现有设计系统改造为 Agent Ready，让团队和 AI Agent 能够遵循统一的设计与开发标准。',
-    '角色 | 职责 | 成果',
-    'Agent Ready 设计系统\n负责人 | 主导设计系统改造\n协同研发建立 AI 交付流程 | MaaS 产品完成代码交付并上线\n团队开始共用 AI 交付 SOP',
-  ].join('\n\n')))
-  assert.doesNotMatch(context, /Data Agent|推动团队向 AI 辅助的设计与开发转型|协同团队建立统一的交付流程/)
-  assert.match(text, /##### 设计规则\s+.*组件选用规则、正反例和布局组合模式.*为 Agent 提供明确的设计约束[\s\S]*###### 规范文档[\s\S]*AI 对话输入框/)
-  const delivery = text.split('#### AI 工作流应用')[1].split('##### 项目成果')[0]
-  assert.deepEqual(delivery.split('\n').filter(line => line.startsWith('##### ')), [
-    '##### 从交付设计稿到交付可运行的页面',
-    '##### OceanBase 云控制台实践',
-  ])
+  const [intro, rest] = text.split('#### 项目背景')
+  assert.ok(intro.includes('将现有设计系统改造为 Agent Ready，关联设计资产、规范与前端实现，支撑团队向 AI 辅助的产品设计开发工作流转型'))
+  const [background, insights] = rest.split('#### 设计系统改造')[0].split('#### 现状问题')
+  assert.deepEqual(anchors.filter(anchor => ['context', 'generation-example', 'foundations', 'delivery'].includes(anchor.id)).map(a => a.title),
+    ['项目背景', '现状问题', '设计系统改造', '工作流应用'])
+  assert.match(background, /产品经理（PD）.*设计师.*工程师.*AI.*经验、沟通和设计走查.*设计判断.*Agent 重新理解/)
+  assert.match(background, /如何让已有的设计系统具备服务于 Agent 的能力？.*让团队和 AI Agent 能够遵循统一的设计与开发标准。这是 AI 设计工作流转型中最大的命题。/)
+  assert.match(background, /角色 \| 职责 \| 成果[\s\S]*Agent Ready 设计系统\s*负责人[\s\S]*主导设计系统改造\s*协同研发建立 AI 交付流程[\s\S]*MaaS 产品完成代码交付并上线\s*团队开始共用 AI 交付 SOP/)
+  assert.match(insights, /以简单的项目列表为例.*工具栏功能相同.*AI 生成的搜索、筛选、刷新和按钮组的位置可能各不相同/)
+  assert.match(insights, /产研协作中的设计信息缺口[\s\S]*设计说明中可能没写页面信息.*缺少状态.*现行规范冲突.*每个环节需要补给 Agent 的信息/)
+  assert.doesNotMatch(background + insights, /用量监控|零值|趋势图/)
+  const application = text.split('#### 工作流应用')[1]
   const practice = detail.sections!.find(section => section.id === 'code-delivery')!
+  const outcomes = detail.sections!.find(section => section.id === 'outcomes')!
   assert.equal(practice.headingLevel, 3)
   assert.deepEqual(practice.legacyIds, ['delivery-code-delivery-title'])
   assert.equal(practice.images[0].hideCaption, true)
-  const maas = delivery.split('##### OceanBase 云控制台实践')[1]
-  assert.equal(practice.paragraphs.length, 1)
-  assert.equal(typeof practice.paragraphs[0], 'string')
-  assert.match(maas, /MaaS 是云控制台需要快速上线的新模块.*复用现有设计系统.*适合试点/)
-  assert.match(maas, /借助 Agent.*模型市场、API Key 管理、限速限流和模型性能监控.*页面设计与前端实现/)
-  assert.match(maas, /前端审核代码并与后端联调后，我验收并优化了异常流程/)
-  assert.ok(maas.includes('PR 已合并，模块已上线。'))
+  const [delivery, adoption] = application.split('##### ' + outcomes.title)
+  const maas = delivery.split('##### ' + practice.title)[1]
+  assert.match(maas, /Skill.*Agent.*CLI.*MaaS 四项功能.*前端实现 \(\/project\/maas#delivery\).*模型市场、API Key 管理、限速限流和模型性能监控/)
+  assert.ok(getProjectAnchors(getProjectDetail('maas', 'zh')!, 'zh').some(anchor => anchor.id === 'delivery'))
+  assert.match(maas, /前端工程师评审.*后端联调.*验收.*异常流程.*我提交的 PR 已合并，MaaS 模块已上线/)
+  assert.match(adoption, /交付 SOP.*团队内开展培训.*产品经理、设计师和前端工程师开始共用/)
+  assert.match(adoption, /双周评审.*规则和 Skill.*后续需求/)
+  assert.doesNotMatch(application, /\d+(?:\.\d+)?%|全员覆盖|全公司推广/)
   const aiChat = detail.sections!.find(section => section.id === 'foundations')!.subsections!.find(item => item.id === 'ai-components')!.prototypeEmbed!
   assert.ok(aiChat.preview)
   assert.equal(aiChat.url, '/prototype/astryx/index.html')
   assert.equal(aiChat.preview.showOpenLink, false)
   assert.ok(text.includes(aiChat.url))
   assert.ok(!text.includes('/prototype/dataagent/?view=welcome'))
-  assert.doesNotMatch(delivery, /设计与开发协作流程的变化|当团队成员都能用 AI 生成页面|组件复用与规则更新|clarification-clarify/)
+  assert.match(text, /基于现有 AntD API 调整 Figma 组件库[\s\S]*通过 Code Connect 关联代码[\s\S]*共同制定映射方案和组件注册表/)
+  assert.match(text, /Astryx CLI \(https:\/\/astryx.atmeta.com\/docs\/cli\).*查询随组件版本变化的 API/)
   assert.match(text, /Skill 统一设计规范和开发标准[\s\S]*用 CLI 按需查询组件[\s\S]*###### Agent 如何接入\s+已有设计稿时优先查组件映射.*只有需求描述时先通过 Skill 查设计规则.*开发时通过 CLI 查询组件用法示例和 API.*共用同一套验收标准/)
   assert.match(text, /Agent 使用示例\s+1\. 理解设计[\s\S]*2\. 查阅规范.*Skill.*布局.*规则\s+3\. 匹配组件.*CLI[\s\S]*查询用法.*CLI[\s\S]*交付检查.*Skill/)
-  const roles = detail.sections!.find(section => section.id === 'outcomes')!.table!
+  assert.doesNotMatch(text, /取消回调|保留原有确认步骤|取消后保留输入|查询失败|重试回调/)
+  const roles = outcomes.table!
   assert.deepEqual(roles.columns, ['产品经理', '设计师', '前端工程师'])
-  assert.match(String(roles.rows[0].cells[0]), /功能范围.*优先级.*产品验收条件/)
-  for (const cell of roles.rows[0].cells) assert.ok(text.includes(String(cell)))
-  assert.match(text, /Figma.*前端 API/)
-  assert.match(text, /跑通.*交付 SOP/)
-  assert.ok(!text.includes('AI 辅助设计开发交付 SOP'))
-  assert.ok(text.includes('设计与实现：利用 Skill 交付可运行的关键页面'))
-  assert.match(text, /培训.*产品经理、设计师和前端工程师.*SOP.*不同角色.*直接交付/)
+  assert.match(String(roles.rows[0].cells[0]), /功能范围和优先级.*完成任务/)
+  assert.match(String(roles.rows[0].cells[1]), /提交代码.*验收异常流程/)
+  assert.match(String(roles.rows[0].cells[2]), /兼容性.*联调.*合入/)
+  for (const cell of roles.rows[0].cells) assert.ok(adoption.includes(String(cell)))
   assert.doesNotMatch(text, /40–50 个验收|2–3 轮修复|obdesign\//)
   const images = getChatProjectImages('zh')
   assert.ok(!images.some(image => image.src.endsWith('design-engineering-component-guide.svg')))
 })
 
-test('design decisions link to real sections and both delivery flows reach chat', () => {
+test('design decisions match architecture layers and both delivery flows reach chat', () => {
   const detail = getProjectDetail('aidesignsystem', 'zh')!
   const sections = detail.sections!
   const text = buildSiteCorpus('zh').split('(slug: aidesignsystem)')[1].split('\n### ')[0]
-  const decisions = sections.find(s => s.id === 'design-approach')!.table!
+  const approachSection = sections.find(s => s.id === 'design-approach')!
+  const matrix = renderToStaticMarkup(createElement(DesignEngineeringFigures, { section: approachSection }))
+  assert.doesNotMatch(matrix, /<a\b|<button\b|tabindex=/i)
+  const decisions = approachSection.table!
   const layers = sections.find(s => s.architecture)!.architecture!.layers
-  assert.deepEqual(decisions.columns, ['问题', '改造思路', '对应能力'])
-  assert.deepEqual(decisions.rows.map(row => row.cells[2]), layers.map(layer => layer.title))
-  for (const row of decisions.rows) {
+  assert.deepEqual(decisions.columns, ['协作环节', '问题', '改造思路'])
+  assert.deepEqual(decisions.rows.map(row => row.cells[0]), [
+    { text: '方案设计', rowSpan: 2 }, null, { text: '开发实现', rowSpan: 2 }, null, '产品验收',
+  ])
+  assert.equal(decisions.rows.length, layers.length)
+  let stage = ''
+  for (const [index, row] of decisions.rows.entries()) {
     assert.ok(sections.some(section => section.id === row.id))
-    assert.ok(text.includes(row.cells.join(' | ')))
+    const [label, issue, approach] = row.cells
+    if (label !== null) stage = typeof label === 'string' ? label : label.text
+    assert.ok(approach && typeof approach === 'object')
+    assert.equal(approach.groups?.[0].title, layers[index].title)
+    assert.ok(matrix.includes(approach.groups![0].items[0]))
+    assert.doesNotMatch(String(issue), /新建|工具栏/)
+    assert.ok(text.includes([stage, issue, approach.text].join(' | ')))
   }
   for (const [id, count] of [['agent-workflow', 6], ['outcomes', 4]] as const) {
     const flow = sections.find(section => section.id === id)!.workflow!
     assert.equal(flow.steps.length, count)
     for (const step of flow.steps) assert.ok(text.includes(step.title + '：' + step.body))
   }
-  const rules = text.split('##### 设计规则')[1].split('##### 代码映射')[0]
+  const sectionBody = (id: string) => text.split('##### ' + sections.find(section => section.id === id)!.title + '\n')[1]
+    .split(/\n#{4,5} /)[0]
+  const rules = sectionBody('design-rule-consolidation')
   const ruleItems = sections.find(section => section.id === 'design-rule-consolidation')!
     .subsections!.find(item => item.id === 'rule-practice')!.listItems!
   assert.equal(ruleItems.length, 4)
-  assert.ok(ruleItems.every(item => typeof item === 'string'))
-  assert.ok(rules.includes([
-    '以 AI 对话输入框为例，随着文件上传、对象引用和任务选择等能力增加，输入框需要承载越来越多的信息。我将这些内容分为上下文和操作功能两类。由于两者的交互目的不同，我在输入框内将它们分区展示。',
-    '- 区分上下文与操作：附件和引用对象展示在输入内容上方。',
-    '- 保持操作区域稳定：上传和发送按钮位于底部操作区。',
-    '- 避免无效功能干扰：仅在支持文件分析时提供上传入口。',
-    '- 控制组件复杂度：仅在支持多种任务类型时提供任务选择器。',
-  ].join('\n\n')))
-  assert.doesNotMatch(rules, /设计判断 \| Agent 执行规则|我将这些内容分为两类。/)
-  assert.match(rules, /###### DESIGN\.md 组织[\s\S]*产品定位.*Token.*全局样式.*交互状态.*布局模式.*验收标准/)
-  assert.match(rules, /全局设计约束[\s\S]*Data Agent 项目从 0 到 1.*持续迭代.*DESIGN\.md.*指导和约束 Agent 生成和检查页面/)
-  assert.doesNotMatch(rules, /AI 写作助手|日报\.xlsx|对比这条产线近两周的产量|把附件和引用混在底部操作区/)
-  const quality = text.split('##### 质量保障')[1].split('#### AI 工作流应用')[0]
-  assert.match(quality, /用 Skill 交付需求.*双周定期处理和评审.*是否更新组件和规范/)
-  assert.doesNotMatch(quality, /每周走查|问题反馈与迭代机制|区分项目特例和共性问题/)
-  assert.doesNotMatch(quality, /反馈示例|多个页面重复实现同一套提问澄清流程|已上传的附件与上传按钮混在一起|旧版组件不支持的属性/)
-  assert.ok(quality.includes('后续计划用反馈案例评估 Agent'))
+  for (const item of ruleItems) assert.ok(rules.includes('- ' + item))
+  assert.match(rules, /AI 对话输入框[\s\S]*附件和引用对象展示在输入内容上方[\s\S]*上传和发送按钮位于底部操作区/)
+  assert.match(rules, /DESIGN\.md 组织[\s\S]*产品定位.*Token.*交互状态.*布局模式.*验收标准[\s\S]*Data Agent 项目从 0 到 1/)
+  const skill = sectionBody('skill-design')
+  assert.match(skill, /知识的稳定性和使用时机.*Skill 和 CLI[\s\S]*Agent 理解需求时按需加载/)
+  const quality = sectionBody('quality')
+  assert.match(quality, /双周定期处理和评审.*是否更新组件和规范[\s\S]*人工复测.*后续计划用反馈案例评估 Agent/)
   const loop = sections.find(section => section.id === 'quality')!.feedbackLoop!
   assert.deepEqual(loop.steps, ['提交反馈', '联合评审', '分类更新', '复测原需求', '审核共享'])
   assert.ok(quality.includes(loop.steps.join(' → ')))
   assert.ok(quality.includes(loop.returnLabel))
   const delivery = sections.find(section => section.id === 'delivery')!
-  assert.equal(delivery.chapterTitle, 'AI 工作流应用')
+  assert.equal(delivery.chapterTitle, '工作流应用')
   assert.equal(delivery.headingLevel, 3)
   const comparison = delivery.workflowComparison!
-  assert.deepEqual(comparison.columns, ['环节', '传统工作流', 'AI 辅助工作流'])
-  assert.deepEqual(comparison.rows, [
-    ['设计表达', '设计稿与交互标注', '设计规则与可运行页面'],
-    ['页面实现', '前端根据设计稿实现', '设计师等角色借助 Agent 实现'],
-    ['体验验收', '页面完成后设计走查', '实现过程中验证交互状态'],
-    ['工程审核', '前端负责实现与调整', '前端审核代码并完成联调'],
-    ['问题沉淀', '修复当前页面', '同步改进公共组件与规则'],
-  ])
-  const workflow = text.split('##### 从交付设计稿到交付可运行的页面')[1].split('##### OceanBase 云控制台实践')[0]
-  assert.ok(workflow.includes([
-    '环节 | Before · 传统工作流 | After · AI 辅助工作流',
-    ...comparison.rows.map(row => row.join(' | ')),
-  ].join('\n\n')))
-  assert.doesNotMatch(text, /共同明确验收条件|按映射复用组件/)
+  assert.deepEqual(comparison.stages.map(stage => stage.title), ['需求评审', '设计交接', '页面实现', '联合验收', '后续复用'])
+  const workflow = sectionBody('delivery')
+  assert.ok(workflow.includes(comparison.label))
+  for (const change of comparison.changes) {
+    assert.ok(workflow.includes(`${change.issue}｜改造前：${change.before} → 改造后：${change.after}`))
+  }
+  const lanes = ['产品', '设计', '研发', 'Agent']
+  for (const stage of comparison.stages) {
+    assert.ok(workflow.includes(stage.title))
+    assert.equal(stage.after.filter(([role]) => role === 'Agent').length, 1)
+    for (const tasks of [stage.before, stage.after]) {
+      const route = tasks.map(([role]) => lanes.indexOf(role))
+      // 环节内的连线要沿同一方向依次经过各泳道，不能回折穿过前一个节点。
+      const direction = Math.sign(route[1] - route[0])
+      assert.ok(direction && route.every((lane, i) => !i || (lane - route[i - 1]) * direction > 0))
+      const path = tasks.map(([role, task]) => role === 'Agent'
+        ? `Agent · 调用 ${task.rule}，产出${task.output}`
+        : role + ' · ' + task)
+      assert.ok(workflow.includes(path.join(' → ')))
+    }
+  }
+  assert.match(workflow, /调用 CLI 查表单参数.*研发 · 核对组件兼容性.*设计 · 走查并提交 PR/)
+  assert.match(workflow, /联调检查清单.*研发 · 评审代码并联调.*设计 · 复验必填提示.*产品 · 验收新建流程/)
+  assert.match(workflow, /用原需求复测规则.*审核规则并合入.*通用回归检查项/)
+  for (const section of sections) {
+    assert.doesNotMatch(section.title, /[？?]/)
+    for (const sub of section.subsections ?? []) assert.doesNotMatch(sub.title, /[？?]/)
+  }
   assert.doesNotMatch(text, /<Button|obdesign\//)
+})
+
+test('generation example compares three AI toolbar layouts with the existing design standard', () => {
+  const html = renderToStaticMarkup(createElement(DesignGenerationDemo))
+  const corpus = buildSiteCorpus('zh')
+  const { generated, standard } = generationExample.toolbar
+  const layouts = [...generated.layouts, standard.layout]
+  assert.equal(new Set(layouts.map(layout => layout.join(','))).size, 4)
+  const strips = html.split('class="gen-strip"').slice(1)
+  assert.equal(strips.length, layouts.length)
+  layouts.forEach((layout, index) => {
+    assert.deepEqual([...layout].sort(), [...standard.layout].sort())
+    const order = [...strips[index].matchAll(/data-item="([^"]+)"/g)].map(match => match[1])
+    assert.deepEqual(order, layout.filter(key => key !== 'space'))
+  })
+  assert.deepEqual(standard.layout, ['search', 'status', 'owner', 'team', 'space', 'export', 'create', 'refresh'])
+  assert.deepEqual(generated.layouts.map(layout => layout[0]), ['create', 'owner', 'search'])
+  assert.match(html, />AI 生成<.*出现不同控件的不同组合模式.*>设计规范<.*已有固定的组合模式，但依赖设计师经验和判断/)
+  assert.doesNotMatch(html, /Before|After|需求描述|Figma 设计稿|现有代码|左侧查找项目|gen-caption|gen-role-switch/)
+  assert.match(strips[3], /data-item="create">新建<\/span>/)
+  assert.doesNotMatch(html, /对比工具栏布局|整体布局|搜索与筛选|操作按钮组/)
+  assert.doesNotMatch(html, /居中弹窗|右侧抽屉|行内编辑|空值提交/)
+  assert.ok(!corpus.includes(generationExample.title))
+})
+
+test('workflow highlights one handoff summary and keeps both sets of lanes visible', () => {
+  const data = getProjectDetail('aidesignsystem', 'zh')!.sections!.find(s => s.id === 'delivery')!.workflowComparison!
+  const html = renderToStaticMarkup(createElement(DesignWorkflowComparison, { data }))
+  assert.doesNotMatch(html, /<(input|details|select|table|strong)\b/)
+  assert.match(html, /<button [^>]*aria-expanded="false"[^>]*>改造前<span>交付设计稿<\/span><\/button>/)
+  assert.match(html, /<button [^>]*aria-expanded="true"[^>]*>改造后<span>提交页面 PR<\/span><\/button>/)
+  for (const active of ['true', 'false']) {
+    assert.equal(html.split(`class="swim-route" data-active="${active}"`).length - 1, data.stages.length)
+  }
+  assert.equal(data.changes.length, 4)
+  for (const { issue, before, after } of data.changes) {
+    assert.ok(html.includes(`<li><span>${issue}</span><span>${before}</span></li>`))
+    assert.ok(html.includes(`<li><span>${before}</span><span>${after}</span></li>`))
+  }
+  for (const version of ['before', 'after'] as const) {
+    const marked = data.stages.filter(stage => stage[version].some(([role]) => role === stage.highlight[version]))
+    assert.equal(marked.length, data.changes.length)
+  }
+  assert.equal(html.match(/data-highlight="true"/g)?.length, 2 * data.changes.length)
+  assert.doesNotMatch(html, /协作环节|信息缺口/)
+  assert.ok(html.includes('<span>Agent</span><span>调用</span><span>产出</span>'))
+  assert.equal(html.match(/class="swim-agent"/g)?.length, data.stages.length)
+  for (const stage of data.stages) {
+    assert.ok(html.includes(stage.title))
+    for (const [role, action] of [...stage.before, ...stage.after]) {
+      if (role === 'Agent') {
+        const { rule, output } = action
+        assert.ok(rule && output)
+        for (const [name, value] of [['调用', rule], ['产出', output]]) {
+          assert.ok(html.includes(`<span class="swim-field-name">${name}</span><span>${value}</span>`))
+          assert.equal(html.split(value).length, 2)
+        }
+      } else {
+        assert.ok(html.includes(`<span class="swim-role">${role}</span>${action}`))
+      }
+    }
+  }
 })
 
 test('funnel details distinguish measured counts, estimated counts and step conversion', () => {
@@ -272,7 +362,11 @@ test('case-study anchors cover actual content and retain stable section identiti
       assert.equal(anchors.some(({ id }) => id === 'responsibilities'), Boolean(detail.responsibilities))
       assert.equal(anchors.some(({ id }) => id === 'design-highlights'), Boolean(detail.highlightBullets?.length))
       assert.equal(anchors.some(({ id }) => id === 'project-gallery'), Boolean(detail.gallery.length))
-      for (const section of detail.sections ?? []) assert.equal(anchors.some(({ id, title }) => id === section.id && title === section.title), !section.hideTitle)
+      for (const section of detail.sections ?? []) {
+        const anchor = anchors.find(({ id }) => id === section.id)
+        if (section.hideTitle) assert.equal(anchor, undefined)
+        else assert.equal(anchor?.title, section.chapterTitle ?? section.title)
+      }
       const reversed = { ...detail, sections: detail.sections?.slice().reverse() }
       assert.deepEqual(new Set(getProjectAnchors(reversed, locale).map(({ id }) => id)), new Set(anchors.map(({ id }) => id)))
     }

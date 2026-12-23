@@ -1,6 +1,7 @@
-/* The three chapters share a continuous set of deep links and reading markers. */
+/* The four chapters share a continuous set of deep links and reading markers. */
 .case-study-page[data-project-slug="aidesignsystem"] .project-case-content {
   counter-reset: engineering-chapter engineering-topic;
+  --engineering-board: linear-gradient(145deg, #edf2ff, #ccddfd 62%, #bfe4ff);
   --step-indent: clamp(20px, 2.5cqi, 28px);
   --step-gap: 64px;
 }
@@ -59,11 +60,8 @@
 .case-study-page[data-project-slug="aidesignsystem"] :is(#foundations, #code-mapping) .project-detail-subsection + .project-detail-subsection {
   margin-top: var(--step-gap);
 }
-/* Keep the section name for the reading markers and labelled table. */
-.case-study-page[data-project-slug="aidesignsystem"] #design-approach-title { display: none; }
-.case-study-page[data-project-slug="aidesignsystem"] .project-case-content > #design-approach,
 .case-study-page[data-project-slug="aidesignsystem"] [data-subsection="goals-and-role"] { margin-top: var(--paragraph-gap); }
-.case-study-page[data-project-slug="aidesignsystem"] .project-case-content > :is(#design-rule-consolidation, #code-mapping, #skill-design, #quality, #code-delivery, #outcomes) {
+.case-study-page[data-project-slug="aidesignsystem"] .project-case-content > :is(#design-approach, #design-rule-consolidation, #code-mapping, #skill-design, #quality, #code-delivery, #outcomes) {
   margin-top: clamp(60px, 8vw, 92px);
 }
 .case-study-page[data-project-slug="aidesignsystem"] .project-case-content > :is(#skill-design, #agent-access, #agent-workflow) {

@@ -1,44 +1,115 @@
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react'
-import type { CSSProperties } from 'react'
+import { useId, useState, type CSSProperties } from 'react'
 import type { ProjectDetailSection } from '../../data/projectDetails'
-import { MeshGradientBackground } from './MeshGradientBackground'
 import '../../styles/components/design-workflow-figures.css'
 
 type Comparison = NonNullable<ProjectDetailSection['workflowComparison']>
 type Feedback = NonNullable<ProjectDetailSection['feedbackLoop']>
 
-function WorkflowArrow() {
+type Stage = Comparison['stages'][number]
+type Route = Stage['after']
+
+const versions = [['before', '改造前'], ['after', '改造后']] as const
+type Version = (typeof versions)[number][0]
+
+const roles = ['产品', '设计', '研发', 'Agent'] as const
+
+const agentFields = [
+  ['rule', '调用'],
+  ['output', '产出'],
+] as const
+
+function LaneLabels({ version, label, active, onSelect }: {
+  version: Version; label: string; active: boolean; onSelect: () => void
+}) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 28 14" fill="none" stroke="white" strokeWidth="1.75">
-      <path d="M1 7H26" strokeDasharray="4 3" />
-      <path d="m20 1 6 6-6 6" />
-    </svg>
+    <div className="swim-roles" data-active={active}>
+      <button className="swim-version" type="button" aria-label={`突出显示${label}流程`} aria-pressed={active} onClick={onSelect}>{label}</button>
+      {roles.slice(0, 3).map(name => <span key={name}>{name}</span>)}
+      {version === 'after' && (
+        <div className="swim-agent-key">
+          <span>Agent</span>
+          {agentFields.map(([key, name]) => <span key={key}>{name}</span>)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function HandoffPath({ tasks, next, label, active, highlight }: {
+  tasks: Route; next?: Route; label: string; active: boolean; highlight?: Route[number][0]
+}) {
+  return (
+    <div className="swim-route" data-active={active}>
+      <span className="swim-version">{label}</span>
+      <ol aria-label={label}>
+        {tasks.map(([role, action], index) => {
+          const lane = roles.indexOf(role)
+          const target = tasks[index + 1] ?? next?.[0]
+          const shift = target ? roles.indexOf(target[0]) - lane : 0
+          return (
+            <li key={role} data-up={shift < 0} data-agent={role === 'Agent'} data-highlight={role === highlight || undefined}
+              style={{ gridRow: role === 'Agent' ? '4 / -1' : lane + 1, '--distance': Math.abs(shift) } as CSSProperties}>
+              <span className="swim-role">{role}</span>
+              {role === 'Agent' ? (
+                <span className="swim-agent">
+                  {agentFields.map(([key, name]) => (
+                    <span className={`swim-${key}`} key={key}>
+                      <span className="swim-field-name">{name}</span>
+                      <span>{action[key]}</span>
+                    </span>
+                  ))}
+                </span>
+              ) : action}
+            </li>
+          )
+        })}
+      </ol>
+    </div>
   )
 }
 
 export function DesignWorkflowComparison({ data }: { data: Comparison }) {
-  const [stage, before, after] = data.columns
+  const id = useId()
+  const [selected, setSelected] = useState<Version>('after')
+
   return (
-    <figure className="design-workflow-comparison project-hero-gradient">
-      <MeshGradientBackground speed={0.4} />
-      <table aria-label={data.label}>
-        <thead>
-          <tr>
-            <th scope="col" aria-label={stage} />
-            <th scope="col">Before <span>{before}</span></th>
-            <th scope="col">After <span>{after}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.rows.map(([name, previous, current]) => (
-            <tr key={name}>
-              <th scope="row">{name}<WorkflowArrow /></th>
-              <td>{previous}<WorkflowArrow /></td>
-              <td>{current}</td>
-            </tr>
+    <figure className="design-workflow-comparison" aria-label={data.label}>
+      <div className="swim-layout">
+        <div className="swim-board">
+          <div className="swim-key">
+            {versions.map(([version, label]) => (
+              <LaneLabels key={version} version={version} label={label} active={selected === version}
+                onSelect={() => setSelected(version)} />
+            ))}
+          </div>
+          {data.stages.map((stage, i) => (
+            <div className="swim-stage" role="group" aria-label={stage.title} key={stage.title}>
+              <span className="swim-heading">{stage.title}</span>
+              {versions.map(([version, label]) => (
+                <HandoffPath key={version} tasks={stage[version]} next={data.stages[i + 1]?.[version]}
+                  label={label} active={selected === version} highlight={stage.highlight[version]} />
+              ))}
+            </div>
           ))}
-        </tbody>
-      </table>
+        </div>
+        <div className="swim-notes">
+          {versions.map(([version, label]) => (
+            <div key={version} className="swim-note">
+              <button type="button" aria-expanded={selected === version} aria-controls={`${id}-${version}`}
+                onClick={() => setSelected(version)}>{label}<span>{data.handoff[version]}</span></button>
+              <ul id={`${id}-${version}`} aria-hidden={selected !== version}>
+                {data.changes.map(change => (
+                  <li key={change.issue}>
+                    <span>{version === 'before' ? change.issue : change.before}</span>
+                    <span>{change[version]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
     </figure>
   )
 }

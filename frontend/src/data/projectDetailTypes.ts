@@ -105,6 +105,9 @@ export type ProjectWorkflowData = {
   steps: { title: string; body: string; branch?: { title: string; body: string } }[]
 }
 
+type WorkflowTask = [role: '产品' | '设计' | '研发', action: string]
+type AgentTask = [role: 'Agent', action: { rule: string; output: string }]
+
 export type ProjectDetailSection = {
   /** 将摘要内容渲染在顶部概览，仍保留章节锚点。 */
   placement?: 'overview'
@@ -124,8 +127,15 @@ export type ProjectDetailSection = {
   workflow?: ProjectWorkflowData
   workflowComparison?: {
     label: string
-    columns: [stage: string, before: string, after: string]
-    rows: [stage: string, before: string, after: string][]
+    handoff: { before: string; after: string }
+    changes: { issue: string; before: string; after: string }[]
+    stages: {
+      title: string
+      highlight: { before?: WorkflowTask[0]; after?: WorkflowTask[0] | AgentTask[0] }
+      /** 同一环节内按交接顺序连接各角色的任务。 */
+      before: WorkflowTask[]
+      after: (WorkflowTask | AgentTask)[]
+    }[]
   }
   feedbackLoop?: {
     steps: string[]
