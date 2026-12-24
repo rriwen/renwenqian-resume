@@ -39,6 +39,15 @@ function MappingSteps({ children }: { children: ReactNode }) {
   </div>
 }
 
+function renderParagraphList(items?: ProjectDetailParagraph[]) {
+  if (!items?.length) return null
+  return (
+    <ul className="project-detail-subsection-list">
+      {items.map((item, idx) => <li key={idx}>{renderParagraphContent(item)}</li>)}
+    </ul>
+  )
+}
+
 function renderParagraphContent(para: ProjectDetailParagraph) {
   if (typeof para === 'string') return para
   return para.map((run, j) =>
@@ -171,6 +180,7 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
         {section.paragraphs.map((para, idx) => (
           <p key={idx}>{renderParagraphContent(para)}</p>
         ))}
+        {renderParagraphList(section.listItems)}
         {project.slug === 'agentops' && section.id === 'project-origin' && overviewFacts}
         {isEngineering && section.id !== 'context'
           ? <DesignEngineeringFigures section={section} />
@@ -211,13 +221,7 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
                 {subsection.prototypeEmbed && !subsection.prototypeEmbed.preview && (
                   <a className="ui-button case-study-demo" href={subsection.prototypeEmbed.url} target="_blank" rel="noopener noreferrer">{subsection.prototypeEmbed.title} ↗</a>
                 )}
-                {!!subsection.listItems?.length && (
-                  <ul className="project-detail-subsection-list">
-                    {subsection.listItems.map((item, idx) => (
-                      <li key={idx}>{renderParagraphContent(item)}</li>
-                    ))}
-                  </ul>
-                )}
+                {renderParagraphList(subsection.listItems)}
                 {subsection.table && (isEngineering && subsection.id === 'goals-and-role'
                   ? <BackgroundFacts table={subsection.table} />
                   : project.slug === 'workflow-editor' && subsection.id === 'layout'

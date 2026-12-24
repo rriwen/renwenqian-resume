@@ -8,12 +8,22 @@ import { parseAboutContent } from '../frontend/src/content/about/parseAboutConte
 import { WorkEntry } from '../frontend/src/components/about/WorkEntry'
 import { ProjectCards } from '../frontend/src/components/about/ProjectCards'
 import { buildSiteCorpus } from '../frontend/src/lib/siteCorpus'
+import { translations } from '../frontend/src/i18n/translations'
 import { stripMarkdownInline } from '../frontend/src/content/about'
 
 const sources = Object.fromEntries(['zh'].map((locale) => [
   locale,
   readFileSync(resolve(process.cwd(), `frontend/src/content/about/${locale}.md`), 'utf8'),
 ]))
+
+test('the portfolio and interview assistant introduce the same designer', () => {
+  const { header, home, about, chatbot } = translations.zh
+  assert.equal(header.name, '任文倩')
+  assert.equal(home.greeting, `你好，我是${header.name}`)
+  assert.ok(about.title.includes(header.name))
+  assert.ok(chatbot.systemPrompt.includes(`你是${header.name}本人`))
+  assert.ok(buildSiteCorpus('zh').includes(home.greeting))
+})
 
 test('PDF resume facts remain in chat even when the timeline hides detailed experience', () => {
   const corpus = buildSiteCorpus('zh')

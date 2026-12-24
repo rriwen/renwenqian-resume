@@ -104,7 +104,7 @@ export const maasJourney: NonNullable<DataPilotSection['diagram']> = {
 export const maasDetail: ProjectDetailBlock = {
   tags: ['AI 基础设施', '开发者体验', '性能监控', '前端实现'],
   paragraphs: [
-    '为应用开发者设计模型服务控制台，帮助他们接入并验证模型、规划批量调用、对比模型性能。',
+    '为应用开发者设计模型服务控制台，支持接入并验证模型、规划批量调用、对比模型性能。',
   ],
   sections: [
     {

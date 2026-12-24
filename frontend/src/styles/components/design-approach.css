@@ -1,10 +1,11 @@
 figure.decision-board {
+  --decision-ink: #101b2b;
   position: relative;
   margin: 0;
-  padding: clamp(24px, 4.2vw, 56px) clamp(16px, 2.8vw, 36px);
+  padding: calc(clamp(24px, 4.2vw, 56px) + var(--demo-extra-padding, 0px)) clamp(16px, 2.8vw, 36px);
   overflow: hidden;
   border-radius: var(--radius-lg);
-  color: #101b2b;
+  color: var(--decision-ink);
   container: decision-board / inline-size;
 }
 
@@ -41,12 +42,14 @@ figure.decision-board {
 .decision-summary {
   display: grid;
   align-content: center;
+  color: #536580;
   gap: 4px;
   padding: 12px 14px;
   border-radius: 7px;
   background: #fff;
 }
 .decision-summary > span {
+  color: var(--decision-ink);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
 }

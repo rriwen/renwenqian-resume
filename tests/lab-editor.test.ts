@@ -30,7 +30,7 @@ test('AI Editor sends only the selected text and instruction, with distinct edit
   }
   assert.match(systems[0], /直接替换原选区/)
   assert.match(systems[1], /回答/)
-  for (const system of systems) assert.doesNotMatch(system, /面试|泗澄|个人简历/)
+  for (const system of systems) assert.doesNotMatch(system, /面试|任文倩|个人简历/)
 })
 
 test('AI Editor rejects incomplete, truncated, malformed and empty previews', async t => {

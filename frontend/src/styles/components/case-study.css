@@ -126,7 +126,14 @@
 .case-study-page .project-overview-facts dl > div { display: block; }
 .case-study-page .project-overview-facts dt { margin-bottom: 12px; font-size: var(--text-xs); }
 .case-study-page .project-overview-facts dd { font-size: var(--text-prose); }
-.case-study-media { position: relative; padding: clamp(16px, 2.2vw, 32px); border-radius: var(--radius-lg); overflow: hidden; background: linear-gradient(130deg,#c5eafa,#70b6ff 50%,#c9f5fc); }
+.case-study-media {
+  --media-inset: clamp(16px, 2.2vw, 32px);
+  position: relative;
+  padding: calc(var(--media-inset) + var(--demo-extra-padding, 0px)) var(--media-inset);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: linear-gradient(130deg,#c5eafa,#70b6ff 50%,#c9f5fc);
+}
 .project-case-cover .case-study-media { padding: clamp(16px, 2.5vw, 32px) clamp(16px, 2.5vw, 32px) 0; }
 .project-case-cover .case-study-placeholder { aspect-ratio: 1.88; }
 .project-case-cover .project-detail-prototype-preview { aspect-ratio: 1.88; overflow: hidden; }
@@ -140,7 +147,7 @@
 .case-study-prototype .project-detail-prototype-preview { border-radius: 4px; }
 .case-study-prototype > button { position: absolute; inset: 0; width: 100%; border: 0; background: transparent; cursor: zoom-in; }
 .case-study-prototype > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.case-study-prototype-expanded { width: min(calc(100vw - 48px), calc((100dvh - 212px) * 16 / 9), 1440px); }
+.case-study-prototype-expanded { width: min(calc(100vw - 48px), calc((100dvh - 212px) * var(--prototype-ratio, 16 / 9)), 1440px); }
 .case-study-prototype-expanded .project-detail-prototype-preview { margin: 0; border: 0; }
 .prototype-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: top; background: #fff; }
 .case-study-placeholder { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; aspect-ratio: 16/9; padding: 24px; box-sizing: border-box; border-radius: var(--radius-sm); background: var(--surface); color: var(--muted); text-align: center; }

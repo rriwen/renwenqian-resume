@@ -4,7 +4,8 @@ figure.project-architecture {
   isolation: isolate;
   min-width: 0;
   margin: 0;
-  padding: clamp(18px, 3vw, 42px);
+  --architecture-inset: clamp(18px, 3vw, 42px);
+  padding: calc(var(--architecture-inset) + var(--demo-extra-padding, 0px)) var(--architecture-inset);
   border-radius: var(--radius-lg);
   overflow: hidden;
   color: #121820;

@@ -3,7 +3,7 @@
   grid-column: 1 / -1;
   box-sizing: border-box;
   margin: 0;
-  padding: clamp(24px, 3.4vw, 48px) clamp(18px, 2.2vw, 32px);
+  padding: calc(clamp(24px, 3.4vw, 48px) + var(--demo-extra-padding, 0px)) clamp(18px, 2.2vw, 32px);
   background: var(--engineering-board);
   color: #142947;
   border-radius: var(--radius-lg);

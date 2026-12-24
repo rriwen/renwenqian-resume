@@ -106,7 +106,7 @@ export type ProjectWorkflowData = {
 }
 
 type WorkflowTask = [role: '产品' | '设计' | '研发', action: string]
-type AgentTask = [role: 'Agent', action: { rule: string; output: string }]
+type AgentTask = [role: 'Agent', action: { operation: string; output: string }]
 
 export type ProjectDetailSection = {
   /** 将摘要内容渲染在顶部概览，仍保留章节锚点。 */
@@ -122,13 +122,14 @@ export type ProjectDetailSection = {
   screenshotPlaceholder?: string
   title: string
   paragraphs: ProjectDetailParagraph[]
+  listItems?: ProjectDetailParagraph[]
   table?: ProjectDetailTable
   architecture?: ProjectArchitectureData
   workflow?: ProjectWorkflowData
   workflowComparison?: {
     label: string
     handoff: { before: string; after: string }
-    changes: { issue: string; before: string; after: string }[]
+    changes: { before: string; after: string }[]
     stages: {
       title: string
       highlight: { before?: WorkflowTask[0]; after?: WorkflowTask[0] | AgentTask[0] }

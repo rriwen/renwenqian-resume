@@ -30,12 +30,12 @@ const EMPTY_FEED: InstagramFeed = {
 }
 
 export function Photography() {
-  const { locale } = useLanguage()
+  const { m } = useLanguage()
   const [feed, setFeed] = useState<InstagramFeed | null>(null)
 
   useEffect(() => {
-    document.title = `${'摄影'} | ${'泗澄'}`
-  }, [locale])
+    document.title = `摄影 | ${m.header.name}`
+  }, [m.header.name])
 
   useEffect(() => {
     const controller = new AbortController()

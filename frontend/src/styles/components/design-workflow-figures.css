@@ -12,7 +12,7 @@
 
 .design-feedback-loop {
   container: feedback-loop / inline-size;
-  padding: clamp(28px, 4vw, 48px) clamp(18px, 3vw, 32px);
+  padding: calc(clamp(28px, 4vw, 48px) + var(--demo-extra-padding, 0px)) clamp(18px, 3vw, 32px);
   border-radius: var(--radius-lg);
   background: linear-gradient(115deg, color-mix(in srgb, var(--surface), var(--showcase-sky) 26%), color-mix(in srgb, var(--surface), var(--showcase-lavender) 32%));
 }
@@ -100,16 +100,15 @@
 
 .design-workflow-comparison {
   container: workflow-comparison / inline-size;
-  --swim-line: #536b91;
   --swim-accent: #004fdc;
   --swim-divider: rgb(255 255 255 / 48%);
   --swim-header: 3.5em;
   --swim-node: 2.6667em;
-  --swim-inset: clamp(7px, 0.86cqi, 12px);
+  --swim-inset: clamp(6px, 0.8cqi, 12px);
   --swim-arrow: polygon(0 3px, calc(100% - 5px) 3px, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, calc(100% - 5px) 4px, 0 4px);
-  --swim-horizontal: linear-gradient(var(--swim-line) 0 0) right / 5px 100% no-repeat,
-    repeating-linear-gradient(to right, var(--swim-line) 0 3px, transparent 3px 5px) left / calc(100% - 5px) 100% no-repeat;
-  padding: clamp(22px, 2.5vw, 36px) clamp(18px, 2.4vw, 36px) clamp(30px, 3vw, 40px);
+  padding: calc(clamp(22px, 2.5vw, 36px) + var(--demo-extra-padding, 0px))
+    clamp(18px, 2.4vw, 36px)
+    calc(clamp(30px, 3vw, 40px) + var(--demo-extra-padding, 0px));
   border-radius: var(--radius-lg);
   background: var(--engineering-board);
   color: #19243a;
@@ -162,7 +161,7 @@
 .swim-note button:focus-visible, .swim-roles button:focus-visible { outline-offset: -3px; }
 .swim-note ul {
   display: grid;
-  gap: 15px;
+  gap: 10px;
   padding: 4px 14px 16px;
   margin: 0;
   list-style: none;
@@ -171,22 +170,23 @@
 }
 .swim-note ul[aria-hidden="true"] { opacity: 0; }
 .swim-note li {
-  display: grid;
-  gap: 2px;
-}
-.swim-note li span:last-child {
   display: flex;
-  gap: 5px;
-  color: var(--swim-accent);
+  align-items: flex-start;
+  gap: 6px;
+  color: #304b73;
 }
-.swim-note li span:last-child::before { content: '→'; }
-.swim-note:first-child li span:last-child { color: #304b73; }
+.swim-note li svg {
+  flex: none;
+  margin-top: calc(.85em - 7px);
+}
+.swim-issue svg { color: var(--danger); }
+.swim-benefit svg { color: var(--success); }
 
 .swim-board {
   display: grid;
-  grid-template-columns: 10.75em repeat(5, minmax(0, 1fr));
-  /* 标题、改造前、改造后三个角色、Agent 两行共用同一组轨道。 */
-  grid-template-rows: var(--swim-header) auto repeat(3, var(--swim-step)) repeat(2, auto);
+  grid-template-columns: 10.5em repeat(5, minmax(0, 1fr));
+  /* 改造前三个角色共用一个分区，改造后依次为人、Agent 执行和产出。 */
+  grid-template-rows: var(--swim-header) auto repeat(2, var(--swim-after-step)) auto;
 }
 
 .swim-stage, .swim-key {
@@ -209,8 +209,9 @@
 .swim-roles + .swim-roles, .swim-route + .swim-route { box-shadow: 0 -1px var(--swim-divider); }
 .swim-version {
   background: rgb(255 255 255 / 24%);
-  color: var(--swim-accent);
+  color: #000;
   font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
   border-right: 1px solid var(--swim-divider);
 }
 button.swim-version:hover { background: rgb(255 255 255 / 55%); }
@@ -250,6 +251,7 @@ button.swim-version:hover { background: rgb(255 255 255 / 55%); }
   align-self: center;
   margin: 0 var(--swim-inset);
 }
+.swim-route + .swim-route li[data-agent="false"] { white-space: pre-line; }
 
 .swim-route li[data-agent="true"] {
   background: none;
@@ -260,18 +262,22 @@ button.swim-version:hover { background: rgb(255 255 255 / 55%); }
 }
 .swim-agent .swim-output {
   background: #fff;
-  color: var(--swim-accent);
   box-shadow: inset 0 0 0 1px rgb(0 80 230 / 24%);
 }
+.swim-operation > span:last-child { word-break: keep-all; }
 .swim-route[data-active="false"] li[data-agent="false"],
 .swim-route[data-active="false"] .swim-agent > span {
   background: rgb(255 255 255 / 30%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 85%);
   color: #283955;
 }
-/* 对应右侧四组变化，只强调交接发生变化的节点。 */
-.swim-route { --swim-highlight: #1258d6; }
-.swim-heading + .swim-route { --swim-highlight: #385579; }
+.swim-route {
+  --swim-line: #536b91;
+  --swim-highlight: #1258d6;
+  --swim-horizontal: linear-gradient(var(--swim-line) 0 0) right / 5px 100% no-repeat,
+    repeating-linear-gradient(to right, var(--swim-line) 0 3px, transparent 3px 5px) left / calc(100% - 5px) 100% no-repeat;
+}
+.swim-heading + .swim-route { --swim-line: #808080; }
 .swim-route li[data-highlight][data-agent="false"],
 .swim-route li[data-highlight] .swim-agent > .swim-output {
   background: rgb(255 255 255 / 65%);
@@ -287,21 +293,23 @@ button.swim-version:hover { background: rgb(255 255 255 / 55%); }
 @container workflow-comparison (width > 750px) {
   .swim-layout {
     font-size: clamp(11px, 1.28cqi, var(--text-xs));
-    --swim-step: 4.5em;
+    --swim-after-step: 4rem;
     --swim-node: 3.3em;
+  }
+  .swim-roles, .swim-route {
+    --swim-step: 3.375rem;
     --swim-offset: calc((var(--swim-step) - var(--swim-node)) / 2);
   }
   .swim-note ul { font-size: var(--text-xs); }
   .swim-route li, .swim-agent > span { padding-inline: 1px; text-wrap: balance; }
   .swim-stage:last-child .swim-heading + .swim-route { border-top-right-radius: 5px; }
   .swim-stage:last-child .swim-route:last-child { border-bottom-right-radius: 5px; }
-  /* 仅在角色交界处画白线，Agent 的调用和产出共用一条泳道。 */
-  .swim-roles > span:not(:last-child) { box-shadow: inset 0 -1px var(--swim-divider); }
+  /* 分隔线只保留在研发和 Agent 泳道上方。 */
+  .swim-roles > span:nth-last-child(2) { box-shadow: inset 0 -1px var(--swim-divider); }
   .swim-route {
-    background-image: repeating-linear-gradient(to bottom,
-      transparent 0 calc(var(--swim-step) - 1px),
-      var(--swim-divider) calc(var(--swim-step) - 1px) var(--swim-step));
-    background-size: 100% calc(2 * var(--swim-step));
+    background-image: linear-gradient(var(--swim-divider) 0 0);
+    background-size: 100% 1px;
+    background-position: 0 calc(2 * var(--swim-step) - 1px);
     background-repeat: no-repeat;
   }
   .swim-roles {
@@ -312,10 +320,11 @@ button.swim-version:hover { background: rgb(255 255 255 / 55%); }
   .swim-roles:last-child { border-bottom-left-radius: 5px; }
   .swim-roles > span:not(.swim-version), .swim-agent-key { background: rgb(255 255 255 / 26%); }
   .swim-roles + .swim-roles, .swim-route + .swim-route {
+    --swim-step: var(--swim-after-step);
     display: grid;
     grid-row: 3 / -1;
     grid-template-rows: subgrid;
-    background-size: 100% calc(3 * var(--swim-step));
+    background-position: 0 calc(var(--swim-step) - 1px);
   }
   .swim-route + .swim-route ol,
   .swim-route li[data-agent="true"], .swim-agent, .swim-agent-key {
@@ -324,10 +333,10 @@ button.swim-version:hover { background: rgb(255 255 255 / 55%); }
     align-items: stretch;
   }
   .swim-route + .swim-route ol, .swim-agent { grid-row: 1 / -1; }
-  /* 五列共用一条浅色虚线框，标出 Agent 的调用和产出。 */
+  /* 五列共用一条浅色虚线框，标出 Agent 的执行和产出。 */
   .swim-route + .swim-route ol::before {
     content: '';
-    grid-area: 4 / 1 / -1 / 2;
+    grid-area: 2 / 1 / -1 / 2;
     margin-block: 4px;
     background: rgb(255 255 255 / 24%);
     border-block: 1px dashed var(--swim-divider);
@@ -343,14 +352,15 @@ button.swim-version:hover { background: rgb(255 255 255 / 55%); }
     border-radius: 0 4px 4px 0;
   }
   .swim-agent-key {
-    grid-area: 4 / 2 / -1 / 3;
+    grid-area: 2 / 2 / -1 / 3;
     grid-template-columns: 3.45em 1fr;
   }
   .swim-agent > span, .swim-agent-key > span:not(:first-child) {
-    margin-top: var(--swim-offset);
+    margin-block: var(--swim-offset);
     text-wrap: balance;
   }
-  .swim-agent > span:last-child, .swim-agent-key > span:last-child { margin-bottom: var(--swim-offset); }
+  .swim-agent > .swim-output, .swim-agent-key > span:last-child { margin-block-start: 0; }
+  .swim-operation > span:last-child { max-width: 7em; }
   .swim-route > .swim-version, .swim-role, .swim-field-name {
     position: absolute;
     width: 1px;
@@ -390,6 +400,9 @@ button.swim-version:hover { background: rgb(255 255 255 / 55%); }
     border-right: 1px dashed var(--swim-line);
     transform-origin: top;
   }
+  .swim-stage:not(:last-child) .swim-route li[data-agent="true"]:last-child::after {
+    top: calc(var(--swim-step) / 2);
+  }
   .swim-stage:not(:last-child) .swim-route li[data-up="true"]:last-child::after {
     transform: scaleY(-1);
   }
@@ -415,7 +428,6 @@ button.swim-version:hover { background: rgb(255 255 255 / 55%); }
   .swim-note:has([aria-expanded="true"]) { grid-template-rows: auto 1fr; }
   .swim-note button { height: 44px; }
   .swim-note ul { min-height: 0; overflow: hidden; gap: 6px; padding-block: 0; }
-  .swim-note li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: baseline; }
   .swim-note li:last-child { margin-bottom: 14px; }
   .swim-board, .swim-stage { display: block; }
   .swim-key { display: none; }

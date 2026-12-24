@@ -1,4 +1,4 @@
-import { createContext, lazy, Suspense, useContext, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { createContext, lazy, Suspense, useContext, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { ArrowUpRight } from '@phosphor-icons/react'
 import type { ProjectGalleryItem } from '../../data/projectDetails'
 import { ProjectGallery } from './ProjectGallery'
@@ -30,6 +30,11 @@ export function CaseStudyPrototype({ viewportHeight, previewUrl, showOpenLink = 
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const item = { src: props.poster ?? props.url, caption: props.title }
+  // Enlarge an embedded frame at its original ratio. A custom diagram opens a separate page.
+  const expandedHeight = children == null ? viewportHeight : undefined
+  const expandedStyle = props.viewportWidth && expandedHeight
+    ? { '--prototype-ratio': props.viewportWidth / expandedHeight } as CSSProperties
+    : undefined
   return <CaseStudyMediaFrame item={item}>
     <div className="case-study-prototype">
       {children ?? <PrototypePreview {...props} url={previewUrl ?? props.url} viewportHeight={viewportHeight} interactive={false} />}
@@ -37,8 +42,8 @@ export function CaseStudyPrototype({ viewportHeight, previewUrl, showOpenLink = 
     </div>
     {open && <ProjectLightbox items={[item]} index={0} onChange={() => {}} onClose={() => setOpen(false)}
       returnFocusTo={trigger.current}
-      preview={<div className="case-study-prototype-expanded">
-        <PrototypePreview {...props} eager interactive="always" />
+      preview={<div className="case-study-prototype-expanded" style={expandedStyle}>
+        <PrototypePreview {...props} viewportHeight={expandedHeight} eager interactive="always" />
       </div>}
       captionAction={showOpenLink &&
         <a className="ui-button case-study-demo" href={props.url} target="_blank" rel="noopener noreferrer">

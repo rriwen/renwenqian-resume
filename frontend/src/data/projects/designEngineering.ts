@@ -65,10 +65,10 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         legacyIds: ['architecture', 'design-approach-goals-and-role-title'],
         title: '项目背景',
         paragraphs: [
-          '产品经理（PD）、设计师和工程师都开始用 AI 生成页面。过去，设计系统主要服务于设计师和前端，即使规范不完整，团队也可以依靠经验、沟通和设计走查来弥补。当 AI 开始参与产品研发流程，过去默认成立的设计判断需要被 Agent 重新理解。',
+          '产品经理（PD）、设计师和工程师都开始用 AI 生成页面。过去，设计系统主要服务于设计师和前端，即使规范不完整，团队也可以依靠经验、沟通和设计走查来弥补。Agent 参与研发后，这些隐性的设计判断开始影响生成结果的稳定性。',
           [
             { text: '如何让已有的设计系统具备服务于 Agent 的能力？', bold: true },
-            { text: '让团队和 AI Agent 能够遵循统一的设计与开发标准。这是 AI 设计工作流转型中最大的命题。' },
+            { text: '让团队和 AI Agent 能够遵循统一的设计与开发标准。这是 AI 设计工作流转型中最大的命题。而一套面向 Agent 的设计系统，需要让 Agent 知道什么时候用什么组件、如何组合、如何实现，以及判断结果是否符合预期。' },
           ],
         ],
         architecture: {
@@ -127,7 +127,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
             rows: [{ id: 'goals-and-role', cells: [
               'Agent Ready 设计系统\n负责人',
               '主导设计系统改造\n协同研发建立 AI 交付流程',
-              'MaaS 产品完成代码交付并上线\n团队开始共用 AI 交付 SOP',
+              'MaaS 等多产品完成代码交付并上线\n产品设计团队共用 AI 开发交付 SOP',
             ] }],
           },
         }],
@@ -146,7 +146,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
       {
         id: 'design-approach',
         headingLevel: 3,
-        title: '产研协作中的设计信息缺口',
+        title: '协作中的设计信息缺口',
         paragraphs: [
           '设计说明中可能没写页面信息、可能缺少状态也可能与现行规范冲突，逐步梳理每个环节需要补给 Agent 的信息。',
         ],
@@ -188,16 +188,16 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         headingLevel: 3,
         title: '设计资产',
         paragraphs: [
-          '主要以 Design Token 和组件库为核心，为团队与 Agent 提供跨产品复用的视觉与交互基础。',
+          '以 Design Token 、设计组件库为核心，提供跨产品复用的视觉与交互基础。',
         ],
         subsections: [
           {
             id: 'design-tokens', title: 'Design Token 重构',
             paragraphs: [
-              '仅靠设计师定义的基础色值，Agent 无法判断用途。AntD 虽有 Token 体系，但大量用途相近的变量增加了设计师的理解成本，也给 Agent 的选择带来了歧义。',
+              '仅靠设计师定义的基础色值，Agent 无法判断用途；AntD 虽有 Token 体系，但大量变量增加了理解成本，也给 Agent 的选择带来了歧义。',
               [
-                { text: '因此，我保留了团队的基础变量和 AntD 的组件变量，在两者之间' },
-                { text: '重新定义语义层', bold: true },
+                { text: '因此，我保留了团队的基础变量和 AntD 组件变量，在两者之间重新定义' },
+                { text: '语义层', bold: true },
                 { text: '，让 Agent 能根据用途选择变量，同时保持与现有工程的兼容性。' },
               ],
             ],
@@ -230,7 +230,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
               url: '/prototype/astryx/index.html',
               title: 'AI 对话组件官方示例',
               preview: {
-                viewportWidth: 720, viewportHeight: 488, showOpenLink: false,
+                viewportWidth: 600, viewportHeight: 500, showOpenLink: false,
                 previewUrl: import.meta.env.PROD ? '/prototype/astryx/preview.html' : undefined,
               },
             },
@@ -247,13 +247,8 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         subsections: [{
           id: 'rule-practice', title: '规范文档',
           paragraphs: [
-            '以 AI 对话输入框为例，随着文件上传、对象引用和任务选择等能力增加，输入框需要承载越来越多的信息。我将这些内容分为上下文和操作功能两类。由于两者的交互目的不同，我在输入框内将它们分区展示。',
-          ],
-          listItems: [
-            '区分上下文与操作：附件和引用对象展示在输入内容上方。',
-            '保持操作区域稳定：上传和发送按钮位于底部操作区。',
-            '避免无效功能干扰：仅在支持文件分析时提供上传入口。',
-            '控制组件复杂度：仅在支持多种任务类型时提供任务选择器。',
+            '以 AI 输入框为例，随着文件上传、对象引用和任务选择等能力增加，需要承载越来越多的信息。根据交互目的，将这些内容分为上下文和操作功能两类，分区展示。',
+            '规范文档通过正反例说明组件的布局分区和控件组合模式。',
           ],
         }], images: [],
       },
@@ -267,24 +262,47 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           {
             id: 'project-design-rules', title: '文档结构与应用', hideTitle: true,
             paragraphs: [
-              'DESIGN.md 先明确产品定位和设计原则，用 Token 定义全局样式，再说明组件的交互状态和页面布局模式，最后列出反例和验收标准，为项目提供全局设计约束。',
-              '在 Data Agent 项目从 0 到 1 的阶段和后续持续迭代中，我都用 DESIGN.md 指导和约束 Agent 生成和检查页面。',
+              '先明确产品定位和设计原则，用 Token 定义全局样式，再说明组件的交互状态和页面布局模式，最后列出反例和验收标准，为项目提供全局设计约束。',
+              '在 Data Agent 项目从 0 到 1 的阶段和后续持续迭代中，团队都用 DESIGN.md 指导和约束 Agent 生成和检查页面。',
             ],
           },
         ], images: [],
+      },
+      {
+        id: 'agent-decisions',
+        headingLevel: 4,
+        legacyIds: ['design-rule-consolidation-agent-decisions-title', 'design-rule-consolidation-rule-gaps-title'],
+        title: 'Agent 如何判断',
+        paragraphs: [],
+        subsections: [{
+          id: 'rule-gaps', title: 'Data Agent 输入框的判断与确认示例', hideTitle: true,
+          paragraphs: [
+            '以 Data Agent 输入框为例，Agent 先查阅 DESIGN.md，确定设计方向。',
+          ],
+          listItems: [
+            [
+              { text: '已有明确规则', bold: true },
+              { text: '　将引用内容放在输入区上方，与底部的操作按钮分开。' },
+            ],
+            [
+              { text: '暂无明确规则', bold: true },
+              { text: '　Agent 可以提议将多条引用折叠为一组。设计师确认后，再细化折叠条件和展开方式，补入规范。' },
+            ],
+          ],
+        }], images: [],
       },
       {
         id: 'code-mapping', legacyIds: ['component-api', 'code-connect', 'guidance-code-connect-title', 'foundations-agent-ready-components-title', 'code-mapping-agent-ready-components-title'],
         headingLevel: 3,
         title: '代码映射',
         paragraphs: [
-          '对齐设计与工程中的组件语义，避免歧义，让 AI 根据 Figma 设计稿生成代码时，能准确调用项目组件并遵循设计规范。',
+          '以已有业务的兼容性为先，让设计组件适应现有工程体系，确保组件及其属性在设计稿和代码中的语义一致。',
         ],
         subsections: [
           {
             id: 'component-api', title: '对齐组件 API',
             paragraphs: [
-              '以已有业务的兼容性为先，让设计组件适应现有工程体系。因此，我基于现有 AntD API 调整 Figma 组件库并做定制化适配，对齐设计与开发之间的语义。',
+              '基于现有 AntD API 调整 Figma 组件库并做定制化适配，对齐设计与开发之间的语义。',
             ],
             images: [],
           },
@@ -305,12 +323,13 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         legacyIds: ['guidance-component-skill-title', 'agent-access-component-skill-title'],
         title: 'Agent 接入',
         paragraphs: [
-          '设计系统包含大量规范、组件属性和代码示例。将所有内容一次性提供给 Agent 反而会引入大量无效信息。同时，组件库版本更新也会带来文档维护问题。因此，我根据知识的稳定性和使用时机，将设计知识拆分为 Skill 和 CLI 两部分。',
+          '设计系统包含大量规范、组件 API 和代码示例，将所有内容一次性提供给 Agent 会引入大量无效信息；同时组件库版本更新也会带来文档维护问题。因此，根据知识的稳定性和使用时机，将设计知识拆分为 Skill 和 CLI 两部分。',
         ],
         subsections: [{
           id: 'skill-package', title: 'Skill 统一设计规范和开发标准',
           paragraphs: [
-            '帮助 Agent 判断「应该怎么设计」。我置入相对稳定的原则、布局和开发标准。Agent 理解需求时按需加载对应的 Skill，生成页面时据此确定信息层级和组件布局，交付前再按同一套标准验收。',
+            '帮助 Agent 判断「应该怎么设计」。',
+            '我置入相对稳定的原则、布局、组件组合模式和开发标准。Agent 理解需求时按需加载对应的 Skill，生成页面时据此确定信息层级和组件布局，交付前再按同一套标准验收。',
           ],
           images: [{
             src: '/images/design-engineering-skill-structure.svg',
@@ -329,10 +348,11 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           {
             id: 'agent-tools', title: '按钮查询示例', hideTitle: true,
             paragraphs: [
+              '帮助 Agent 确认「具体怎么实现」。',
               [
-                { text: '帮助 Agent 确认「具体怎么实现」。我参考 ' },
+                { text: '我参考 ' },
                 { text: 'Astryx CLI', href: 'https://astryx.atmeta.com/docs/cli' },
-                { text: ' 设计了两步查询流程。Agent 先查候选组件和适用条件，再按需查询随组件版本变化的 API、参数和代码示例。' },
+                { text: ' 设计了命令行的两步查询流程。Agent 先查候选组件和适用条件，再按需查询随组件版本变化的 API、参数和代码示例。' },
               ],
             ],
             images: [],
@@ -343,8 +363,11 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         id: 'agent-workflow',
         headingLevel: 4,
         title: 'Agent 如何接入',
-        paragraphs: [
-          '已有设计稿时优先查组件映射；只有需求描述时先通过 Skill 查设计规则，确定信息层级与组件组合，开发时通过 CLI 查询组件用法示例和 API。两种方式共用同一套验收标准。',
+        paragraphs: [],
+        listItems: [
+          '已有设计稿时，优先查组件映射。',
+          '只有需求描述时，先通过 Skill 查布局和规则，确定信息层级与组件组合，开发时通过 CLI 查询组件用法示例和 API。',
+          '两种方式共用同一套验收标准。',
         ],
         workflow: {
           title: 'Agent 使用示例',
@@ -364,7 +387,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         headingLevel: 3,
         title: '质量保障',
         paragraphs: [
-          '团队成员用 Skill 交付需求时，可以反馈缺失的组件、不明确的使用规则或遗漏的工程约束等问题。双周定期处理和评审，决定是否更新组件和规范。',
+          '团队成员用 Skill + Agent 交付需求时，可反馈缺失组件、不明确规则或遗漏的工程约束等问题；双周定期处理和评审，决定是否更新组件和规范。',
         ],
         feedbackLoop: {
           steps: ['提交反馈', '联合评审', '分类更新', '复测原需求', '审核共享'],
@@ -391,61 +414,49 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         ],
         workflowComparison: {
           label: '项目列表页的设计与研发协作示例',
-          handoff: { before: '交付设计稿', after: '提交页面 PR' },
+          handoff: { before: '多角色协同', after: '人 + Agent' },
           changes: [
-            { issue: '各自指定新建方式', before: '开发时再问用哪种', after: '评审时确认共用模板' },
-            { issue: '设计交付止于图稿', before: '前端按图开发', after: '设计师提交页面 PR' },
-            { issue: '三版校验反馈不同', before: '走查时对照图稿', after: '三版共测空值提交' },
-            { issue: '走查发现交互偏差', before: '只修当前页面', after: '补进共用回归检查项' },
+            { before: '多方反复确认需求', after: '多角色产出更一致' },
+            { before: '图稿难以说清交互细节', after: '直接在页面上验证交互' },
+            { before: '联调后才能走查', after: '联调前即可走查' },
+            { before: '多轮返工拖慢交付', after: '提前修复问题，减少返工' },
           ],
           stages: [
             {
               title: '需求评审',
-              highlight: { after: '产品' },
-              before: [['产品', '演示原型'], ['设计', '记录需求']],
-              after: [
-                ['Agent', { rule: 'Skill 查模板', output: '列表页模板' }],
-                ['产品', '确认新建任务'],
-              ],
+              highlight: {},
+              before: [['产品', '需求文档'], ['设计', '追问需求']],
+              after: [['产品', '描述需求']],
             },
             {
-              title: '设计交接',
-              highlight: { before: '研发' },
-              before: [['设计', '交付图稿'], ['研发', '追问打开方式']],
-              after: [
-                ['Agent', { rule: 'DESIGN.md', output: '布局与交互约定' }],
-                ['设计', '核对入口和抽屉'],
-              ],
+              title: '页面设计',
+              highlight: { after: 'Agent' },
+              before: [['设计', '交付设计稿'], ['研发', '按图开发']],
+              after: [['Agent', { operation: '调用 Skill 构思关键页面', output: '页面设计方案' }]],
             },
             {
               title: '页面实现',
-              highlight: { before: '研发', after: '设计' },
-              before: [['研发', '按图开发'], ['设计', '走查页面']],
-              after: [
-                ['Agent', { rule: 'CLI 查表单参数', output: '可运行页面' }],
-                ['研发', '核对组件兼容性'],
-                ['设计', '走查并提交 PR'],
-              ],
+              highlight: { after: 'Agent' },
+              before: [['研发', '追问细节']],
+              after: [['Agent', { operation: '调用 CLI 实现前端', output: '可运行页面' }]],
             },
             {
               title: '联合验收',
-              highlight: { before: '设计', after: '设计' },
-              before: [['研发', '接口联调'], ['设计', '对照图稿'], ['产品', '业务验收']],
+              highlight: { after: 'Agent' },
+              before: [['研发', '接口联调'], ['设计', '走查页面'], ['产品', '业务验收']],
               after: [
-                ['Agent', { rule: 'Skill 查验收项', output: '联调检查清单' }],
-                ['研发', '评审代码并联调'],
-                ['设计', '复验必填提示'],
-                ['产品', '验收新建流程'],
+                ['Agent', { operation: '调用 Skill 审查页面', output: '审查结果' }],
+                ['设计', '核对页面'],
+                ['研发', '审查代码'],
               ],
             },
             {
-              title: '后续复用',
-              highlight: { before: '研发', after: 'Agent' },
-              before: [['设计', '反馈偏差'], ['研发', '单页修复']],
+              title: '联调与交付',
+              highlight: { after: 'Agent' },
+              before: [['研发', '多轮修复']],
               after: [
-                ['设计', '用原需求复测规则'],
-                ['研发', '审核规则并合入'],
-                ['Agent', { rule: 'Skill 排除特例', output: '通用回归检查项' }],
+                ['研发', '接口联调'],
+                ['Agent', { operation: '修复问题并交付', output: '页面 PR' }],
               ],
             },
           ],
@@ -458,18 +469,14 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         headingLevel: 3,
         title: 'MaaS 前端代码交付与上线',
         paragraphs: [
-          'OceanBase 云控制台的 MaaS 上线时间紧，又能复用现有组件。我们选它做试点，验证前端能否直接接手我提交的代码。',
+          'OceanBase 云控制台的 MaaS 是一个从 0 到 1 搭建的平台。由于上线时间紧，又能复用现有组件，我们选它做试点，验证 Agent 能否借助改造后的设计系统跑通 AI 设计研发工作流 SOP。',
           [
-            { text: '我用 Skill 引导 Agent 读取规则、通过 CLI 查询组件，完成了' },
-            { text: 'MaaS 四项功能的页面设计与前端实现', href: '/project/maas#delivery' },
-            { text: '，包括模型市场、API Key 管理、限速限流和模型性能监控。' },
-          ],
-          [
-            { text: '前端工程师评审代码并与后端联调，我负责验收和优化异常流程。' },
+            { text: '设计师负责交付' },
+            { text: '前端原型和代码', href: '/project/maas#delivery' },
+            { text: '，工程师评审代码并完成接口联调，再由设计师验收并优化异常流程。目前，' },
             { text: '我提交的 PR 已合并，MaaS 模块已上线。', bold: true },
           ],
         ],
-        imagesDisclosure: '查看云控制台的其他界面 · 记忆空间',
         images: [{
           src: '/images/design-engineering-oceanbase-memory-space.png', previewSize: [3360, 1856],
           caption: 'OceanBase 云控制台 · 记忆空间',
@@ -502,12 +509,6 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
             '检查复用与兼容性，联调接口并决定代码能否合入。',
           ] }],
         },
-        subsections: [{
-          id: 'shared-practice', title: '双周评审与规则更新', hideTitle: true,
-          paragraphs: [
-            '双周评审时，我们把反复遇到的问题补进设计规则和 Skill。后续需求换人接手，也能沿用同一套检查方法。',
-          ],
-        }],
         images: [],
       },
     ],

@@ -1,0 +1,150 @@
+/* The chat template only needs the Latin subset. Bundle it with both iframe views. */
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+/* OceanBase Design subset from https://design-token-system.vercel.app/#semantics */
+[data-astryx-theme="neutral"] {
+  --ob-white: #fff;
+  --ob-gray-1: #fbfcfe;
+  --ob-gray-2: #f5f7fc;
+  --ob-gray-3: #ebeff7;
+  --ob-gray-4: #e2e8f3;
+  --ob-gray-5: #cdd5e4;
+  --ob-gray-6: #b6c0d4;
+  --ob-gray-7: #8592ad;
+  --ob-gray-8: #5c6b8a;
+  --ob-gray-9: #3b4a69;
+  --ob-gray-10: #132039;
+  --ob-blue-1: #f3f8fe;
+  --ob-blue-2: #b3d3ff;
+  --ob-blue-4: #0d6cf2;
+  --ob-blue-5: #0852bb;
+  --ob-color-bg-selected: var(--ob-blue-4);
+  --ob-color-bg-info: var(--ob-blue-1);
+  --ob-color-border-focus: var(--ob-blue-4);
+  --ob-color-text-default: var(--ob-gray-10);
+  --ob-color-text-label: var(--ob-gray-8);
+  --ob-radius-sm: 4px;
+  --ob-radius-md: 6px;
+  --ob-radius-lg: 8px;
+  --ob-space-100: 4px;
+  --ob-space-200: 8px;
+  --ob-space-300: 12px;
+  --ob-space-400: 16px;
+  --ob-shadow-1-bottom: 0 1px 2px hsl(219 50% 15% / 10%);
+  --ob-shadow-2: 0 6px 16px 2px hsl(219 50% 15% / 10%);
+
+  /* Map the same roles to Astryx, including its menu and dialog portals. */
+  --color-background-surface: var(--ob-white);
+  --color-background-body: var(--ob-gray-1);
+  --color-background-card: var(--ob-white);
+  --color-background-popover: var(--ob-white);
+  --color-background-muted: var(--ob-gray-2);
+  --color-background-gray: var(--ob-gray-3);
+  --color-background-blue: var(--ob-color-bg-info);
+  --color-accent: var(--ob-color-bg-selected);
+  --color-accent-muted: var(--ob-blue-2);
+  --color-on-accent: var(--ob-white);
+  --color-text-primary: var(--ob-color-text-default);
+  --color-text-secondary: var(--ob-color-text-label);
+  --color-text-gray: var(--ob-gray-9);
+  --color-text-accent: var(--ob-blue-4);
+  --color-text-blue: var(--ob-blue-5);
+  --color-icon-accent: var(--ob-blue-4);
+  --color-icon-primary: var(--ob-gray-8);
+  --color-icon-secondary: var(--ob-gray-8);
+  --color-icon-disabled: var(--ob-gray-6);
+  --color-text-disabled: var(--ob-gray-6);
+  --color-border: var(--ob-gray-4);
+  --color-border-emphasized: var(--ob-gray-5);
+  --color-border-control: var(--ob-gray-5);
+  --color-overlay-hover: color-mix(in srgb, var(--ob-blue-4) 5%, transparent);
+  --color-overlay-pressed: color-mix(in srgb, var(--ob-blue-4) 10%, transparent);
+  --radius-inner: var(--ob-radius-sm);
+  --radius-element: var(--ob-radius-md);
+  --radius-container: var(--ob-radius-lg);
+  --radius-chat: var(--ob-radius-lg);
+  --shadow-low: var(--ob-shadow-1-bottom);
+  --shadow-med: var(--ob-shadow-2);
+  --spacing-1: var(--ob-space-100);
+  --spacing-2: var(--ob-space-200);
+  --spacing-3: var(--ob-space-300);
+  --spacing-4: var(--ob-space-400);
+
+  --font-family-body: Inter, system-ui, sans-serif;
+  --font-family-heading: var(--font-family-body);
+  --font-family-code: Monaco, ui-monospace, monospace;
+  --text-body-size: 13px;
+  --text-body-weight: 500;
+  --text-body-leading: calc(20 / 13);
+  --text-code-size: var(--text-body-size);
+  --text-code-leading: var(--text-body-leading);
+  --text-label-size: var(--text-body-size);
+  --text-label-leading: var(--text-body-leading);
+  --text-supporting-size: 12px;
+  --text-supporting-leading: calc(20 / 12);
+  --text-heading-1-size: 20px;
+  --text-heading-1-leading: calc(28 / 20);
+  --text-heading-2-size: 18px;
+  --text-heading-2-leading: calc(26 / 18);
+}
+
+.astryx-chat-message-bubble {
+  font-weight: var(--text-body-weight);
+}
+.astryx-chat-message-bubble[data-sender="user"] {
+  --color-neutral: var(--ob-color-bg-info);
+  padding: var(--ob-space-200) var(--ob-space-300);
+}
+.ai-chat-document {
+  --color-border-emphasized: var(--ob-color-border-focus);
+  margin-block-start: var(--ob-space-100);
+}
+.ai-chat-document-icon {
+  display: grid;
+  place-items: center;
+  background: var(--ob-color-bg-info);
+  border-radius: var(--ob-radius-md);
+  padding: var(--ob-space-200);
+}
+.ai-chat-document .astryx-text[data-type="label"] {
+  font-size: 16px;
+  line-height: 24px;
+}
+.astryx-chat-tool-calls .astryx-spinner {
+  --spinner-color: var(--ob-blue-4);
+  --spinner-track-color: var(--ob-blue-2);
+}
+.astryx-chat-tool-calls .astryx-badge {
+  border-radius: var(--ob-radius-sm);
+}
+
+/* Float the jump button above the dock without reserving an empty row. */
+.astryx-chat-layout :has(> .astryx-chat-layout-scroll-button) {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  z-index: 1;
+}
+.ai-chat-composer {
+  --focus-outline-offset: 0px;
+  --focus-outline-width: 1px;
+  --shadow-low: inset 0 0 0 1px var(--color-border-control), var(--ob-shadow-1-bottom);
+  --shadow-med: inset 0 0 0 1px var(--ob-gray-7), var(--ob-shadow-1-bottom);
+}
+.ai-chat-composer:focus-within {
+  --shadow-med: inset 0 0 0 1px var(--ob-color-border-focus), 0 0 0 2px var(--ob-color-bg-info);
+}
+.ai-chat-composer .astryx-button[data-variant="ghost"] {
+  color: var(--ob-gray-9);
+}
+.ai-chat-composer .astryx-button[data-variant="ghost"]:is(:hover, :focus-visible) {
+  color: var(--ob-blue-4);
+}
+.ai-chat-composer .astryx-chat-send-button {
+  border-radius: var(--ob-radius-md);
+}

@@ -1,7 +1,8 @@
 .design-rule-demo {
   container: rule-chat / inline-size;
   margin: 0;
-  padding: clamp(16px, 2vw, 24px);
+  --rule-demo-inset: clamp(16px, 2vw, 24px);
+  padding: calc(var(--rule-demo-inset) + var(--demo-extra-padding, 0px)) var(--rule-demo-inset);
   border-radius: var(--radius-lg);
   color: var(--text);
   font-size: var(--text-sm);
@@ -17,9 +18,7 @@
   line-height: 1.5;
 }
 .design-rule-chat .is-avoid {
-  border-top: 1px solid var(--rule);
-  margin-top: 16px;
-  padding-top: 16px;
+  margin-top: 32px;
 }
 @container site-main (width > 800px) {
   .design-rule-demo { display: grid; align-self: stretch; }

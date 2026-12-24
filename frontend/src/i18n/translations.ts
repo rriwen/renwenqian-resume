@@ -108,10 +108,12 @@ export type Messages = {
   }
 }
 
+const designerName = '任文倩'
+
 export const translations: Record<Locale, Messages> = {
   zh: {
     header: {
-      name: '泗澄',
+      name: designerName,
       role: '产品设计师',
       home: '新对话',
       projects: '项目',
@@ -126,8 +128,8 @@ export const translations: Record<Locale, Messages> = {
       chinese: '简体中文',
     },
     home: {
-      title: '泗澄 | 产品设计师',
-      greeting: '你好，我是泗澄',
+      title: `${designerName} | 产品设计师`,
+      greeting: `你好，我是${designerName}`,
       description: '产品设计师，专注企业级 AI 产品、开发者工具与设计工程',
     },
     experiments: {
@@ -136,7 +138,7 @@ export const translations: Record<Locale, Messages> = {
       placeholder: '🚧 正在施工中',
     },
     about: {
-      title: '关于我 | 泗澄',
+      title: `关于我 | ${designerName}`,
       tags: ['AI 产品', '企业级平台', '效率工具', '设计工程'],
       contactCta: {
         title: '欢迎随时联系我',
@@ -151,7 +153,7 @@ export const translations: Record<Locale, Messages> = {
     },
     footer: {
       bioLines: [
-        '我是泗澄，一名产品设计师。',
+        `我是${designerName}，一名产品设计师。`,
         '从业务洞察，经概念设计，到落地产品。',
         '我相信，好用的产品一定简单。',
       ],

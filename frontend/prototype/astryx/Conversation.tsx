@@ -59,7 +59,7 @@ const MOBILE_MAX_WIDTH = 767;
 const root: CSSProperties = {
   height: '100dvh',
   boxSizing: 'border-box',
-  paddingBottom: '16px',
+  paddingBottom: 'var(--ob-space-100)',
   width: '100%',
   containerType: 'inline-size',
   containerName: 'artifact',
@@ -95,11 +95,6 @@ const artifactPanelWidthVar = (size: number | string): CSSProperties =>
 const AI_CHAT_CSS = `
 .astryx-chat-message-bubble[data-sender="assistant"][data-variant="ghost"] {
   padding-inline-start: 0;
-}
-.ai-chat-composer {
-  --radius-chat: 20px;
-  --shadow-low: inset 0 0 0 1px rgb(0 0 0 / 12%), 0 2px 8px rgb(0 0 0 / 5%);
-  --shadow-med: inset 0 0 0 1px rgb(0 0 0 / 18%), 0 2px 10px rgb(0 0 0 / 7%);
 }
 .ai-chat-resize-handle {
   display: flex;
@@ -340,11 +335,13 @@ function ArtifactCard({onOpen}: {onOpen: () => void}) {
     <ClickableCard
       label={`Open ${ARTIFACT_TITLE}`}
       onClick={onOpen}
-      variant="muted"
+      className="ai-chat-document"
       padding={3}
-      maxWidth={360}>
+      maxWidth={416}>
       <HStack gap={3} vAlign="center" width="100%">
-        <Icon icon={DocumentIcon} size="md" color="secondary" />
+        <span className="ai-chat-document-icon">
+          <Icon icon={DocumentIcon} size="md" color="accent" />
+        </span>
         <StackItem size="fill">
           <VStack gap={0}>
             <Text type="label" weight="semibold">

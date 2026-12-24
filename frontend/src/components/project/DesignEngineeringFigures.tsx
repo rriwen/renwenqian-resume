@@ -30,14 +30,16 @@ export function DesignTokenDiagram({ layers }: { layers: DesignTokenLayer[] }) {
     {layers.map(layer => (
       <li key={layer.title}>
         <strong>{layer.title}</strong>
-        <span>{layer.example}</span>
-        <span className="design-token-sample" aria-hidden="true">
-          {layer.buttonLabel
-            ? <span className="design-token-button">{layer.buttonLabel}</span>
-            : <span className="design-token-color" />}
-        </span>
-        <code>{layer.token}</code>
-        <span className="design-token-purpose">{layer.description}</span>
+        <div className="design-token-card">
+          <span>{layer.example}</span>
+          <span className="design-token-purpose">{layer.description}</span>
+          <span className="design-token-sample" aria-hidden="true">
+            {layer.buttonLabel
+              ? <span className="design-token-button">{layer.buttonLabel}</span>
+              : <span className="design-token-color" />}
+          </span>
+          <code>{layer.token}</code>
+        </div>
       </li>
     ))}
   </ol>

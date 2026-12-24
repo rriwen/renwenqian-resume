@@ -96,6 +96,7 @@ function serializeProjectBlock(block: ProjectDetailBlock, slug: string): string 
     const heading = '#'.repeat((section.headingLevel ?? 2) + 2)
     parts.push(`${heading} ${section.title}`)
     parts.push(...section.paragraphs.map(paragraphToText))
+    parts.push(...(section.listItems ?? []).map((item) => '- ' + paragraphToText(item)))
     if (section.feedbackLoop) {
       const { steps, returnLabel } = section.feedbackLoop
       parts.push(steps.join(' → '), returnLabel)
@@ -103,12 +104,12 @@ function serializeProjectBlock(block: ProjectDetailBlock, slug: string): string 
     if (section.workflowComparison) {
       const { label, handoff, changes, stages } = section.workflowComparison
       parts.push(label, `改造前｜${handoff.before} → 改造后｜${handoff.after}`)
-      for (const { issue, before, after } of changes) {
-        parts.push(`${issue}｜改造前：${before} → 改造后：${after}`)
+      for (const { before, after } of changes) {
+        parts.push(`改造前：${before} → 改造后：${after}`)
       }
       const path = (tasks: typeof stages[number]['after']) => tasks.map(([role, action]) =>
         role === 'Agent'
-          ? `Agent · 调用 ${action.rule}，产出${action.output}`
+          ? `Agent · ${action.operation}，产出${action.output}`
           : role + ' · ' + action,
       ).join(' → ')
       for (const stage of stages) {

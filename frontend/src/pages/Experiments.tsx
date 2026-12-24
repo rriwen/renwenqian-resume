@@ -32,8 +32,8 @@ export function Experiments() {
   const close = useCallback(() => setActive(null), [])
 
   useEffect(() => {
-    document.title = `${title} | 泗澄`
-  }, [title])
+    document.title = `${title} | ${m.header.name}`
+  }, [title, m.header.name])
 
   return <>
     <ReadingPageHeader title={title} titleRef={titleRef} />
