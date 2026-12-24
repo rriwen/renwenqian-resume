@@ -275,18 +275,16 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         title: 'Agent 如何判断',
         paragraphs: [],
         subsections: [{
-          id: 'rule-gaps', title: 'Data Agent 输入框的判断与确认示例', hideTitle: true,
-          paragraphs: [
-            '以 Data Agent 输入框为例，Agent 先查阅 DESIGN.md，确定设计方向。',
-          ],
+          id: 'rule-gaps', title: '设计规则的执行与补充', hideTitle: true,
+          paragraphs: [],
           listItems: [
             [
               { text: '已有明确规则', bold: true },
-              { text: '　将引用内容放在输入区上方，与底部的操作按钮分开。' },
+              { text: '：按设计约束执行开发。' },
             ],
             [
               { text: '暂无明确规则', bold: true },
-              { text: '　Agent 可以提议将多条引用折叠为一组。设计师确认后，再细化折叠条件和展开方式，补入规范。' },
+              { text: '：Agent 可以基于设计原则和调性进行方案产出；设计师审查后再细化方案，补入 DESIGN.md。' },
             ],
           ],
         }], images: [],

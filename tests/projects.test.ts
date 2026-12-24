@@ -235,9 +235,9 @@ test('design decisions match architecture layers and both delivery flows reach c
   const inputRules = sections.find(section => section.id === 'agent-decisions')!.subsections![0]
   assert.equal(inputRules.table, undefined)
   assert.equal(inputRules.listItems?.length, 2)
-  assert.match(rules, /以 Data Agent 输入框为例.*DESIGN\.md.*确定设计方向/)
-  assert.match(rules, /^- 已有明确规则\s+.*引用内容.*输入区上方/m)
-  assert.match(rules, /^- 暂无明确规则\s+.*提议.*多条引用.*设计师确认.*补入规范/m)
+  assert.doesNotMatch(rules, /以 Data Agent 输入框为例|将多条引用折叠为一组/)
+  assert.match(rules, /^- 已有明确规则：按设计约束执行开发。/m)
+  assert.match(rules, /^- 暂无明确规则：Agent.*设计原则和调性.*设计师审查后再细化方案.*补入 DESIGN\.md。/m)
   assert.doesNotMatch(rules, /仅适用于本次需求的例外|团队评审后再补进 DESIGN\.md 和 Skill/)
   assert.doesNotMatch(rules, /Agent 如何做判断|规范无法覆盖时怎么做/)
   assert.deepEqual(sections.find(section => section.id === 'agent-decisions')!.legacyIds,

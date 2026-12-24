@@ -27,7 +27,9 @@ export function SiteSidebar({ onNewChat, open, onClose, triggerRef, launcherRef,
   const project = getProjectBySlug(view?.sourceSlug ?? match?.params.slug)
   const selectedProjectSlug = view?.slug ?? project?.slug
   const { locale, m } = useLanguage()
-  const [collapsed, setCollapsed] = useState<Partial<Record<ProjectCategory, boolean>>>({})
+  const [collapsed, setCollapsed] = useState<Partial<Record<ProjectCategory, boolean>>>({
+    'data-tools': project?.category !== 'data-tools',
+  })
   const panelRef = useRef<HTMLElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
