@@ -1,3 +1,4 @@
+import { lockBodyScroll } from '../../lib/bodyScrollLock'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { ProjectGalleryItem } from '../../data/projectDetails'
@@ -27,11 +28,10 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
   useEffect(() => {
     // Capture the outside focus before either effect moves it into the dialog.
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const releaseScroll = lockBodyScroll()
     dialogRef.current?.querySelector('button')?.focus()
     return () => {
-      document.body.style.overflow = previousOverflow
+      releaseScroll()
       const target = returnFocusTo?.isConnected ? returnFocusTo : previousFocus
       if (target?.isConnected) target.focus()
     }

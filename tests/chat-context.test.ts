@@ -102,3 +102,43 @@ test('server rejects oversized parsed requests and token overflow before calling
   }
   assert.equal(fetch.mock.callCount(), 0)
 })
+
+test('raw JSON counts whitespace and UTF-8 bytes before parsing', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response('ok'))
+  const json = JSON.stringify({ messages: [user('问')] })
+  const exact = json + ' '.repeat(CHAT_MAX_REQUEST_BYTES - Buffer.byteLength(json))
+  for (const [body, expected] of [[exact, 200], [exact + ' ', 413], ['{', 400]] as const) {
+    const res = response()
+    await handleChat({ method: 'POST', body } as unknown as IncomingMessage, res as unknown as ServerResponse, 'test')
+    assert.equal(res.statusCode, expected)
+  }
+  assert.equal(fetch.mock.callCount(), 1)
+})
+
+test('a slow chat client pauses the next write until drain or disconnect', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(new ReadableStream({
+    start(stream) {
+      stream.enqueue(Uint8Array.of(1))
+      stream.enqueue(Uint8Array.of(2))
+      stream.close()
+    },
+  })))
+  for (const event of ['drain', 'close']) {
+    const res = response()
+    const chunks: number[] = []
+    Object.assign(res, { write(chunk: Uint8Array) {
+      chunks.push(chunk[0])
+      return chunks.length > 1
+    } })
+    const pending = handleChat({ method: 'POST', body: { messages: [user('问')], stream: true } } as unknown as IncomingMessage,
+      res as unknown as ServerResponse, 'test')
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.deepEqual(chunks, [1])
+    if (event === 'close') res.destroy()
+    res.emit(event)
+    await pending
+    assert.deepEqual(chunks, event === 'close' ? [1] : [1, 2])
+    assert.equal(res.listenerCount('drain'), 0)
+    assert.equal(res.listenerCount('close'), 0)
+  }
+})

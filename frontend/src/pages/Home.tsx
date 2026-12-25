@@ -98,7 +98,10 @@ export function Home({ onAsk, dark, onToggleTheme }: Props) {
         {featuredProjects.map(({ project, thumbnail }) => (
           <Link key={project.slug} to={`/project/${project.slug}`} className="home-project-card">
             <div className={`home-project-media home-project-media--${project.slug}`}>
-              <img className="home-project-image" src={thumbnail} alt="" loading="lazy" decoding="async" />
+              <img className="home-project-image" src={thumbnail} alt="" loading="lazy" decoding="async"
+                onError={({ currentTarget }) => {
+                  if (currentTarget.getAttribute("src") === thumbnail) currentTarget.src = project.image;
+                }} />
             </div>
             <span className="home-project-title">
               <span>{project.navigationTitle?.zh ?? project.title}</span>

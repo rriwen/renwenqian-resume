@@ -1,3 +1,4 @@
+import { lockBodyScroll } from '../lib/bodyScrollLock'
 import { useCallback, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { IconClose } from './Icons'
@@ -14,9 +15,8 @@ export function TokenHubOverlay({ title, close }: { title: string; close: () => 
   }, [])
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
-    const overflow = document.body.style.overflow
     dialog.current?.showModal()
-    document.body.style.overflow = 'hidden'
+    const releaseScroll = lockBodyScroll()
     const observer = new MutationObserver(sendTheme)
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     const receive = (event: MessageEvent) => {
@@ -28,7 +28,7 @@ export function TokenHubOverlay({ title, close }: { title: string; close: () => 
     return () => {
       observer.disconnect()
       window.removeEventListener('message', receive)
-      document.body.style.overflow = overflow
+      releaseScroll()
       if (previous?.isConnected) previous.focus({ preventScroll: true })
     }
   }, [close, sendTheme])

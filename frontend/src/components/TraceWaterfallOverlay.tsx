@@ -1,3 +1,4 @@
+import { lockBodyScroll } from '../lib/bodyScrollLock'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { DropdownMenu } from './DropdownMenu'
@@ -156,10 +157,10 @@ export function TraceWaterfallOverlay({ title = 'Trace Waterfall', close, embedd
   useEffect(() => {
     if (embedded) return
     const previous = document.activeElement as HTMLElement | null
-    const overflow = document.body.style.overflow
     const element = dialog.current as HTMLDialogElement | null
-    element?.showModal(); document.body.style.overflow = 'hidden'
-    return () => { element?.close(); document.body.style.overflow = overflow; previous?.focus({ preventScroll:true }) }
+    element?.showModal()
+    const releaseScroll = lockBodyScroll()
+    return () => { element?.close(); releaseScroll(); previous?.focus({ preventScroll:true }) }
   }, [embedded])
   useEffect(() => {
     if (!playing || !inView) return

@@ -1,3 +1,4 @@
+import { lockBodyScroll } from '../../lib/bodyScrollLock'
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ReplayConversation } from './ReplayConversation'
@@ -24,9 +25,10 @@ export function AgentReplayOverlay({ title = '智能体回放', close, embedded 
   function selectStep(index: number) { setStep(index); setHovered(null) }
   useEffect(() => {
     if (embedded) return
-    const previous = document.activeElement as HTMLElement | null, overflow = document.body.style.overflow, element = dialog.current
-    element?.showModal(); document.body.style.overflow = 'hidden'
-    return () => { element?.close?.(); document.body.style.overflow = overflow; previous?.focus({ preventScroll: true }) }
+    const previous = document.activeElement as HTMLElement | null, element = dialog.current
+    element?.showModal()
+    const releaseScroll = lockBodyScroll()
+    return () => { element?.close?.(); releaseScroll(); previous?.focus({ preventScroll: true }) }
   }, [embedded])
   function project(x: number, y: number, z: number) {
     const rx = x * Math.cos(angle) - y * Math.sin(angle), ry = x * Math.sin(angle) + y * Math.cos(angle)

@@ -1,3 +1,4 @@
+import { lockBodyScroll } from '../../lib/bodyScrollLock'
 import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { InfoIcon } from '@phosphor-icons/react/dist/csr/Info'
@@ -60,14 +61,13 @@ export function LabDialog({ id, title, close }: { id: ExperimentId; title: strin
   useEffect(() => {
     const element = dialog.current!
     const previous = document.activeElement
-    const overflow = document.body.style.overflow
     // Keep the dialog's initial focus off the help trigger.
     if (closeButton.current) closeButton.current.autofocus = true
     element.showModal()
-    document.body.style.overflow = 'hidden'
+    const releaseScroll = lockBodyScroll()
     return () => {
       element.close()
-      document.body.style.overflow = overflow
+      releaseScroll()
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true })
     }
   }, [])

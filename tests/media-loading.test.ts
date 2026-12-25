@@ -65,3 +65,19 @@ test('a precomputed region displays at its source resolution without loading the
   assert.match(html, /src="\/selection.png"/)
   assert.doesNotMatch(html, /sheet\.png/)
 })
+
+test('featured thumbnails decode as full 800px JPEGs and project covers are readable', async () => {
+  const { default: sharp } = await import('sharp')
+  const { fileURLToPath } = await import('node:url')
+  const { projects } = await import('../frontend/src/data/projects')
+  const image = (path: string) => sharp(fileURLToPath(new URL(`../frontend/public${path}`, import.meta.url)))
+  for (const { thumbnail } of featuredProjects) {
+    const preview = image(thumbnail)
+    assert.equal((await preview.metadata()).format, 'jpeg', thumbnail)
+    const { info } = await preview.raw().toBuffer({ resolveWithObject: true })
+    assert.equal(info.width, 800, thumbnail)
+  }
+  for (const { image: path } of projects) {
+    assert.ok((await image(path).metadata()).width, path)
+  }
+})

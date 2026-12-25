@@ -1,3 +1,4 @@
+import { lockBodyScroll } from '../lib/bodyScrollLock'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import ReactMarkdown from 'react-markdown'
@@ -63,16 +64,15 @@ export function PromptStudioOverlay({ title, close }: { title: string; close: ()
   useEffect(() => {
     active.current = true
     const previous = document.activeElement as HTMLElement | null
-    const overflow = document.body.style.overflow
     const element = dialog.current
     element?.showModal()
-    document.body.style.overflow = 'hidden'
+    const releaseScroll = lockBodyScroll()
     return () => {
       active.current = false
       refreshController.current?.abort()
       clearTimeout(timer.current)
       element?.close()
-      document.body.style.overflow = overflow
+      releaseScroll()
       if (previous?.isConnected) previous.focus({ preventScroll: true })
     }
   }, [])

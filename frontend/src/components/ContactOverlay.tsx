@@ -1,3 +1,4 @@
+import { lockBodyScroll } from '../lib/bodyScrollLock'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
 
@@ -18,9 +19,8 @@ export function ContactOverlay({ dark, open, close }: { dark: boolean; open: boo
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const background = Array.from(document.querySelectorAll<HTMLElement>('#site-main, #site-sidebar, .navigation-launcher, .page-toolbar, .lanyard-viewport'))
     const previousInert = background.map((element) => element.inert)
-    const previousOverflow = document.body.style.overflow
     background.forEach((element) => { element.inert = true })
-    document.body.style.overflow = 'hidden'
+    const releaseScroll = lockBodyScroll()
     closeRef.current?.focus()
     const trapFocus = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -45,7 +45,7 @@ export function ContactOverlay({ dark, open, close }: { dark: boolean; open: boo
     return () => {
       document.removeEventListener('keydown', trapFocus)
       background.forEach((element, index) => { element.inert = previousInert[index] })
-      document.body.style.overflow = previousOverflow
+      releaseScroll()
       if (previousFocus?.isConnected && previousFocus.getClientRects().length) previousFocus.focus({ preventScroll: true })
       else Array.from(document.querySelectorAll<HTMLElement>('.sidebar-contact-button, .mobile-menu-button'))
         .find((element) => element.getClientRects().length && !element.closest('[inert]'))?.focus({ preventScroll: true })

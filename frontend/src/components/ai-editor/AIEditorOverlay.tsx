@@ -1,3 +1,4 @@
+import { lockBodyScroll } from '../../lib/bodyScrollLock'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { requestEditorText, type EditorIntent } from './editorAI'
@@ -27,9 +28,10 @@ export function AIEditorOverlay({ title, close }: { title: string; close: () => 
  }
  const dismiss=()=>{cancel();setAt(null);setMode('format');range.current=null;excerpt.current='';if('highlights' in CSS)CSS.highlights.delete('ae-selection')}
  useEffect(()=>{
-  const previous=document.activeElement as HTMLElement|null, overflow=document.body.style.overflow, el=dialog.current
-  el?.showModal();document.body.style.overflow='hidden'
-  return ()=>{cancel();if('highlights' in CSS)CSS.highlights.delete('ae-selection');el?.close();document.body.style.overflow=overflow;previous?.focus({preventScroll:true})}
+  const previous=document.activeElement as HTMLElement|null, el=dialog.current
+  el?.showModal()
+  const releaseScroll = lockBodyScroll()
+  return ()=>{cancel();if('highlights' in CSS)CSS.highlights.delete('ae-selection');el?.close();releaseScroll();previous?.focus({preventScroll:true})}
  },[])
  useEffect(()=>{const el=panel.current;if(!el)return;const observer=new ResizeObserver(()=>setPanelHeight(el.offsetHeight));observer.observe(el);return ()=>observer.disconnect()},[at!==null])
  useEffect(()=>{

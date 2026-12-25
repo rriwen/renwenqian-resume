@@ -1,3 +1,4 @@
+import { lockBodyScroll } from '../lib/bodyScrollLock'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Link, useLocation, useMatch } from 'react-router-dom'
 import { getProjectBySlug, getProjectNavigationTitle, type ProjectCategory } from '../data/projects'
@@ -44,9 +45,8 @@ export function SiteSidebar({ onNewChat, open, onClose, triggerRef, launcherRef,
     const background = [document.getElementById('site-main'), launcherRef.current, document.querySelector<HTMLElement>('.page-toolbar')]
       .filter((element): element is HTMLElement => element !== null)
     const previousInert = background.map((element) => element.inert)
-    const previousOverflow = document.body.style.overflow
     background.forEach((element) => { element.inert = true })
-    document.body.style.overflow = 'hidden'
+    const releaseScroll = lockBodyScroll()
     closeRef.current?.focus()
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -71,7 +71,7 @@ export function SiteSidebar({ onNewChat, open, onClose, triggerRef, launcherRef,
     return () => {
       panel.removeEventListener('keydown', onKeyDown)
       background.forEach((element, index) => { element.inert = previousInert[index] })
-      document.body.style.overflow = previousOverflow
+      releaseScroll()
       const trigger = triggerRef.current
       if (trigger?.getClientRects().length) trigger.focus()
     }
