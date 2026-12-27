@@ -10,3 +10,4 @@ node_modules/
 # 页面验收截图，不包含 output/pdf/ 中的简历发布源
 /output/design-engineering/
 /output/text2sql/
+/output/求职工作台/

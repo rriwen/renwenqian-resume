@@ -1,4 +1,6 @@
 output/
+tools/job-prep/
+tests/job-prep.test.ts
 tmp/
 .env*
 !.env.example

@@ -1,0 +1,4 @@
+#!/bin/sh
+runtime=$(git config --local --get as4x.nodePath)
+if [ ! -x "$runtime" ]; then runtime=node; fi
+exec "$runtime" scripts/release.mjs "${0##*/}"

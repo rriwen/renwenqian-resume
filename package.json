@@ -1,10 +1,13 @@
 {
-  "name": "portfolio-clone",
+  "name": "as4x-v2",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "workspaces": ["frontend/prototype/astryx"],
   "scripts": {
+    "prepare": "node scripts/install-hooks.mjs",
+    "check:release": "node scripts/release.mjs",
+    "check:images": "node scripts/check-render.mjs",
     "dev": "vite frontend --config frontend/vite.config.ts",
     "dev:full": "vercel dev",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
@@ -25,11 +28,13 @@
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@sparticuz/chromium": "158.0.1",
     "@types/node": "^26.4.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@types/three": "^0.186.0",
     "@vitejs/plugin-react": "^4.3.3",
+    "playwright-core": "1.66.1",
     "sharp": "^0.34.5",
     "typescript": "~5.6.2",
     "vite": "^5.4.10"

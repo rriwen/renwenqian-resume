@@ -1,117 +1,112 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
-import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
-import { Link } from "react-router-dom";
-import { featuredProjects, projectDescriptions } from "../data/homeProjects";
-import { useLanguage } from "../i18n/LanguageContext";
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowDownIcon } from '@phosphor-icons/react/dist/csr/ArrowDown'
+import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/csr/ArrowUpRight'
+import { featuredProjects, projectDescriptions } from '../data/homeProjects'
+import { groups } from '../components/PortfolioNav'
+import { labProjects } from '../data/playground'
+import { LabCover } from '../components/lab/LabCover'
+import { useLanguage } from '../i18n/LanguageContext'
+import { getAboutContent } from '../content/about'
+import { HeroArt } from '../components/HeroArt'
 
-type Props = { onAsk: (text: string) => void; dark: boolean; onToggleTheme: () => void };
+const index = groups.flatMap(group => group.projects.map(project => ({project, label: group.label.zh})))
+const number = (i:number) => String(i+1).padStart(2,'0')
 
-export function Home({ onAsk, dark, onToggleTheme }: Props) {
-  const { m } = useLanguage();
-  const [question, setQuestion] = useState("");
-  const [waveVersion, setWaveVersion] = useState(0);
-  const questionRef = useRef<HTMLTextAreaElement>(null);
-  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
-  const questionPlaceholder = "关于我的工作，有什么想问的吗？";
-  useEffect(() => {
-    document.title = "DESIGN.4x";
-  }, []);
+function WorkIndex() {
+  const [filter, setFilter] = useState('')
+  return <section id="work" className="folio-section">
+    <div className="folio-heading">
+      <h2>全部项目</h2>
+      <div className="folio-filters" aria-label="项目分类" role="group">
+        {[{id:'',label:{zh:'全部'}},...groups].map(g=>
+          <button key={g.id} aria-pressed={filter===g.id} onClick={()=>setFilter(g.id)}>{g.label.zh}</button>)}
+      </div>
+    </div>
+    {index.map(({project:p,label},i) => (!filter||filter===p.category) &&
+      <Link className="folio-row" key={p.slug} to={'/project/'+p.slug} onPointerMove={e=>{
+        const row=e.currentTarget
+        row.style.setProperty('--pointer', Math.min(row.clientWidth-180,Math.max(180,e.clientX-row.getBoundingClientRect().left))+'px')
+      }}>
+        <small>{number(i)}</small>
+        <img loading="lazy" src={p.image} alt=""/>
+        <strong>{p.navigationTitle?.zh??p.title}</strong>
+        <span>{label}</span>
+        <ArrowUpRightIcon/>
+      </Link>)}
+  </section>
+}
 
-  useEffect(() => {
-    const focusQuestion = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== "k" || event.isComposing) return;
-      if (window.location.hash || questionRef.current?.closest("[inert]")) return;
-      event.preventDefault();
-      questionRef.current?.focus();
-    };
-    window.addEventListener("keydown", focusQuestion);
-    return () => window.removeEventListener("keydown", focusQuestion);
-  }, []);
-
-  const suggestedQuestions = [
-    { id: "about", label: m.chatbot.quickServices, prompt: m.chatbot.quickPromptServices },
-    { id: "expertise", label: m.chatbot.quickDesignDev, prompt: m.chatbot.quickPromptDesignDev },
-    { id: "experience", label: m.chatbot.quickTimeline, prompt: m.chatbot.quickPromptTimeline },
-    { id: "projects", label: m.chatbot.quickProjects, prompt: m.chatbot.quickPromptProjects },
-  ];
-
-  return (
-    <main className="page-shell home-redesign">
-      <section className="home-hero" aria-labelledby="home-headline">
-        <div className="home-hero-copy">
-          <h1 id="home-headline">{m.home.greeting}{" "}<button
-            type="button"
-            className="home-wave-button"
-            aria-label={dark ? "切换浅色模式" : "切换暗色模式"}
-            title={dark ? "切换浅色模式" : "切换暗色模式"}
-            onClick={() => { setWaveVersion((value) => value + 1); onToggleTheme(); }}
-          ><span key={waveVersion} className={`home-wave${waveVersion ? " is-clicked" : ""}`} aria-hidden="true">👋🏻</span></button></h1>
-          <p className="home-intro">{m.home.description}</p>
-          <div className="home-chat-entry">
-            <form className="home-chat-form prompt-composer" data-clarity-mask="true" aria-label={"向我提问"} onSubmit={(event) => {
-              event.preventDefault();
-              if (!question.trim()) return;
-              questionRef.current?.focus();
-              onAsk(question);
-              setQuestion("");
-            }}>
-              <textarea
-                ref={questionRef}
-                className="home-chat-input prompt-composer-input"
-                rows={2}
-                value={question}
-                onChange={(event) => setQuestion(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key !== "Enter") return;
-                  if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-                  if (!event.shiftKey) {
-                    event.preventDefault();
-                    event.currentTarget.form?.requestSubmit();
-                  }
-                }}
-                aria-label={questionPlaceholder}
-                aria-keyshortcuts={isMac ? "Meta+K" : "Control+K"}
-                placeholder={questionPlaceholder}
-                autoComplete="off"
-                enterKeyHint="send"
-              />
-              <div className="home-chat-tools prompt-composer-tools">
-                <button className="home-chat-action home-chat-submit prompt-composer-action prompt-composer-submit" type="submit" disabled={!question.trim()} aria-label={m.chatbot.sendAria}><ArrowUpIcon size={18} aria-hidden="true" /></button>
-              </div>
-            </form>
-            <ul className="home-suggestions" aria-label={"推荐问题"}>
-              {suggestedQuestions.map(({ id, label, prompt }) => (
-                <li key={id}>
-                  <button type="button" onClick={() => { setQuestion(prompt); questionRef.current?.focus(); }}>
-                    <span>{label}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-      <nav className="home-projects" aria-labelledby="home-projects-heading">
-        <h2 id="home-projects-heading" className="home-projects-heading">最近项目</h2>
-        <div className="home-project-track">
-        {featuredProjects.map(({ project, thumbnail }) => (
-          <Link key={project.slug} to={`/project/${project.slug}`} className="home-project-card">
-            <div className={`home-project-media home-project-media--${project.slug}`}>
-              <img className="home-project-image" src={thumbnail} alt="" loading="lazy" decoding="async"
-                onError={({ currentTarget }) => {
-                  if (currentTarget.getAttribute("src") === thumbnail) currentTarget.src = project.image;
-                }} />
-            </div>
-            <span className="home-project-title">
-              <span>{project.navigationTitle?.zh ?? project.title}</span>
-              <ArrowUpRightIcon className="home-project-open-icon" size={16} aria-hidden="true" />
-            </span>
-            <span className="home-project-description" title={projectDescriptions[project.slug]}>{projectDescriptions[project.slug]}</span>
-          </Link>
-        ))}
-        </div>
-      </nav>
-    </main>
-  );
+export function Home() {
+  const {m,locale} = useLanguage()
+  const about = getAboutContent(locale)
+  useEffect(()=>{document.title=m.home.title},[m])
+  useEffect(()=>{
+    const panels=Array.from(document.querySelectorAll<HTMLElement>('.folio-home > section'))
+    const motion=matchMedia('(prefers-reduced-motion: reduce)')
+    let lockedUntil=0, lastWheel=0, distance=0
+    // Native snapping alone sends small mouse wheel steps back to the same slide.
+    const turn=(event:WheelEvent)=>{
+      if (motion.matches || event.ctrlKey || event.shiftKey || !event.cancelable ||
+          Math.abs(event.deltaY)<=Math.abs(event.deltaX) ||
+          document.querySelector('dialog[open], .contact-overlay')) return
+      const now=performance.now()
+      const idle=now-lastWheel
+      lastWheel=now
+      if (now<lockedUntil){
+        event.preventDefault()
+        lockedUntil=Math.max(lockedUntil,now+110)
+        return
+      }
+      const down=event.deltaY>0
+      const i=panels.findIndex(panel=>{
+        const rect=panel.getBoundingClientRect()
+        return Math.abs(down ? rect.bottom-window.innerHeight : rect.top)<3
+      })
+      if(i<0) return
+      const next=panels[i+(down?1:-1)]
+      if(!next) return
+      event.preventDefault()
+      if(idle>150 || distance*event.deltaY<0) distance=0
+      distance+=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1)
+      if(Math.abs(distance)<22) return
+      distance=0
+      lockedUntil=now+660
+      next.scrollIntoView({behavior:'smooth',block:down?'start':'end'})
+    }
+    window.addEventListener('wheel',turn,{passive:false})
+    return ()=>window.removeEventListener('wheel',turn)
+  },[])
+  return <main className="folio-home">
+    <section className="folio-hero" id="top">
+      <div className="folio-intro">
+        <h1><span>{m.header.name}</span><br/><span>{m.header.role}</span><em>.</em></h1>
+        <p>{m.home.description.replace(/^产品设计师，/,'')}</p>
+        <div><Link to="/#selected">查看项目</Link>
+          <Link to="/about">关于我</Link></div>
+      </div>
+      <HeroArt/>
+    </section>
+    <section className="folio-section" id="selected">
+      <div className="folio-heading"><h2>精选项目<sup>{String(featuredProjects.length).padStart(2,"0")}</sup></h2><Link to="/#work">全部项目 <ArrowDownIcon/></Link></div>
+      <div className="folio-features">
+        {featuredProjects.map(({project:p},i)=>
+          <Link key={p.slug} to={'/project/'+p.slug}>
+            <div className="folio-caption"><small>{number(i)}</small><div><strong>{p.navigationTitle?.zh??p.title}</strong>
+              <p>{projectDescriptions[p.slug]}</p></div><ArrowUpRightIcon/></div>
+            <div className="folio-plate"><img src={p.image} loading="lazy" alt=""/></div>
+          </Link>)}
+      </div>
+    </section>
+    <WorkIndex/>
+    <section className="folio-section folio-lab" id="lab">
+      <div className="folio-heading"><h2>AI Lab</h2><Link to="/playground">进入 AI Lab <ArrowUpRightIcon/></Link></div>
+      <div className="folio-experiments">{labProjects.slice(0,3).map(p=>
+        <Link key={p.id} to={'/playground#'+p.id}><LabCover id={p.id}/><span>{p.title} <ArrowUpRightIcon/></span></Link>)}</div>
+    </section>
+    <section className="folio-section folio-about" id="about">
+      <div className="folio-heading"><h2>{about.heading}</h2><Link to="/about">完整经历 <ArrowUpRightIcon/></Link></div>
+      <div>{about.introParagraphs.map(text=><p key={text}>{text}</p>)}</div>
+    </section>
+  </main>
 }

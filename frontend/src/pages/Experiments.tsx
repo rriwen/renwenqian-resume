@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { labProjects, type LabProject } from '../data/playground'
 import { ReadingPageHeader } from '../components/ReadingPageHeader'
 import { LabCover } from '../components/lab/LabCover'
@@ -29,7 +30,15 @@ export function Experiments() {
   const title = m.experiments.title
   const titleRef = useRef<HTMLHeadingElement>(null)
   const [active, setActive] = useState<LabProject | null>(null)
-  const close = useCallback(() => setActive(null), [])
+  const { hash, pathname } = useLocation()
+  const navigate = useNavigate()
+  useEffect(() => {
+    setActive(labProjects.find(project => hash === '#' + project.id) ?? null)
+  }, [hash])
+  const close = useCallback(() => {
+    setActive(null)
+    if (hash) navigate(pathname, {replace:true})
+  }, [hash, navigate, pathname])
 
   useEffect(() => {
     document.title = `${title} | ${m.header.name}`

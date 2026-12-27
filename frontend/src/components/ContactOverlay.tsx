@@ -17,7 +17,7 @@ export function ContactOverlay({ dark, open, close }: { dark: boolean; open: boo
     const panel = panelRef.current
     if (!panel) return
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const background = Array.from(document.querySelectorAll<HTMLElement>('#site-main, #site-sidebar, .navigation-launcher, .page-toolbar, .lanyard-viewport'))
+    const background = Array.from(document.querySelectorAll<HTMLElement>('#site-main, #site-sidebar, .folio-bar, .page-toolbar, .lanyard-viewport'))
     const previousInert = background.map((element) => element.inert)
     background.forEach((element) => { element.inert = true })
     const releaseScroll = lockBodyScroll()
