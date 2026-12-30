@@ -50,11 +50,8 @@ function ProductResearch({ research }: { research: NonNullable<DataPilotSection[
     <CaseStudyMediaFrame animated speed={0.25}>
       <ul className="datapilot-research-grid" aria-label="产品形态、代表产品与设计启发">
         {research.examples.map(({ category, product, insight }, index) => <li key={product}>
-          <div className="datapilot-research-heading">
-            <strong>{category}</strong>
-            <span>{product}</span>
-          </div>
-          <p>{insight}</p>
+          <strong className="datapilot-research-heading">{category}</strong>
+          <p><span className="datapilot-research-label">{product}</span> {insight}</p>
           <ProjectGallery items={[images[index]]} lightboxItems={images} layout="stacked" />
         </li>)}
       </ul>

@@ -72,18 +72,36 @@
   color: #17243a;
 }
 .datapilot-research-grid li { display: flex; flex-direction: column; min-width: 0; }
-.datapilot-research-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
-.datapilot-research-heading strong { font-size: var(--text-base); font-weight: var(--weight-semibold); }
-.datapilot-research-heading span { font-size: var(--text-sm); }
-.datapilot-research-grid li > p { margin: 4px 0 var(--space-4); font-size: var(--text-sm); text-align: left; }
-.datapilot-research-grid .project-detail-gallery { margin: auto 0 0; }
+.datapilot-research-heading { font-size: var(--text-base); font-weight: var(--weight-semibold); }
+.datapilot-research-grid li > p {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-4);
+  font-size: var(--text-sm);
+  text-align: left;
+  text-wrap: balance;
+}
+.datapilot-research-label {
+  padding: 2px var(--space-2);
+  border-radius: 4px;
+  background: rgb(255 255 255 / .48);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-ui);
+  white-space: nowrap;
+}
+.datapilot-research-grid .project-detail-gallery {
+  margin: auto 0 0;
+  filter: drop-shadow(0 6px 9px rgb(21 51 97 / 10%));
+}
 .datapilot-research-grid button {
   aspect-ratio: 16 / 9;
   background: white !important;
   border: none !important;
-  box-shadow: 0 6px 18px rgb(21 51 97 / 10%);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
 }
-.datapilot-research-grid button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.datapilot-research-grid figure:has(button:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; border-radius: var(--radius-sm); }
 .datapilot-research-grid img { max-height: 100%; }
 @container site-main (max-width: 570px) {
   .datapilot-research-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
@@ -378,4 +396,4 @@
 }
 
 .datapilot-layout-labels strong { font-size: var(--text-base, 16px); font-weight: 600; }
-.datapilot-layout-links text { fill: var(--text); font-weight: 400; }
+.datapilot-layout-links text { fill: currentColor; font-weight: 400; }

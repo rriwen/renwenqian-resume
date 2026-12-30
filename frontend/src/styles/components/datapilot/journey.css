@@ -162,6 +162,7 @@
 .datapilot-path-legend i[data-actor='bi'] { background: #fff; }
 .datapilot-path-legend i[data-actor='ai'] { background: #202124; }
 :root[data-theme='dark'] .datapilot-journey--paths :is(.datapilot-path-example, .datapilot-path-legend) { color: rgb(21 38 63 / .85); }
+.datapilot-case-page .datapilot-journey--paths .datapilot-path-meta :is(.datapilot-path-example, .datapilot-path-legend) { color: inherit; }
 @container datapilot-paths (max-width: 760px) {
   .datapilot-path-meta { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 12px; }
   .datapilot-journey--paths .datapilot-path-example { flex: 0 1 auto; }

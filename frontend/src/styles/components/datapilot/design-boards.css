@@ -38,13 +38,13 @@
 .datapilot-design-boards--stacked { --demo-padding: 48px; display: grid; gap: var(--subsection-gap); margin-top: var(--space-4); }
 .datapilot-board-section {
   min-width: 0;
-  --board-stops: #cce5ff, #e0ddff, #f4d8ed;
+  --board-stops: #d1e5fa, #e3e0fc, #ead8e5;
 }
-.datapilot-board-section:nth-child(3n + 2) { --board-stops: #f8d9ca, #f4dbea, #ddd9ff; }
-.datapilot-board-section:nth-child(3n) { --board-stops: #c9eee7, #d6eaff, #e4defb; }
-:root[data-theme="dark"] .datapilot-board-section { --board-stops: #a9cef2, #c0bbf2, #e8b5da; }
-:root[data-theme="dark"] .datapilot-board-section:nth-child(3n + 2) { --board-stops: #ecbba9, #e8b8d8, #bcb6f2; }
-:root[data-theme="dark"] .datapilot-board-section:nth-child(3n) { --board-stops: #a7e2d7, #b3d2f2, #c7bbee; }
+.datapilot-board-section:nth-child(3n + 2) { --board-stops: #f3dfcb, #eadbe4, #e0ddfb; }
+.datapilot-board-section:nth-child(3n) { --board-stops: #cdeae5, #daeafb, #e6e1f8; }
+:root[data-theme="dark"] .datapilot-board-section { --board-stops: #b0ceeb, #c5c1ed, #dab9d1; }
+:root[data-theme="dark"] .datapilot-board-section:nth-child(3n + 2) { --board-stops: #e4c5a6, #dabcd0, #c1bcec; }
+:root[data-theme="dark"] .datapilot-board-section:nth-child(3n) { --board-stops: #addcd3, #b9d2ec, #cac0e9; }
 .datapilot-board-section > :is(.datapilot-verification-board, .datapilot-board-feature-demo, .datapilot-board-columns, picture) {
   background: linear-gradient(135deg, var(--board-stops));
 }
@@ -122,7 +122,7 @@
   #narrative-clarification .datapilot-board-columns:has(.datapilot-board-intent-scale) .datapilot-board-portrait { aspect-ratio:auto; height:calc((100cqw - 4px) / 3); }
   .datapilot-board-columns .datapilot-board-intent-scale { inset-inline:var(--demo-padding); }
 }
-.datapilot-board-intent-scale { position: absolute; top: var(--demo-padding); inset-inline: var(--demo-padding); display: flex; align-items: center; gap: 12px; color: #566575; font-size: 11px; line-height: 18px; }
+.datapilot-board-intent-scale { position: absolute; top: var(--demo-padding); inset-inline: var(--demo-padding); display: flex; align-items: center; gap: 12px; color: #142441; font-size: 11px; line-height: 18px; }
 .datapilot-board-intent-scale > span { flex-shrink: 0; }
 #narrative-publishing .datapilot-board-section[data-board-title="变更反馈"] .datapilot-board-columns { padding: 28px var(--demo-padding) 8px; row-gap: 12px; }
 #narrative-publishing .datapilot-board-section[data-board-title="变更反馈"] .datapilot-board-portrait { margin-top: 0; }
@@ -354,7 +354,7 @@
  .datapilot-verification-demos { gap:16px; }
 }
 #narrative-clarification .datapilot-verification-path > p { min-height:44px; font-size:12px; line-height:1.8; }
-.datapilot-verification-path > h4 { display:flex; align-items:center; justify-content:flex-start; min-height:0; margin:0 0 16px; padding:0; background:transparent; color:var(--text); font-size:16px; font-weight:600; text-align:left; }
+.datapilot-verification-path > h4 { display:flex; align-items:center; justify-content:flex-start; min-height:0; margin:0 0 16px; padding:0; background:transparent; color:#142441; font-size:16px; font-weight:600; text-align:left; }
 .datapilot-verification-board:has(.datapilot-verification-callout),
 .datapilot-verification-path.is-after,
 .datapilot-verification-demos--shared-caption { overflow:visible; }

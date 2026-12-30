@@ -67,6 +67,41 @@
   min-width: 0;
 }
 
+/* Softer versions of the gallery palettes for Data Agent content only.
+   The static backgrounds and animated meshes both read these hex stops. */
+.datapilot-case-content[data-part] {
+  --showcase-ice: #ddf4fb; --showcase-sky: #bbdff7;
+  --showcase-blue: #95bef3; --showcase-lavender: #d6e5fa;
+  :root[data-theme="dark"] & {
+    --showcase-ice: #bce1ec; --showcase-sky: #9cc9e8;
+    --showcase-blue: #78a7e4; --showcase-lavender: #b5cbeb;
+  }
+}
+.datapilot-case-content[data-part] :is(.datapilot-goal-derivation, .case-study-media--1, [data-hero-palette="agentops"]) {
+  --showcase-ice: #eeedfd; --showcase-sky: #d3cff5;
+  --showcase-blue: #b4b8ee; --showcase-lavender: #e8e0fc;
+  :root[data-theme="dark"] & {
+    --showcase-ice: #cdcbee; --showcase-sky: #b5afe7;
+    --showcase-blue: #969be0; --showcase-lavender: #ccc0ec;
+  }
+}
+.datapilot-case-content[data-part] :is(.datapilot-layout-decision, .case-study-media--2, [data-hero-palette="text2sql"]) {
+  --showcase-ice: #e0f5ed; --showcase-sky: #b5e5da;
+  --showcase-blue: #8cc8c3; --showcase-lavender: #d1edf5;
+  :root[data-theme="dark"] & {
+    --showcase-ice: #bfe7d8; --showcase-sky: #98d7c9;
+    --showcase-blue: #73bdb6; --showcase-lavender: #b1dbe7;
+  }
+}
+.datapilot-case-content[data-part] :is(.datapilot-canvas-explore, .case-study-media--3, [data-hero-palette="workflow-editor"]) {
+  --showcase-ice: #faefdd; --showcase-sky: #f5debf;
+  --showcase-blue: #ebc393; --showcase-lavender: #f4e2d7;
+  :root[data-theme="dark"] & {
+    --showcase-ice: #ebdcc4; --showcase-sky: #e5c296;
+    --showcase-blue: #d9a874; --showcase-lavender: #e4c9b6;
+  }
+}
+
 .datapilot-poc-content .project-detail-section { min-width: 0; }
 .datapilot-poc-content > .project-detail-section { grid-template-columns: minmax(0, 1fr); }
 .datapilot-poc-content .datapilot-poc-intro { margin-bottom: var(--space-40); }

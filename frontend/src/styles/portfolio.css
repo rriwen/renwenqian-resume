@@ -388,7 +388,7 @@ body:has(.folio-drawer[open]) { overflow:hidden; }
   --prose-color:color-mix(in srgb, var(--text) 35%, var(--muted));
   --chapter-size:var(--text-title);
   --subheading-size:var(--text-xl);
-  --subsection-gap:var(--space-16);
+  --subsection-gap:var(--space-20);
 }
 :root[data-theme="dark"] .datapilot-case-content[data-part="narrative"] {
   --chapter-color:#fff;
@@ -425,7 +425,7 @@ body:has(.folio-drawer[open]) { overflow:hidden; }
   .datapilot-case-content[data-part="narrative"] {
     --chapter-size:var(--text-section);
     --subheading-size:var(--text-lg);
-    --subsection-gap:3.5rem;
+    --subsection-gap:var(--space-16);
   }
 }
 .folio .project-anchor-nav {
