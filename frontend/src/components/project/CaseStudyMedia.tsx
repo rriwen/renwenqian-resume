@@ -1,11 +1,10 @@
-import { createContext, lazy, Suspense, useContext, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { ArrowUpRight } from '@phosphor-icons/react'
 import type { ProjectGalleryItem } from '../../data/projectDetails'
+import { MeshGradientBackground } from './MeshGradientBackground'
 import { ProjectGallery } from './ProjectGallery'
 import { ProjectLightbox } from './ProjectLightbox'
 import { PrototypePreview } from './PrototypePreview'
-
-const MeshGradientBackground = lazy(() => import('./MeshGradientBackground').then(module => ({ default: module.MeshGradientBackground })))
 
 const HeroPaletteContext = createContext<string | undefined>(undefined)
 
@@ -28,7 +27,7 @@ export function CaseStudyMediaFrame({ children, index = 0, item, animated = fals
   const palette = item ? Array.from(item.src).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 4 : index % 4
   const showMesh = Boolean(heroPalette || animated)
   return <div className={`case-study-media case-study-media--${palette}${showMesh ? " project-hero-gradient" : ""}`} data-hero-palette={heroPalette}>
-    {showMesh && <Suspense fallback={null}><MeshGradientBackground speed={speed} /></Suspense>}
+    {showMesh && <MeshGradientBackground speed={speed} />}
     {heroPalette && !placeholder ? <CoverBrowser>{children}</CoverBrowser> : children}
   </div>
 }
