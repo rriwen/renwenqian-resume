@@ -69,7 +69,6 @@
   border-bottom: 1px solid #fff;
   transform: rotate(45deg);
 }
-:root[data-theme='dark'] .project-workflow .project-workflow-branch--detached { background: transparent; }
 @container site-main (max-width: 650px) {
   .project-workflow .project-workflow-node[data-step='2'] { margin-bottom: 100px; }
   .project-workflow-node[data-step='2'] > .project-workflow-arrow { display: none; }
@@ -85,9 +84,5 @@
 
 .project-workflow .project-workflow-node[data-participant='user'] { background: #202124; color: #fff; border-color: #202124; }
 .case-study-page .project-workflow .project-workflow-node[data-participant='user'] p { color: #bbc1ca; }
-:root[data-theme='dark'] .project-workflow .project-workflow-branch--detached { color: #eff6ff; }
-
-:root[data-theme='dark'] .project-workflow .project-workflow-node[data-participant='ai'] { color: #eff6ff; background: rgb(255 255 255 / .12); }
-:root[data-theme='dark'] .case-study-page .project-workflow .project-workflow-node[data-participant='ai'] p { color: #c7d3e0; }
 
 .project-workflow .project-workflow-branch--detached strong { font-weight: var(--weight-normal); }

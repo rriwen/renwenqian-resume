@@ -150,7 +150,7 @@ function parseArticle(lines: string[]): { meta: string; period: string; bullets:
 
   return {
     meta: metaLines.join(' ').trim(),
-    summary: summaryLines.length ? summaryLines.join(' ') : undefined,
+    summary: summaryLines.length ? summaryLines.join('\n') : undefined,
     period,
     bullets,
   }

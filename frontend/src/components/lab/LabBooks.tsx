@@ -2,8 +2,8 @@ import { lazy, Suspense, type KeyboardEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { labPath, labProjects, type LabId } from '../../data/playground'
 import { AsciiField, AsciiPattern, useAsciiHover } from '../AsciiField'
-import { LabHorizon } from './LabHorizon'
 import { LabIllustration } from './LabIllustration'
+import { TokenUsage } from './TokenUsage'
 
 const LabExperiment = lazy(() => import('./LabExperiment'))
 
@@ -14,9 +14,9 @@ function gridItem<Id extends LabId>(id: Id) {
 
 // DOM order also determines card numbers and keyboard navigation.
 const visibleProjects = [
-  gridItem('token'), gridItem('trace'), gridItem('replay'),
-  gridItem('editor'), gridItem('canvas'), gridItem('dna'),
-  gridItem('generative'), gridItem('personality'), gridItem('agents'),
+  gridItem('trace'), gridItem('replay'), gridItem('canvas'),
+  gridItem('editor'), gridItem('dna'),
+  gridItem('token'),
 ]
 
 function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
@@ -24,14 +24,23 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   const grid = event.currentTarget
   const links = Array.from(grid.querySelectorAll('a'))
   const current = links.indexOf(event.target as HTMLAnchorElement)
-  const columns = Number(getComputedStyle(grid).getPropertyValue('--columns'))
-  const step = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-columns, ArrowDown:columns }[event.key]
-  if (!step || current < 0) return
-  const next = current + step
+  if (current < 0) return
+  let link: HTMLAnchorElement | undefined
+  if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+    // A card may span several tracks. Follow the shared edge, including on mobile.
+    const from = links[current].parentElement!.getBoundingClientRect()
+    link = links.find(candidate => {
+      const to = candidate.parentElement!.getBoundingClientRect()
+      const gap = event.key === 'ArrowUp' ? from.top - to.bottom : to.top - from.bottom
+      return Math.abs(gap) < 1 && to.left < from.right && to.right > from.left
+    })
+  } else {
+    const step = event.key === 'ArrowLeft' ? -1 : 1
+    link = links[(current + step + links.length) % links.length]
+  }
   // At the upper and lower edges, let the page handle vertical navigation.
-  if (Math.abs(step) === columns && !links[next]) return
+  if (!link) return
   event.preventDefault()
-  const link = links[(next + links.length) % links.length]
   link.focus({ preventScroll:true })
   const rect = link.getBoundingClientRect()
   if (rect.top < parseFloat(getComputedStyle(grid).getPropertyValue('--bar-size')) || rect.bottom > innerHeight) {
@@ -48,19 +57,21 @@ export function LabBooks() {
     <AsciiPattern id="lab-symbols" shuffle={hovered && !opened}/>
     <div className="folio-experiments" role="group" aria-label="AI Lab 实验" onKeyDown={moveFocus} {...hoverEvents}>
       {visibleProjects.map(({ id, title, description }, i) =>
-        <Link key={id} to={labPath(id)} state={{labFrom:key}} aria-haspopup="dialog" className="lab-slide"
-          aria-label={title} aria-describedby={'lab-description-'+id}>
+        <div key={id} className="lab-slide" data-lab={id}>
           <AsciiField className="lab-card-ascii" patternId="lab-symbols"/>
-          <span className="lab-card-heading">
-            <span className="lab-number" aria-hidden="true">[{String(i+1).padStart(2,'0')}]</span>
-            <span className="lab-caption">{title}</span>
-          </span>
-          <span className="lab-art-clip"><LabIllustration id={id}/></span>
-          <span hidden id={'lab-description-'+id}>{description}</span>
-        </Link>
+          <Link to={labPath(id)} state={{labFrom:key}} aria-haspopup="dialog" className="lab-open"
+            aria-label={title} aria-describedby={'lab-description-'+id}>
+            <span className="lab-card-heading">
+              <span className="lab-number" aria-hidden="true">[{String(i+1).padStart(2,'0')}]</span>
+              <span className="lab-caption">{title}</span>
+            </span>
+            {id !== 'token' && <span className="lab-art-clip"><LabIllustration id={id}/></span>}
+            <span hidden id={'lab-description-'+id}>{description}</span>
+          </Link>
+          {id === 'token' && <TokenUsage/>}
+        </div>
       )}
     </div>
-    <LabHorizon/>
     {opened && <Suspense fallback={<span role="status" className="lab-loading">正在加载…</span>}>
       <LabExperiment key={opened.id} project={opened}/>
     </Suspense>}

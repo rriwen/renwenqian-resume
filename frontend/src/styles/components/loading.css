@@ -8,7 +8,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .about-page > div,
   .about-page > section,
-  .datapilot-case-hero,
+  .project-summary,
+  .project-case-cover,
   .project-detail-section {
     animation: reading-enter 480ms cubic-bezier(.22, 1, .36, 1) backwards;
   }

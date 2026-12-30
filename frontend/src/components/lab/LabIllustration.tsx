@@ -1,6 +1,6 @@
 import type { LabId } from '../../data/playground'
 
-// The drawings share a 160 × 100 artboard and the page's ink and paper colors.
+// The drawings share the page's ink and paper colors.
 const ink = 'currentColor'
 const paper = 'var(--lab-paper, var(--page-bg))'
 const blue = 'var(--lab-blue)'
@@ -11,29 +11,6 @@ function Ruler({ count }: { count: number }) {
   return <path opacity=".75" d={Array.from({ length:count }, (_,i) =>
     `M${i * 6} 0v${i % 4 === 0 ? 5 : 2.5}`
   ).join('')}/>
-}
-
-function Usage() {
-  return <>
-    <defs>
-      <pattern id="usage-lines" width="8" height="8" patternUnits="userSpaceOnUse">
-        <path d="M0 1H8" opacity=".4"/>
-      </pattern>
-    </defs>
-    <path d="M24 21H104M24 40H137" strokeDasharray="4 4" opacity=".55"/>
-    <path d="M17 21H23M20 18V24" stroke={blue}/>
-    <path d="M17 40H23M20 37V43" opacity=".75"/>
-    {[28, 48, 37, 69, 54].map((height, i) =>
-      <g key={i} className="lab-bar" style={{ ...stagger(i), translate:`${32 + i * 24}px 90px` }}>
-        <path d={`M-9 -5v-${height}l9 -5 9 5v${height}L0 0Z`} fill={paper}/>
-        <path d={`M0 0v-${height}l9 -5v${height}Z`} stroke="none"
-          fill={i === 3 ? blue : 'url(#usage-lines)'} fillOpacity={i === 3 ? .32 : 1}/>
-        <path d={`M0 0v-${height}`} opacity=".5"/>
-        <path d="M-9 -5 0 -10 9 -5 0 0Z" transform={`translate(0 -${height})`}
-          fill={i === 3 ? blue : ink} stroke={i === 3 ? blue : ink}/>
-      </g>
-    )}
-  </>
 }
 
 function Interface() {
@@ -82,12 +59,10 @@ function Typography() {
 function CanvasFlow() {
   return <>
     {[23, 70].map(y =>
-      <g key={y} stroke={y === 23 ? blue : ink} strokeDasharray={y === 70 ? '10 8' : undefined}>
-        <path className="lab-wire" pathLength="100" d={`M44 46C55 46 54 ${y} 65 ${y}`}/>
-        <path className="lab-wire" pathLength="100" style={stagger(6)} d={`M95 ${y}C106 ${y} 105 46 116 46`}/>
-      </g>
+      <path key={y} className="lab-wire" d={`M44 46C55 46 54 ${y} 65 ${y}`}
+        stroke={y === 23 ? blue : ink} strokeDasharray={y === 70 ? '3 3' : undefined}/>
     )}
-    {[[14,34],[65,11],[65,58],[116,34]].map(([x,y]) => {
+    {[[14,34],[65,11],[65,58]].map(([x,y]) => {
       const selected = y === 11
       return <g key={y + '-' + x} transform={`translate(${x} ${y})`}>
         <rect width="30" height="24" rx="2" fill={paper} stroke={selected ? blue : ink}/>
@@ -95,8 +70,7 @@ function CanvasFlow() {
         <rect x="4" y="3" width="12" height="6" fill={ink}/>
         <path d="M20 6h1m2 0h1m2 0h1" strokeWidth="1.6"/>
         <path d="M4 15H26M4 19H19" opacity=".85"/>
-        {x !== 14 && <circle cy="12" r="1.7" fill={paper}/>}
-        {x !== 116 && <circle cx="30" cy="12" r="1.7" fill={paper}/>}
+        <circle cx={x === 14 ? 30 : 0} cy="12" r="1.7" fill={paper}/>
       </g>
     })}
   </>
@@ -104,17 +78,18 @@ function CanvasFlow() {
 
 function Trace() {
   return <>
-    <path d="M34 25V39H48M56 44V58H70M78 63V77H92" strokeDasharray="3 3" opacity=".7"/>
-    <rect x="24" y="15" width="109" height="11"/>
-    <g transform="translate(30 15)"><Ruler count={17}/></g>
-    <rect x="46" y="34" width="34" height="11" fill={ink}/>
-    <rect x="82" y="34" width="18" height="11" fill={blue} stroke={blue}/>
-    <rect x="68" y="53" width="68" height="11"/>
-    <path d="M72 58.5H97" strokeDasharray="4 3"/>
-    <rect x="90" y="72" width="29" height="11"/>
+    <path d="M52 36V58H84M112 68V90H144M172 100V122H204M232 132V154H264" strokeDasharray="3 3" opacity=".7"/>
+    <rect x="24" y="16" width="300" height="20"/>
+    <g transform="translate(30 16) scale(1 1.5)"><Ruler count={49}/></g>
+    <rect x="84" y="48" width="94" height="20" fill={ink}/>
+    <rect x="181" y="48" width="49" height="20" fill={blue} stroke={blue}/>
+    <rect x="144" y="80" width="184" height="20"/>
+    <path d="M152 90H218" strokeDasharray="4 3"/>
+    <rect x="204" y="112" width="80" height="20"/>
+    <rect x="264" y="144" width="60" height="20"/>
     <g className="lab-playhead" stroke={blue}>
-      <path d="M109 10V91" strokeDasharray="3 3"/>
-      <path d="M104 7h10l-5 8Z" fill={blue}/>
+      <path d="M254 10V170" strokeDasharray="3 3"/>
+      <path d="M248 6h12l-6 10Z" fill={blue}/>
     </g>
   </>
 }
@@ -163,11 +138,10 @@ function Agents() {
 // Keep the right and bottom edges on the artwork. Extra space on the other
 // two sides balances the footprint of wide, narrow and densely filled shapes.
 const drawings = {
-  token:       { art: <Usage/>,      viewBox: '14 8 123 82' },
-  trace:       { art: <Trace/>,      viewBox: '10 1 126 84' },
+  trace:       { art: <Trace/>,      viewBox: '20 1 312 172' },
   replay:      { art: <Replay/>,     viewBox: '21 13 111 74' },
   editor:      { art: <Typography/>, viewBox: '7 3 132 88' },
-  canvas:      { art: <CanvasFlow/>, viewBox: '14 -2 132 84' },
+  canvas:      { art: <CanvasFlow/>, viewBox: '-19 8 114 74' },
   dna:         { art: <Swatches/>,   viewBox: '4 -3 138 92' },
   generative:  { art: <Interface/>,  viewBox: '21 4 120 80' },
   personality: { art: <Profiles/>,   viewBox: '16 8 119 79' },

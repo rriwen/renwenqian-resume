@@ -35,12 +35,21 @@
   .datapilot-board-context { gap: 16px; margin-bottom: 20px; }
 }
 
-.datapilot-design-boards--stacked { --demo-padding: 48px; display: grid; gap: 40px; margin-top: 8px; }
-.datapilot-board-section { min-width: 0; }
-.datapilot-board-section > h3 { margin: 0 0 20px; font-size: 20px; font-weight: 600; line-height: 1.5; color: var(--text); }
+.datapilot-design-boards--stacked { --demo-padding: 48px; display: grid; gap: var(--subsection-gap); margin-top: var(--space-4); }
+.datapilot-board-section {
+  min-width: 0;
+  --board-stops: #cce5ff, #e0ddff, #f4d8ed;
+}
+.datapilot-board-section:nth-child(3n + 2) { --board-stops: #f8d9ca, #f4dbea, #ddd9ff; }
+.datapilot-board-section:nth-child(3n) { --board-stops: #c9eee7, #d6eaff, #e4defb; }
+:root[data-theme="dark"] .datapilot-board-section { --board-stops: #a9cef2, #c0bbf2, #e8b5da; }
+:root[data-theme="dark"] .datapilot-board-section:nth-child(3n + 2) { --board-stops: #ecbba9, #e8b8d8, #bcb6f2; }
+:root[data-theme="dark"] .datapilot-board-section:nth-child(3n) { --board-stops: #a7e2d7, #b3d2f2, #c7bbee; }
+.datapilot-board-section > :is(.datapilot-verification-board, .datapilot-board-feature-demo, .datapilot-board-columns, picture) {
+  background: linear-gradient(135deg, var(--board-stops));
+}
 @media (max-width: 700px) {
-  .datapilot-design-boards--stacked { --demo-padding: 24px; gap: 32px; }
-  .datapilot-board-section > h3 { margin-bottom: 16px; font-size: 18px; }
+  .datapilot-design-boards--stacked { --demo-padding: 24px; }
 }
 
 .datapilot-board-columns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 12px; row-gap: 12px; padding: var(--demo-padding) var(--demo-padding) 8px; border-radius: 24px; }
@@ -64,8 +73,6 @@
 .datapilot-board-column > .datapilot-board-column-solution { grid-row: 3; }
 .datapilot-board-portrait { grid-row: 4; margin-top: 20px; aspect-ratio: 3 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed #aebcc9; border-radius: 12px; background: #ffffff99; color: #4d6074; font-size: 13px; }
 .datapilot-board-portrait small { font-size: 12px; }
-.datapilot-board-section > h3 { display: flex; align-items: baseline; gap: 10px; }
-.datapilot-board-section > h3::before { content: ''; display: block; width: 6px; height: 6px; flex: 0 0 6px; align-self: center; border-radius: 50%; background: currentColor; }
 @media (max-width: 700px) {
   .datapilot-board-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--demo-padding) var(--demo-padding) 8px; column-gap: 16px; }
   .datapilot-board-column { grid-column: 1 / -1 !important; margin-bottom: 20px; }
@@ -77,7 +84,8 @@
 .datapilot-board-column-branches { grid-column: 1 / -1; display: block; width: 100%; height: 20px; overflow: visible; }
 .datapilot-board-column-branches path { fill: none; stroke: #fff; stroke-width: 1; stroke-dasharray: 3 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
-.datapilot-board-section > .datapilot-board-description { margin: 0 0 28px; color: var(--text); font-size: 16px; line-height: 1.9; }
+.datapilot-board-section > .datapilot-board-description { margin: 0 0 28px; }
+.datapilot-board-description + .datapilot-subheading { margin-top: var(--subsection-gap); }
 
 .datapilot-board-column > .datapilot-board-column-solution.has-description { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 14px 12px; }
 .datapilot-board-column-solution.has-description strong { font-weight: 600; }
@@ -411,21 +419,6 @@
     order:1;
     height:clamp(280px, 70vw, 360px);
   }
-}
-
-/* Keep numbered topics above their board subheadings. */
-:is(#narrative-clarification-title, #narrative-exploration-title, #narrative-publishing-title) {
-  font-size: var(--text-section);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-heading);
-}
-:is(#narrative-clarification, #narrative-exploration, #narrative-publishing) .datapilot-board-section > h3 { font-size:18px; }
-
-.datapilot-board-description strong { font-weight: 600; color: var(--text); }
-.datapilot-board-description > strong:first-child::before {
-  content: '•';
-  display: inline-block;
-  margin-right: 8px;
 }
 
 .datapilot-verification-demos figure { display:grid; grid-template-rows:60px clamp(260px, 40cqw, 350px); }

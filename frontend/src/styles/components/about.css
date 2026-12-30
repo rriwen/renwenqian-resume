@@ -55,22 +55,32 @@
   border-left-color: transparent;
 }
 
-.about-career-content h3 {
-  margin: 0;
+.about-career-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 .75em;
+  margin: var(--space-1) 0 0;
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: var(--weight-bold);
   line-height: 1.6;
+  color: var(--text);
 }
 
-.about-career-role {
-  margin: 3px 0 0;
+[data-theme=dark] .about-career-heading { color: #fff; }
+
+.about-career-period {
   color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: 1.7;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  font-size: .95em;
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
 }
 
-.about-career-separator { margin-inline: 5px; }
+@media (max-width: 360px) {
+  .about-career-heading { column-gap: 6px; font-size: var(--text-sm); letter-spacing: -.02em; }
+}
 
 .about-career-projects {
   display: grid;
@@ -366,7 +376,8 @@
 .about-career-summary {
   margin: 8px 0 0;
   max-width: 680px;
+  white-space: pre-line;
   font-size: var(--text-sm);
   line-height: var(--leading-body);
-  color: var(--text);
+  color: var(--muted);
 }

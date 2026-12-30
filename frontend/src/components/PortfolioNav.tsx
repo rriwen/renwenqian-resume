@@ -102,7 +102,7 @@ function ProjectMenu({current}: {current:boolean}) {
   </div>
 }
 
-export function PortfolioNav({dark, toggle, contact}: {dark:boolean; toggle:()=>void; contact:()=>void}) {
+export function PortfolioNav({dark, toggle}: {dark:boolean; toggle:()=>void}) {
   const dialog = useRef<HTMLDialogElement>(null)
   const location = useLocation()
   useEffect(() => { dialog.current?.close() }, [location.key])
@@ -110,9 +110,10 @@ export function PortfolioNav({dark, toggle, contact}: {dark:boolean; toggle:()=>
   const [atTop,setAtTop]=useState(true)
   useEffect(()=>{
     if(location.pathname!=='/') return
-    const panels=Array.from(document.querySelectorAll<HTMLElement>('.folio-home > section, .folio-sections > section'))
-    // The short contact section may never reach the viewport midpoint.
+    let panels: HTMLElement[] = []
     const update=()=>{
+      // A link can be followed while the previous route is still loading.
+      if (!panels.length) panels=Array.from(document.querySelectorAll<HTMLElement>('.folio-home > section, .folio-sections > section'))
       setAtTop(window.scrollY<=0)
       const middle=window.innerHeight/2
       const atEnd=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-1
@@ -134,8 +135,8 @@ export function PortfolioNav({dark, toggle, contact}: {dark:boolean; toggle:()=>
     location.pathname.startsWith('/project/') ? 'selected' :
     location.pathname==='/about' ? 'about' : ''
   const links = <>
-    <Link to="/#lab" aria-current={current==='lab'?'location':undefined}>AI-Lab</Link>
     <Link to="/#about" aria-current={current==='about'?'location':undefined}>关于</Link>
+    <Link to="/#lab" aria-current={current==='lab'?'location':undefined}>AI-Lab</Link>
   </>
   return <header className="folio-bar" data-panel={current} data-at-top={location.pathname==='/' && atTop ? '' : undefined}>
     <div className="folio-nav">
@@ -145,9 +146,9 @@ export function PortfolioNav({dark, toggle, contact}: {dark:boolean; toggle:()=>
         {links}
       </nav>
       <div className="nav-actions">
-        <button type="button" className="folio-contact" aria-label="联系我" title="联系我" onClick={contact} aria-haspopup="dialog">
+        <Link to="/#contact" className="folio-contact" aria-label="联系我" title="联系我" aria-current={current==='contact'?'location':undefined}>
           <EnvelopeSimpleIcon size={24} aria-hidden="true"/>
-        </button>
+        </Link>
         <button aria-label={dark?'切换浅色模式':'切换深色模式'} onClick={toggle}><i /></button>
         <button className="folio-menu" aria-label="打开菜单" onClick={() => dialog.current?.showModal()}><ListIcon size={24}/></button>
       </div>

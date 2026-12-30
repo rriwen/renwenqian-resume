@@ -26,6 +26,13 @@ export type DataPilotSection = {
   title: string
   anchorTitle?: string
   intro: string
+  productResearch?: {
+    title: string
+    intro: string
+    examples: { category: string; product: string; insight: string; screenshot: ProjectGalleryItem }[]
+  }
+  /** One subheading per paragraph, following the optional product research. */
+  bodyHeadings?: string[]
   body: string
   /** Illustrative scenario, excluded from chat facts and screenshot media. */
   scenario?: DataPilotScenario

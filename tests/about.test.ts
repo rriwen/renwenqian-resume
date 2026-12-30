@@ -6,6 +6,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { parseAboutContent } from '../frontend/src/content/about/parseAboutContent'
 import { WorkEntry } from '../frontend/src/components/about/WorkEntry'
+import { AboutExperience } from '../frontend/src/components/about/AboutDetails'
 import { ProjectCards } from '../frontend/src/components/about/ProjectCards'
 import { buildSiteCorpus } from '../frontend/src/lib/siteCorpus'
 import { translations } from '../frontend/src/i18n/translations'
@@ -63,7 +64,7 @@ test('Chinese About content keeps complete content and stable work IDs', () => {
   for (const source of Object.values(sources)) {
     const content = parseAboutContent(source)
     assert.ok(content.heading)
-    assert.equal(content.introParagraphs.length, 2)
+    assert.equal(content.introParagraphs.length, 3)
     assert.deepEqual(content.work.map((work) => work.id), ['oceanbase', 'ecidi', 'leishu', 'puhuai'])
     for (const work of content.work) {
       assert.ok(work.title && work.meta && work.period && work.bullets.length)
@@ -106,6 +107,8 @@ test('reordered and newly added work entries retain IDs, content and renderable 
   const html = content.work.map((entry) => renderToStaticMarkup(createElement(WorkEntry, { entry }))).join('')
   assert.match(html, /id="work-new-role"/)
   assert.match(html, /新公司/)
+  assert.ok(html.includes('<span class="about-career-role">新经历</span>'))
+  assert.doesNotMatch(html.split('</article>')[0], /about-career-summary/)
   assert.doesNotMatch(html, /新职责/)
   assert.equal((html.match(/<article /g) ?? []).length, 5)
 })
@@ -183,5 +186,25 @@ test('About timeline summaries and current introduction remain available in chat
     const html = renderToStaticMarkup(createElement(WorkEntry, { entry, projects: content.projects }))
     assert.ok(html.includes(entry.summary))
   }
-  assert.ok(!content.education.summary)
+  assert.equal(content.education.summary, '软件工程')
+  assert.ok(corpus.includes(content.education.summary))
+})
+
+test('timeline shows years, then organization and role, then the description', () => {
+  const about = parseAboutContent(sources.zh)
+  const html = renderToStaticMarkup(createElement(AboutExperience, { about, showProjects: false }))
+  const entries = [...html.matchAll(/<article [^>]*>(.*?)<\/article>/gs)]
+  assert.equal(entries.length, about.work.length + 1)
+  const expected = about.work.map(({ period, meta, title, summary }) => [
+    period.match(/\d{4}/g)?.join(' – '), meta + ' ' + title, summary,
+  ])
+  expected.push(['2012 – 2016', '南京邮电大学 软件工程', '本科'])
+  entries.forEach(([, entry], i) => {
+    const [years, title, description] = expected[i]
+    assert.ok(entry.includes(`<div class="about-career-period">${years}</div><h3`))
+    const heading = entry.match(/<h3[^>]*>(.*?)<\/h3>/s)?.[1]
+    assert.equal(heading?.replace(/<[^>]*>/g, ''), title)
+    assert.ok(entry.includes(`</h3><p class="about-career-summary">${description}</p>`))
+    assert.equal(entry.match(/<p /g)?.length, 1)
+  })
 })

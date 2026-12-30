@@ -4,37 +4,6 @@
   color: var(--text);
 }
 
-.datapilot-case-shell {
-  width: 100%;
-  max-width: calc(var(--detail-prose-width) + var(--page-gutter) * 2);
-  margin-inline: auto;
-}
-
-.datapilot-case-hero {
-  width: min(var(--detail-prose-width), 100%);
-  padding-bottom: var(--space-12);
-}
-
-.datapilot-case-hero h1 {
-  max-width: var(--detail-prose-width);
-  margin: 0 0 var(--space-3);
-  font-weight: var(--weight-medium);
-  letter-spacing: 0;
-  font-size: var(--text-title);
-  line-height: var(--leading-heading);
-}
-
-.datapilot-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .65rem var(--space-8);
-  margin-top: 2.6rem;
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
-.datapilot-meta.project-case-tags { margin: 0 0 var(--space-6); }
-
 .datapilot-part-tabs {
   display: flex;
   width: 100%;
@@ -98,7 +67,6 @@
   min-width: 0;
 }
 
-.datapilot-case-content > .project-detail-section:first-child { margin-top: 0; }
 .datapilot-poc-content .project-detail-section { min-width: 0; }
 .datapilot-poc-content > .project-detail-section { grid-template-columns: minmax(0, 1fr); }
 .datapilot-poc-content .datapilot-poc-intro { margin-bottom: var(--space-40); }

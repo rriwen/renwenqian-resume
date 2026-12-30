@@ -12,7 +12,7 @@ const minimum = new Map([
   ['/project/dataagent', 2], ['/project/maas', 3], ['/project/agentops', 4],
   ['/project/text2sql', 5], ['/project/Memory', 3], ['/project/databaseops', 9],
   ['/project/datadevelop?editor=sql', 4], ['/project/datadevelop?editor=workflow', 5],
-  ['/project/aidesignsystem', 3], ['/project/skills', 3],
+  ['/project/aidesignsystem', 4], ['/project/skills', 3],
 ])
 
 async function launch() {
@@ -22,10 +22,66 @@ async function launch() {
   return chromium.launch({ executablePath: await binary.executablePath(), args: binary.args })
 }
 
+async function checkLightAccents(page) {
+  await page.getByRole('button', { name: '切换浅色模式' }).click()
+  const card = page.locator('.lab-slide').first()
+  await card.hover()
+  const blue = await card.evaluate(el => getComputedStyle(el).backgroundColor)
+  assert.notEqual(blue, 'rgba(0, 0, 0, 0)', 'AI-Lab 卡片悬停背景未显示')
+  await page.getByRole('button', { name: '项目', exact: true }).click()
+  const accents = await page.evaluate(() => ({
+    logo: getComputedStyle(document.querySelector('.signature-diamond')).backgroundColor,
+    title: getComputedStyle(document.querySelector('.folio-intro em')).backgroundColor,
+    timeline: getComputedStyle(document.querySelector('.folio-about .about-career-entry'), '::before').backgroundColor,
+    chart: getComputedStyle(document.querySelector('.agent-chart circle')).fill,
+  }))
+  for (const [label, color] of Object.entries(accents)) assert.equal(color, blue, label + ' 应使用 AI-Lab 悬停色')
+  const icons = await page.locator('.project-link-icon svg').evaluateAll(nodes => nodes.map(el => getComputedStyle(el).fill))
+  assert.ok(icons.length && icons.every(fill => fill.includes('#project-icon-ink')), '项目菜单图标应共用蓝色渐变')
+  const stops = await page.locator('#project-icon-ink stop').evaluateAll(nodes => nodes.map(el => getComputedStyle(el).stopColor))
+  assert.ok(stops.length >= 2 && stops[0] !== blue, '图标渐变需要独立的浅蓝色起点')
+  assert.equal(stops.at(-1), blue, '图标渐变应以主题蓝收尾')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: '切换深色模式' }).click()
+}
+
 // Serve only files from this build, with SPA fallback for page navigations, never for images.
 async function inspect(page, path, errors) {
   await page.goto(origin + path, { waitUntil: 'domcontentloaded' })
   await page.locator('main h1').first().waitFor()
+  if (path.startsWith('/project/')) {
+    const { width, height } = page.viewportSize()
+    const [summary, cover, body, pager, anchors] = await page.evaluate(() =>
+      ['.project-summary', '.project-case-cover', '.project-body', '.project-pager', '.project-anchor-nav']
+        .map(selector => document.querySelector(selector)?.getBoundingClientRect().toJSON()))
+    assert.ok(Math.abs(cover.right - width) < 1 && body.top >= cover.bottom - 1, '封面应铺到右侧边缘，正文在其下方')
+    if (path === '/project/aidesignsystem') {
+      assert.equal(await page.locator('.project-case-cover img').getAttribute('src'), '/images/aidesignsystem-hero.jpg')
+      assert.equal(await page.locator('.project-architecture').count(), 1, '设计系统架构图应只出现一次')
+      assert.ok(await page.locator('.project-body #context .project-architecture').isVisible(), '设计系统架构图应位于项目背景正文中')
+    }
+    const preview = page.locator('.project-case-cover .case-study-media:not(:has(.case-study-placeholder))')
+    if (await preview.count()) {
+      await preview.locator('.dbv-mesh-gradient').waitFor({ state: 'attached' })
+      assert.ok(await page.locator('.project-cover-ascii').isVisible(), '项目封面应显示 ASCII 背景')
+      assert.ok(await preview.locator('.cover-browser-bar > .cover-browser-lights:only-child').isVisible(), '封面浏览器头部应只显示三色圆点')
+      const bar = await preview.locator('.cover-browser-bar').boundingBox()
+      assert.ok(bar && bar.y > cover.top && bar.y + bar.height < cover.bottom, '浏览器外框应完整显示在封面内')
+      const sideInset = bar.x - cover.left
+      assert.ok(Math.abs(sideInset - (cover.right - bar.x - bar.width)) < 1, '截图左右应等距')
+      assert.ok(bar.y - cover.top < sideInset, '截图上方的留白应小于两侧')
+      assert.ok(cover.height < cover.width / 2, '工具栏不应撑高封面')
+    }
+    if (width > 900) {
+      assert.ok(summary.right <= cover.left && cover.left <= body.left, '项目信息与正文应分栏')
+      if (anchors) {
+        assert.ok(anchors.left >= cover.left && anchors.right < cover.left + cover.width / 2 &&
+          anchors.bottom <= height && anchors.bottom > height * .8, '项目目录应在正文左下方')
+      }
+    } else {
+      assert.ok(summary.bottom <= cover.top && cover.left === 0 && pager.top >= body.bottom, '窄屏应先展示信息和全宽封面，切换项目放在文末')
+    }
+  }
   await page.evaluate(async () => {
     document.querySelectorAll('details').forEach(section => { section.open = true })
     await document.fonts.ready
@@ -38,12 +94,23 @@ async function inspect(page, path, errors) {
   const images = page.locator('main img')
   if (path === '/') {
     assert.equal(await page.locator('#showcase-title').textContent(), '我的项目')
+    assert.deepEqual(await page.locator('#selected .project-number').allTextContents(),
+      ['[01]', '[02]', '[03]', '[04]', '[05]', '[06]'], '首页项目卡片与列表应使用方括号连续编号')
     const links = await page.locator('#selected a.showcase-card[href]').evaluateAll(
       entries => entries.map(link => link.getAttribute('href')))
     assert.deepEqual(links, ['/project/dataagent', '/project/aidesignsystem'])
     const [agent, design] = await page.locator('#selected .showcase-card').evaluateAll(
       elements => elements.map(el => el.getBoundingClientRect().toJSON()))
     const { width } = page.viewportSize()
+    const contact = page.locator('#contact')
+    assert.deepEqual(await contact.locator('.contact-method-label:visible').allTextContents(), ['邮件', '电话'])
+    const info = await contact.locator('.folio-heading').boundingBox()
+    const form = await contact.locator('form').boundingBox()
+    if (width > 740) {
+      assert.ok(info.x + info.width < form.x && form.width < width / 2, '联系信息在左，窄表单在右')
+    } else {
+      assert.ok(info.y + info.height <= form.y, '手机端表单位于联系方式下方')
+    }
     if (width > 700) {
       assert.ok(Math.abs(agent.right - design.left) < 1 && Math.abs(agent.width - design.width) < 1,
         '项目区应为两张等宽卡片')
@@ -88,6 +155,7 @@ async function inspect(page, path, errors) {
         if (fraction < 0.95) throw new Error('首页卡片被遮挡或裁切 ' + img.src)
       })
     }
+    if (width > 999) await checkLightAccents(page)
   }
   if (path === '/project/dataagent') {
     await page.getByRole('button', { name: '放大体验 Data Agent' }).click()
@@ -98,6 +166,8 @@ async function inspect(page, path, errors) {
       await page.locator('html').getAttribute('data-theme'), '原型主题与页面不符')
     await page.getByRole('button', { name: '退出交互' }).click()
     await dialog.waitFor({ state: 'hidden' })
+    assert.equal(await page.locator('.project-case-cover .case-study-media').evaluate(el => el.scrollTop), 0,
+      '退出原型后封面顶部留白应保持不变')
   }
   await page.waitForFunction(() => [...document.querySelectorAll('main img')].every(img =>
     !img.getClientRects().length || (img.complete && img.getAttribute('aria-busy') !== 'true')))

@@ -21,21 +21,30 @@ export function useAsciiHover() {
   }] as const
 }
 
-export function AsciiPattern({ id = 'folio-symbols', shuffle = false }: { id?: string; shuffle?: boolean }) {
+type AsciiPatternProps = {
+  id?: string
+  shuffle?: boolean | 'ambient'
+  spacing?: number
+}
+
+export function AsciiPattern({ id = 'folio-symbols', shuffle = false, spacing = cell }: AsciiPatternProps) {
   const pattern = useRef<SVGPatternElement>(null)
   useEffect(() => {
     if (!shuffle) return
-    const motion = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
+    const ambient = shuffle === 'ambient'
+    const motion = matchMedia(ambient ? '(prefers-reduced-motion:no-preference)'
+      : '(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
     const lines = pattern.current!.querySelectorAll('text')
     let timer: number | undefined
-    // Change a few cells at a time so the grid stays still under the pointer.
+    // Keep the grid fixed and change fewer cells during continuous playback.
+    const fraction = ambient ? .12 : .2
     const tick = () => lines.forEach(line => {
       line.textContent = line.textContent!.replace(/./g, glyph =>
-        Math.random() < .2 ? alphabet[Math.floor(Math.random() * alphabet.length)] : glyph)
+        Math.random() < fraction ? alphabet[Math.floor(Math.random() * alphabet.length)] : glyph)
     })
     const sync = () => {
       window.clearInterval(timer)
-      if (motion.matches && !document.hidden) timer = window.setInterval(tick, 130)
+      if (motion.matches && !document.hidden) timer = window.setInterval(tick, ambient ? 180 : 130)
     }
     sync()
     motion.addEventListener('change', sync)
@@ -64,6 +73,7 @@ export function AsciiPattern({ id = 'folio-symbols', shuffle = false }: { id?: s
   return <svg className="ascii-pattern" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <pattern ref={pattern} id={id} width={cell * side} height={cell * side}
+        patternTransform={`scale(${spacing / cell})`}
         patternUnits="userSpaceOnUse" fill="currentColor" fontFamily="monospace"
         fontSize={cell * .96} fontWeight="500" textAnchor="middle" dominantBaseline="central">
         {rows.map((line, i) =>

@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef } from 'react'
 
-// Observe the content inside each slide so long lists can enter a row at a time.
+// The timeline enters as one unit so its connecting lines stay in sequence.
 export function useSectionEntrances() {
   const sections = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     if (!sections.current || typeof IntersectionObserver === 'undefined') return
     const items = sections.current.querySelectorAll(
-      '.folio-heading, .showcase-card, .folio-row, .lab-slide, .about-intro, .about-career-entry, .inquiry'
+      '.folio-heading, .showcase-card, .folio-row, .lab-slide, .about-career-timeline, .inquiry'
     )
     const threshold = .06
     const observer = new IntersectionObserver(entries => {

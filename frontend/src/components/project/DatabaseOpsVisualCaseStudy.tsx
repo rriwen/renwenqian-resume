@@ -1,13 +1,12 @@
-import { getCaseStudyMethods } from '../../data/projects/caseStudyPresentation'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ArrowRight, CaretDown, Check, X } from '@phosphor-icons/react'
 import type { ProjectDetailBlock, ProjectDetailParagraph, ProjectDetailTable, ProjectGalleryItem } from '../../data/projectDetails'
 import { getProjectTitle, type Project } from '../../data/projects'
 import { DATABASE_OPS_SETUP_IMAGE, getDatabaseOpsVisualCopy } from '../../data/projects/databaseOpsVisual'
 import { useLanguage } from '../../i18n/LanguageContext'
-import { ReadingPageHeader } from '../ReadingPageHeader'
 import { ProjectAnchorNav } from './ProjectAnchorNav'
-import { ProjectPager } from './ProjectPager'
+import { CaseStudyGallery, CaseStudyHeroPalette } from './CaseStudyMedia'
+import { cellText, factsFromRows, ProjectLayout } from './ProjectLayout'
 import { ProjectGallery } from './ProjectGallery'
 import { getDatabaseOpsResultFunnels } from '../../data/projects/databaseOps'
 import { ProjectFunnel } from './ProjectFunnel'
@@ -90,17 +89,12 @@ function ObjectSelectionSwitcher({ table, image, action }: { table: ProjectDetai
   </div>
 }
 
-function cellText(cell: ProjectDetailTable['rows'][number]['cells'][number]) {
-  return typeof cell === 'string' ? cell : cell?.text ?? ''
-}
-
 type Props = { project: Project; detail: ProjectDetailBlock }
 
 export function DatabaseOpsVisualCaseStudy({ project, detail }: Props) {
   const { locale } = useLanguage()
   const copy = getDatabaseOpsVisualCopy(locale)
   const title = getProjectTitle(project, locale)
-  const titleRef = useRef<HTMLHeadingElement>(null)
   const sections = detail.sections ?? []
   // Section IDs are stable across locales; the visual edition reads the canonical case.
   const section = (id: string) => sections.find(item => item.id === id)!
@@ -124,22 +118,14 @@ export function DatabaseOpsVisualCaseStudy({ project, detail }: Props) {
   ]
 
   return <main className="dbv-page">
-    <ReadingPageHeader title={title} titleRef={titleRef} />
-    <div className="dbv-shell">
-      <header id="project-overview" className="dbv-hero">
-        <h1 ref={titleRef}>{title}</h1>
-        <p className="dbv-lead">{copy.intro}</p>
-        <div className="datapilot-meta project-case-tags project-case-tags--filled">{getCaseStudyMethods('databaseops', locale).map(tag => <span className="project-case-tag" key={tag}>{tag}</span>)}</div>
-        <div className="dbv-showcase dbv-hero-media project-hero-gradient" data-hero-palette="databaseops">
-          <MeshGradientBackground />
-          <ProjectGallery priority items={[{ src: project.image, caption: copy.coverCaption, hideCaption: true, transparentBackground: true, previewCrop: { aspectRatio: 1.88, objectPosition: 'top' } }]} layout="stacked" />
-        </div>
-      </header>
-
+    <ProjectLayout slug={project.slug} title={title} lead={copy.intro} facts={factsFromRows(goals.table)}
+      cover={<CaseStudyHeroPalette slug="databaseops">
+        <CaseStudyGallery items={[{ src: project.image, caption: copy.coverCaption, hideCaption: true, transparentBackground: true, previewCrop: { aspectRatio: 1.88, objectPosition: 'top' } }]} />
+      </CaseStudyHeroPalette>}
+    >
       <section id="design-goals" className="dbv-section dbv-background" aria-labelledby="design-goals-title">
         <h2 id="design-goals-title">{copy.background}</h2>
         <div className="dbv-copy"><Copy paragraphs={goals.paragraphs} /></div>
-        <dl className="dbv-facts">{goals.table?.rows.map(row => <div key={row.id}><dt>{cellText(row.cells[0])}</dt><dd>{cellText(row.cells[1])}</dd></div>)}</dl>
       </section>
 
       <section id="diagnosis" className="dbv-section" aria-labelledby="diagnosis-title">
@@ -215,8 +201,7 @@ export function DatabaseOpsVisualCaseStudy({ project, detail }: Props) {
           </figure></div>
         })}</div>
       </section>
-      <ProjectPager slug={project.slug} />
-    </div>
+    </ProjectLayout>
     <ProjectAnchorNav sections={anchors} label={'项目目录'} />
   </main>
 }

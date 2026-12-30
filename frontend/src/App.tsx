@@ -1,7 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { PortfolioNav } from './components/PortfolioNav'
-import { ContactOverlay } from './components/ContactOverlay'
 import { ChatStoreProvider } from './components/chat/ChatStoreProvider'
 import { LanguageProvider } from './i18n/LanguageContext'
 import { Home } from './pages/Home'
@@ -44,18 +43,13 @@ function ScrollToTop() {
 }
 
 function AppFrame({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => void }) {
-  const [contactOpen, setContactOpen] = useState(false)
   const location = useLocation()
-
-  const openContact = useCallback(() => setContactOpen(true), [])
-  const closeContact = useCallback(() => setContactOpen(false), [])
-  useEffect(closeContact, [location.key, closeContact])
   return <div className="app-frame folio">
-    <ScrollToTop />
-    <PortfolioNav dark={dark} toggle={onToggleTheme} contact={openContact} />
+    <PortfolioNav dark={dark} toggle={onToggleTheme} />
     <div className="site-main" id="site-main">
       <div className="site-content">
       <Suspense fallback={<main className="route-loading" aria-busy="true" aria-label="页面加载中" />}>
+        <ScrollToTop />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/chat" element={<ChatbotView />} />
@@ -69,7 +63,6 @@ function AppFrame({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () =>
       </Suspense>
       </div>
     </div>
-    <ContactOverlay dark={dark} open={contactOpen} close={closeContact} />
   </div>
 }
 

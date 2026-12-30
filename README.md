@@ -1,7 +1,7 @@
 # DESIGN.4x 中文作品集 V2
 
 独立项目。使用 npm ci 安装依赖，npm run dev 启动，npm test 运行测试，npm run build 构建。网页入口为 frontend/src/App.tsx，首页和索引位于 pages/Home.tsx，导航位于 components/PortfolioNav.tsx，视觉样式在 styles/portfolio.css。关于我、项目、AI Lab 沿用 frontend/src/content、data 和 components/lab。
-首页底部 `/#contact` 显示居中的留咨表单。顶栏信封图标仍打开联系方式弹窗。个人对话只通过独立地址 `/chat` 访问，历史对话保存在当前浏览器。个人对话与 AI Lab 的在线实验使用 `api/chat.ts`，需在项目根目录的本地 `.env.local` 中配置服务端 `DEEPSEEK_API_KEY` 并重启开发服务，不要提交密钥。
+顶栏信封图标跳转到首页底部 `/#contact`。桌面端左侧显示标题及可复制的邮箱地址和电话号码，右侧为留言表单。窄屏时表单移到联系方式下方。个人对话只通过独立地址 `/chat` 访问，历史对话保存在当前浏览器。个人对话与 AI Lab 的在线实验使用 `api/chat.ts`，需在项目根目录的本地 `.env.local` 中配置服务端 `DEEPSEEK_API_KEY` 并重启开发服务，不要提交密钥。
 
 首屏由 frontend/src/components/HeroArt.tsx 绘制蓝色点阵曲面。AI Lab 位于首页 `/#lab`，可通过 `/#lab/实验ID` 直接打开实验弹窗。旧地址 `/playground` 和 `/experiments` 自动跳转到首页对应位置。测试依赖 tools/job-prep 源文件，该工具不进入网站构建。
 

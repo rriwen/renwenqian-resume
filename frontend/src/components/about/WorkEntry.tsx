@@ -10,17 +10,32 @@ const projectSlugs: Record<string, string> = {
   'data-development': 'datadevelop',
 }
 
+type CareerDetailsProps = {
+  period: string
+  organization: string
+  role: string
+  summary?: string
+}
+
+export function CareerDetails({ period, organization, role, summary }: CareerDetailsProps) {
+  const years = period.replace(/(\d{4})\/\d{2}/g, '$1')
+  return (
+    <>
+      <div className="about-career-period">{years}</div>
+      <h3 className="about-career-heading">
+        <span className="about-career-name">{renderMarkdownInline(organization)}</span>{' '}
+        <span className="about-career-role">{renderMarkdownInline(role)}</span>
+      </h3>
+      {summary && <p className="about-career-summary">{renderMarkdownInline(summary)}</p>}
+    </>
+  )
+}
+
 export function WorkEntry({ entry, projects = [] }: { entry: AboutWorkEntry; projects?: AboutProjectEntry[] }) {
   return (
     <article id={`work-${entry.id}`} className="about-career-entry">
       <div className="about-career-content">
-        <h3>{renderMarkdownInline(entry.meta)}</h3>
-        <p className="about-career-role">
-          {renderMarkdownInline(entry.title)}
-          <span className="about-career-separator"> | </span>
-          <span>{renderMarkdownInline(entry.period)}</span>
-        </p>
-        {entry.summary && <p className="about-career-summary">{renderMarkdownInline(entry.summary)}</p>}
+        <CareerDetails period={entry.period} organization={entry.meta} role={entry.title} summary={entry.summary} />
         {entry.id === 'oceanbase' && projects.length > 0 && (
           <ul className="about-career-projects" aria-label="蚂蚁集团项目经历">
             {projects.filter(project => projectSlugs[project.id]).map(project => (

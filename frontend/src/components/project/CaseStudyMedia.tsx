@@ -13,12 +13,24 @@ export function CaseStudyHeroPalette({ slug, children }: { slug: string; childre
   return <HeroPaletteContext.Provider value={slug}>{children}</HeroPaletteContext.Provider>
 }
 
+function CoverBrowser({ children }: { children: ReactNode }) {
+  return <div className="cover-browser">
+    <div className="cover-browser-bar" aria-hidden="true">
+      <span className="cover-browser-lights" />
+    </div>
+    {children}
+  </div>
+}
+
 /** Shared exhibition frame; the original image remains available in the lightbox. */
-export function CaseStudyMediaFrame({ children, index = 0, item, animated = false, mesh, speed }: { children: ReactNode; index?: number; item?: ProjectGalleryItem; animated?: boolean; mesh?: boolean; speed?: number }) {
+export function CaseStudyMediaFrame({ children, index = 0, item, animated = false, speed, placeholder }: { children: ReactNode; index?: number; item?: ProjectGalleryItem; animated?: boolean; speed?: number; placeholder?: boolean }) {
   const heroPalette = useContext(HeroPaletteContext)
   const palette = item ? Array.from(item.src).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 4 : index % 4
-  const showMesh = mesh ?? Boolean(heroPalette || animated)
-  return <div className={`case-study-media case-study-media--${palette}${heroPalette || animated ? " project-hero-gradient" : ""}`} data-hero-palette={heroPalette}>{showMesh && <Suspense fallback={null}><MeshGradientBackground speed={speed} /></Suspense>}{children}</div>
+  const showMesh = Boolean(heroPalette || animated)
+  return <div className={`case-study-media case-study-media--${palette}${showMesh ? " project-hero-gradient" : ""}`} data-hero-palette={heroPalette}>
+    {showMesh && <Suspense fallback={null}><MeshGradientBackground speed={speed} /></Suspense>}
+    {heroPalette && !placeholder ? <CoverBrowser>{children}</CoverBrowser> : children}
+  </div>
 }
 
 export function CaseStudyGallery({ items, lightboxItems }: { items: ProjectGalleryItem[]; lightboxItems?: ProjectGalleryItem[] }) {
@@ -54,5 +66,5 @@ export function CaseStudyPrototype({ viewportHeight, previewUrl, showOpenLink = 
 }
 
 export function CaseStudyPlaceholder({ title }: { title: string }) {
-  return <CaseStudyMediaFrame><div className="case-study-placeholder" role="img" aria-label={`${title} · 配图待补`}><span>{title}</span><small>配图待补</small></div></CaseStudyMediaFrame>
+  return <CaseStudyMediaFrame placeholder><div className="case-study-placeholder" role="img" aria-label={`${title} · 配图待补`}><span>{title}</span><small>配图待补</small></div></CaseStudyMediaFrame>
 }

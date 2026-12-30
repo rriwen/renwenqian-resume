@@ -15,17 +15,7 @@
   scroll-margin-top: var(--header-clearance);
 }
 
-.project-case-overview { scroll-margin-top: var(--header-clearance); }
 .project-detail-anchor-alias { display: block; scroll-margin-top: var(--header-clearance); }
-.project-case-overview > p { max-width: var(--detail-prose-width); }
-.project-case-overview > .project-detail-section {
-  display: grid;
-  gap: var(--space-6);
-  max-width: var(--detail-prose-width);
-  margin-top: var(--space-8);
-  scroll-margin-top: var(--header-clearance);
-}
-.project-case-overview > .project-detail-section h2 { font-size: var(--text-lg); }
 .project-case-cover { width: min(var(--detail-prose-width), 100%); }
 .project-case-content > .project-detail-section > h2 {
   margin: 0;
@@ -344,17 +334,8 @@
 .project-detail-tradeoff-mark.is-positive { color: var(--success); }
 .project-detail-tradeoff-mark.is-negative { color: var(--danger); }
 
-.datapilot-meta.project-case-tags--filled { display: flex; flex-direction: row; align-items: center; gap: var(--space-2); }
-.project-overview-facts { margin-bottom: var(--space-6); font-size: var(--text-sm); line-height: var(--leading-body); }
-.project-overview-facts dl { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-8); margin: 0 0 var(--space-3); }
-.project-overview-facts dl > div { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-4); }
-.project-overview-facts dt { color: var(--muted); }
-.project-overview-facts dd { margin: 0; }
-
 #interaction .project-detail-subsection-text .project-detail-table th:first-child { width: 22%; }
 #interaction .project-detail-subsection-text .project-detail-table th:last-child { width: 44%; }
-
-.project-case-overview > .project-detail-section + .project-overview-facts { margin-top: var(--space-6); }
 
 /* Text descriptions and original diagram crops share each table row. */
 .project-detail-table--illustrated { table-layout: fixed; }

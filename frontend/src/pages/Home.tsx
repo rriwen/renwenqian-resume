@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { AboutExperience, AboutIntro } from '../components/about/AboutDetails'
+import { AboutExperience } from '../components/about/AboutDetails'
 import { AboutBackdrop } from '../components/about/AboutBackdrop'
 import { AsciiPattern } from '../components/AsciiField'
 import { ProjectShowcase } from '../components/ProjectShowcase'
 import { LabBooks } from '../components/lab/LabBooks'
+import { LabHorizon } from '../components/lab/LabHorizon'
 import { useSlideNavigation } from '../hooks/useSlideNavigation'
 import { useSectionEntrances } from '../hooks/useSectionEntrances'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -25,21 +26,14 @@ function copyTitle(event: React.ClipboardEvent<HTMLHeadingElement>) {
   event.preventDefault()
 }
 
-function scatterAscii(event: React.PointerEvent<HTMLElement>) {
-  if (event.pointerType === 'touch') return
-  const particles = event.currentTarget.querySelectorAll<HTMLElement>('.glyph-ascii')
-  particles.forEach(({style}, i) => {
-    // Stagger the two edges and keep neighbouring symbols apart.
-    style.left = (4 + Math.floor(i / 2) * 23 + Math.random() * 16) + '%'
-    style.setProperty('--offset', (2 + Math.random() * 6) + 'px')
-    style.setProperty('--dx', (Math.random() * 10 - 5) + 'px')
-    style.setProperty('--phase', (-Math.random() * 2) + 's')
-  })
-}
+// Each slot draws one symbol at each of the two opposite corners.
+const glyphSlots = Array.from({length:6}, (_,slot) =>
+  <span key={slot} className="glyph-ascii" style={{'--slot':slot} as React.CSSProperties}/>
+)
 
 function TitleLine({text}: {text:string}) {
   return <span>{Array.from(text).map((char,index,line)=>
-    <i key={index} className="title-glyph" onPointerEnter={scatterAscii}>
+    <i key={index} className="title-glyph">
       <b className="glyph-origin" aria-hidden="true">
         <svg width="1" height="1">
           <text y="1">{char}</text>
@@ -49,9 +43,7 @@ function TitleLine({text}: {text:string}) {
         '--line-size': line.length * 100 + '%',
         '--glyph-position': index * 100 / Math.max(1, line.length - 1) + '%',
       } as React.CSSProperties}>{char}</span>
-      <b aria-hidden="true" className="glyph-frame">
-        {Array.from({length:8}, (_,i) => <span key={i} className="glyph-ascii"/>)}
-      </b>
+      <span aria-hidden="true" className="glyph-symbols">{glyphSlots}</span>
     </i>
   )}</span>
 }
@@ -80,19 +72,17 @@ export function Home() {
     <div className="folio-sections" ref={sections}>
       <AsciiPattern/>
       <ProjectShowcase/>
+      <section className="folio-section folio-about" id="about" aria-labelledby="about-title">
+        <LabHorizon />
+        <div className="folio-heading"><h2 id="about-title">{about.heading}</h2></div>
+        <AboutExperience about={about} showProjects={false} />
+      </section>
       <section className="folio-section folio-lab" id="lab" aria-labelledby="lab-title">
+        <AboutBackdrop />
         <div className="lab-stage">
           <div className="folio-heading"><h2 id="lab-title">AI - Lab</h2></div>
           <LabBooks />
         </div>
-      </section>
-      <section className="folio-section folio-about" id="about" aria-labelledby="about-title">
-        <AboutBackdrop />
-        <div className="folio-profile">
-          <div className="folio-heading"><h2 id="about-title">{about.heading}</h2></div>
-          <AboutIntro paragraphs={about.introParagraphs} />
-        </div>
-        <AboutExperience about={about} />
       </section>
       <ContactSection items={about.contact.items}/>
     </div>

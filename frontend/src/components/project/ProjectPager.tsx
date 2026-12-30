@@ -12,12 +12,12 @@ export function ProjectPager({ slug }: { slug: string }) {
   return (
     <nav className="project-pager" aria-label="切换项目">
       <Link rel="prev" to={`/project/${prev.slug}`}>
-        <span><ArrowLeftIcon aria-hidden="true" />上一个</span>
+        <ArrowLeftIcon aria-hidden="true" />
         <strong>{getProjectNavigationTitle(prev, locale)}</strong>
       </Link>
       <Link rel="next" to={`/project/${next.slug}`}>
-        <span>下一个<ArrowRightIcon aria-hidden="true" /></span>
         <strong>{getProjectNavigationTitle(next, locale)}</strong>
+        <ArrowRightIcon aria-hidden="true" />
       </Link>
     </nav>
   )

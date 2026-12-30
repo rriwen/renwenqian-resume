@@ -8,15 +8,13 @@ import { DataPilotResults } from './DataPilotResults'
 import { DataPilotJourney } from './DataPilotJourney'
 import { DataPilotEvolution } from './DataPilotEvolution'
 import { DataPilotDesignBoards } from './DataPilotDesignBoards'
-import { getCaseStudyMethods } from '../../data/projects/caseStudyPresentation'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { ProjectAnchorNav } from './ProjectAnchorNav'
-import { ProjectPager } from './ProjectPager'
+import { factsFromRows, ProjectLayout } from './ProjectLayout'
 import { DataPilotPartMenu } from './DataPilotPartMenu'
 import { getDataPilotContent, DATA_PILOT_VISIBLE_PARTS, type DataPilotPart, type DataPilotSection } from '../../data/projects/dataPilot'
 import type { Locale } from '../../i18n/translations'
-import { ReadingPageHeader } from '../ReadingPageHeader'
 import { CaseStudyHeroPalette, CaseStudyMediaFrame, CaseStudyGallery, CaseStudyPlaceholder } from './CaseStudyMedia'
 import { DataPilotPocSection } from './DataPilotPocSection'
 import { DetailTable } from './DetailTable'
@@ -25,6 +23,7 @@ import { DataAgentPrototype } from './DataAgentPrototype'
 import { DataAgentPreview } from './PrototypePreview'
 import { TermTooltip } from './TermTooltip'
 import { ProjectLightbox } from './ProjectLightbox'
+import { ProjectGallery } from './ProjectGallery'
 import { LoadingImage } from './LoadingImage'
 
 function defineBody(text: string, term: NonNullable<DataPilotSection['bodyDefinition']>) {
@@ -41,6 +40,26 @@ function emphasizeBody(text: string, emphasis: string | string[]) {
       ? [piece]
       : [<strong key={`${word}-${partIndex}-${index}`}>{word}</strong>, piece])
   }), [text])
+}
+
+function ProductResearch({ research }: { research: NonNullable<DataPilotSection['productResearch']> }) {
+  const images = research.examples.map(({ screenshot }) => ({ ...screenshot, hideCaption: true, zoomable: true }))
+  return <div className="datapilot-research">
+    <h3 className="datapilot-subheading">1. {research.title}</h3>
+    <p>{research.intro}</p>
+    <CaseStudyMediaFrame animated speed={0.25}>
+      <ul className="datapilot-research-grid" aria-label="产品形态、代表产品与设计启发">
+        {research.examples.map(({ category, product, insight }, index) => <li key={product}>
+          <div className="datapilot-research-heading">
+            <strong>{category}</strong>
+            <span>{product}</span>
+          </div>
+          <p>{insight}</p>
+          <ProjectGallery items={[images[index]]} lightboxItems={images} layout="stacked" />
+        </li>)}
+      </ul>
+    </CaseStudyMediaFrame>
+  </div>
 }
 
 const canvasExploreQuotes = [
@@ -105,13 +124,13 @@ type Props = { locale: Locale }
 export function DataPilotCaseStudy({ locale }: Props) {
   const content = getDataPilotContent(locale)
   const navigationParts = DATA_PILOT_VISIBLE_PARTS
-  const titleRef = useRef<HTMLHeadingElement>(null)
   const [activePart, setActivePart] = useState<DataPilotPart>('narrative')
   const location = useLocation()
   const navigate = useNavigate()
   const navigationType = useNavigationType()
   const preserveTabScroll = navigationType === 'PUSH' && location.state?.preserveDataPilotTabScroll === true
   const visibleSections = content.parts[activePart].sections
+  const factsTable = visibleSections.find(section => section.id === 'narrative-experience-goals')?.table
   const sectionGroups = visibleSections.reduce<{ id: string; title?: string; sections: DataPilotSection[] }[]>((groups, section) => {
     const id = section.continuationOf ?? section.group?.id ?? section.id
     const existing = groups.find(group => group.id === id)
@@ -141,18 +160,14 @@ export function DataPilotCaseStudy({ locale }: Props) {
 
   return (
     <main className="datapilot-case-page case-study-page">
-      <ReadingPageHeader title={content.title} titleRef={titleRef} controls={navigationParts.length > 1 &&
-        <DataPilotPartMenu label={content.labels.tabs} value={activePart} onSelect={selectPart}
-          currentLabel={content.parts[activePart].title}
-          options={navigationParts.map((part) => ({ value: part, label: content.parts[part].title }))} />
-      } />
-      <div className="page-shell datapilot-case-shell">
-        <header className="datapilot-case-hero">
-          <h1 ref={titleRef}>{content.title}</h1>
-          <p className="case-study-lead">{content.lead}</p>
-          <div className="datapilot-meta project-case-tags project-case-tags--filled">{getCaseStudyMethods('dataagent', locale).map(tag => <span className="project-case-tag" key={tag}>{tag}</span>)}</div>
-          <div className="project-case-cover dataagent-prototype-cover"><CaseStudyHeroPalette slug="dataagent"><CaseStudyMediaFrame mesh={false}><DataAgentPrototype /></CaseStudyMediaFrame></CaseStudyHeroPalette></div>
-        </header>
+      <ProjectLayout slug="dataagent" title={content.title} lead={content.lead} facts={factsFromRows(factsTable, ['responsibilities', 'stage'])}
+        cover={<CaseStudyHeroPalette slug="dataagent"><CaseStudyMediaFrame><DataAgentPrototype /></CaseStudyMediaFrame></CaseStudyHeroPalette>}
+        headerControls={navigationParts.length > 1 &&
+          <DataPilotPartMenu label={content.labels.tabs} value={activePart} onSelect={selectPart}
+            currentLabel={content.parts[activePart].title}
+            options={navigationParts.map((part) => ({ value: part, label: content.parts[part].title }))} />
+        }
+      >
         {navigationParts.length > 1 && <div className="datapilot-part-tabs" role="tablist" aria-label={content.labels.tabs}>
           {navigationParts.map((part, index) => (
             <button key={part} type="button" role="tab" aria-selected={activePart === part} className={activePart === part ? 'is-active' : ''} onClick={() => selectPart(part, true)}>
@@ -162,22 +177,25 @@ export function DataPilotCaseStudy({ locale }: Props) {
           ))}
         </div>}
         <div className="datapilot-case-layout">
-          <article className={`datapilot-case-content project-case-content${activePart === 'poc' ? ' datapilot-poc-content' : ''}`}>
+          <article data-part={activePart} className={`datapilot-case-content project-case-content${activePart === 'poc' ? ' datapilot-poc-content' : ''}`}>
             {sectionGroups.map(group => <section key={group.id} id={group.title ? group.id : undefined} className={group.title ? 'datapilot-content-group project-detail-section' : 'project-detail-section'} aria-labelledby={group.title ? `${group.id}-title` : undefined}>
             {group.title && <h2 id={`${group.id}-title`}>{group.title}</h2>}
             {renderGroupSections(group.sections, activePart, locale, (section, direction) => (
               <section className={`project-detail-section${section.continuationOf ? ' datapilot-section-continuation' : ''}`} id={section.id} key={section.id} aria-label={section.continuationOf || section.groupIntro ? section.title : undefined} aria-labelledby={section.continuationOf || section.groupIntro ? undefined : `${section.id}-title`}>
                 <div className={`project-detail-section-copy${['narrative-clarification', 'narrative-exploration', 'narrative-publishing', 'narrative-diagnosis'].includes(section.id) ? ' datapilot-decision-layout' : ''}`}>
                 {!section.continuationOf && !section.groupIntro && <HeadingTag id={`${section.id}-title`} grouped={Boolean(group.title)}>
-                  {group.title ? `${direction}：` : ''}{activePart === 'experience' || activePart === 'growth' ? section.title : section.intro || section.title}
+                  {group.title ? `${direction}：` : ''}{section.title}
                 </HeadingTag>}
-                {activePart === 'growth' && section.intro && <p className="datapilot-section-subtitle">{section.intro}</p>}
+                {(activePart === 'narrative' || activePart === 'growth') && section.intro && <p className="datapilot-section-subtitle">{section.intro}</p>}
                 {section.workflow && <DataPilotWorkflow workflow={section.workflow} />}
-                {section.adoptionResult ? <DataPilotResults result={section.adoptionResult} description={section.body} formula={section.bullets?.[0] ?? ''} /> : section.body.split('\n\n').filter(Boolean).map((paragraph) => {
-                  const canvasMedia = section.id === 'narrative-workspace' ? section.evolutionMedia?.find(item => item.src?.includes('infinite-canvas')) : undefined
+                {section.productResearch && <ProductResearch research={section.productResearch} />}
+                {section.adoptionResult ? <DataPilotResults result={section.adoptionResult} description={section.body} formula={section.bullets?.[0] ?? ''} /> : section.body.split('\n\n').filter(Boolean).map((paragraph, paragraphIndex) => {
+                  const heading = section.bodyHeadings?.[paragraphIndex]
+                  const canvasMedia = section.id === 'narrative-workspace' && paragraphIndex === 0 ? section.evolutionMedia?.find(item => item.src?.includes('infinite-canvas')) : undefined
                   return <Fragment key={paragraph}>
+                    {heading && <h3 className="datapilot-subheading">{paragraphIndex + (section.productResearch ? 2 : 1)}. {heading}</h3>}
                     <p>{section.bodyLink ? paragraph.split(section.bodyLink.label).map((part, index) => <span key={index}>{index > 0 && <a className="datapilot-inline-link" href={section.bodyLink!.href} target="_blank" rel="noopener noreferrer">{section.bodyLink!.label}</a>}{part}</span>) : section.bodyDefinition ? defineBody(paragraph, section.bodyDefinition) : section.bodyEmphasis ? emphasizeBody(paragraph, section.bodyEmphasis) : paragraph}</p>
-                    {canvasMedia?.src && paragraph.includes('内测发现') ? <InfiniteCanvasBoard src={canvasMedia.src} caption={canvasMedia.caption} /> : null}
+                    {canvasMedia?.src && <InfiniteCanvasBoard src={canvasMedia.src} caption={canvasMedia.caption} />}
                   </Fragment>
                 })}
                 {section.scenario && <DataPilotScenario scenario={section.scenario} />}
@@ -265,7 +283,7 @@ export function DataPilotCaseStudy({ locale }: Props) {
                     {index === 0 ? <svg className="datapilot-goal-arrow datapilot-goal-arrow--merge" viewBox="0 0 80 140" fill="none" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8C24 42 43 70 74 70M2 70H74M6 132C24 98 43 70 74 70" strokeDasharray="3 6" /><path d="m69 65 5 5-5 5" /></svg> : index < section.steps!.length - 1 && <svg className="datapilot-goal-arrow" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>}
                   </div>)}
                 </div>}
-                {section.table && ['overview', 'narrative-overview', 'narrative-experience-goals', 'narrative-summary'].includes(section.id) ? <dl className="datapilot-background-facts">{section.table.rows.map(row => <div key={row.id}>{row.cells.map((cell, index) => {
+                {section.table && ['overview', 'narrative-overview', 'narrative-summary'].includes(section.id) ? <dl className="datapilot-background-facts">{section.table.rows.map(row => <div key={row.id}>{row.cells.map((cell, index) => {
                   const text = typeof cell === 'string' ? cell : cell?.text
                   return index === 0 ? <dt key={index}>{text}</dt> : <dd key={index}>{text}</dd>
                 })}</div>)}</dl> : null}
@@ -291,16 +309,13 @@ export function DataPilotCaseStudy({ locale }: Props) {
             </section>)}
           </article>
         </div>
-        <ProjectPager slug="dataagent" />
-      </div>
+      </ProjectLayout>
       <ProjectAnchorNav sections={anchors} label={content.labels.contents} scrollToHash={!preserveTabScroll} />
     </main>
   )
 }
 
 function HeadingTag({ grouped, children, id }: { grouped: boolean; children: React.ReactNode; id: string }) {
-  const Tag = ['narrative-clarification-title', 'narrative-exploration-title', 'narrative-publishing-title'].includes(id)
-    ? 'h1'
-    : grouped ? 'h3' : 'h2'
+  const Tag = grouped ? 'h3' : 'h2'
   return <Tag id={id}>{children}</Tag>
 }

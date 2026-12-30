@@ -3,9 +3,6 @@
  .case-study-page .dialogue-design-points { margin: 0 0 28px; padding-left: 1.2em; font-size: var(--text-sm); line-height: var(--leading-body); list-style: disc; }
 .dialogue-design-points li + li { margin-top: 16px; }
 .datapilot-dialogue > .case-study-media { display: block; padding: 0; --text: #182332; --muted: #4b5b6f; --surface: #ffffff; --page-bg: #ffffff; --rule: rgba(24,35,50,.14); --control-border: rgba(24,35,50,.3); --hover-bg: rgba(255,255,255,.4); }
-.datapilot-dialogue > .case-study-media--0 { --showcase-ice: #f7fcff; --showcase-sky: #d9edff; --showcase-blue: #64adff; --showcase-lavender: #eefcfd; }
-.datapilot-dialogue > .case-study-media--1 { --showcase-ice: #fcf9ff; --showcase-sky: #ece5ff; --showcase-blue: #b1a3ff; --showcase-lavender: #fff0f7; }
-.datapilot-dialogue > .case-study-media--2 { --showcase-ice: #f8fffc; --showcase-sky: #e5f5ed; --showcase-blue: #a3dedd; --showcase-lavender: #f1fcf8; }
 .dialogue-visual { margin: 0; padding: 32px; border-radius: var(--radius-lg); background: transparent; color: var(--text); }
 .dialogue-visual > figcaption { margin-bottom: 28px; font-size: var(--text-base); font-weight: var(--weight-medium); }
 .case-study-page .dialogue-visual p { margin: 0; font-size: var(--text-sm); line-height: 1.75; }
@@ -223,11 +220,6 @@
 .qa-carousel-dots button[aria-pressed='true'] span { background: #182332; }
 .qa-carousel-dots button:hover span { background: #48617e; }
 .qa-carousel-dots button:focus-visible { outline: 2px solid #182332; outline-offset: 1px; }
-
-/* QA panels retain their individual palettes with live mesh motion. */
-.qa-capabilities .case-study-media--0 { --showcase-ice: #f7fcff; --showcase-sky: #d9edff; --showcase-blue: #64adff; --showcase-lavender: #eefcfd; }
-.qa-capabilities .case-study-media--1 { --showcase-ice: #fcf9ff; --showcase-sky: #ece5ff; --showcase-blue: #b1a3ff; --showcase-lavender: #fff0f7; }
-.qa-capabilities .case-study-media--2 { --showcase-ice: #f8fffc; --showcase-sky: #e5f5ed; --showcase-blue: #a3dedd; --showcase-lavender: #f1fcf8; }
 
 @container site-main (min-width: 701px) {
   .qa-capabilities .qa-case-copy { align-self: stretch; display: flex; flex-direction: column; padding-bottom: 48px; }

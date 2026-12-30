@@ -22,7 +22,7 @@
 /* Preserve the proportions of the product UI on short, wide covers. */
 .cover-visual {
   container-type:inline-size; position:absolute; left:50%; top:50%; translate:-50% -50%;
-  width:min(100%,204cqh); aspect-ratio:16/9;
+  width:min(100%,204cqh); aspect-ratio:16/9; scale:.9;
 }
 .cover-grid {
   position:absolute; inset:0; width:100%; height:100%; color:var(--peak); z-index:-1;
@@ -33,32 +33,19 @@
     radial-gradient(ellipse 35% 52% at var(--glow-bottom),var(--edge-glow),transparent 83%),
     radial-gradient(ellipse 90% 88% at 59% 49%,var(--aura),transparent),var(--sky);
 }
-.engineering-cover {
-  --glow-top:95% 12%;
-  --glow-bottom:8% 83%;
-  --edge-glow:#3828df;
-  --peak:#bbbfff;
-}
-.cover-dust, .engineering-ascii {
+.cover-dust {
+  --dust-size:calc(42% + 58% * var(--cover-active,0));
   inset:0; width:100%; height:100%;
+  opacity:calc(var(--dust-opacity,.62) * var(--cover-active,0));
   mask-repeat:no-repeat;
   mask-position:right top,left bottom;
   mask-size:var(--dust-size) var(--dust-size);
-}
-.cover-dust {
-  --dust-size:calc(42% + 58% * var(--cover-active,0));
-  opacity:calc(.42 + .2 * var(--cover-active,0));
   mask-image:radial-gradient(ellipse 32% 54% at var(--glow-top),#000b,transparent),
              radial-gradient(ellipse 42% 50% at var(--glow-bottom),#000c,transparent);
 }
-.engineering-ascii {
-  --dust-size:calc(64% + 36% * var(--cover-active,0));
-  opacity:calc(.22 + .28 * var(--cover-active,0));
-  mask-image:radial-gradient(ellipse 24% 35% at var(--glow-top),black,transparent),
-             radial-gradient(ellipse 24% 35% at var(--glow-bottom),black,transparent);
-}
 [data-theme=light] .project-cover {
-  --cover-saturation:1;
+  --cover-saturation:var(--cover-active,0);
+  --dust-opacity:.26;
   --ink:var(--text);
   --secondary:var(--muted);
   --rim:var(--control-border);
@@ -74,10 +61,12 @@
   --floating-shadow:0 .75cqw 2.5cqw #24426814,0 .15cqw .5cqw #24426808;
   --surface-glow:transparent;
 }
+/* In light mode the background gains color on hover at the same opacity. */
+[data-theme=light] .cover-grid { opacity:.46; }
+[data-theme=light] .project-cover::before { filter:saturate(var(--cover-saturation)); }
 [data-theme=dark] :is(.cover-panel,.agent-question,.component-code) { filter:saturate(1.4); }
-.cover-grid use { color:white; filter:drop-shadow(0 0 4px #76cdff) drop-shadow(0 0 8px #227bff); }
+.cover-grid use { color:white; opacity:var(--cover-active,0); filter:drop-shadow(0 0 4px #76cdff) drop-shadow(0 0 8px #227bff); }
 [data-theme=light] .cover-grid use { color:var(--plot); filter:none; }
-.agent-card .cover-grid use { opacity:var(--cover-active,0); }
 .cover-panel {
   position:absolute; inset:15% 10% 23.5%; border:1px solid var(--rim); border-radius:2.75cqw;
   background:radial-gradient(ellipse 75% 120% at 100% 0%,var(--surface-glow),transparent 82%),
@@ -100,10 +89,9 @@
 .agent-total span b { margin-left:.35cqw; font-weight:550; }
 .agent-chart { display:block; width:42.25cqw; overflow:visible; font-variant-numeric:tabular-nums; }
 [data-theme=dark] .agent-curve { filter:drop-shadow(0 0 .85cqw #268affbf); }
-[data-theme=light] #pilot-area stop { stop-color:var(--accent-bright); }
+[data-theme=light] #pilot-area stop { stop-color:var(--plot); }
 [data-theme=light] #pilot-area stop:first-child { stop-opacity:.33; }
-[data-theme=light] .agent-chart circle { fill:var(--accent-bright); }
-[data-theme=light] .agent-chart { --plot:var(--accent-bright); --peak:var(--accent-mid); }
+[data-theme=light] .agent-chart circle { fill:var(--plot); }
 .agent-trace { stroke-dasharray:.16 1; stroke-dashoffset:.17; }
 .agent-question, .component-code {
   position:absolute; top:68.5%; height:15.7%; border:1px solid transparent;
@@ -120,9 +108,10 @@
   border-radius:6cqw; font-size:2.6cqw;
 }
 .agent-spark { width:3.55cqw; color:#ccecff; filter:drop-shadow(0 0 .45cqw #4abaef) drop-shadow(0 0 1.25cqw #268bff); }
-[data-theme=light] .agent-spark { color:var(--accent-bright); filter:none; }
+[data-theme=light] .agent-spark { color:var(--plot); filter:none; }
 .agent-send { width:5.3cqw; margin-left:auto; }
 [data-theme=light] .agent-send circle { fill:var(--plot); }
+[data-theme=dark] .side-project .cover-visual { --peak:#bbbfff; }
 .component-canvas {
   background-image:radial-gradient(circle,var(--rule-blue) .1cqw,transparent .14cqw),
     radial-gradient(ellipse at center,var(--surface-glow),transparent 72%);
@@ -131,7 +120,7 @@
 }
 .component-fill { filter:drop-shadow(0 .6cqw 1.6cqw #146aff70); }
 [data-theme=light] .component-fill { fill:var(--plot); stroke:none; filter:none; }
-.component-cursor { filter:drop-shadow(0 .4cqw .75cqw #0005); }
+.component-cursor { opacity:0; filter:drop-shadow(0 .4cqw .75cqw #0005); }
 [data-theme=light] .component-cursor { fill:var(--illustration-ink); filter:drop-shadow(0 .35cqw .5cqw #24426826); }
 .component-code { left:16%; width:68%; border-radius:2cqw; justify-content:center; }
 .component-stream { display:none; inset:20% 6%; width:88%; height:60%; opacity:.5; }
@@ -140,6 +129,7 @@
 .component-code b { color:#73aaff; }
 [data-theme=light] .component-code b { color:var(--plot); }
 @container (max-width:460px) {
+  .cover-visual { scale:.95; }
   .component-code { left:12%; width:76%; }
   .component-code code { font-size:3cqw; }
   .agent-question { font-size:3.1cqw; }
@@ -151,22 +141,16 @@
   .agent-question { left:17%; width:66%; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .engineering-cross, .component-plus {
-    transition:stroke .2s,stroke-width .2s,opacity .2s,filter .2s;
-  }
-  .agent-card:not([data-pressed]) .cover-grid use { transition:opacity .3s; }
-  .showcase-card:not([data-pressed]) :is(.cover-dust,.engineering-ascii) {
+  .component-plus { transition:filter .2s; }
+  .showcase-card:not([data-pressed]) .cover-grid use { transition:opacity .3s; }
+  .showcase-card:not([data-pressed]) .cover-dust {
     transition:opacity .36s ease,mask-size .45s ease;
   }
 }
 @media(hover:hover) and (pointer:fine) {
   /* Only the active cover samples the changing tile. */
   .showcase-card:hover .ascii-field rect { fill:url(#cover-symbols); }
-  .side-project:is(:hover,:focus-visible) .engineering-cross {
-    stroke:var(--ink); opacity:1; stroke-width:2.8;
-    filter:drop-shadow(0 0 3px #b3ddff) drop-shadow(0 0 7px #5591ff);
-  }
-  [data-theme=light] .side-project:is(:hover,:focus-visible) .engineering-cross { stroke:var(--plot); filter:none; }
+  .side-project:hover .component-cursor { opacity:1; }
   [data-theme=dark] .side-project:is(:hover,:focus-visible) .component-plus {
     filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #a5dfff);
   }
@@ -178,8 +162,8 @@
   @keyframes peak-lift { 45% { transform:translateY(-6px); } }
 
   .component-button { transform-box:fill-box; transform-origin:center; }
-  .component-cursor { transition:transform .32s cubic-bezier(.2,.7,.2,1); }
-  .side-project:is(:hover,:focus-visible) .component-cursor { transform:translate(-18px,-12px); transition-delay:.25s; }
+  .component-cursor { transition:opacity .15s ease,transform .32s cubic-bezier(.2,.7,.2,1); }
+  .side-project:hover .component-cursor { transform:translate(-18px,-12px); transition-delay:0s,.25s; }
   .side-project:is(:hover,:focus-visible) .component-button { animation:component-press .38s .48s ease-in-out; }
   .side-project:is(:hover,:focus-visible) .component-code code { animation:resolve-code .55s ease-out; }
   .side-project:is(:hover,:focus-visible) .component-stream {

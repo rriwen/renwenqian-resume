@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getProjectDetail } from '../../data/projectDetails'
 import { getProjectBySlug } from '../../data/projects'
@@ -19,6 +19,7 @@ export function DevelopmentEditorsCaseStudy() {
   const navigate = useNavigate()
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   const tabsRef = useRef<HTMLDivElement>(null)
+  const previousTabTop = useRef<number>()
   const [tabsPassed, setTabsPassed] = useState(false)
   useEffect(() => {
     const tabs = tabsRef.current
@@ -31,10 +32,19 @@ export function DevelopmentEditorsCaseStudy() {
   }, [])
   const active = new URLSearchParams(location.search).get('editor') === 'sql' ? 0 : 1
   const editor = editors[active]
+  // On narrow screens the editor-specific facts above the tabs change height.
+  useLayoutEffect(() => {
+    if (previousTabTop.current !== undefined && tabsRef.current) {
+      const shift = tabsRef.current.getBoundingClientRect().top - previousTabTop.current
+      if (shift) window.scrollBy({ top: shift, behavior: 'instant' })
+    }
+    previousTabTop.current = undefined
+  }, [active])
   const sharedDetail = getProjectDetail('datadevelop', locale)!
   const detail = getProjectDetail(editor.slug, locale)!
   const select = (index: number, fromHeader = false) => {
     if (index === active) return
+    previousTabTop.current = fromHeader ? undefined : tabsRef.current?.getBoundingClientRect().top
     const search = new URLSearchParams(location.search)
     search.set('editor', editors[index].id)
     const firstSection = getProjectDetail(editors[index].slug, locale)?.sections?.[0]?.id

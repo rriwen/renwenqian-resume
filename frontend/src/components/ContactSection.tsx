@@ -1,8 +1,9 @@
-import { useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { CheckIcon } from '@phosphor-icons/react/dist/csr/Check'
 import type { AboutContactItem } from '../content/about'
 import { formKey, inquiryDraft, inquiryErrors, sendInquiry } from '../lib/contact'
 import { ContactAscii } from './AsciiField'
+import { ContactMethod } from './ContactMethod'
 
 function InquiryForm({ recipient }: { recipient: string }) {
   const name = useRef<HTMLInputElement>(null)
@@ -62,8 +63,7 @@ function InquiryForm({ recipient }: { recipient: string }) {
         onWheel={event => { if (event.currentTarget.scrollHeight > event.currentTarget.clientHeight) event.stopPropagation() }}/>
     </div>
     <div className="inquiry-actions">
-      <button type="submit" disabled={sending || status === 'sent'}
-        onPointerEnter={trackLight} onPointerMove={trackLight}>
+      <button type="submit" disabled={sending || status === 'sent'}>
         {status === 'sent' ? <>已提交 <CheckIcon aria-hidden="true"/></>
           : sending ? '正在发送…' : formKey ? '留 言' : '打开邮箱'}
       </button>
@@ -82,19 +82,16 @@ function InquiryForm({ recipient }: { recipient: string }) {
   </form>
 }
 
-function trackLight(event: PointerEvent<HTMLElement>) {
-  if (event.pointerType === 'touch') return
-  const el = event.currentTarget
-  const bounds = el.getBoundingClientRect()
-  el.style.setProperty('--light-x', (event.clientX - bounds.left) / bounds.width * 100 + '%')
-  el.style.setProperty('--light-y', (event.clientY - bounds.top) / bounds.height * 100 + '%')
-}
-
 export function ContactSection({ items }: { items: AboutContactItem[] }) {
   const email = items.find(item => item.value.includes('@'))
+  const phone = items.find(item => !item.value.includes('@'))
   return <section id="contact" className="folio-section folio-connect" aria-labelledby="contact-title">
     <div className="folio-heading">
-      <h2 id="contact-title" onPointerMove={trackLight}>欢迎联系</h2>
+      <h2 id="contact-title">欢迎联系</h2>
+      <div className="contact-methods" role="group" aria-label="我的联系方式">
+        {email && <ContactMethod {...email}/>}
+        {phone && <ContactMethod label="电话" value={phone.value}/>}
+      </div>
     </div>
     {email && <InquiryForm recipient={email.value}/>}
     <ContactAscii/>

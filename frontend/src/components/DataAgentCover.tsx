@@ -1,4 +1,4 @@
-import { AsciiField } from './AsciiField'
+import { ProjectCover } from './ProjectCover'
 import { getProductionDay, productionDates, productionHours } from '../../prototype/dataagent/production-data.js'
 
 // Draw a summary of the same day the interactive workspace opens on.
@@ -50,21 +50,8 @@ function ProductionChart() {
   </svg>
 }
 
-function DataBackdrop() {
-  return <svg className="cover-grid" viewBox="0 0 800 450" preserveAspectRatio="none" fill="none">
-    <defs>
-      <path id="pilot-star" d="M0 -10Q1 -1 10 0Q1 1 0 10Q-1 1 -10 0Q-1 -1 0 -10" fill="currentColor"/>
-    </defs>
-    <path d="M56 0V450M240 0V450M560 0V450M744 0V450M0 86H800M0 356H800" stroke="currentColor" opacity=".22"/>
-    <use href="#pilot-star" x="56" y="356"/>
-    <use href="#pilot-star" x="744" y="86"/>
-  </svg>
-}
-
 export function DataAgentCover() {
-  return <div className="project-cover" aria-hidden="true">
-    <DataBackdrop/>
-    <AsciiField className="cover-dust"/>
+  return <ProjectCover>
     <div className="cover-visual">
       <div className="cover-panel">
         <div className="agent-stats">
@@ -87,5 +74,5 @@ export function DataAgentCover() {
         </svg>
       </div>
     </div>
-  </div>
+  </ProjectCover>
 }

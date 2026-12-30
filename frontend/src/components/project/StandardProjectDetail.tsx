@@ -1,5 +1,5 @@
-import { createElement, Fragment, useRef, type ReactNode, type CSSProperties } from 'react'
-import { type ProjectDetailBlock, type ProjectDetailComparison, type ProjectDetailParagraph, type ProjectDetailSection, type ProjectDetailTable, type ProjectGalleryItem } from '../../data/projectDetails'
+import { createElement, Fragment, type ReactNode, type CSSProperties } from 'react'
+import { type ProjectDetailBlock, type ProjectDetailComparison, type ProjectDetailParagraph, type ProjectDetailSection, type ProjectGalleryItem } from '../../data/projectDetails'
 import { getProjectTitle, type Project } from '../../data/projects'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { TermTooltip } from './TermTooltip'
@@ -21,10 +21,9 @@ import { ProjectArchitecture } from './ProjectArchitecture'
 import { ScreenshotCarousel } from './ScreenshotCarousel'
 import { PrototypePreview } from './PrototypePreview'
 import { ProjectAnchorNav } from './ProjectAnchorNav'
-import { ProjectPager } from './ProjectPager'
+import { cellText, ProjectLayout } from './ProjectLayout'
 import { getProjectAnchors } from '../../data/projectAnchors'
-import { ReadingPageHeader } from '../ReadingPageHeader'
-import { getCaseStudyIntroduction, getCaseStudyMethods } from '../../data/projects/caseStudyPresentation'
+import { getCaseStudyIntroduction } from '../../data/projects/caseStudyPresentation'
 
 const body: CSSProperties = {
   margin: '0 0 var(--paragraph-gap)',
@@ -80,15 +79,6 @@ function renderSqlDescription(item: ProjectDetailParagraph) {
       {split >= 0 && <li>{renderParagraphContent(runs.slice(split + 1))}</li>}
     </ul>
   )
-}
-
-function BackgroundFacts({ table }: { table: ProjectDetailTable }) {
-  return <dl className="datapilot-background-facts">
-    {table.columns.map((column, index) => <div key={column}>
-      <dt>{column}</dt>
-      <dd>{String(table.rows[0].cells[index])}</dd>
-    </div>)}
-  </dl>
 }
 
 function SectionGallery({ items, disclosure, layout }: { items: ProjectGalleryItem[]; disclosure?: string; layout?: 'row' | 'carousel' }) {
@@ -149,29 +139,26 @@ type Props = {
 
 export function StandardProjectDetail({ project, detail, presentation, beforeTabsParagraphs, tabs, headerControls, readingTitle, overviewMedia, sectionMedia, panelId, labelledBy }: Props) {
   const { locale, m } = useLanguage()
-  const titleRef = useRef<HTMLHeadingElement>(null)
   const heroProject = presentation?.project ?? project
   const title = presentation?.title ?? getProjectTitle(project, locale)
   const heroImage = heroProject.overviewImage ?? { src: heroProject.image, caption: title }
   const introduction = getCaseStudyIntroduction(project.slug, locale)
   const bodyParagraphs = introduction ? detail.paragraphs : detail.paragraphs.slice(1)
-  const heroArchitecture = project.slug === 'aidesignsystem' && !detail.hideOverviewMedia
-    ? detail.sections?.find(section => section.architecture)?.architecture
-    : undefined
   const anchors = getProjectAnchors(detail, locale)
   const titleFor = (id: string) => anchors.find((anchor) => anchor.id === id)!.title
-  const overviewFacts = detail.overviewFacts && (
-    <div className="project-overview-facts">
-      <dl>{detail.overviewFacts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>
-    </div>
-  )
   const isEngineering = project.slug === 'aidesignsystem'
+  const background = detail.sections?.find(section => section.id === (project.slug === 'maas' ? 'project-background' : 'context'))
+  const factsTable = isEngineering
+    ? background?.subsections?.find(sub => sub.id === 'goals-and-role')?.table
+    : ['workflow-editor', 'maas'].includes(project.slug) ? background?.table : undefined
+  const facts = factsTable?.columns.map((label, index) => ({
+    label, value: cellText(factsTable.rows[0].cells[index]),
+  })) ?? detail.overviewFacts
+  const lead = presentation?.introduction ?? introduction ?? (detail.paragraphs[0] && renderParagraphContent(detail.paragraphs[0]))
   const renderSection = (section: ProjectDetailSection) => {
     const Heading = `h${section.headingLevel ?? 2}` as const
     const Subheading = section.headingLevel === 4 ? 'h5' : section.headingLevel === 3 ? 'h4' : 'h3'
     const sharedMappingDemo = isEngineering && section.id === 'code-mapping'
-    const showBackgroundFacts = (project.slug === 'workflow-editor' && section.id === 'context')
-      || (project.slug === 'maas' && section.id === 'project-background')
     const SubsectionLayout = sharedMappingDemo ? MappingSteps : Fragment
     return <section key={section.id} id={section.id} className="project-detail-section" aria-labelledby={`${section.id}-title`}>
       <div className="project-detail-section-copy">
@@ -182,12 +169,9 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
           <p key={idx}>{renderParagraphContent(para)}</p>
         ))}
         {renderParagraphList(section.listItems)}
-        {project.slug === 'agentops' && section.id === 'project-origin' && overviewFacts}
         {isEngineering && section.id !== 'context'
           ? <DesignEngineeringFigures section={section} />
-          : section.table && (showBackgroundFacts
-          ? <BackgroundFacts table={section.table} />
-          : project.slug === 'workflow-editor' && section.id === 'core-problems'
+          : section.table && section.table !== factsTable && (project.slug === 'workflow-editor' && section.id === 'core-problems'
             ? <dl className="workflow-problem-cards" aria-labelledby={`${section.id}-title`}>
                 {section.table.rows.map(row => <div className="workflow-problem-card" key={row.id}>
                   <dt>{String(row.cells[0])}</dt>
@@ -195,12 +179,12 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
                 </div>)}
               </dl>
             : <DetailTable table={section.table} titleId={`${section.id}-title`} />)}
-        {section.architecture && section.architecture !== heroArchitecture && <ProjectArchitecture architecture={section.architecture} />}
+        {section.architecture && <ProjectArchitecture architecture={section.architecture} />}
         {!isEngineering && section.workflow && (section.workflow.variant === 'delivery'
           ? <DesignFlow data={section.workflow} delivery />
           : <ProjectWorkflow workflow={section.workflow} />)}
         <SubsectionLayout>{section.subsections?.map((subsection) => (
-          <div key={subsection.id} data-subsection={subsection.id} className="project-detail-subsection">
+          <div key={subsection.id} data-subsection={subsection.id} className="project-detail-subsection" hidden={!!factsTable && subsection.table === factsTable}>
             <Subheading id={`${section.id}-${subsection.id}-title`} hidden={subsection.hideTitle || (project.slug === 'workflow-editor' && ['layout', 'canvas', 'task-configuration', 'nodes-and-connections', 'task-status', 'failed-task'].includes(subsection.id))}>{subsection.title}</Subheading>
             {project.slug === 'text2sql' && section.id === 'contextual-entry' && subsection.images?.length ? (
               <SqlInteractionDemo stage={subsection.id} title={subsection.title} descriptions={subsection.listItems?.map(renderSqlDescription) ?? []}>
@@ -223,9 +207,7 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
                   <a className="ui-button case-study-demo" href={subsection.prototypeEmbed.url} target="_blank" rel="noopener noreferrer">{subsection.prototypeEmbed.title} ↗</a>
                 )}
                 {renderParagraphList(subsection.listItems)}
-                {subsection.table && (isEngineering && subsection.id === 'goals-and-role'
-                  ? <BackgroundFacts table={subsection.table} />
-                  : project.slug === 'workflow-editor' && subsection.id === 'layout'
+                {subsection.table && subsection.table !== factsTable && (project.slug === 'workflow-editor' && subsection.id === 'layout'
                   ? <WorkflowLayoutComparison table={subsection.table} />
                   : project.slug === 'workflow-editor' && subsection.id === 'canvas'
                     ? <WorkflowCanvasControls table={subsection.table} />
@@ -295,32 +277,20 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
   }
   return (
     <main className="datapilot-case-page project-detail-standard-page case-study-page" data-project-slug={project.slug}>
-      <ReadingPageHeader title={readingTitle ?? title} titleRef={titleRef} controls={headerControls} />
-      <div className="page-shell datapilot-case-shell">
-        <header id="project-overview" className="datapilot-case-hero project-case-overview">
-          <h1 ref={titleRef} className="page-title">
-            {title}
-          </h1>
-
-          {(presentation?.introduction ?? introduction) ? <p className="case-study-lead">{presentation?.introduction ?? introduction}</p> : detail.paragraphs.slice(0, 1).map((para, idx) => <p key={idx} className="case-study-lead">{renderParagraphContent(para)}</p>)}
-          <div className="datapilot-meta project-case-tags project-case-tags--filled">
-            {getCaseStudyMethods(heroProject.slug, locale).map(tag => <span className="project-case-tag" key={tag}>{tag}</span>)}
-          </div>
-          {!detail.hideOverviewMedia && <div className="project-case-cover"><CaseStudyHeroPalette slug={heroProject.slug}>
-            {overviewMedia ?? (heroArchitecture ? <ProjectArchitecture architecture={heroArchitecture} />
-              : detail.overviewPrototype ? <CaseStudyMediaFrame><PrototypePreview {...detail.overviewPrototype} /></CaseStudyMediaFrame>
-              : ['design-token', 'design-md'].includes(project.slug) ? <CaseStudyPlaceholder title={title} />
-              : <CaseStudyGallery items={[{ ...heroImage, hideCaption: true, previewCrop: { aspectRatio: heroProject.slug === 'text2sql' ? 2 : 1.88, objectPosition: 'top' } }]} />)}
-          </CaseStudyHeroPalette></div>}
-          {(detail.demoUrl || detail.externalUrl) && <a className="ui-button case-study-demo" href={detail.demoUrl || detail.externalUrl} target="_blank" rel="noopener noreferrer">{detail.demoUrl ? ('体验交互原型') : m.workDetail.viewSite} ↗</a>}
-        </header>
-        {beforeTabsParagraphs && <div className="case-study-introduction">{beforeTabsParagraphs.map((para, idx) => <p key={idx}>{renderParagraphContent(para)}</p>)}</div>}
+      <ProjectLayout slug={heroProject.slug} title={title} lead={lead} facts={facts}
+        readingTitle={readingTitle} headerControls={headerControls}
+        action={(detail.demoUrl || detail.externalUrl) && <a className="ui-button case-study-demo" href={detail.demoUrl || detail.externalUrl} target="_blank" rel="noopener noreferrer">{detail.demoUrl ? '体验交互原型' : m.workDetail.viewSite} ↗</a>}
+        cover={!detail.hideOverviewMedia && <CaseStudyHeroPalette slug={heroProject.slug}>
+          {overviewMedia ?? (detail.overviewPrototype ? <CaseStudyMediaFrame><PrototypePreview {...detail.overviewPrototype} /></CaseStudyMediaFrame>
+            : ['design-token', 'design-md'].includes(project.slug) ? <CaseStudyPlaceholder title={title} />
+            : <CaseStudyGallery items={[{ ...heroImage, hideCaption: true, previewCrop: { aspectRatio: heroProject.slug === 'text2sql' ? 2 : 1.88, objectPosition: 'top' } }]} />)}
+        </CaseStudyHeroPalette>}
+      >
+        {!!beforeTabsParagraphs?.length && <div className="case-study-introduction">{beforeTabsParagraphs.map((para, idx) => <p key={idx}>{renderParagraphContent(para)}</p>)}</div>}
         {tabs}
         <article id={panelId} role={tabs ? "tabpanel" : undefined} aria-labelledby={labelledBy} tabIndex={tabs ? 0 : undefined} className="datapilot-case-content project-case-content">
           {bodyParagraphs.length > 0 && <div className="case-study-introduction">{bodyParagraphs.map((para, idx) => <p key={idx}>{renderParagraphContent(para)}</p>)}</div>}
           {detail.sections?.filter((section) => section.placement === 'overview').map(renderSection)}
-
-          {project.slug !== 'agentops' && overviewFacts}
 
           {detail.responsibilities ? (
             <section id="responsibilities" className="project-detail-section" aria-labelledby="responsibilities-title">
@@ -403,8 +373,7 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
             <CaseStudyGallery items={detail.gallery} />
           </section>}
         </article>
-        <ProjectPager slug={heroProject.slug} />
-      </div>
+      </ProjectLayout>
       <ProjectAnchorNav sections={anchors} label={'项目目录'} />
     </main>
   )

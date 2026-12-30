@@ -1,18 +1,9 @@
 import { AsciiField } from './AsciiField'
+import { ProjectCover } from './ProjectCover'
 import { generationExample } from '../data/projects/designEngineering'
 
 export function DesignEngineeringCover() {
-  return <div className="project-cover engineering-cover" aria-hidden="true">
-    <svg className="cover-grid" viewBox="0 0 800 450" fill="none" stroke="currentColor">
-      {[0, 180].map(angle => (
-        <g key={angle} transform={`rotate(${angle} 400 225) translate(756 36) scale(-1 1)`}>
-          <path className="engineering-cross" d="M-8 0H8M0-8V8" strokeWidth="2" opacity=".85"/>
-          <path d="M24 0H180M0 24V108" opacity=".25"/>
-          <path d="M24 0H156M0 24V96" strokeWidth="5" strokeDasharray="1 11" opacity=".55"/>
-        </g>
-      ))}
-    </svg>
-    <AsciiField className="engineering-ascii"/>
+  return <ProjectCover marker="plus">
     <div className="cover-visual">
       <div className="cover-panel component-canvas">
         <svg viewBox="0 0 640 276" width="100%" height="100%" fill="none">
@@ -46,5 +37,5 @@ export function DesignEngineeringCover() {
         <code><span>&lt;Button</span> icon={'{'}<b>Plus</b>{'}'}<span>&gt;</span>{generationExample.task}<span>&lt;/Button&gt;</span></code>
       </div>
     </div>
-  </div>
+  </ProjectCover>
 }

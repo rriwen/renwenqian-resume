@@ -6,6 +6,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom/server'
 import { LabBooks } from '../frontend/src/components/lab/LabBooks'
+import { TokenCalendar } from '../frontend/src/components/lab/TokenUsage'
 import { LabTitle } from '../frontend/src/components/lab/LabTitle'
 import { LabChoice } from '../frontend/src/components/lab/LabChoice'
 import { LabProgress } from '../frontend/src/components/lab/LabProgress'
@@ -33,15 +34,15 @@ test('AI Lab has twelve unique interactive experiments, with prompts last and sh
   assert.doesNotMatch(section, /杭州三日漫游|访问趋势|一周体验计划|只有十分钟，怎么开始写一篇文章/)
 })
 
-test('the AI Lab grid lists nine illustrated links in reading order with matching captions', () => {
+test('the AI Lab grid lists six links with an inline Token calendar and five illustrations', () => {
   const html = renderToStaticMarkup(createElement(StaticRouter, {
     location: labPath(), children: createElement(LabBooks),
   }))
   const links = html.match(/<a\b[^>]*>.*?<\/a>/gs) ?? []
   const cards = [
-    ['token', 'Token 用量'], ['trace', 'Agent 执行可视化'], ['replay', 'Agent 对话回放'],
-    ['editor', '文本智能编辑'], ['canvas', '无限画布'], ['dna', '设计 DNA 提取'],
-    ['generative', '生成式 UI'], ['personality', 'Agent 人设风格'], ['agents', '多 Agent 协作'],
+    ['trace', 'Agent 执行可视化'], ['replay', 'Agent 对话回放'], ['canvas', '无限画布'],
+    ['editor', '文本智能编辑'], ['dna', '设计 DNA 提取'],
+    ['token', 'Token 用量'],
   ] as const
   assert.equal(links.length, cards.length)
   cards.forEach(([id, label], i) => {
@@ -52,9 +53,27 @@ test('the AI Lab grid lists nine illustrated links in reading order with matchin
     assert.ok(links[i].includes(`aria-label="${label}"`), id)
     assert.ok(links[i].includes(`class="lab-caption">${label}</span>`), id)
     assert.ok(links[i].includes(project.description), id)
-    assert.match(links[i], /<svg class="lab-illustration"[^>]*>.*?<path\b/s, id)
+    if (id === 'token') assert.doesNotMatch(links[i], /lab-illustration|<button/)
+    else assert.match(links[i], /<svg class="lab-illustration"[^>]*>.*?<path\b/s, id)
   })
-  assert.doesNotMatch(html, /<iframe|<dialog|lab-scale|lab-preview|lab-fold|lab-covers/)
+  assert.match(html, /token-usage/)
+  assert.doesNotMatch(html, /<iframe|<dialog|lab-scale|lab-preview|lab-fold|lab-covers|lab-bar/)
+})
+
+test('the 2D calendar starts at the first recorded month of the latest year and keeps daily usage bands', () => {
+  const html = renderToStaticMarkup(createElement(TokenCalendar, { usage:{ days:{
+    '2023-12-31': { total:1000000 }, '2024-02-29': { total:10000000 }, '2024-03-01': { total:300000000 },
+  } } }))
+  assert.doesNotMatch(html, /token-readout|token-bands|token-day-label|token-month|token-origin|token-tooltip/)
+  assert.match(html, /aria-label="2024-02-29 10,000,000 tokens"/)
+  assert.match(html, /grid-column:29;grid-row:1/)
+  assert.equal(html.match(/data-date=/g)?.length, 366 - 31)
+  assert.equal(html.match(/tabindex="0"/gi)?.length, 1)
+  assert.doesNotMatch(html, /2023-12-31|2024-01-|2024-02-30/)
+  assert.match(html, /data-date="2024-02-01" data-band="-1"/)
+  assert.match(html, /data-date="2024-02-28" data-band="-1"/)
+  assert.match(html, /data-date="2024-02-29" data-band="1"/)
+  assert.match(html, /data-date="2024-03-01" data-band="4"/)
 })
 
 test('old lab links resolve to home and only open known experiments', () => {

@@ -1,13 +1,13 @@
 import { ProjectLightbox } from './ProjectLightbox'
 import { PrototypePreview } from './PrototypePreview'
-import { useId, useRef, useState } from 'react'
+import { Fragment, useId, useRef, useState } from 'react'
 import type { DataPilotSection } from '../../data/projects/dataPilot'
 
 type Board = NonNullable<DataPilotSection['designBoards']>[number]
 const escape = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char]!))
 
 /** Explicit image placeholders, not product screenshots or shipped feature evidence. */
-function boardImage(board: Board, mobile = false, palette?: readonly string[]) {
+function boardImage(board: Board, mobile = false, transparent = false) {
   const width = mobile ? 600 : 1200
   const height = mobile ? 780 : 640
   const x = mobile ? 40 : 64
@@ -24,14 +24,13 @@ function boardImage(board: Board, mobile = false, palette?: readonly string[]) {
   const text = (value: string, top: number, size: number, color: string, length = 19) =>
     `<text x="${x}" y="${top}" font-size="${size}" fill="${color}">${lines(value, length).map((line, index) => `<tspan x="${x}" dy="${index ? 36 : 0}">${escape(line)}</tspan>`).join('')}</text>`
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-    ${palette ? `<defs><linearGradient id="board-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${palette[0]}"/><stop offset=".5" stop-color="${palette[1]}"/><stop offset="1" stop-color="${palette[2]}"/></linearGradient></defs>` : ''}
-    <rect width="${width}" height="${height}" rx="24" fill="${palette ? 'url(#board-bg)' : '#f3f5f7'}"/>
+    <rect width="${width}" height="${height}" rx="24" fill="${transparent ? 'none' : '#f3f5f7'}"/>
     <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
       ${text(board.title, y, 34, '#202831')}
       ${text(board.summary, y + 64, 23, '#525e6b')}
       ${text('规则设计', y + 160, 19, '#657284')}
       ${text(board.rule, y + 202, 22, '#384656')}
-      <rect x="${artX}" y="${artY}" width="${artW}" height="${artH}" rx="16" fill="${palette ? '#ffffff' : '#e8eef4'}" fill-opacity="${palette ? .6 : 1}"/>
+      <rect x="${artX}" y="${artY}" width="${artW}" height="${artH}" rx="16" fill="${transparent ? '#ffffff' : '#e8eef4'}" fill-opacity="${transparent ? .6 : 1}"/>
       <rect x="${artX + 24}" y="${artY + 24}" width="${artW - 48}" height="${artH - 48}" rx="8" fill="none" stroke="#aebcc9" stroke-dasharray="6 7"/>
       <text x="${artX + artW / 2}" y="${artY + artH / 2 - 20}" text-anchor="middle" font-size="26" fill="#4d6074">设计配图占位</text>
       <text x="${artX + artW / 2}" y="${artY + artH / 2 + 24}" text-anchor="middle" font-size="20" fill="#617184">${escape(board.visual)}</text>
@@ -60,16 +59,17 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
   const board = boards[selected]
   if (!board) return null
   if (section.designBoardsLayout === 'stacked') {
-    const palettes = [
-      ['#cce5ff', '#e0ddff', '#f4d8ed'],
-      ['#f8d9ca', '#f4dbea', '#ddd9ff'],
-      ['#c9eee7', '#d6eaff', '#e4defb'],
-    ]
+    // A single demo may illustrate more than one numbered topic.
+    let topic = 0
     return <div className="datapilot-design-boards datapilot-design-boards--stacked">
       {boards.map((item, index) => <section className="datapilot-board-section" data-board-title={item.title} key={item.title} aria-labelledby={`${id}-heading-${index}`}>
-        <p className="datapilot-board-description"><strong id={`${id}-heading-${index}`}>{item.title}：</strong>{item.description}</p>
-        {item.followingParagraphs?.map(paragraph => <p className="datapilot-board-description" key={paragraph.title}><strong>{paragraph.title}：</strong>{paragraph.body}</p>)}
-        {item.verificationPaths ? <div className="datapilot-verification-board" style={{ background: `linear-gradient(135deg, ${palettes[index % palettes.length].join(', ')})` }}>
+        <h3 className="datapilot-subheading" id={`${id}-heading-${index}`}>{++topic}. {item.title}</h3>
+        {item.description && <p className="datapilot-board-description">{item.description}</p>}
+        {item.followingParagraphs?.map(paragraph => <Fragment key={paragraph.title}>
+          <h3 className="datapilot-subheading">{++topic}. {paragraph.title}</h3>
+          <p className="datapilot-board-description">{paragraph.body}</p>
+        </Fragment>)}
+        {item.verificationPaths ? <div className="datapilot-verification-board">
           {item.dimension && <div className="datapilot-board-intent-scale">
             <span>{item.dimension.start}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.label}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.end}</span>
           </div>}
@@ -103,7 +103,7 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
           const featuredColumn = item.screenshotColumns.find(column => column.featured)
             const thumbColumns = featuredColumn ? item.screenshotColumns.filter(column => !column.featured && column.solutionDemos?.[0] && /clarification-(chart|missing)|report-(followup|impact)/.test(column.solutionDemos[0].url)) : null
             if (featuredColumn?.solutionDemos?.[0] && thumbColumns?.length) {
-            return <div className="datapilot-board-feature-demo" style={{ background: `linear-gradient(135deg, ${palettes[index % palettes.length].join(', ')})` }} aria-label={`${featuredColumn.solutions[0]}演示区`}>
+            return <div className="datapilot-board-feature-demo" aria-label={`${featuredColumn.solutions[0]}演示区`}>
               <div className="datapilot-board-feature-demo-layout">
               {(item.featureTitle || item.featureDescription) && <div className="datapilot-board-feature-demo-intro">
                 {item.featureTitle && <h4>{item.featureTitle}</h4>}
@@ -134,7 +134,7 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
               </div>
             </div>
           }
-          return <div className={`datapilot-board-columns${item.screenshotColumns.reduce((count, column) => count + column.solutions.length, 0) === 3 ? ' datapilot-board-columns--three' : item.screenshotColumns.reduce((count, column) => count + column.solutions.length, 0) === 2 ? ' datapilot-board-columns--two' : ''}${item.sharedDemo ? ' datapilot-board-columns--shared' : ''}`} style={{ background: `linear-gradient(135deg, ${palettes[index % palettes.length].join(', ')})` }}>
+          return <div className={`datapilot-board-columns${item.screenshotColumns.reduce((count, column) => count + column.solutions.length, 0) === 3 ? ' datapilot-board-columns--three' : item.screenshotColumns.reduce((count, column) => count + column.solutions.length, 0) === 2 ? ' datapilot-board-columns--two' : ''}${item.sharedDemo ? ' datapilot-board-columns--shared' : ''}`}>
           {item.dimension && <div className="datapilot-board-intent-scale">
             <span>{item.dimension.start}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.label}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.end}</span>
           </div>}
@@ -185,8 +185,8 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
           </div>}
         </div>
         })() : <picture>
-          <source media="(max-width: 700px)" srcSet={boardImage(item, true, palettes[index % palettes.length])} />
-          <img src={boardImage(item, false, palettes[index % palettes.length])} width={1200} height={640}
+          <source media="(max-width: 700px)" srcSet={boardImage(item, true, true)} />
+          <img src={boardImage(item, false, true)} width={1200} height={640}
             alt={`${item.title}设计展板占位：${item.summary}。规则设计：${item.rule}。待补配图：${item.visual}。`} />
         </picture>}
       </section>)}

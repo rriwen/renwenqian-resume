@@ -60,9 +60,9 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         table: {
           columns: ['项目', '说明'],
           rows: [
-            { id: 'responsibilities', cells: ['我的职责', '负责对话问答、应用生成与异常排查体验\n参与客户验证和核心流程前端'] },
-            { id: 'stage', cells: ['产品当前阶段', '已在多家企业完成私有化部署\n海外 SaaS 市场和云端版本推进中'] },
-            { id: 'results', cells: ['成果', `应用发布转化率 ${results.adoptionResult!.before}% → ${results.adoptionResult!.after}%`] },
+            { id: 'responsibilities', cells: ['我的职责', '负责产品形态、问答体验、设计系统\n参与客户验证和核心流程前端实现'] },
+            { id: 'stage', cells: ['产品阶段', '从 0 到 1 完成产品落地\n在多家企业完成私有化部署'] },
+            { id: 'results', cells: ['我的成果', `应用发布转化率 ${results.adoptionResult!.before}% → ${results.adoptionResult!.after}%`] },
           ],
         },
         steps: [
@@ -71,8 +71,39 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           { title: '体验目标', detail: '降低分析成果的\n核查、理解与使用成本' },
         ],
       }),
-    section('workspace', '产品形态的选择',
+    section('workspace', '产品形态演进',
       '考虑到报告数据多样性和灵活性，我曾尝试用无限画布承载连续分析和搭建，让用户对话生成图表、再自由组织成报告。内测发现，画布让对话过程与正式成果混杂，用户既难判断采用哪个分析结果、也不清楚如何形成报告。这意味着产品形态需要帮助用户区分探索过程与正式成果。\n\n因此，我把产品形态调整为多栏工作台：数据区提供原始依据，对话区承载问答探索，应用区预览生成成果。同时明确用户对话和界面操作的边界：对话负责意图驱动的对话分析和生成；界面负责对象明确的配置、发布等状态确认；复杂操作采用「界面选对象 + 对话提要求」。', {
+        productResearch: {
+          title: '同类产品研究',
+          intro: '围绕「如何完成一次连续的数据分析任务」，我从不同产品形态中寻找设计参考。',
+          examples: [
+            {
+              category: '对话式分析', product: 'ChatGPT',
+              insight: '降低提出问题和持续探索的门槛',
+              // https://openai.com/index/improvements-to-data-analysis-in-chatgpt/
+              screenshot: { src: '/images/dataagent-research-chatgpt.webp', previewSize: [1920, 1080], caption: 'ChatGPT 在对话中绘制用户留存曲线并总结趋势' },
+            },
+            {
+              category: '智能数据探索', product: 'Tableau Agent',
+              insight: '将自然语言与可视化操作结合',
+              // https://help.tableau.com/current/online/en-us/web_author_einstein.htm
+              screenshot: { src: '/images/dataagent-research-tableau-agent.webp', previewSize: [1202, 566], caption: 'Tableau Agent 在销售趋势图旁提供后续分析建议' },
+            },
+            {
+              category: 'AI 辅助 BI', product: 'Power BI Copilot',
+              insight: '将分析内容组织为结构化报告',
+              // https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-create-reports
+              screenshot: { src: '/images/dataagent-research-power-bi-copilot.webp', previewSize: [2553, 1336], caption: 'Power BI Copilot 将销售额和销量按年份、地区组织成报告' },
+            },
+            {
+              category: '生成式应用', product: 'Claude Artifacts',
+              insight: '让生成成果拥有独立的阅读和编辑空间',
+              // https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts
+              screenshot: { src: '/images/dataagent-research-claude-artifacts.webp', previewSize: [2240, 1400], caption: 'Claude Artifacts 在独立看板中展示功能使用情况和数据来源' },
+            },
+          ],
+        },
+        bodyHeadings: ['无限画布方案探索', '多栏工作台方案'],
         bodyEmphasis: ['无限画布', '多栏工作台', '用户对话和界面操作的边界'],
         legacyIds: ['narrative-operation-boundaries'],
         evolutionMedia: find('product-evolution').evolutionMedia,

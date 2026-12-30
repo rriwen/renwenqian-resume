@@ -20,7 +20,7 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(130deg, #f0e7ff, #e8d5fa 55%, #eed5f0);
+  background: linear-gradient(130deg, var(--showcase-ice), var(--showcase-sky) 55%, var(--showcase-lavender));
   pointer-events: none;
 }
 .workflow-problem-card {
@@ -64,15 +64,8 @@
   .workflow-problem-card dd { font-size: 12px; line-height: 1.6; }
 }
 .case-study-page { --paragraph-gap: 28px; --section-gap: 120px; }
-.case-study-page .datapilot-case-shell { width: 100%; max-width: var(--reading-shell-width); box-sizing: border-box; padding: var(--page-top) var(--reading-gutter) 96px; }
-.case-study-page :is(.datapilot-case-hero, .project-case-cover, .project-detail-section-copy, .project-detail-section, .project-case-overview > p) { width: 100%; max-width: 100%; }
-.case-study-page .datapilot-case-hero { padding-bottom: 0; }
-.case-study-page .datapilot-case-hero h1 { margin: 0; font-size: var(--text-title); font-weight: var(--weight-semibold); }
-.case-study-page .case-study-lead { margin: 20px 0 18px; font-size: var(--text-prose); line-height: var(--leading-body); color: var(--text); }
-.case-study-page .project-case-tags { margin: 0; flex-wrap: wrap; }
-.case-study-page .project-case-tag { font-size: var(--text-xs); line-height: var(--leading-ui); }
+.case-study-page :is(.project-case-cover, .project-detail-section-copy, .project-detail-section) { width: 100%; max-width: 100%; }
 .case-study-page .case-study-demo { display: inline-flex; margin-top: 24px; text-decoration: none; width: fit-content; }
-.case-study-page .project-case-cover { margin-top: 36px; }
 .case-study-introduction { margin-top: 48px; }
 .case-study-introduction p { margin: 0 0 28px; font-size: var(--text-prose); line-height: var(--leading-body); }
 .case-study-page .case-study-metadata { margin: 28px 0 0; padding-top: 24px; border-top: 1px solid var(--rule); }
@@ -121,26 +114,16 @@
 .case-study-page .project-detail-design-comparison { border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--subtle); padding: 0; margin-top: 32px; overflow: hidden; }
 .case-study-page .project-detail-design-comparison > summary { width: auto; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 24px; color: var(--text); font-size: var(--text-sm); }
 .case-study-page .project-detail-comparison-content { padding: 24px; }
-.case-study-page .project-overview-facts { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--rule); }
-.case-study-page .project-overview-facts dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 32px; }
-.case-study-page .project-overview-facts dl > div { display: block; }
-.case-study-page .project-overview-facts dt { margin-bottom: 12px; font-size: var(--text-xs); }
-.case-study-page .project-overview-facts dd { font-size: var(--text-prose); }
 .case-study-media {
   --media-inset: clamp(16px, 2.2vw, 32px);
   position: relative;
   padding: calc(var(--media-inset) + var(--demo-extra-padding, 0px)) var(--media-inset);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: linear-gradient(130deg,#c5eafa,#70b6ff 50%,#c9f5fc);
+  background: linear-gradient(130deg, var(--showcase-ice), var(--showcase-blue) 50%, var(--showcase-lavender));
 }
-.project-case-cover .case-study-media { padding: clamp(16px, 2.5vw, 32px) clamp(16px, 2.5vw, 32px) 0; }
 .project-case-cover .case-study-placeholder { aspect-ratio: 1.88; }
 .project-case-cover .project-detail-prototype-preview { aspect-ratio: 1.88; overflow: hidden; }
-.project-case-cover .case-study-media > button { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.case-study-media--1 { background: linear-gradient(130deg,#b1a3ff,#e9d8ff 50%,#f7cfe6); }
-.case-study-media--2 { background: linear-gradient(130deg,#c7e8d5,#a3dedd 50%,#def9ed); }
-.case-study-media--3 { background: linear-gradient(130deg,#fee3d8,#eed3ec 50%,#b8c8fa); }
 .case-study-media > button { border: 0 !important; box-shadow: none; }
 .case-study-media .project-detail-prototype-preview { margin: 0; border: 0; }
 .case-study-prototype { position: relative; }
@@ -152,20 +135,15 @@
 .prototype-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: top; background: #fff; }
 .case-study-placeholder { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; aspect-ratio: 16/9; padding: 24px; box-sizing: border-box; border-radius: var(--radius-sm); background: var(--surface); color: var(--muted); text-align: center; }
 .case-study-placeholder small { font-size: var(--text-xs); }
-.case-study-page .project-detail-image-placeholder { background: linear-gradient(130deg,#c5eafa,#d9d2fa); color: #475569; border: 0; border-radius: var(--radius-lg); }
+.case-study-page .project-detail-image-placeholder { background: linear-gradient(130deg,var(--showcase-ice),var(--showcase-lavender)); color: #475569; border: 0; border-radius: var(--radius-lg); }
 .case-study-page .datapilot-evidence { margin-top: 32px; }
-.case-study-page .datapilot-part-tabs { margin-top: 80px; }
 .case-study-page .datapilot-application-types { display: grid; grid-template-columns: minmax(0,1fr); gap: 40px; }
 .case-study-page .datapilot-application-types > section { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0,1.2fr); gap: 16px 32px; padding: 32px 0; border-top: 1px solid var(--rule); }
 .case-study-page .datapilot-application-types > section > :not(.case-study-media) { grid-column: 1; margin: 0; }
 .case-study-page .datapilot-application-types .case-study-media { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
-@container site-main (max-width: 900px) {
-  .case-study-page .datapilot-case-shell { padding-inline: var(--reading-gutter); }
-}
 @container site-main (max-width: 700px) {
-  .case-study-page .datapilot-case-shell { padding: var(--page-top) var(--reading-gutter) 64px; }
   .case-study-page .project-case-content > .project-detail-section { margin-top: 80px; }
-  .case-study-page .project-overview-facts dl, .case-study-page .datapilot-application-types > section { grid-template-columns: minmax(0,1fr); }
+  .case-study-page .datapilot-application-types > section { grid-template-columns: minmax(0,1fr); }
   .case-study-page .datapilot-application-types .case-study-media { grid-column: 1; grid-row: auto; }
   .case-study-page .project-detail-comparison-content { padding: 16px; }
   .case-study-page .project-detail-design-comparison > summary { padding: 20px; }
@@ -181,11 +159,6 @@
   .datapilot-background-facts { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
 }
 .case-study-page .datapilot-case-layout { padding-top: 0; }
-.case-study-page .datapilot-case-hero + .datapilot-case-layout { padding-top: var(--space-10); }
-.case-study-page .datapilot-case-content > .project-detail-section:first-child { margin-top: 160px; }
-@container site-main (max-width: 700px) {
-  .case-study-page .datapilot-case-content > .project-detail-section:first-child { margin-top: 96px; }
-}
 .case-study-page .datapilot-evidence.is-single figure { max-width: 100%; }
 
 .case-study-demo { border-radius: var(--radius-pill); }
@@ -194,17 +167,66 @@
 .case-study-page #design-highlights > ul { list-style: none !important; padding: 0 !important; }
 .case-study-page #design-highlights > ul > li { padding: 24px 0; margin: 0 !important; border-bottom: 1px solid var(--rule); }
 
-/* Project-specific hero hues share one mesh shader and motion rhythm. */
-[data-hero-palette="dataagent"], [data-hero-palette="maas"] { --showcase-ice: #c5f4ff; --showcase-sky: #91cfff; --showcase-blue: #438fff; --showcase-lavender: #d5e4ff; }
-[data-hero-palette="databaseops"] { --showcase-ice: #dcf9f6; --showcase-sky: #a1e7ec; --showcase-blue: #53b9d5; --showcase-lavender: #c4e9ff; }
-[data-hero-palette="agentops"] { --showcase-ice: #eee4ff; --showcase-sky: #c9b5f5; --showcase-blue: #9371df; --showcase-lavender: #f1d6ef; }
-[data-hero-palette="text2sql"] { --showcase-ice: #e4f6dc; --showcase-sky: #bee8ce; --showcase-blue: #6bbcaa; --showcase-lavender: #d7f5ec; }
-[data-hero-palette="workflow-editor"] { --showcase-ice: #fff1dc; --showcase-sky: #f5d3b6; --showcase-blue: #e9a788; --showcase-lavender: #f8dce2; }
-[data-hero-palette="datadevelop"] { --showcase-ice: #fce7f0; --showcase-sky: #edbcd4; --showcase-blue: #cf8cbb; --showcase-lavender: #e5d6f7; }
-[data-hero-palette="aidesignsystem"] { --showcase-ice: #e9edff; --showcase-sky: #bfc9f5; --showcase-blue: #879be0; --showcase-lavender: #dcdcf6; }
+/* Shared by static frames and WebGL, which reads six-digit hex colors.
+   Keep selector priority equal in both themes so named panels can override the gallery rotation. */
+:where(
+  .project-body .case-study-media--1, .workflow-problem-cards, .datapilot-goal-derivation,
+  .dbv-palette-violet, [data-selection="visual-rules"] .dbv-image-frame,
+  [data-hero-palette="aidesignsystem"], [data-hero-palette="agentops"],
+  [data-hero-palette="design-token"], [data-hero-palette="design-md"], [data-hero-palette="skills"]
+) {
+  --showcase-ice: #ecebff; --showcase-sky: #cfcafa;
+  --showcase-blue: #adb2f5; --showcase-lavender: #e6ddff;
+  :root[data-theme="dark"] & {
+    --showcase-ice: #c9c7f2; --showcase-sky: #afa8ee;
+    --showcase-blue: #8d93e9; --showcase-lavender: #c9baf2;
+  }
+}
+:where(
+  .project-body .case-study-media--3, .datapilot-canvas-explore,
+  [data-hero-palette="datadevelop"], [data-hero-palette="workflow-editor"]
+) {
+  --showcase-ice: #fff0df; --showcase-sky: #ffdac4;
+  --showcase-blue: #f3b5a6; --showcase-lavender: #f9dce1;
+  :root[data-theme="dark"] & {
+    --showcase-ice: #f2d9bc; --showcase-sky: #f2c0a2;
+    --showcase-blue: #e79987; --showcase-lavender: #edb9c2;
+  }
+}
+:where(
+  .project-body .case-study-media--2, .datapilot-layout-decision,
+  .project-body :is([data-subsection="agent-tools"], #code-delivery) .case-study-media,
+  .datapilot-evolution [data-stage="2"] .case-study-media, [data-selection="file-import"] .dbv-image-frame,
+  [data-hero-palette="databaseops"], [data-hero-palette="text2sql"]
+) {
+  --showcase-ice: #ddf8ee; --showcase-sky: #afebdd;
+  --showcase-blue: #84d0c9; --showcase-lavender: #ccf0fa;
+  :root[data-theme="dark"] & {
+    --showcase-ice: #baecd9; --showcase-sky: #90dfcd;
+    --showcase-blue: #6ac6bd; --showcase-lavender: #aadfee;
+  }
+}
+:where(
+  .project-main, [data-selection="transfer-selection"] .dbv-image-frame,
+  .project-body [data-subsection="skill-package"] .case-study-media
+) {
+  --showcase-ice: #d9f6ff; --showcase-sky: #b3e0ff;
+  --showcase-blue: #89bcff; --showcase-lavender: #d1e4ff;
+  :root[data-theme="dark"] & {
+    --showcase-ice: #b6e4f2; --showcase-sky: #92cbf2;
+    --showcase-blue: #6aa5f2; --showcase-lavender: #aecaf2;
+  }
+}
+/* Only the Data Agent cover uses the theme blue and its lighter tints. */
+.project-case-cover [data-hero-palette="dataagent"] {
+  --showcase-blue: var(--star-blue);
+  --showcase-ice: #d6e5ff; --showcase-sky: #80adff; --showcase-lavender: #adcaff;
+  :root[data-theme="dark"] & {
+    --showcase-ice: #b0c5ff; --showcase-sky: #5b88ff; --showcase-lavender: #839fff;
+  }
+}
 .project-hero-gradient { isolation: isolate; background: linear-gradient(130deg, var(--showcase-ice), var(--showcase-sky) 45%, var(--showcase-blue), var(--showcase-lavender)); }
 .project-hero-gradient > .dbv-mesh-gradient { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
-
 
 .datapilot-fact-text { white-space: pre-line; }
 .datapilot-background-facts dd ul { margin: 0; padding-left: 1.2em; }
@@ -212,8 +234,6 @@
 
 /* Full-width reading blocks share the same available column. */
 .case-study-page, .dbv-page { --detail-prose-width: 100%; }
-
-#project-origin .project-overview-facts dd { white-space: pre-line; }
 
 .case-study-page :is(#decision-investigation-path, #decision-execution-structure, #decision-failure-context) .project-detail-subsection-body--text-image { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; align-items: start; }
 :is(#decision-investigation-path, #decision-execution-structure, #decision-failure-context) .project-detail-subsection-text strong { display: block; margin-bottom: 8px; }
@@ -399,8 +419,7 @@
 .case-study-page .project-detail-link-button { border-radius: var(--radius-pill); text-decoration: none; }
 
 /* Live Data Agent cover keeps the existing gradient exhibition frame. */
-.dataagent-prototype-cover .case-study-prototype { z-index: 1; }
-.dataagent-prototype-cover .case-study-prototype .project-detail-prototype-preview { margin: 0; border: 0; border-radius: 5px 5px 0 0; }
+.project-case-cover .case-study-prototype { z-index: 1; }
 
 /* Fade only the workflow interface into its exhibition background. */
 .project-detail-prototype-preview:has(> iframe[src="/prototype/workflow/"]) {
@@ -424,12 +443,6 @@
   .workflow-layout-alternatives { padding-left: 0; padding-top: 28px; border-left: 0; border-top: 1px solid rgb(255 255 255 / .6); }
 }
 
-.workflow-layout-comparison > .case-study-media {
-  --showcase-ice: #e9f7fc;
-  --showcase-sky: #d3e8fa;
-  --showcase-blue: #b9d3f5;
-  --showcase-lavender: #e5def9;
-}
 .workflow-layout-columns .project-detail-gallery {
   --radius-sm: 12px;
 }

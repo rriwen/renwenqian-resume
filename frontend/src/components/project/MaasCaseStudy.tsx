@@ -1,21 +1,16 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowRight, ArrowsOut, ArrowUp } from '@phosphor-icons/react'
 import type { ProjectDetailBlock } from '../../data/projectDetails'
-import type { Project } from '../../data/projects'
+import { getProjectNavigationTitle, type Project } from '../../data/projects'
 import {
   maasBoards, maasCover, maasIntroduction,
   maasDesignColumns, maasDesignDecisions, maasFlow, maasJourney, maasModelPerformance,
 } from '../../data/projects/maas'
-import { CaseStudyGallery, CaseStudyMediaFrame } from './CaseStudyMedia'
+import { CaseStudyGallery } from './CaseStudyMedia'
 import { DataPilotJourney } from './DataPilotJourney'
-import { ProjectGallery } from './ProjectGallery'
 import { ProjectLightbox } from './ProjectLightbox'
 import { StandardProjectDetail } from './StandardProjectDetail'
 import '../../styles/components/maas.css'
-
-function MarketFrame({ children }: { children: ReactNode }) {
-  return <CaseStudyMediaFrame mesh={false}>{children}</CaseStudyMediaFrame>
-}
 
 function DeveloperJourney() {
   const [expanded, setExpanded] = useState(false)
@@ -136,9 +131,8 @@ function ModelPerformance() {
 export function MaasCaseStudy({ project, detail }: { project: Project; detail: ProjectDetailBlock }) {
   return (
     <StandardProjectDetail project={project} detail={detail}
-      presentation={{ project, title: project.title, introduction: maasIntroduction }}
-      readingTitle={project.navigationTitle?.zh}
-      overviewMedia={<ProjectGallery items={[maasCover]} layout="stacked" imageFrame={MarketFrame} priority />}
+      presentation={{ project, title: getProjectNavigationTitle(project, 'zh'), introduction: maasIntroduction }}
+      overviewMedia={<CaseStudyGallery items={[maasCover]} />}
       sectionMedia={{
         'service-scenario': <DeveloperJourney />,
         'design-approach': <DesignDecisions />,

@@ -1,15 +1,6 @@
-/* The model market uses the same full-width crop as the Data Agent cover. */
-[data-project-slug="maas"] .project-case-cover .case-study-media {
-  aspect-ratio: 1.88;
-  padding: 3.19% 3.19% 0;
-}
-[data-project-slug="maas"] .project-case-cover .case-study-media > button { border-radius: 5px 5px 0 0 !important; }
 [data-project-slug="maas"] .project-detail-gallery { margin: 0; }
 [data-project-slug="maas"] .project-detail-gallery figcaption { line-height: var(--leading-body) !important; }
 
-[data-project-slug="maas"] .datapilot-background-facts {
-  padding-bottom: 24px;
-}
 .maas-journey { min-width: 0; }
 .maas-journey .datapilot-journey { margin: 0; }
 .maas-journey .datapilot-path-note > span { display: none; }
@@ -187,6 +178,9 @@
   --maas-line: rgb(255 255 255 / .95);
   --maas-inset: clamp(32px, 5.2cqi, 54px);
 }
+:root[data-theme="dark"] [data-project-slug="maas"] {
+  --maas-board: radial-gradient(ellipse at 10% 95%, #92c2f0, transparent 65%), radial-gradient(ellipse at 98% 5%, #b2a8f2, transparent 64%), linear-gradient(120deg, #b8d8f2, #a1c2f2 52%, #cfc2f2);
+}
 [data-project-slug="maas"] :is(.maas-journey .datapilot-journey, .maas-design-map) {
   background: var(--maas-board);
   color: var(--maas-ink);
@@ -233,7 +227,6 @@
   --plot-fast: #1a3753;
   --plot-slow: #282930;
   --plot-muted: #bbc6d7;
-  background: linear-gradient(120deg, rgb(8 28 58 / .84), rgb(27 21 55 / .78)), var(--maas-board);
 }
 .maas-chart { padding: 16px 5% 22px 8%; background: var(--plot-bg); border-radius: var(--radius-md); }
 .maas-chart-head {

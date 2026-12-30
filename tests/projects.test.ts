@@ -789,7 +789,7 @@ test('chat uses current case headers and the edited project narrative', () => {
   assert.ok(!engineering.includes('体系从上到下分为'))
   assert.ok(engineering.includes('Agent Ready 设计系统'))
   assert.match(engineering, /^Tags: Agent Ready, 设计系统改造, AI 工作流$/m)
-  assert.ok(projectText('dataagent').includes('Tags: AI Native, 产品判断, 智能交互, 场景验证'))
+  assert.match(projectText('dataagent'), /^Tags: 产品定义, 智能交互, 体验度量$/m)
 })
 
 test('Text2SQL workflow exploration and its branches remain in the shared corpus', () => {
@@ -865,6 +865,26 @@ test('Data Agent narrative preserves original evidence and excludes editorial re
   assert.strictEqual(parts.narrative.sections.find(section => section.id === 'narrative-workspace')!.evolutionMedia, parts.experience.sections.find(section => section.id === 'product-evolution')!.evolutionMedia)
 })
 
+
+test('Data Agent research pairs each reference with a screenshot separate from the designer’s own work', () => {
+  const workspace = getDataPilotContent('zh').parts.narrative.sections.find(section => section.id === 'narrative-workspace')!
+  const { title, examples } = workspace.productResearch!
+  assert.deepEqual(examples.map(item => item.product), ['ChatGPT', 'Tableau Agent', 'Power BI Copilot', 'Claude Artifacts'])
+  assert.equal(new Set(examples.map(item => item.screenshot.src)).size, examples.length)
+  const corpus = buildSiteCorpus('zh')
+  const start = corpus.indexOf(title)
+  assert.deepEqual(workspace.bodyHeadings, ['无限画布方案探索', '多栏工作台方案'])
+  assert.equal(workspace.bodyHeadings.length, workspace.body.split('\n\n').length)
+  const end = corpus.indexOf(workspace.bodyHeadings[0], start)
+  assert.ok(start >= 0 && end > start)
+  const portfolioImages = new Set(getChatProjectImages('zh').map(image => image.src))
+  for (const { product, insight, screenshot } of examples) {
+    assert.ok(corpus.slice(start, end).includes(insight))
+    assert.ok(screenshot.caption.includes(product))
+    assert.ok(existsSync(`frontend/public${screenshot.src}`))
+    assert.ok(!portfolioImages.has(screenshot.src))
+  }
+})
 
 test('illustrative morning scenario stays separate from personal facts and media', () => {
   const scenario = getDataPilotContent('zh').parts.narrative.sections.find(section => section.id === 'narrative-focus')!.scenario!
