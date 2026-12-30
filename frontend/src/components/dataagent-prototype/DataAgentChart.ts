@@ -143,8 +143,9 @@ export class DataAgentChart {
       grid: { left: 44, right: 12, top: 18, bottom: 28 },
       tooltip: {
         trigger: 'axis', confine: true,
-        backgroundColor: '#fff', borderColor: '#eaeaea', borderWidth: 1,
-        textStyle: { color: '#252525', fontSize: 12 },
+        backgroundColor: styles.getPropertyValue('--surface').trim() || '#fff',
+        borderColor: styles.getPropertyValue('--line').trim() || '#eaeaea', borderWidth: 1,
+        textStyle: { color: styles.getPropertyValue('--ink').trim() || '#252525', fontSize: 12 },
         extraCssText: 'border-radius:8px;box-shadow:0 4px 18px #00000012;',
         valueFormatter: (value: unknown) => `${signed ? signedText(Number(value)) : Number(value).toLocaleString()}${unit}`,
         axisPointer: { type: type === 'bar' ? 'shadow' : 'line', shadowStyle: { color: '#00000005' }, lineStyle: { color: '#a3a3a3', type: 'dashed' } },
@@ -174,6 +175,10 @@ export class DataAgentChart {
     }, { notMerge: true })
     this.host.setAttribute('aria-label', `${name}${type === 'bar' ? '柱状图' : '折线图'}，方向键查看各项数据`)
     this.host.dataset.chartType = type
+  }
+
+  static refreshColors() {
+    for (const chart of DataAgentChart.active) chart.render()
   }
 
   /** A tab switch keeps its DOM alive. Closing the tab releases its charts. */

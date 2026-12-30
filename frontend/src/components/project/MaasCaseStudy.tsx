@@ -3,7 +3,7 @@ import { ArrowRight, ArrowsOut, ArrowUp } from '@phosphor-icons/react'
 import type { ProjectDetailBlock } from '../../data/projectDetails'
 import type { Project } from '../../data/projects'
 import {
-  maasBoards, maasCover,
+  maasBoards, maasCover, maasIntroduction,
   maasDesignColumns, maasDesignDecisions, maasFlow, maasJourney, maasModelPerformance,
 } from '../../data/projects/maas'
 import { CaseStudyGallery, CaseStudyMediaFrame } from './CaseStudyMedia'
@@ -136,6 +136,7 @@ function ModelPerformance() {
 export function MaasCaseStudy({ project, detail }: { project: Project; detail: ProjectDetailBlock }) {
   return (
     <StandardProjectDetail project={project} detail={detail}
+      presentation={{ project, title: project.title, introduction: maasIntroduction }}
       readingTitle={project.navigationTitle?.zh}
       overviewMedia={<ProjectGallery items={[maasCover]} layout="stacked" imageFrame={MarketFrame} priority />}
       sectionMedia={{

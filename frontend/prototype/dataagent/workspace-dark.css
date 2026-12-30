@@ -1,0 +1,71 @@
+/* Only the homepage preview and its expanded workspace opt into theme=auto. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #181b22;
+  --canvas: #0e1015;
+  --soft: #22262f;
+  --tab-background: #12151b;
+  --line: #2b303a;
+  --control-border: #414956;
+  --ink: #f0f3fa;
+  --secondary: #b5bece;
+  --muted: #99a5bb;
+  --blue-soft: #19355c;
+  --lab-blue: #529dff;
+  --warning-soft: #412c21;
+  --green: #48c4a6;
+  --chart-grid: #303744;
+  --chart-axis: #aeb9cb;
+
+  & :is(.topbar, .assets, .resource, .resource-toolbar, .conversation, .plan-confirmation,
+    .factory-result-card, .composer, .chart-type-switch, .date-calendar, .version-menu,
+    .generation-create, .report-overview-card, #report-supplement) {
+    background-color: var(--surface);
+    border-color: var(--line);
+  }
+  & :is(.composer, .report-date-controls button) { border-color: var(--control-border); }
+  & :is(.linear-icon, .chart-type-switch button:hover),
+  & #report-version-menu .version-option { color: var(--ink); }
+  & :is(.composer-model, .factory-result-metrics > div > span, .chart-type-switch button, .composer .composer-add, .composer .composer-toolbox, .metric-info-button .linear-icon, .date-calendar button) { color: var(--secondary); }
+  & .resource-toolbar :is(#undo-report, #redo-report):disabled .ui-icon { color: #525b69; }
+  & .resource-toolbar :is(#reset, #context, #report-note, #report-palette, #report-version):not([aria-pressed="true"]) .ui-icon {
+    color: var(--ink);
+  }
+  & :is(.user-message, .composer-hint kbd, .chart-type-switch button[aria-pressed="true"], .factory-gap-grid > div, .factory-progress,
+    .shift-output-table thead, .shift-output-table tfoot, .report-section th, .asset-panel-toggle:hover,
+    .version-option:is(:hover, :focus-visible, [aria-checked="true"]), #report-version:hover,
+    .chart-type-dropdown summary:hover, .chart-type-dropdown[open] summary) {
+    background: var(--soft);
+    color: var(--ink);
+  }
+  & :is(.primary, .send, .plan-confirmation button) {
+    background: var(--ink);
+    color: var(--canvas);
+    border-color: var(--ink);
+  }
+  & .plan-confirmation input { accent-color: var(--lab-blue); }
+  & :is(.factory-gap-grid > div:first-child, .factory-status) { background: var(--warning-soft); }
+  & :is(.factory-status, .factory-result-insight strong) { color: #ffab6e; }
+
+  & #resource-panel-dashboard, & #resource-panel-dashboard .dashboard-sheet {
+    --report-text-primary: var(--ink);
+    --report-text-body: #cdd6e5;
+    --report-text-secondary: var(--secondary);
+    --report-text-muted: var(--muted);
+    --chart-grid: #303744;
+    background-color: var(--canvas);
+  }
+  & #resource-panel-dashboard :is(.panel, .metrics section, .summary) {
+    background-color: var(--surface);
+    border-color: var(--line);
+  }
+  & #resource-panel-dashboard .date-calendar { color: var(--secondary); }
+  & #resource-panel-dashboard .date-calendar button:not([aria-pressed="true"]):not(:disabled) { color: var(--ink); }
+  & #resource-panel-dashboard .date-calendar button:hover:not(:disabled) { background: var(--blue-soft); }
+  & #resource-panel-dashboard .detail th { background-color: var(--soft); }
+  & #resource-panel-dashboard :is(th, td) { border-color: var(--line); }
+  & #resource-panel-dashboard .production-pass .production-status-chip {
+    background: #12352f;
+    color: var(--green);
+  }
+}

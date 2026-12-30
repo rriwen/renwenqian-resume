@@ -17,7 +17,7 @@ h4 { font-size: var(--text-lg); }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { border-color: var(--accent); }
-::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+::selection { background:var(--star-blue); color:#fff; text-shadow:none; }
 
 .site-content { width: 100%; max-width: var(--site-content-max); margin-inline: auto; }
 .page-shell { width: 100%; min-width: 0; min-height: 100dvh; margin: 0; padding: var(--page-top) var(--page-gutter) var(--page-bottom); }

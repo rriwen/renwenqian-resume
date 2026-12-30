@@ -255,7 +255,7 @@ button.sidebar-link { border: none; background: none; font-family: inherit; curs
 .sidebar-writing-external { margin-left: auto; opacity: 0; transition: opacity 150ms ease; }
 .sidebar-writing:is(:hover, :focus-visible) .sidebar-writing-external { opacity: 1; }
 
-.sidebar-navigation > .sidebar-link[href="/playground"],
-.sidebar-rail > .sidebar-rail-link[href="/playground"] { margin-top: var(--space-2); }
+.sidebar-navigation > .sidebar-link[href="/#lab"],
+.sidebar-rail > .sidebar-rail-link[href="/#lab"] { margin-top: var(--space-2); }
 
 .sidebar-navigation > a[href='/project/aidesignsystem'] + .sidebar-group { margin-top: 0; }

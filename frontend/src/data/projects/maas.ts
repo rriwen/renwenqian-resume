@@ -1,10 +1,12 @@
 import type { ProjectDetailBlock, ProjectGalleryItem } from '../projectDetailTypes'
 import type { DataPilotSection } from './dataPilot'
+import { getCaseStudyMethods, getProjectLead } from './caseStudyPresentation'
 
 function figure(name: string, caption: string, previewSize: [number, number]): ProjectGalleryItem {
   return { src: `/images/maas/${name}.png`, caption, previewSize, simulated: true, zoomable: true }
 }
 
+export const maasIntroduction = getProjectLead('maas', 'zh')
 export const maasCover = { ...figure('market', '模型市场', [2560, 1436]), hideCaption: true }
 export const maasFlow = figure('flow', '开发者任务路径', [2006, 968])
 
@@ -102,10 +104,8 @@ export const maasJourney: NonNullable<DataPilotSection['diagram']> = {
 }
 
 export const maasDetail: ProjectDetailBlock = {
-  tags: ['AI 基础设施', '开发者体验', '性能监控', '前端实现'],
-  paragraphs: [
-    '为应用开发者设计模型服务控制台，支持接入并验证模型、规划批量调用、对比模型性能。',
-  ],
+  tags: getCaseStudyMethods('maas', 'zh'),
+  paragraphs: ['为应用开发者设计模型服务控制台，支持接入并验证模型、规划批量调用、对比模型性能。'],
   sections: [
     {
       id: 'project-background',

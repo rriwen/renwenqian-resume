@@ -7,6 +7,7 @@ import { DATABASE_OPS_SETUP_IMAGE, getDatabaseOpsVisualCopy } from '../../data/p
 import { useLanguage } from '../../i18n/LanguageContext'
 import { ReadingPageHeader } from '../ReadingPageHeader'
 import { ProjectAnchorNav } from './ProjectAnchorNav'
+import { ProjectPager } from './ProjectPager'
 import { ProjectGallery } from './ProjectGallery'
 import { getDatabaseOpsResultFunnels } from '../../data/projects/databaseOps'
 import { ProjectFunnel } from './ProjectFunnel'
@@ -214,6 +215,7 @@ export function DatabaseOpsVisualCaseStudy({ project, detail }: Props) {
           </figure></div>
         })}</div>
       </section>
+      <ProjectPager slug={project.slug} />
     </div>
     <ProjectAnchorNav sections={anchors} label={'项目目录'} />
   </main>

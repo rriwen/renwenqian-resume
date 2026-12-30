@@ -1,0 +1,60 @@
+{
+  "inset": "12.5% 0%",
+  "token": {
+    "first": {"left":"20.1667%","top":"53.9167%","width":"10.1667%","height":"23.1667%","backgroundSize":"110.6557% 859.3525%","backgroundPosition":"46.1538% 0.2842%"},
+    "second": {"left":"32.5%","top":"36.25%","width":"10.25%","height":"40.8333%","backgroundSize":"109.7561% 487.551%","backgroundPosition":"50% 15.2712%"},
+    "third": {"left":"44.9167%","top":"45.6667%","width":"10.1667%","height":"31.4167%","backgroundSize":"110.6557% 633.687%","backgroundPosition":"46.1538% 39.0656%"},
+    "fourth": {"left":"57.25%","top":"21.25%","width":"10.25%","height":"55.8333%","backgroundSize":"109.7561% 356.5672%","backgroundPosition":"50% 68.0047%"},
+    "fifth": {"left":"69.6667%","top":"32.25%","width":"10.1667%","height":"44.8333%","backgroundSize":"110.6557% 444.052%","backgroundPosition":"46.1538% 99.6759%"}
+  },
+  "generative": {
+    "pane": {"left":"22.5%","top":"22.5%","width":"26%","height":"33.3333%","backgroundSize":"116.3462% 330.25%","backgroundPosition":"11.7647% 0.6515%"},
+    "tile": {"left":"22.5%","top":"58.5%","width":"26%","height":"19%","backgroundSize":"116.3462% 579.386%","backgroundPosition":"11.7647% 37.6944%"},
+    "panel": {"left":"51.25%","top":"50.25%","width":"26.25%","height":"27.25%","backgroundSize":"115.2381% 403.9755%","backgroundPosition":"12.5% 64.9899%"},
+    "spark": {"left":"49.75%","top":"19.75%","width":"29.25%","height":"28%","backgroundSize":"103.4188% 393.1548%","backgroundPosition":"50% 99.3909%"}
+  },
+  "context": {
+    "bottom": {"left":"16.4167%","top":"47.0833%","width":"67.1667%","height":"33.8333%","backgroundSize":"101.4888% 305.9113%","backgroundPosition":"50% 0.7177%"},
+    "center": {"left":"16.4167%","top":"33.0833%","width":"67.1667%","height":"33.8333%","backgroundSize":"101.4888% 305.9113%","backgroundPosition":"50% 50%"},
+    "top": {"left":"16.4167%","top":"19.0833%","width":"67.1667%","height":"33.8333%","backgroundSize":"101.4888% 305.9113%","backgroundPosition":"50% 99.2823%"}
+  },
+  "dna": {
+    "violet": {"left":"12.6667%","top":"28.5%","width":"46.3333%","height":"49.25%","backgroundSize":"102.1583% 436.8866%","backgroundPosition":"50% 0.3014%"},
+    "indigo": {"left":"30.5%","top":"20.6667%","width":"28.5%","height":"57.0833%","backgroundSize":"166.0819% 376.9343%","backgroundPosition":"2.6549% 31.787%"},
+    "azure": {"left":"41%","top":"20.6667%","width":"28.5%","height":"57.0833%","backgroundSize":"166.0819% 376.9343%","backgroundPosition":"2.6549% 68.213%"},
+    "mint": {"left":"41%","top":"28.5%","width":"46.3333%","height":"49.25%","backgroundSize":"102.1583% 436.8866%","backgroundPosition":"50% 99.6986%"}
+  },
+  "editor": {
+    "nib": {"left":"23.75%","top":"29.1667%","width":"47.0833%","height":"47.0833%","backgroundSize":"102.1239% 164.7788%","backgroundPosition":"50% 1.6393%"},
+    "grip": {"left":"51.25%","top":"19.75%","width":"29%","height":"29%","backgroundSize":"165.8046% 267.5287%","backgroundPosition":"2.6201% 98.9708%"}
+  },
+  "arena": {
+    "left": {"left":"16.5833%","top":"34.0833%","width":"43%","height":"42.9167%","backgroundSize":"102.3256% 203.4951%","backgroundPosition":"50% 1.1257%"},
+    "right": {"left":"40.4167%","top":"23%","width":"43%","height":"42.9167%","backgroundSize":"102.3256% 203.4951%","backgroundPosition":"50% 98.8743%"}
+  },
+  "canvas": {
+    "loop": {"left":"14.75%","top":"22.3333%","width":"70.5%","height":"55.3333%","backgroundSize":"101.4184% 101.8072%","backgroundPosition":"50% 50%"}
+  },
+  "trace": {
+    "first": {"left":"18.5%","top":"28.25%","width":"44.8333%","height":"11.5%","backgroundSize":"102.2305% 317.3913%","backgroundPosition":"50% 2%"},
+    "second": {"left":"32.4167%","top":"44.25%","width":"36.0833%","height":"11.5%","backgroundSize":"127.0208% 317.3913%","backgroundPosition":"5.1282% 50%"},
+    "third": {"left":"48%","top":"60.25%","width":"33.5%","height":"11.5%","backgroundSize":"136.8159% 317.3913%","backgroundPosition":"4.0541% 98%"}
+  },
+  "replay": {
+    "rewind": {"left":"21.4167%","top":"20.9167%","width":"57.75%","height":"58.25%","backgroundSize":"101.7316% 142.3462%","backgroundPosition":"50% 2.027%"},
+    "play": {"left":"43.1667%","top":"38.4167%","width":"19.5833%","height":"23.1667%","backgroundSize":"300% 357.9137%","backgroundPosition":"1.2766% 99.1632%"}
+  },
+  "personality": {
+    "far": {"left":"40.5833%","top":"21.6667%","width":"43.25%","height":"50.4167%","backgroundSize":"115.7996% 216.8595%","backgroundPosition":"7.3171% 0.8487%"},
+    "near": {"left":"16%","top":"21.5833%","width":"49.0833%","height":"57.4167%","backgroundSize":"102.0374% 190.4209%","backgroundPosition":"50% 99.0369%"}
+  },
+  "agents": {
+    "first": {"left":"17.75%","top":"21.3333%","width":"41%","height":"39.5%","backgroundSize":"102.439% 203.7975%","backgroundPosition":"50% 1.2195%"},
+    "second": {"left":"43.1667%","top":"40.5833%","width":"40.9167%","height":"39.5%","backgroundSize":"102.6477% 203.7975%","backgroundPosition":"46.1538% 98.7805%"}
+  },
+  "prompts": {
+    "cover": {"left":"17%","top":"30.75%","width":"66%","height":"43.5%","backgroundSize":"101.5152% 339.4636%","backgroundPosition":"50% 0.48%"},
+    "left": {"left":"25.25%","top":"23.1667%","width":"24.25%","height":"51.0833%","backgroundSize":"276.2887% 289.0701%","backgroundPosition":"1.1696% 46.0742%"},
+    "right": {"left":"50.5%","top":"23.1667%","width":"24.25%","height":"51.0833%","backgroundSize":"276.2887% 289.0701%","backgroundPosition":"1.1696% 99.4823%"}
+  }
+}

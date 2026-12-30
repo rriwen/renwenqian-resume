@@ -11,6 +11,18 @@ import { DataAgentChart } from '../../src/components/dataagent-prototype/DataAge
 const $ = selector => document.querySelector(selector);
 // Embedded views share one cacheable document. Standalone links still accept ?view=.
 const params = new URLSearchParams(location.search || location.hash.slice(1));
+// Keep the same-origin homepage embeds in sync even with a manual theme override.
+const portfolio = window.frameElement?.ownerDocument.documentElement;
+if (params.get('theme') === 'auto' && portfolio) {
+  const syncTheme = () => {
+    document.documentElement.dataset.theme = portfolio.dataset.theme;
+    DataAgentChart.refreshColors();
+  };
+  syncTheme();
+  const themeObserver = new MutationObserver(syncTheme);
+  themeObserver.observe(portfolio, { attributes: true, attributeFilter: ['data-theme'] });
+  window.addEventListener('pagehide', event => { if (!event.persisted) themeObserver.disconnect(); });
+}
 const view = params.get('view');
 const isClarification = ['clarification-direct', 'clarification-clarify', 'clarification-chart', 'clarification-missing'].includes(view);
 const isVerification = ['verification-number', 'verification-details', 'verification-reason'].includes(view);

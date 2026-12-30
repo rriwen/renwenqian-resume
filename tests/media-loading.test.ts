@@ -6,6 +6,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { ProjectGallery } from '../frontend/src/components/project/ProjectGallery'
 import { PrototypePreview } from '../frontend/src/components/project/PrototypePreview'
 import { featuredProjects } from '../frontend/src/data/homeProjects'
+import { labProjects } from '../frontend/src/data/playground'
+import coverLayers from '../frontend/src/components/lab/coverLayers.json'
 import { LanguageProvider } from '../frontend/src/i18n/LanguageContext'
 
 const renderGallery = (props: ComponentProps<typeof ProjectGallery>) =>
@@ -26,10 +28,23 @@ test('only nearby demos mount, and embedded views share one document without del
 test('featured cards use small local previews and keep the original case covers', () => {
   const size = (path: string) => statSync(new URL(`../frontend/public${path}`, import.meta.url)).size
   assert.deepEqual(featuredProjects.map(({ project }) => project.slug),
-    ['dataagent', 'aidesignsystem', 'databaseops'])
+    ['dataagent', 'aidesignsystem'])
   for (const { project, thumbnail } of featuredProjects) {
     assert.ok(size(thumbnail) < size(project.image), thumbnail)
     assert.notEqual(thumbnail, project.overviewImage?.src)
+  }
+})
+
+test('each AI Lab cover has a 3:4 background and a strip of movable elements', async () => {
+  const { default: sharp } = await import('sharp')
+  const { fileURLToPath } = await import('node:url')
+  for (const { id } of labProjects) {
+    const file = new URL(`../frontend/public/images/lab-covers/${id}.webp`, import.meta.url)
+    const { width, height } = await sharp(fileURLToPath(file)).metadata()
+    assert.deepEqual([width, height], [1200, 1600], id)
+    const parts = new URL(`${id}-parts.webp`, file)
+    assert.ok((await sharp(fileURLToPath(parts)).metadata()).hasAlpha, id)
+    assert.ok(Object.keys(coverLayers[id]).length > 0, id)
   }
 })
 

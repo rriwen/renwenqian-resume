@@ -1,0 +1,30 @@
+.tokenhub-dialog {
+  position:fixed; inset:0; width:calc(100vw - 64px); height:calc(100dvh - 64px);
+  max-width:none; max-height:none; margin:auto; padding:32px;
+  border:1px solid var(--rule); border-radius:24px; background:var(--page-bg); color:var(--text);
+  overflow:hidden; box-shadow:0 24px 100px #0003;
+}
+.tokenhub-dialog[open] { display:flex; flex-direction:column; }
+.tokenhub-dialog::backdrop { background:var(--overlay-bg); backdrop-filter:blur(12px); }
+.tokenhub-dialog-heading {
+  display:flex; align-items:center; justify-content:space-between; padding:0 8px 20px; flex-shrink:0;
+}
+.tokenhub-dialog-heading h2 { margin:0; font-size:20px; font-weight:600; letter-spacing:-.5px; }
+.tokenhub-dialog-heading button {
+  display:grid; place-items:center; width:36px; height:36px; border:0;
+  border-radius:50%; background:transparent; color:var(--muted); cursor:pointer;
+}
+.tokenhub-dialog-heading button:hover { background:var(--hover-bg); color:var(--text); }
+.tokenhub-dialog-heading svg { width:20px; height:20px; }
+.tokenhub-dialog iframe { display:block; flex:1; width:100%; min-height:0; border:0; background:var(--page-bg); }
+.lab-project-title { display:flex; align-items:center; gap:var(--space-3); }
+.lab-project-logo { flex:none; }
+@media(max-width:650px) {
+  .tokenhub-dialog { width:calc(100vw - 24px); height:calc(100dvh - 24px); padding:16px; border-radius:20px; }
+  .tokenhub-dialog-heading { padding:0 0 12px; }
+  .tokenhub-dialog-heading h2 { font-size:18px; }
+}
+@media(max-height:600px) {
+  .tokenhub-dialog { height:calc(100dvh - 24px); padding:16px; }
+  .tokenhub-dialog-heading { padding-bottom:8px; }
+}

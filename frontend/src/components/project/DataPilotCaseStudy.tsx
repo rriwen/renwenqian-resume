@@ -12,6 +12,7 @@ import { getCaseStudyMethods } from '../../data/projects/caseStudyPresentation'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { ProjectAnchorNav } from './ProjectAnchorNav'
+import { ProjectPager } from './ProjectPager'
 import { DataPilotPartMenu } from './DataPilotPartMenu'
 import { getDataPilotContent, DATA_PILOT_VISIBLE_PARTS, type DataPilotPart, type DataPilotSection } from '../../data/projects/dataPilot'
 import type { Locale } from '../../i18n/translations'
@@ -20,6 +21,7 @@ import { CaseStudyHeroPalette, CaseStudyMediaFrame, CaseStudyGallery, CaseStudyP
 import { DataPilotPocSection } from './DataPilotPocSection'
 import { DetailTable } from './DetailTable'
 import { ScreenshotCarousel } from './ScreenshotCarousel'
+import { DataAgentPrototype } from './DataAgentPrototype'
 import { DataAgentPreview } from './PrototypePreview'
 import { TermTooltip } from './TermTooltip'
 import { ProjectLightbox } from './ProjectLightbox'
@@ -149,7 +151,7 @@ export function DataPilotCaseStudy({ locale }: Props) {
           <h1 ref={titleRef}>{content.title}</h1>
           <p className="case-study-lead">{content.lead}</p>
           <div className="datapilot-meta project-case-tags project-case-tags--filled">{getCaseStudyMethods('dataagent', locale).map(tag => <span className="project-case-tag" key={tag}>{tag}</span>)}</div>
-          <div className="project-case-cover dataagent-prototype-cover"><CaseStudyHeroPalette slug="dataagent"><CaseStudyMediaFrame mesh={false}><DataAgentPreview eager /></CaseStudyMediaFrame></CaseStudyHeroPalette></div>
+          <div className="project-case-cover dataagent-prototype-cover"><CaseStudyHeroPalette slug="dataagent"><CaseStudyMediaFrame mesh={false}><DataAgentPrototype /></CaseStudyMediaFrame></CaseStudyHeroPalette></div>
         </header>
         {navigationParts.length > 1 && <div className="datapilot-part-tabs" role="tablist" aria-label={content.labels.tabs}>
           {navigationParts.map((part, index) => (
@@ -289,6 +291,7 @@ export function DataPilotCaseStudy({ locale }: Props) {
             </section>)}
           </article>
         </div>
+        <ProjectPager slug="dataagent" />
       </div>
       <ProjectAnchorNav sections={anchors} label={content.labels.contents} scrollToHash={!preserveTabScroll} />
     </main>

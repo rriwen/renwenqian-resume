@@ -27,6 +27,8 @@ test('project topics retain the project identity and requested focus', () => {
 
 test('unrecognized topics keep their meaning, remove request framing and stay bounded', () => {
   assert.equal(conversationTitle('你好，请解释一下渐进式披露。'), '渐进式披露')
+  assert.equal(conversationTitle('可以介绍下你的项目吗？'), '你的项目')
+  assert.equal(conversationTitle('介绍下拉框的设计'), '下拉框的设计')
   assert.equal(conversationTitle('Please explain progressive disclosure?'), 'progressive disclosure')
   assert.equal(conversationTitle('legacy'), 'legacy')
   assert.equal(conversationTitle(''), '新对话')

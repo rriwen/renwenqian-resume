@@ -4,18 +4,20 @@ import { EventEmitter } from 'node:events'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { StaticRouter } from 'react-router-dom/server'
+import { LabBooks } from '../frontend/src/components/lab/LabBooks'
 import { LabTitle } from '../frontend/src/components/lab/LabTitle'
 import { LabChoice } from '../frontend/src/components/lab/LabChoice'
 import { LabProgress } from '../frontend/src/components/lab/LabProgress'
 import { LabSlider } from '../frontend/src/components/lab/LabSlider'
 import { handleChat } from '../api/chat'
-import { labProjects } from '../frontend/src/data/playground'
+import { labPath, labProjects, legacyLabPath } from '../frontend/src/data/playground'
 import { buildSiteCorpus } from '../frontend/src/lib/siteCorpus'
 import { calendarFile, parseUIDocument, samples } from '../frontend/src/components/lab/generativeModel'
 import { LabResponseError, requestLabText } from '../frontend/src/components/lab/labAI'
 
 test('AI Lab has twelve unique interactive experiments, with prompts last and shared Chinese context', () => {
-  const section = buildSiteCorpus('zh').split('## AI Lab (/playground)')[1].split('## 联系')[0]
+  const section = buildSiteCorpus('zh').split('## AI Lab (/#lab)')[1].split('## 联系')[0]
   assert.equal(new Set(labProjects.map(p => p.id)).size, labProjects.length)
   assert.equal(labProjects.length, 12)
   assert.doesNotMatch(section, /设计走查|拖入一张界面截图/)
@@ -29,6 +31,39 @@ test('AI Lab has twelve unique interactive experiments, with prompts last and sh
     if ('details' in project) assert.ok(section.includes(project.details))
   }
   assert.doesNotMatch(section, /杭州三日漫游|访问趋势|一周体验计划|只有十分钟，怎么开始写一篇文章/)
+})
+
+test('the AI Lab grid lists nine illustrated links in reading order with matching captions', () => {
+  const html = renderToStaticMarkup(createElement(StaticRouter, {
+    location: labPath(), children: createElement(LabBooks),
+  }))
+  const links = html.match(/<a\b[^>]*>.*?<\/a>/gs) ?? []
+  const cards = [
+    ['token', 'Token 用量'], ['trace', 'Agent 执行可视化'], ['replay', 'Agent 对话回放'],
+    ['editor', '文本智能编辑'], ['canvas', '无限画布'], ['dna', '设计 DNA 提取'],
+    ['generative', '生成式 UI'], ['personality', 'Agent 人设风格'], ['agents', '多 Agent 协作'],
+  ] as const
+  assert.equal(links.length, cards.length)
+  cards.forEach(([id, label], i) => {
+    const project = labProjects.find(project => project.id === id)!
+    assert.equal(project.title, label, id)
+    assert.ok(links[i].includes(`href="${labPath(id)}"`), id)
+    assert.ok(links[i].includes(`[0${i+1}]`), id)
+    assert.ok(links[i].includes(`aria-label="${label}"`), id)
+    assert.ok(links[i].includes(`class="lab-caption">${label}</span>`), id)
+    assert.ok(links[i].includes(project.description), id)
+    assert.match(links[i], /<svg class="lab-illustration"[^>]*>.*?<path\b/s, id)
+  })
+  assert.doesNotMatch(html, /<iframe|<dialog|lab-scale|lab-preview|lab-fold|lab-covers/)
+})
+
+test('old lab links resolve to home and only open known experiments', () => {
+  assert.equal(legacyLabPath(''), '/#lab')
+  assert.equal(legacyLabPath('#unknown'), '/#lab')
+  for (const { id } of labProjects) {
+    assert.equal(labPath(id), '/#lab/' + id)
+    assert.equal(legacyLabPath('#' + id), labPath(id))
+  }
 })
 
 test('only the Token usage dialog shows a logo and embedded titles stay plain', () => {

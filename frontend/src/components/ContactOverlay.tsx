@@ -1,14 +1,12 @@
 import { lockBodyScroll } from '../lib/bodyScrollLock'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
+import { ContactMethod } from './ContactMethod'
+import { getAboutContent } from '../content/about'
 import { useLanguage } from '../i18n/LanguageContext'
-
-const Lanyard = lazy(() => import('./Lanyard/Lanyard'))
+import { ContactBadge } from './ContactBadge'
 
 export function ContactOverlay({ dark, open, close }: { dark: boolean; open: boolean; close: () => void }) {
-  const { m } = useLanguage()
-  const [badgeReady, setBadgeReady] = useState(false)
-  const onBadgeReady = useCallback(() => setBadgeReady(true), [])
-  useEffect(() => { if (!open) setBadgeReady(false) }, [open])
+  const { m, locale } = useLanguage()
   const panelRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
@@ -60,35 +58,11 @@ export function ContactOverlay({ dark, open, close }: { dark: boolean; open: boo
         <div className="contact-copy">
           <h2>{m.contact.title}</h2>
           <div className="contact-details" data-clarity-mask="true">
-            <a href="mailto:rriwen@gmail.com">rriwen@gmail.com</a>
-            <span aria-label={m.contact.wechatAria}>18362976211</span>
+            {getAboutContent(locale).contact.items.map(item => <ContactMethod key={item.label} {...item}/>)}
           </div>
           <button ref={closeRef} type="button" className="ui-button contact-dismiss" onClick={close}>{m.contact.dismiss}</button>
         </div>
-        <div className="contact-lanyard" aria-hidden="true">
-          {!badgeReady && <div className="contact-badge-placeholder">
-            <div className="contact-badge-clip" />
-            <div className="contact-badge-card"><img src={`/images/lanyard/front${dark ? '-dark' : ''}.svg`} alt="" /></div>
-          </div>}
-          <Suspense fallback={null}>
-            <Lanyard
-              onReady={onBadgeReady}
-              renderContainerRef={panelRef}
-              frontImage={`/images/lanyard/front${dark ? '-dark' : ''}.svg`}
-              backImage={`/images/lanyard/back${dark ? '-dark' : ''}.svg`}
-              orientation="landscape"
-              cardColor={dark ? '#191b1e' : '#f4f4f5'}
-              finish="matte"
-              size={0.88}
-              strapLength={0.12}
-              strapWidth={0.5}
-              breeze={0.25}
-              damping={0.65}
-              interactive
-              intro={false}
-            />
-          </Suspense>
-        </div>
+        <ContactBadge dark={dark} panelRef={panelRef}/>
       </div>
     </div>
   )

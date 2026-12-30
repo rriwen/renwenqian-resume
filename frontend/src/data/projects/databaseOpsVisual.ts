@@ -1,9 +1,10 @@
 import type { Locale } from '../../i18n/translations'
+import { getProjectLead } from './caseStudyPresentation'
 
 /** 展示文案。项目事实、表格与证据由 databaseOpsDetail 维护。 */
-export function getDatabaseOpsVisualCopy(_locale: Locale) {
+export function getDatabaseOpsVisualCopy(locale: Locale) {
   return {
-    intro: '围绕新用户自助体验，重构核心任务链路的交互流程',
+    intro: getProjectLead('databaseops', locale),
     coverCaption: '迁移对象选择设计方案，保留早期版本的步骤名称',
     background: '背景目标',
     journey: '从完整旅程，找到关键卡点',

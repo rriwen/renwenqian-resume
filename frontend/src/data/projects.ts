@@ -118,12 +118,12 @@ export function getProjectBySlug(slug: string | undefined): Project | undefined 
   return projects.find((p) => p.slug === canonicalSlug)
 }
 
-export function getAdjacentProjects(slug: string): { prev?: Project; next?: Project } {
-  const i = projects.findIndex((p) => p.slug === slug)
+export function getAdjacentProjects(slug: string, items: readonly Project[] = projects): { prev?: Project; next?: Project } {
+  const i = items.findIndex((p) => p.slug === slug)
   if (i === -1) return {}
   return {
-    prev: i > 0 ? projects[i - 1] : undefined,
-    next: i < projects.length - 1 ? projects[i + 1] : undefined,
+    prev: items[i - 1],
+    next: items[i + 1],
   }
 }
 

@@ -21,6 +21,7 @@ import { ProjectArchitecture } from './ProjectArchitecture'
 import { ScreenshotCarousel } from './ScreenshotCarousel'
 import { PrototypePreview } from './PrototypePreview'
 import { ProjectAnchorNav } from './ProjectAnchorNav'
+import { ProjectPager } from './ProjectPager'
 import { getProjectAnchors } from '../../data/projectAnchors'
 import { ReadingPageHeader } from '../ReadingPageHeader'
 import { getCaseStudyIntroduction, getCaseStudyMethods } from '../../data/projects/caseStudyPresentation'
@@ -402,6 +403,7 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
             <CaseStudyGallery items={detail.gallery} />
           </section>}
         </article>
+        <ProjectPager slug={heroProject.slug} />
       </div>
       <ProjectAnchorNav sections={anchors} label={'项目目录'} />
     </main>

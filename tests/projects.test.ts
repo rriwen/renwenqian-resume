@@ -149,7 +149,7 @@ test('design engineering connects design decisions, real deliveries and shared S
     assert.ok(text.split('\n').includes('#'.repeat((section.headingLevel ?? 2) + 2) + ' ' + section.title))
   }
   const [intro, rest] = text.split('#### 项目背景')
-  assert.ok(intro.includes('将现有设计系统改造为 Agent Ready，关联设计资产、规范与前端实现，支撑团队向 AI 辅助的产品设计开发工作流转型'))
+  assert.ok(intro.includes('将设计系统面向 AI 改造，关联设计资产、规范与前端实现，支撑团队 AI 工作流转型'))
   const [background, insights] = rest.split('#### 设计系统改造')[0].split('#### 现状问题')
   assert.deepEqual(anchors.filter(anchor => ['context', 'generation-example', 'foundations', 'delivery'].includes(anchor.id)).map(a => a.title),
     ['项目背景', '现状问题', '设计系统改造', '工作流应用'])
@@ -788,7 +788,7 @@ test('chat uses current case headers and the edited project narrative', () => {
   assert.ok(!engineering.includes('#### 全局架构'))
   assert.ok(!engineering.includes('体系从上到下分为'))
   assert.ok(engineering.includes('Agent Ready 设计系统'))
-  assert.ok(engineering.includes('Tags: Agent Ready, 设计系统改造, AI 工作流, 工程协作'))
+  assert.match(engineering, /^Tags: Agent Ready, 设计系统改造, AI 工作流$/m)
   assert.ok(projectText('dataagent').includes('Tags: AI Native, 产品判断, 智能交互, 场景验证'))
 })
 

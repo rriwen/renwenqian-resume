@@ -2,6 +2,24 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { getProjectBySlug, getProjectGroups, projects } from '../frontend/src/data/projects'
 import { getProjectNavigationGroups, getProjectViewBySlug } from '../frontend/src/data/projectViews'
+import { featuredProjects, getProjectNeighbors, indexProjects } from '../frontend/src/data/homeProjects'
+
+test('project navigation follows the homepage order and wraps at both ends', () => {
+  const order = [...featuredProjects.map(item => item.project), ...indexProjects]
+  assert.deepEqual(order.map(project => project.slug), [
+    'dataagent', 'aidesignsystem', 'maas', 'text2sql', 'databaseops', 'datadevelop',
+  ])
+  for (const [index, project] of order.entries()) {
+    const { prev, next } = getProjectNeighbors(project.slug)
+    assert.equal(prev, order[(index + order.length - 1) % order.length])
+    assert.equal(next, order[(index + 1) % order.length])
+  }
+  for (const project of projects.filter(item => !order.includes(item))) {
+    const { prev, next } = getProjectNeighbors(project.slug)
+    assert.ok(order.includes(prev) && order.includes(next))
+    assert.notEqual(prev, next)
+  }
+})
 
 test('legacy project URL resolves to the canonical project without a duplicate navigation entry', () => {
   const before = JSON.stringify(projects)

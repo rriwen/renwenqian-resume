@@ -85,7 +85,7 @@ export function SidebarRail({ onNewChat }: { onNewChat: () => void }) {
           </div>
         </div>
       ))}
-      <Link to="/playground" className="sidebar-rail-link sidebar-tooltip-host" aria-label="AI Lab" aria-current={selectedPathname === '/playground' || selectedPathname === '/experiments' ? 'page' : undefined}><IconPlayground /><span className="sidebar-tooltip" aria-hidden="true">AI Lab</span></Link>
+      <Link to="/#lab" className="sidebar-rail-link sidebar-tooltip-host" aria-label="AI Lab" aria-current={pathname === '/' && (hash === '#lab' || hash.startsWith('#lab/')) ? 'page' : undefined}><IconPlayground /><span className="sidebar-tooltip" aria-hidden="true">AI Lab</span></Link>
     </nav>
   )
 }

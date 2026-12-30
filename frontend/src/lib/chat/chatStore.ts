@@ -17,7 +17,7 @@ type Options = {
 
 /** Framework-independent session/request lifecycle; the React adapter only subscribes. */
 export function createChatStore({ storage, send = sendDeepseekChatStream, reveal = createTextReveal,
-  id = () => crypto.randomUUID(), now = Date.now }: Options) {
+  id = () => crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-'), now = Date.now }: Options) {
   const loaded = storage.load()
   const empty = (): ChatConversation => ({ id: id(), title: '', createdAt: now(), updatedAt: now(),
     messages: [], status: 'idle', draft: '', queued: [] })

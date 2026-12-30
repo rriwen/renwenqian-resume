@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getProjectDetail } from '../../data/projectDetails'
 import { getProjectBySlug } from '../../data/projects'
+import { getProjectLead } from '../../data/projects/caseStudyPresentation'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { StandardProjectDetail } from './StandardProjectDetail'
 import { DropdownMenu } from '../DropdownMenu'
@@ -46,7 +47,7 @@ export function DevelopmentEditorsCaseStudy() {
     presentation={{
       project: getProjectBySlug('datadevelop')!,
       title: '开发编辑器',
-      introduction: '围绕数据查询与任务编排，持续打磨 SQL 开发和任务编排的操作体验',
+      introduction: getProjectLead('datadevelop', locale),
     }}
     panelId={`editor-panel-${editor.id}`}
     labelledBy={`editor-tab-${editor.id}`}

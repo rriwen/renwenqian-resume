@@ -51,7 +51,7 @@ export function conversationTitle(text: string): string {
 
   // Preserve unfamiliar subjects instead of inventing a generic or unrelated topic.
   const concise = question
-    .replace(/^(?:(?:你好|您好)[，,！!。\s]*|(?:请|能否|可以|能不能|帮我|麻烦你|给我|你能)\s*|用(?:一句话|简短的话|\d+\s*(?:秒|句话|字))\s*|(?:简单|简要|详细)\s*|(?:介绍|解释|讲解|说说|谈谈|聊聊)(?:一下)?\s*)+/u, '')
+    .replace(/^(?:(?:你好|您好)[，,！!。\s]*|(?:请|能否|可以|能不能|帮我|麻烦你|给我|你能)\s*|用(?:一句话|简短的话|\d+\s*(?:秒|句话|字))\s*|(?:简单|简要|详细)\s*|(?:介绍|解释|讲解|说说|谈谈|聊聊)(?:一下|下(?=你的))?\s*)+/u, '')
     .replace(/^(?:please\s+)?(?:tell me about|explain|describe|summarize)\s+/i, '')
     .split(/[。！？!?\n]/u)[0]
     .replace(/[，,；;：:\s]+$/u, '')

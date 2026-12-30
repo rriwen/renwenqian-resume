@@ -110,7 +110,7 @@ export function SiteSidebar({ onNewChat, open, onClose, triggerRef, launcherRef,
             )
           })}
 
-          <Link to="/playground" className="sidebar-link" aria-current={selectedPathname === '/playground' || selectedPathname === '/experiments' ? 'page' : undefined}><IconPlayground /><span>AI Lab</span></Link>
+          <Link to="/#lab" className="sidebar-link" aria-current={pathname === '/' && (hash === '#lab' || hash.startsWith('#lab/')) ? 'page' : undefined}><IconPlayground /><span>AI Lab</span></Link>
         </nav>
         {desktopCollapsed && <SidebarRail onNewChat={onNewChat} />}
         <ClaritySettings />

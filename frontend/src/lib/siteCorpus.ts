@@ -362,7 +362,7 @@ export function buildSiteCorpus(locale: Locale): string {
   }
   lines.push('')
 
-  lines.push('## AI Lab (/playground)', m.experiments.description)
+  lines.push('## AI Lab (/#lab)', m.experiments.description)
   for (const item of labProjects) {
     lines.push(item.title, item.description)
     if ('details' in item) lines.push(item.details)
