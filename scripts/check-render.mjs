@@ -60,12 +60,25 @@ async function inspect(page, path, errors) {
       assert.equal(await page.locator('.project-architecture').count(), 1, '设计系统架构图应只出现一次')
       assert.ok(await page.locator('.project-body #context .project-architecture').isVisible(), '设计系统架构图应位于项目背景正文中')
     }
-    const preview = page.locator('.project-case-cover .case-study-media:not(:has(.case-study-placeholder))')
-    if (await preview.count()) {
-      await preview.locator('.dbv-mesh-gradient').waitFor({ state: 'attached' })
-      assert.ok(await page.locator('.project-cover-ascii').isVisible(), '项目封面应显示 ASCII 背景')
-      assert.ok(await preview.locator('.cover-browser-bar > .cover-browser-lights:only-child').isVisible(), '封面浏览器头部应只显示三色圆点')
-      const bar = await preview.locator('.cover-browser-bar').boundingBox()
+    // The frame renders synchronously. Check its layers together before the shader starts.
+    const frames = await page.evaluate(() => {
+      const root = document.querySelector('.project-case-cover')
+      const visible = el => !!el?.checkVisibility({ visibilityProperty: true }) && el.clientWidth > 0 && el.clientHeight > 0
+      return [...root.querySelectorAll('.case-study-media')]
+        .filter(el => !el.querySelector('.case-study-placeholder'))
+        .map(el => ({
+          layers: [...el.children].map(child => child.className),
+          mesh: !!el.querySelector('.dbv-mesh-gradient'),
+          ascii: visible(root.querySelector('.project-cover-ascii')),
+          lights: visible(el.querySelector('.cover-browser-bar > .cover-browser-lights:only-child')),
+          bar: el.querySelector('.cover-browser-bar')?.getBoundingClientRect().toJSON(),
+        }))
+    })
+    if (path === '/project/dataagent') assert.equal(frames.length, 1, 'Data Agent 应显示一个项目封面')
+    for (const { mesh, ascii, lights, bar, layers } of frames) {
+      assert.ok(mesh, '项目封面缺少渐变层，当前图层：' + layers.join(', '))
+      assert.ok(ascii, '项目封面应显示 ASCII 背景')
+      assert.ok(lights, '封面浏览器头部应只显示三色圆点')
       assert.ok(bar && bar.y > cover.top && bar.y + bar.height < cover.bottom, '浏览器外框应完整显示在封面内')
       const sideInset = bar.x - cover.left
       assert.ok(Math.abs(sideInset - (cover.right - bar.x - bar.width)) < 1, '截图左右应等距')
