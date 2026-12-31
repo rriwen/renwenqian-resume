@@ -1,7 +1,8 @@
-import { type ComponentType, type ReactNode, useCallback, useRef, useState } from 'react'
+import { type ComponentType, type ReactNode, useRef } from 'react'
 import type { ProjectGalleryItem } from '../../data/projectDetails'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { useNearViewport } from '../../hooks/useNearViewport'
+import { useGalleryOverlay } from '../../hooks/useProjectOverlay'
 import { ProjectLightbox } from './ProjectLightbox'
 import { LoadingImage } from './LoadingImage'
 
@@ -73,9 +74,8 @@ function GalleryPreview({ item, stacked, priority }: { item: ProjectGalleryItem;
 
 export function ProjectGallery({ items, lightboxItems = items, layout = 'grid', imageFrame: ImageFrame = PlainImageFrame, priority = false }: Props) {
   const { m } = useLanguage()
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const [lightboxIndex, setLightboxIndex] = useGalleryOverlay(`gallery:${items[0]?.src}:${items[0]?.caption}`)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
-  const closeLightbox = useCallback(() => setLightboxIndex(null), [])
 
   return (
     <>
@@ -139,7 +139,7 @@ export function ProjectGallery({ items, lightboxItems = items, layout = 'grid', 
       </section>
 
       {lightboxIndex !== null && lightboxItems[lightboxIndex] ? (
-        <ProjectLightbox items={lightboxItems.map(galleryImage)} index={lightboxIndex} onChange={setLightboxIndex} onClose={closeLightbox} returnFocusTo={triggerRef.current} />
+        <ProjectLightbox items={lightboxItems.map(galleryImage)} index={lightboxIndex} onChange={setLightboxIndex} onClose={() => setLightboxIndex(null)} returnFocusTo={triggerRef.current} />
       ) : null}
     </>
   )

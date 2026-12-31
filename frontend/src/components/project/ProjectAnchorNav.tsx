@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { pageReloadPosition, restoreProjectPosition } from '../../lib/projectScroll'
+import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown'
+import { DropdownMenu } from '../DropdownMenu'
 import { SectionAnchorNav, type SectionAnchor } from '../SectionAnchorNav'
 
-export type ProjectAnchor = SectionAnchor
+export type ProjectNavigation = { sections: SectionAnchor[]; label: string; scrollToHash?: boolean }
 
 /** Shared case-study navigation; existing section IDs are also shareable URLs. */
-export function ProjectAnchorNav({ sections, label, scrollToHash = true }: { sections: ProjectAnchor[]; label: string; scrollToHash?: boolean }) {
+export function useProjectAnchorNav({ sections, label, scrollToHash = true }: ProjectNavigation) {
   const location = useLocation()
   const navigate = useNavigate()
   const [activeId, setActiveId] = useState(sections[0]?.id)
@@ -27,7 +30,18 @@ export function ProjectAnchorNav({ sections, label, scrollToHash = true }: { sec
     return () => observer.disconnect()
   }, [ids])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // A reader may have scrolled well past the section named in the URL.
+    const top = location.state?.projectOverlay?.top
+    const saved = pageReloadPosition(location)
+    if (typeof top === 'number' || saved) {
+      // Responsive boards measure their width in layout effects before the first frame.
+      const frame = requestAnimationFrame(() => {
+        if (typeof top === 'number') window.scrollTo({ top, behavior: 'instant' })
+        else if (saved) restoreProjectPosition(saved)
+      })
+      return () => cancelAnimationFrame(frame)
+    }
     if (!scrollToHash) return
     const id = location.hash.slice(1)
     const target = document.getElementById(id)
@@ -39,17 +53,23 @@ export function ProjectAnchorNav({ sections, label, scrollToHash = true }: { sec
       setActiveId(anchorId)
     })
     return () => cancelAnimationFrame(frame)
-  }, [location.key, location.hash, ids, scrollToHash])
+  }, [location.pathname, location.hash, ids, scrollToHash])
 
-  return <SectionAnchorNav
-    sections={sections}
-    activeId={activeId}
-    label={label}
-    className="project-anchor-nav"
-    onNavigate={(id) => {
-      if (location.hash === `#${id}`) document.getElementById(id)?.scrollIntoView({ block: 'start' })
-      else navigate({ pathname: location.pathname, search: location.search, hash: `#${id}` }, { preventScrollReset: true })
-      setActiveId(id)
-    }}
-  />
+  const onNavigate = (id: string) => {
+    if (location.hash === `#${id}`) document.getElementById(id)?.scrollIntoView({ block: 'start' })
+    else navigate({ pathname: location.pathname, search: location.search, hash: `#${id}` }, { preventScrollReset: true })
+    setActiveId(id)
+  }
+
+  const mobileMenu = sections.length > 3 && <div className="project-section-menu"
+    onFocus={event => {
+      if (event.target.getAttribute('role') === 'menuitemradio') event.target.scrollIntoView({ block: 'nearest' })
+    }}>
+    <DropdownMenu label={label} align="end" icon={<>目录<CaretDownIcon size={14} /></>}
+      options={sections.map(({ id, title }) => ({ value: id, label: title }))}
+      value={activeId} onSelect={onNavigate} />
+  </div>
+  const desktopNav = <SectionAnchorNav sections={sections} activeId={activeId} label={label}
+    className="project-anchor-nav" onNavigate={onNavigate} />
+  return { mobileMenu, desktopNav }
 }

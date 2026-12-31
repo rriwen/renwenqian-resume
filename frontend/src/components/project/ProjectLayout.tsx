@@ -7,6 +7,7 @@ import { useLanguage } from '../../i18n/LanguageContext'
 import { AsciiField, AsciiPattern } from '../AsciiField'
 import { ReadingPageHeader } from '../ReadingPageHeader'
 import { formatProjectTitle } from './formatProjectTitle'
+import { useProjectAnchorNav, type ProjectNavigation } from './ProjectAnchorNav'
 import { ProjectPager } from './ProjectPager'
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
   facts?: ProjectDetailBlock['overviewFacts']
   titleLink?: { href: string; label: string; hrefLang?: string }
   cover: ReactNode
+  navigation: ProjectNavigation
   readingTitle?: string
   headerControls?: ReactNode
   children: ReactNode
@@ -39,12 +41,14 @@ function ProjectCover({ children }: { children: ReactNode }) {
   </div>
 }
 
-export function ProjectLayout({ slug, title, lead, facts, titleLink, cover, readingTitle, headerControls, children }: Props) {
+export function ProjectLayout({ slug, title, lead, facts, titleLink, cover, navigation, readingTitle, headerControls, children }: Props) {
   const { locale } = useLanguage()
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const { mobileMenu, desktopNav } = useProjectAnchorNav(navigation)
 
   return <>
-    <ReadingPageHeader title={readingTitle ?? title} titleRef={titleRef} controls={headerControls} />
+    <ReadingPageHeader title={readingTitle ?? title} titleRef={titleRef}
+      controls={mobileMenu ? <>{headerControls}{mobileMenu}</> : headerControls} />
     {/* The overview anchor must scroll with the document, independently of the sticky title. */}
     {slug !== 'dataagent' && <span id="project-overview" className="project-detail-anchor-alias" aria-hidden="true" />}
     <div className="project-layout">
@@ -76,5 +80,6 @@ export function ProjectLayout({ slug, title, lead, facts, titleLink, cover, read
         <div className="project-body">{children}</div>
       </div>
     </div>
+    {desktopNav}
   </>
 }

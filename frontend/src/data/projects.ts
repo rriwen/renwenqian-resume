@@ -86,7 +86,7 @@ export const projects: Project[] = [
   },
   {
     id: 7, slug: 'design-token', title: 'Design Token',
-    category: 'design-systems', image: '/images/aidesignsystem-hero.jpg',
+    category: 'design-systems', image: '/images/design-engineering-tokens.png',
     tags: { zh: ['设计系统'],},
   },
   {
@@ -96,7 +96,7 @@ export const projects: Project[] = [
   },
   {
     id: 9, slug: 'design-md', title: 'DESIGN.md',
-    category: 'design-systems', image: '/images/aidesignsystem-hero.jpg',
+    category: 'design-systems', image: '/images/design-engineering-design-md.svg',
     tags: { zh: ['设计规范'],},
   },
 ]

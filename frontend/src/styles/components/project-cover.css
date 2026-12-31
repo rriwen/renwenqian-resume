@@ -24,24 +24,28 @@
   container-type:inline-size; position:absolute; left:50%; top:50%; translate:-50% -50%;
   width:min(100%,204cqh); aspect-ratio:16/9; scale:.9;
 }
+.cover-grid, .cover-dust {
+  --cover-level:var(--cover-active,0);
+  opacity:var(--cover-opacity);
+}
 .cover-grid {
   position:absolute; inset:0; width:100%; height:100%; color:var(--peak); z-index:-1;
-  opacity:calc(.46 + .54 * var(--cover-active,0));
+  --cover-opacity:calc(.46 + .54 * var(--cover-level));
   filter:saturate(var(--cover-saturation,.52));
   background:
-    radial-gradient(ellipse 35% 54% at var(--glow-top),var(--edge-glow),transparent 81%),
-    radial-gradient(ellipse 35% 52% at var(--glow-bottom),var(--edge-glow),transparent 83%),
+    radial-gradient(ellipse 35% 54% at var(--glow-top),var(--edge-glow),transparent calc(.81 * var(--cover-glow-radius,100%))),
+    radial-gradient(ellipse 35% 52% at var(--glow-bottom),var(--edge-glow),transparent calc(.83 * var(--cover-glow-radius,100%))),
     radial-gradient(ellipse 90% 88% at 59% 49%,var(--aura),transparent),var(--sky);
 }
 .cover-dust {
-  --dust-size:calc(42% + 58% * var(--cover-active,0));
+  --dust-size:calc(42% + 58% * var(--cover-level));
+  --cover-opacity:calc(var(--dust-opacity,.62) * var(--cover-level));
   inset:0; width:100%; height:100%;
-  opacity:calc(var(--dust-opacity,.62) * var(--cover-active,0));
   mask-repeat:no-repeat;
   mask-position:right top,left bottom;
   mask-size:var(--dust-size) var(--dust-size);
-  mask-image:radial-gradient(ellipse 32% 54% at var(--glow-top),#000b,transparent),
-             radial-gradient(ellipse 42% 50% at var(--glow-bottom),#000c,transparent);
+  mask-image:radial-gradient(ellipse 32% 54% at var(--glow-top),#000b,transparent var(--cover-glow-radius,100%)),
+             radial-gradient(ellipse 42% 50% at var(--glow-bottom),#000c,transparent var(--cover-glow-radius,100%));
 }
 [data-theme=light] .project-cover {
   --cover-saturation:var(--cover-active,0);
@@ -62,7 +66,7 @@
   --surface-glow:transparent;
 }
 /* In light mode the background gains color on hover at the same opacity. */
-[data-theme=light] .cover-grid { opacity:.46; }
+[data-theme=light] .cover-grid { --cover-opacity:.46; }
 [data-theme=light] .project-cover::before { filter:saturate(var(--cover-saturation)); }
 [data-theme=dark] :is(.cover-panel,.agent-question,.component-code) { filter:saturate(1.4); }
 .cover-grid use { color:white; opacity:var(--cover-active,0); filter:drop-shadow(0 0 4px #76cdff) drop-shadow(0 0 8px #227bff); }
@@ -156,6 +160,10 @@
   }
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .showcase-card:not([data-pressed]) :is(.cover-grid,.cover-dust) {
+    transition:--cover-level .4s ease,filter .36s ease;
+  }
+
   .agent-card:is(:hover,:focus-visible) .agent-trace { animation:pilot-trace 1s ease-in-out both; }
   .agent-card:is(:hover,:focus-visible) .agent-peak { animation:peak-lift .48s .34s ease-in-out; }
   @keyframes pilot-trace { to { stroke-dashoffset:-1; } }

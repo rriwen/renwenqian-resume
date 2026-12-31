@@ -1,0 +1,62 @@
+.project-lightbox-image {
+  display: block;
+  max-height: calc(100dvh - 12rem);
+  min-height: 0;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+/* SVGs with only a viewBox have no intrinsic pixel limit. */
+.project-lightbox-image[src$=".svg" i] {
+  width: calc(100vw - var(--space-12));
+}
+
+.project-lightbox-crop {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  border-radius: var(--radius-sm);
+  background: white;
+}
+.project-lightbox-crop img {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+.project-lightbox-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+.project-lightbox-zoom-area,
+.project-lightbox-detail {
+  width: calc(100vw - var(--space-12));
+  max-height: calc(100dvh - 12rem);
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-sm);
+}
+.project-lightbox-zoom-area { cursor: grab; user-select: none; }
+.project-lightbox-zoom-area:active { cursor: grabbing; }
+.project-lightbox-zoom-area > .project-lightbox-image,
+.project-lightbox-zoom-area > .project-lightbox-crop {
+  min-width: max(1280px, 150vw);
+  max-width: none;
+  max-height: none;
+}
+.project-lightbox-content > .sql-cover-screen {
+  width: min(calc(100vw - var(--space-12)), calc((100dvh - 12rem) * 2246 / 1408), 2246px);
+}
+.project-lightbox-zoom-area > .sql-cover-screen { width: max(1680px, 150vw); }
+.project-lightbox-detail { max-width: 44rem; background: white; }
+.project-lightbox-detail .sql-cover-query {
+  position: static;
+  display: block;
+  padding: var(--space-4);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  overflow: visible;
+  user-select: text;
+}

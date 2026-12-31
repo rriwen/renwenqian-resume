@@ -11,7 +11,6 @@ import { DataPilotDesignBoards } from './DataPilotDesignBoards'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Check, X } from '@phosphor-icons/react'
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
-import { ProjectAnchorNav } from './ProjectAnchorNav'
 import { factsFromRows, ProjectLayout } from './ProjectLayout'
 import { DataPilotPartMenu } from './DataPilotPartMenu'
 import { getDataPilotContent, DATA_PILOT_VISIBLE_PARTS, type DataPilotPart, type DataPilotSection } from '../../data/projects/dataPilot'
@@ -23,6 +22,7 @@ import { ScreenshotCarousel } from './ScreenshotCarousel'
 import { DataAgentPrototype } from './DataAgentPrototype'
 import { TermTooltip } from './TermTooltip'
 import { ProjectLightbox } from './ProjectLightbox'
+import { useProjectOverlay } from '../../hooks/useProjectOverlay'
 import { ProjectGallery } from './ProjectGallery'
 import { LoadingImage } from './LoadingImage'
 
@@ -73,7 +73,7 @@ const canvasExploreQuotes = [
 ] as const
 
 function InfiniteCanvasBoard({ src, caption }: { src: string; caption: string }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useProjectOverlay(src)
   const trigger = useRef<HTMLButtonElement>(null)
   return <>
     <figure className="datapilot-canvas-explore" aria-label={caption}>
@@ -165,6 +165,7 @@ export function DataPilotCaseStudy({ locale }: Props) {
   return (
     <main className="datapilot-case-page case-study-page" data-project-slug="dataagent">
       <ProjectLayout slug="dataagent" title={content.title} lead={content.lead} facts={factsFromRows(factsTable)}
+        navigation={{ sections: anchors, label: content.labels.contents, scrollToHash: !preserveTabScroll }}
         titleLink={{ href: 'https://en.oceanbase.com/product/datapilot', hrefLang: 'en', label: '查看产品' }}
         cover={<CaseStudyHeroPalette slug="dataagent"><CaseStudyMediaFrame><DataAgentPrototype /></CaseStudyMediaFrame></CaseStudyHeroPalette>}
         headerControls={navigationParts.length > 1 &&
@@ -187,6 +188,7 @@ export function DataPilotCaseStudy({ locale }: Props) {
             {group.title && <h2 id={`${group.id}-title`}>{group.title}</h2>}
             {renderGroupSections(group.sections, activePart, locale, (section, direction) => (
               <section className={`project-detail-section${section.continuationOf ? ' datapilot-section-continuation' : ''}`} id={section.id} key={section.id} aria-label={section.continuationOf || section.groupIntro ? section.title : undefined} aria-labelledby={section.continuationOf || section.groupIntro ? undefined : `${section.id}-title`}>
+                {section.legacyIds?.map(id => <span key={id} id={id} className="project-detail-anchor-alias" aria-hidden="true" />)}
                 <div className={`project-detail-section-copy${['narrative-clarification', 'narrative-exploration', 'narrative-publishing', 'narrative-diagnosis'].includes(section.id) ? ' datapilot-decision-layout' : ''}`}>
                 {!section.continuationOf && !section.groupIntro && <HeadingTag id={`${section.id}-title`} grouped={Boolean(group.title)}>
                   {group.title ? `${direction}：` : ''}{section.title}
@@ -302,7 +304,6 @@ export function DataPilotCaseStudy({ locale }: Props) {
           </article>
         </div>
       </ProjectLayout>
-      <ProjectAnchorNav sections={anchors} label={content.labels.contents} scrollToHash={!preserveTabScroll} />
     </main>
   )
 }

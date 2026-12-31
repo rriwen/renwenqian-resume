@@ -1,10 +1,11 @@
 import { ProjectLightbox } from './ProjectLightbox'
+import { useProjectOverlay } from '../../hooks/useProjectOverlay'
 import type { ProjectGalleryItem } from '../../data/projectDetails'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
 /** Inline definition available on hover, keyboard focus and touch. */
 export function TermTooltip({ text, definition, title, format, image }: { text: string; definition: string; title?: string; format?: 'formula'; image?: ProjectGalleryItem }) {
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useProjectOverlay(`term:${text}`)
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)
   const tooltip = useRef<HTMLSpanElement>(null)

@@ -317,10 +317,27 @@
   color: var(--text);
   background: var(--plot-bg);
 }
+.maas-model-readout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  min-height: 2.5em;
+  margin: 22px 0 0 -3cqi;
+  padding-top: 12px;
+  border-top: 1px solid var(--plot-grid);
+  color: var(--plot-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.maas-model-readout strong { font-weight: var(--weight-medium); color: var(--text); }
 @container (max-width: 620px) {
   .maas-chart { padding: 14px 14px 18px 50px; }
   .maas-chart-head { display: flex; justify-content: space-between; margin-left: -36px; }
   .maas-chart-head span:first-child { display: none; }
+  .maas-model-readout { margin-left: -36px; gap: 2px 12px; min-height: 56px; font-size: 12px; }
+  .maas-model-readout strong { width: 100%; }
   .maas-y-title { left: -38px; }
   .maas-scatter { font-size: 11px; }
   .maas-region-callout { padding: 7px 10px; border-radius: 8px; }
@@ -344,6 +361,7 @@
   }
 }
 @container (max-width: 300px) {
+  .maas-model-readout { min-height: 72px; flex-direction: column; }
   .maas-region-latency { left: 1%; padding-inline: 4px; font-size: 10px; gap: 2px; }
   .maas-region-balanced { font-size: 10px; }
 }

@@ -1,6 +1,7 @@
-import { createContext, useContext, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useRef, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
 import { ArrowUpRight } from '@phosphor-icons/react'
 import type { ProjectGalleryItem } from '../../data/projectDetails'
+import { useProjectOverlay } from '../../hooks/useProjectOverlay'
 import { MeshGradientBackground } from './MeshGradientBackground'
 import { ProjectGallery } from './ProjectGallery'
 import { ProjectLightbox } from './ProjectLightbox'
@@ -39,7 +40,7 @@ export function CaseStudyGallery({ items, lightboxItems }: { items: ProjectGalle
 
 export function CaseStudyPrototype({ viewportHeight, previewUrl, showOpenLink = true, children, ...props }: ComponentProps<typeof PrototypePreview> & { previewUrl?: string; showOpenLink?: boolean; children?: ReactNode }) {
   const trigger = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useProjectOverlay(props.url)
   const item = { src: props.poster ?? props.url, caption: props.title }
   // Enlarge an embedded frame at its original ratio. A custom diagram opens a separate page.
   const expandedHeight = children == null ? viewportHeight : undefined

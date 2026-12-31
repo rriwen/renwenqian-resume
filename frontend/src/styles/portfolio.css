@@ -525,6 +525,20 @@ body:has(.folio-drawer[open]) { overflow:hidden; }
   .nav-actions .folio-menu { display:flex; }
   .nav-actions { gap:4px; }
   .folio .reading-page-header { top:64px; }
+  .folio .reading-page-header-inner:has(.project-section-menu:only-child) > p { display:block; }
+  .reading-page-header-controls:has(.project-section-menu) {
+    display:flex; align-items:center; gap:var(--space-2); width:auto; margin-inline-start:auto;
+  }
+  .reading-page-header-controls:has(.project-section-menu:not(:only-child)) { flex:1; }
+  .project-section-menu { flex:none; margin-inline-start:auto; }
+  .project-section-menu .dropdown-menu-panel {
+    width:min(280px,100vw - 2 * var(--edge));
+    max-height:calc(100dvh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow:auto; overscroll-behavior:contain;
+  }
+  .project-section-menu .dropdown-menu-panel button {
+    min-height:44px; white-space:normal; overflow-wrap:anywhere; line-height:var(--leading-ui);
+  }
   .project-layout {
     --project-card-gap:var(--space-4);
     grid-template-columns:minmax(0,1fr); gap:var(--project-card-gap);
@@ -798,6 +812,9 @@ html:has(.folio-home) {
   padding-block:calc(var(--bar-size) + var(--section-pad)) var(--section-pad);
   border-top:0;
 }
+.showcase-grid, #work, .lab-stage {
+  width:100%; max-width:1280px; margin-inline:auto;
+}
 /* Keep the scroll targets, grid lines and continuous backgrounds in place. */
 @media screen and (prefers-reduced-motion:no-preference) {
   .folio-sections {
@@ -893,6 +910,35 @@ html:has(.folio-home) {
 .ascii-field {
   position:absolute; z-index:-1; pointer-events:none; user-select:none; overflow:hidden;
 }
+/* Project covers and Lab cards fade from the current pulse on pointer exit. */
+@property --cover-level {
+  syntax:"<number>";
+  inherits:false;
+  initial-value:0;
+}
+@property --cover-glow-radius {
+  syntax:"<percentage>";
+  inherits:false;
+  initial-value:100%;
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .showcase-card:not([data-pressed]) :is(.cover-grid,.cover-dust),
+  .lab-card-ascii {
+    animation:cover-breathe 4.8s ease-in-out infinite paused;
+  }
+  .showcase-card:hover :is(.cover-grid,.cover-dust),
+  .lab-slide:hover .lab-card-ascii { animation-play-state:running; }
+  @keyframes cover-breathe {
+    0%,100% {
+      opacity:var(--cover-opacity);
+      --cover-glow-radius:calc(100% + 9% * var(--cover-level));
+    }
+    50% {
+      opacity:calc(var(--cover-opacity) * (1 - .34 * var(--cover-level)));
+      --cover-glow-radius:calc(100% - 9% * var(--cover-level));
+    }
+  }
+}
 .project-ascii {
   top:calc(var(--bar-size) - 24px); left:calc(-1 * var(--edge));
   width:calc(100% + 2 * var(--edge)); height:var(--section-pad);
@@ -980,7 +1026,7 @@ html:has(.folio-home) {
 .project-info {
   display:flex; flex-direction:column; flex:1; container-type:inline-size;
   padding-block:clamp(24px,2.5vw,48px);
-  padding-inline:clamp(16px,2.5vw,48px) var(--project-inset);
+  padding-inline:max(16px,var(--project-inset)) var(--project-inset);
 }
 .showcase-heading { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
 .showcase-card h3 { line-height:1.15; margin:0; }
@@ -1165,9 +1211,13 @@ html:has(.agent-dialog[open]) { overflow:hidden; }
 .lab-open { position:absolute; inset:0; }
 .folio-lab .ascii-pattern { color:#d9f2ff; }
 .lab-card-ascii {
+  --cover-opacity:calc(.56 * var(--cover-level,0));
+  --lab-glow:ellipse 91% 91% at 0 100%;
+  --lab-radius:var(--cover-glow-radius,100%);
   z-index:auto; bottom:0; left:0; width:min(34%,180px); height:min(50%,132px);
-  opacity:0; visibility:hidden;
-  mask-image:radial-gradient(ellipse 100% 100% at 0 100%,#000 8%,#000a 42%,transparent);
+  opacity:var(--cover-opacity); visibility:hidden;
+  background:radial-gradient(var(--lab-glow),#62e2ff,transparent var(--lab-radius));
+  mask-image:radial-gradient(var(--lab-glow),#000 8%,#000a calc(.42 * var(--lab-radius)),transparent var(--lab-radius));
 }
 .lab-slide[data-lab=trace] .lab-card-ascii { width:56%; height:88%; }
 .lab-slide[data-lab=token] .lab-card-ascii {
@@ -1288,7 +1338,7 @@ html:has(.agent-dialog[open]) { overflow:hidden; }
     color:#fff;
   }
   .lab-slide:hover .lab-number { color:#e1eeff; }
-  .lab-slide:hover .lab-card-ascii { opacity:.56; visibility:visible; }
+  .lab-slide:hover .lab-card-ascii { --cover-level:1; visibility:visible; }
   .lab-slide:hover .lab-illustration { --lab-stroke:1; }
   .lab-slide:hover .token-days button::before { background-color:rgb(255 255 255 / var(--intensity)); }
   .lab-slide:hover .token-days [data-band="-1"]::before { border-color:rgb(255 255 255 / 38%); }
@@ -1300,7 +1350,7 @@ html:has(.agent-dialog[open]) { overflow:hidden; }
 }
 @media(prefers-reduced-motion:no-preference) {
   .lab-slide, .lab-number, .token-days button::before { transition:background-color .16s, color .16s; }
-  .lab-card-ascii { transition:opacity .18s ease,visibility .18s; }
+  .lab-card-ascii { transition:--cover-level .18s ease,visibility .18s; }
   .lab-illustration :is(path,rect,circle) { transition:fill .16s, stroke .16s, stroke-opacity .16s; }
 }
 /* One short gesture per illustration. Leave the grid and captions stationary. */

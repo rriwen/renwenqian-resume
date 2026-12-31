@@ -9,11 +9,12 @@ import {
 import { CaseStudyGallery } from './CaseStudyMedia'
 import { DataPilotJourney } from './DataPilotJourney'
 import { ProjectLightbox } from './ProjectLightbox'
+import { useProjectOverlay } from '../../hooks/useProjectOverlay'
 import { StandardProjectDetail } from './StandardProjectDetail'
 import '../../styles/components/maas.css'
 
 function DeveloperJourney() {
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useProjectOverlay(maasFlow.src)
   const trigger = useRef<HTMLButtonElement>(null)
   return (
     <div className="maas-journey">
@@ -83,6 +84,7 @@ function ProductBoard({ board }: { board: (typeof maasBoards)[keyof typeof maasB
 function ModelPerformance() {
   const { description, regions, models, maxThroughput, maxLatency } = maasModelPerformance
   const [active, setActive] = useState<number | null>(null)
+  const selected = active === null ? null : models[active]
 
   return (
     <figure className="maas-performance" aria-label={description}>
@@ -110,6 +112,7 @@ function ModelPerformance() {
           {models.map(({ name, color, throughput, latency }, index) => (
             <button type="button" key={name} className="maas-model-point" aria-pressed={active === index}
               onClick={() => setActive(active === index ? null : index)} data-side={throughput > maxThroughput / 2 ? 'left' : 'right'}
+              onKeyDown={event => { if (event.key === 'Escape') setActive(null) }}
               title={`示例数据 · ${throughput} tokens/s · ${latency} s`}
               aria-label={`${name}，平均吞吐量 ${throughput} tokens/s，P90 首字延迟 ${latency} 秒`}
               style={{
@@ -123,6 +126,13 @@ function ModelPerformance() {
             </button>
           ))}
         </div>
+        <output className="maas-model-readout" aria-live="polite">
+          {selected ? <>
+            <strong>{selected.name}</strong>
+            <span>平均吞吐量 {selected.throughput} tokens/s</span>
+            <span>P90 首字延迟 {selected.latency} 秒</span>
+          </> : '选择图中的模型，查看吞吐量和首字延迟'}
+        </output>
       </div>
     </figure>
   )

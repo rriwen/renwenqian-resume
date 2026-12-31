@@ -4,7 +4,6 @@ import type { ProjectDetailBlock, ProjectDetailParagraph, ProjectDetailTable, Pr
 import { getProjectTitle, type Project } from '../../data/projects'
 import { DATABASE_OPS_SETUP_IMAGE, getDatabaseOpsVisualCopy } from '../../data/projects/databaseOpsVisual'
 import { useLanguage } from '../../i18n/LanguageContext'
-import { ProjectAnchorNav } from './ProjectAnchorNav'
 import { CaseStudyGallery, CaseStudyHeroPalette } from './CaseStudyMedia'
 import { cellText, factsFromRows, ProjectLayout } from './ProjectLayout'
 import { ProjectGallery } from './ProjectGallery'
@@ -119,6 +118,7 @@ export function DatabaseOpsVisualCaseStudy({ project, detail }: Props) {
 
   return <main className="dbv-page">
     <ProjectLayout slug={project.slug} title={title} lead={copy.intro} facts={factsFromRows(goals.table)}
+      navigation={{ sections: anchors, label: '项目目录' }}
       cover={<CaseStudyHeroPalette slug="databaseops">
         <CaseStudyGallery items={[{ src: project.image, caption: copy.coverCaption, hideCaption: true, transparentBackground: true, previewCrop: { aspectRatio: 1.88, objectPosition: 'top' } }]} />
       </CaseStudyHeroPalette>}
@@ -202,6 +202,5 @@ export function DatabaseOpsVisualCaseStudy({ project, detail }: Props) {
         })}</div>
       </section>
     </ProjectLayout>
-    <ProjectAnchorNav sections={anchors} label={'项目目录'} />
   </main>
 }

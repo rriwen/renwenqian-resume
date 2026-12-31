@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import type { ProjectGalleryItem } from '../../data/projectDetails'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { isGifSrc } from '../../lib/isGifSrc'
+import '../../styles/components/project-lightbox.css'
 
 type Props = {
   items: ProjectGalleryItem[]
@@ -12,51 +13,85 @@ type Props = {
   onClose: () => void
   returnFocusTo: HTMLElement | null
   preview?: ReactNode
+  detail?: { label: string; content: ReactNode }
   captionAction?: ReactNode
 }
 
-export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo, preview, captionAction }: Props) {
+function LightboxImage({ item }: { item: ProjectGalleryItem }) {
+  const region = item.sourceRegion
+  if (region) {
+    return <div className="project-lightbox-crop" style={{
+      width: `min(calc(100vw - var(--space-12)), calc((100dvh - 12rem) * ${region.width / region.height}))`,
+      aspectRatio: `${region.width} / ${region.height}`,
+    }}>
+      <img src={item.src} alt={item.caption} style={{
+        width: `${100 * region.sourceWidth / region.width}%`,
+        left: `${-100 * region.x / region.width}%`,
+        top: `${-100 * region.y / region.height}%`,
+      }} />
+    </div>
+  }
+  return <img className="project-lightbox-image" src={item.src} alt={item.caption}
+    loading={isGifSrc(item.src) ? 'eager' : undefined} decoding="async"
+    style={{ boxShadow: item.transparentBackground ? 'none' : 'var(--shadow-overlay)' }} />
+}
+
+export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo, preview, detail, captionAction }: Props) {
   const { m } = useLanguage()
   const galleryLen = items.length
-  const region = items[index].sourceRegion
-  const canZoom = items[index].zoomable && !region && !preview
-  const [zoomed, setZoomed] = useState(false)
+  const item = items[index]
+  const canZoom = item.zoomable ?? !preview
+  const [mode, setMode] = useState<'fit' | 'zoom' | 'detail'>('fit')
   const zoomArea = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
-  const [lightboxIntrinsic, setLightboxIntrinsic] = useState<{ w: number; h: number } | null>(null)
+  const media = preview ?? <LightboxImage key={index} item={item} />
 
   useEffect(() => {
     // Capture the outside focus before either effect moves it into the dialog.
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const releaseScroll = lockBodyScroll()
-    dialogRef.current?.querySelector('button')?.focus()
+    dialogRef.current?.querySelector('button')?.focus({ preventScroll: true })
     return () => {
       releaseScroll()
       const target = returnFocusTo?.isConnected ? returnFocusTo : previousFocus
-      if (target?.isConnected) target.focus()
+      if (target?.isConnected) target.focus({ preventScroll: true })
     }
   }, [returnFocusTo])
 
   useEffect(() => {
-    setZoomed(false)
-    setLightboxIntrinsic(null)
-    if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.querySelector('button')?.focus()
+    setMode('fit')
+    if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.querySelector('button')?.focus({ preventScroll: true })
   }, [index])
 
   useEffect(() => {
-    if (zoomed) zoomArea.current?.focus({ preventScroll: true })
-  }, [zoomed])
+    zoomArea.current?.focus({ preventScroll: true })
+  }, [mode])
 
   useEffect(() => {
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented || event.repeat) return
+      event.preventDefault()
+      onClose()
+    }
+    // A focused demo receives its own key events. Let its controls consume Escape first.
+    const frame = dialogRef.current?.querySelector('iframe')
+    let frameDocument: Document | null = null
+    const bindFrame = () => {
+      frameDocument?.removeEventListener('keydown', onEscape)
+      frameDocument = frame?.contentDocument ?? null
+      frameDocument?.addEventListener('keydown', onEscape)
+    }
+    bindFrame()
+    frame?.addEventListener('load', bindFrame)
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      onEscape(event)
       if (event.target !== zoomArea.current && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
         event.preventDefault()
         if (event.key === 'ArrowLeft' && index > 0) onChange(index - 1)
         if (event.key === 'ArrowRight' && index < galleryLen - 1) onChange(index + 1)
       }
       if (event.key === 'Tab') {
-        const controls = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], iframe[tabindex="0"]')
+        const controls = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], [tabindex="0"]')
         if (!controls?.length) return
         const first = controls[0]
         const last = controls[controls.length - 1]
@@ -70,7 +105,11 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
       }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      frame?.removeEventListener('load', bindFrame)
+      frameDocument?.removeEventListener('keydown', onEscape)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [index, galleryLen, onChange, onClose])
 
   return createPortal(
@@ -92,7 +131,7 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
         paddingTop: 'max(var(--space-3), env(safe-area-inset-top))',
         paddingBottom: 'max(var(--space-3), env(safe-area-inset-bottom))',
       }}
-      onClick={() => onClose()}
+      onClick={event => { if (event.target === event.currentTarget) onClose() }}
     >
       <button
         type="button"
@@ -100,13 +139,14 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
         onClick={() => onClose()}
         style={{
           position: 'absolute',
+          zIndex: 1,
           top: '10px',
           right: 'max(10px, env(safe-area-inset-right))',
           width: 44,
           height: 44,
           border: 'none',
           borderRadius: 'var(--radius-sm)',
-          background: 'var(--hover-bg)',
+          background: 'var(--neutral-fill)',
           color: 'var(--text)',
           fontSize: 'var(--text-xl)',
           lineHeight: 1,
@@ -125,6 +165,7 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
           }}
           style={{
             position: 'absolute',
+            zIndex: 1,
             left: 'max(10px, env(safe-area-inset-left))',
             top: '50%',
             transform: 'translateY(-50%)',
@@ -132,7 +173,7 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
             height: 44,
             border: 'none',
             borderRadius: 'var(--radius-sm)',
-            background: 'var(--hover-bg)',
+            background: 'var(--neutral-fill)',
             color: 'var(--text)',
             fontSize: 'var(--text-xl)',
             lineHeight: 1,
@@ -155,6 +196,7 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
           }}
           style={{
             position: 'absolute',
+            zIndex: 1,
             right: 'max(10px, env(safe-area-inset-right))',
             top: '50%',
             transform: 'translateY(-50%)',
@@ -162,7 +204,7 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
             height: 44,
             border: 'none',
             borderRadius: 'var(--radius-sm)',
-            background: 'var(--hover-bg)',
+            background: 'var(--neutral-fill)',
             color: 'var(--text)',
             fontSize: 'var(--text-xl)',
             lineHeight: 1,
@@ -176,7 +218,7 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
         </button>
       ) : null}
       <div
-        onClick={(e) => e.stopPropagation()}
+        className="project-lightbox-content"
         style={{
           display: 'flex',
           flexDirection: 'column',
@@ -187,46 +229,24 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
           minHeight: 0,
         }}
       >
-        {canZoom && zoomed ? (
-          <div ref={zoomArea} tabIndex={0} role="region" aria-label="放大图片，使用方向键或滑动查看"
-            className="project-lightbox-zoom-area">
-            <img src={items[index].src} alt={items[index].caption} />
+        {mode === 'fit' ? media : (
+          <div key={mode} ref={zoomArea} tabIndex={0} role="region"
+            aria-label={mode === 'detail' ? detail?.label : '放大图片，使用方向键或滑动查看'}
+            className={mode === 'detail' ? 'project-lightbox-detail' : 'project-lightbox-zoom-area'}
+            onPointerDown={event => {
+              if (mode !== 'zoom' || event.pointerType !== 'mouse' || event.button !== 0) return
+              event.preventDefault()
+              event.currentTarget.setPointerCapture(event.pointerId)
+            }}
+            onPointerMove={event => {
+              const area = event.currentTarget
+              if (event.pointerType === 'mouse' && area.hasPointerCapture(event.pointerId)) {
+                area.scrollBy(-event.movementX, -event.movementY)
+              }
+            }}>
+            {mode === 'detail' ? detail?.content : media}
           </div>
-        ) : preview ?? (region ? (
-          <div style={{ position: 'relative', overflow: 'hidden', flexShrink: 0, width: `min(calc(100vw - 3rem), calc((100dvh - 9rem) * ${region.width / region.height}))`, aspectRatio: `${region.width} / ${region.height}`, borderRadius: 'var(--radius-sm)', background: '#fff' }}>
-            <img src={items[index].src} alt={items[index].caption} style={{ position: 'absolute', display: 'block', maxWidth: 'none', width: `${100 * region.sourceWidth / region.width}%`, height: 'auto', left: `${-100 * region.x / region.width}%`, top: `${-100 * region.y / region.height}%` }} />
-          </div>
-        ) : <img
-          key={index}
-          src={items[index].src}
-          alt={items[index].caption}
-          loading={isGifSrc(items[index].src) ? 'eager' : undefined}
-          decoding="async"
-          onLoad={(e) => {
-            const { naturalWidth, naturalHeight } = e.currentTarget
-            if (naturalWidth > 0 && naturalHeight > 0) {
-              setLightboxIntrinsic({ w: naturalWidth, h: naturalHeight })
-            }
-          }}
-          style={{
-            maxWidth: lightboxIntrinsic ? `min(100%, ${lightboxIntrinsic.w}px)` : '100%',
-            maxHeight: lightboxIntrinsic
-              ? `min(min(calc(100dvh - 8.5rem), 85dvh), ${lightboxIntrinsic.h}px)`
-              : 'min(calc(100dvh - 8.5rem), 85dvh)',
-            width: 'auto',
-            height: 'auto',
-            objectFit: 'contain',
-            objectPosition: 'center',
-            display: 'block',
-            borderRadius: 'var(--radius-sm)',
-            boxShadow: items[index].transparentBackground ? 'none' : 'var(--shadow-overlay)',
-            ...(isGifSrc(items[index].src)
-              ? {
-                  imageRendering: 'smooth',
-                }
-              : {}),
-          }}
-        />)}
+        )}
         <p
           style={{
             margin: 0,
@@ -238,14 +258,18 @@ export function ProjectLightbox({ items, index, onChange, onClose, returnFocusTo
             letterSpacing: '0.01em',
           }}
         >
-          {items[index].caption}
+          {item.caption}
         </p>
-        {canZoom && (
-          <button type="button" className="ui-button" aria-pressed={zoomed}
-            onClick={() => setZoomed(value => !value)}>
-            {zoomed ? '适应屏幕' : '放大查看'}
+        {canZoom && <div className="project-lightbox-actions">
+          <button type="button" className="ui-button" aria-pressed={mode === 'zoom'}
+            onClick={() => setMode(mode === 'zoom' ? 'fit' : 'zoom')}>
+            {mode === 'zoom' ? '适应屏幕' : '放大查看'}
           </button>
-        )}
+          {detail && <button type="button" className="ui-button" aria-pressed={mode === 'detail'}
+            onClick={() => setMode(mode === 'detail' ? 'fit' : 'detail')}>
+            {mode === 'detail' ? '返回预览' : detail.label}
+          </button>}
+        </div>}
         {captionAction}
       </div>
     </div>,

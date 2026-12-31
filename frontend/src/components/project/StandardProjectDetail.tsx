@@ -20,7 +20,6 @@ import { SqlInteractionDemo } from './SqlInteractionDemo'
 import { ProjectArchitecture } from './ProjectArchitecture'
 import { ScreenshotCarousel } from './ScreenshotCarousel'
 import { PrototypePreview } from './PrototypePreview'
-import { ProjectAnchorNav } from './ProjectAnchorNav'
 import { cellText, ProjectLayout } from './ProjectLayout'
 import { getProjectAnchors } from '../../data/projectAnchors'
 import { getCaseStudyIntroduction } from '../../data/projects/caseStudyPresentation'
@@ -279,11 +278,11 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
   return (
     <main className="datapilot-case-page project-detail-standard-page case-study-page" data-project-slug={project.slug}>
       <ProjectLayout slug={heroProject.slug} title={title} lead={lead} facts={facts}
+        navigation={{ sections: anchors, label: '项目目录' }}
         readingTitle={readingTitle} headerControls={headerControls}
         titleLink={link ? { href: link, label: detail.demoUrl ? '体验交互原型' : '查看产品' } : undefined}
         cover={!detail.hideOverviewMedia && <CaseStudyHeroPalette slug={heroProject.slug}>
           {overviewMedia ?? (detail.overviewPrototype ? <CaseStudyMediaFrame><PrototypePreview {...detail.overviewPrototype} /></CaseStudyMediaFrame>
-            : ['design-token', 'design-md'].includes(project.slug) ? <CaseStudyPlaceholder title={title} />
             : <CaseStudyGallery items={[{ ...heroImage, hideCaption: true, previewCrop: { aspectRatio: heroProject.slug === 'text2sql' ? 2 : 1.88, objectPosition: 'top' } }]} />)}
         </CaseStudyHeroPalette>}
       >
@@ -375,7 +374,6 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
           </section>}
         </article>
       </ProjectLayout>
-      <ProjectAnchorNav sections={anchors} label={'项目目录'} />
     </main>
   )
 }

@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import type { ProjectGalleryItem } from '../../data/projectDetails'
+import { useProjectOverlay } from '../../hooks/useProjectOverlay'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { SqlSyntax } from '../sql-prototype/SqlSyntax'
 import { CaseStudyMediaFrame } from './CaseStudyMedia'
@@ -31,7 +32,7 @@ const lineNumbers = query.split('\n').map((_, i) => i + 1).join('\n')
 export function SqlEditorCover({ image }: { image: ProjectGalleryItem }) {
   const { m } = useLanguage()
   const trigger = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useProjectOverlay('sql-cover')
   const screen = <span className="sql-cover-screen">
     <LoadingImage src={image.src} alt={image.caption} width={2246} height={1408} />
     <code className="sql-cover-query">
@@ -43,7 +44,8 @@ export function SqlEditorCover({ image }: { image: ProjectGalleryItem }) {
     <button type="button" className="sql-cover-trigger" ref={trigger}
       aria-label={`${m.workDetail.galleryOpenFullscreenAria}: ${image.caption}`}
       onClick={() => setOpen(true)}>{screen}</button>
-    {open && <ProjectLightbox items={[image]} index={0} onChange={() => {}} onClose={() => setOpen(false)}
-      returnFocusTo={trigger.current} preview={screen} />}
+    {open && <ProjectLightbox items={[{ ...image, zoomable: true }]} index={0} onChange={() => {}} onClose={() => setOpen(false)}
+      returnFocusTo={trigger.current} preview={screen}
+      detail={{ label: '查看 SQL', content: <code className="sql-cover-query"><SqlSyntax code={query} /></code> }} />}
   </CaseStudyMediaFrame>
 }

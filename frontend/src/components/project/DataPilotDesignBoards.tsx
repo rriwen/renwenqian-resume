@@ -1,4 +1,5 @@
 import { ProjectLightbox } from './ProjectLightbox'
+import { useProjectOverlay } from '../../hooks/useProjectOverlay'
 import { PrototypePreview } from './PrototypePreview'
 import { Fragment, useId, useRef, useState } from 'react'
 import type { DataPilotSection } from '../../data/projects/dataPilot'
@@ -41,7 +42,7 @@ function boardImage(board: Board, mobile = false, transparent = false) {
 }
 
 function BoardScreenshot({ src, alt }: { src: string; alt: string }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useProjectOverlay(src)
   const trigger = useRef<HTMLButtonElement>(null)
   return <>
     <button type="button" ref={trigger} className="datapilot-board-portrait datapilot-board-portrait--image" aria-label={`查看原图：${alt}`} onClick={() => setOpen(true)}>

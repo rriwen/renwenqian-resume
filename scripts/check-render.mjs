@@ -282,6 +282,8 @@ async function inspect(page, path, errors) {
     await workbench.getByRole('menuitem', { name: 'Edit report' }).click()
     await report.getByRole('button', { name: 'Save changes' }).waitFor()
     await layout.getByRole('button', { name: '退出交互' }).click()
+    // Closing the dialog returns through history before React unmounts the demo.
+    await layout.locator('dialog iframe').waitFor({ state: 'detached' })
     await preview.contentFrame().locator('.welcome').waitFor()
   }
   await page.waitForFunction(() => [...document.querySelectorAll('main img')].every(img =>

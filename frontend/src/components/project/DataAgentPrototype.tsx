@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { PrototypePreview } from './PrototypePreview'
+import { useProjectOverlay } from '../../hooks/useProjectOverlay'
 
 export function DataAgentPrototype({ workspace = false }: { workspace?: boolean }) {
   const demoUrl = '/prototype/datapilot/DataPilot.html' + (workspace ? '#workspace' : '#report')
   const title = workspace ? '整车需求与装配产能分析' : 'Data Agent'
   const dialog = useRef<HTMLDialogElement>(null)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useProjectOverlay(demoUrl)
   const [revision, setRevision] = useState(0)
   useEffect(() => {
     const hot = import.meta.hot
@@ -14,10 +15,10 @@ export function DataAgentPrototype({ workspace = false }: { workspace?: boolean 
     hot.on('datapilot:updated', refresh)
     return () => hot.off('datapilot:updated', refresh)
   }, [])
-  const show = () => {
-    dialog.current?.showModal()
-    setOpen(true)
-  }
+  useEffect(() => {
+    if (open) dialog.current?.showModal()
+    else dialog.current?.close()
+  }, [open])
   // Once focus enters the same-origin demo, key events stay in that document.
   const bindEscape = (frame: EventTarget) => {
     if (!(frame instanceof HTMLIFrameElement)) return
@@ -35,7 +36,7 @@ export function DataAgentPrototype({ workspace = false }: { workspace?: boolean 
     <div className="case-study-prototype">
       <PrototypePreview key={revision} url={demoUrl} title={`${title} 界面预览`}
         viewportWidth={workspace ? 1520 : 1333} viewportHeight={workspace ? 860 : 700} interactive={false} eager={!workspace} />
-      <button type="button" aria-label={`放大体验 ${title}`} aria-haspopup="dialog" onClick={show}/>
+      <button type="button" aria-label={`放大体验 ${title}`} aria-haspopup="dialog" onClick={() => setOpen(true)}/>
     </div>
     <dialog className="agent-dialog" ref={dialog} aria-label={`${title} 交互原型`}
       onClose={()=>setOpen(false)} onLoadCapture={event=>bindEscape(event.target)}

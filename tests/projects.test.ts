@@ -24,6 +24,20 @@ import { buildSiteCorpus } from '../frontend/src/lib/siteCorpus'
 
 const locales = ['zh'] as const
 
+test('legacy design pages keep their own covers and link to a published engineering section', () => {
+  const engineering = getProjectDetail('aidesignsystem', 'zh')!
+  const ids = getProjectAnchors(engineering, 'zh').map(item => item.id)
+  for (const [slug, anchor] of [['design-token', 'foundations'], ['design-md', 'guidance']]) {
+    const project = getProjectBySlug(slug)!
+    const detail = getProjectDetail(slug, 'zh')!
+    assert.doesNotMatch(JSON.stringify(detail.paragraphs), /内容准备中|配图待补/)
+    assert.ok(existsSync('frontend/public' + project.image))
+    assert.notEqual(project.image, getProjectBySlug('aidesignsystem')!.image)
+    assert.ok(ids.includes(anchor))
+    assert.ok(detail.paragraphs.some(p => Array.isArray(p) && p.some(run => run.href === '/project/aidesignsystem#' + anchor)))
+  }
+})
+
 test('hidden POC retains deep links without entering current chat facts', () => {
   const sections = getDataPilotContent('zh').parts.poc.sections
   assert.deepEqual(new Set(sections.map(section => section.id)), new Set([
