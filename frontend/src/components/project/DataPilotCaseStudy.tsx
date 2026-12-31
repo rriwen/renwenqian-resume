@@ -1,5 +1,6 @@
 import { MeshGradientBackground } from './MeshGradientBackground'
 import { DataPilotDiagnosis } from './DataPilotDiagnosis'
+import { DataPilotDesignLayers, DataPilotInputDiagram, DataPilotTaskStates } from './DataPilotDesignSystem'
 import { DataPilotScenario } from './DataPilotScenario'
 import { DataPilotWorkflow } from './DataPilotWorkflow'
 import { DataPilotDialogueTabs } from './DataPilotDialogueTabs'
@@ -40,6 +41,21 @@ function emphasizeBody(text: string, emphasis: string | string[]) {
       ? [piece]
       : [<strong key={`${word}-${partIndex}-${index}`}>{word}</strong>, piece])
   }), [text])
+}
+
+function renderBodyParagraph(text: string, { bodyLink, bodyDefinition, bodyEmphasis }: DataPilotSection) {
+  const format = (part: string) => {
+    if (bodyDefinition) return defineBody(part, bodyDefinition)
+    return bodyEmphasis ? emphasizeBody(part, bodyEmphasis) : part
+  }
+  if (!bodyLink) return format(text)
+  const { href, label } = bodyLink
+  const link = href.startsWith('/')
+    ? <Link className="datapilot-project-link" to={href}>{label}</Link>
+    : <a className="datapilot-inline-link" href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+  return text.split(label).map((part, index) => <Fragment key={index}>
+    {index > 0 && link}{format(part)}
+  </Fragment>)
 }
 
 function ProductResearch({ research }: { research: NonNullable<DataPilotSection['productResearch']> }) {
@@ -190,9 +206,11 @@ export function DataPilotCaseStudy({ locale }: Props) {
               <section className={`project-detail-section${section.continuationOf ? ' datapilot-section-continuation' : ''}`} id={section.id} key={section.id} aria-label={section.continuationOf || section.groupIntro ? section.title : undefined} aria-labelledby={section.continuationOf || section.groupIntro ? undefined : `${section.id}-title`}>
                 {section.legacyIds?.map(id => <span key={id} id={id} className="project-detail-anchor-alias" aria-hidden="true" />)}
                 <div className={`project-detail-section-copy${['narrative-clarification', 'narrative-exploration', 'narrative-publishing', 'narrative-diagnosis'].includes(section.id) ? ' datapilot-decision-layout' : ''}`}>
-                {!section.continuationOf && !section.groupIntro && <HeadingTag id={`${section.id}-title`} grouped={Boolean(group.title)}>
-                  {group.title ? `${direction}：` : ''}{section.title}
-                </HeadingTag>}
+                {!section.continuationOf && !section.groupIntro && (group.title && activePart === 'narrative'
+                  ? <h3 className="datapilot-subheading" id={`${section.id}-title`}>{section.index} {section.title}</h3>
+                  : <HeadingTag id={`${section.id}-title`} grouped={Boolean(group.title)}>
+                    {group.title ? `${direction}：` : ''}{section.title}
+                  </HeadingTag>)}
                 {(activePart === 'narrative' || activePart === 'growth') && section.intro && <p className="datapilot-section-subtitle">{section.intro}</p>}
                 {section.workflow && <DataPilotWorkflow workflow={section.workflow} />}
                 {section.productResearch && <ProductResearch research={section.productResearch} />}
@@ -201,7 +219,7 @@ export function DataPilotCaseStudy({ locale }: Props) {
                   const canvasMedia = section.id === 'narrative-workspace' && paragraphIndex === 0 ? section.evolutionMedia?.find(item => item.src?.includes('infinite-canvas')) : undefined
                   return <Fragment key={paragraph}>
                     {heading && <h3 className="datapilot-subheading">{paragraphIndex + (section.productResearch ? 2 : 1)}. {heading}</h3>}
-                    <p>{section.bodyLink ? paragraph.split(section.bodyLink.label).map((part, index) => <span key={index}>{index > 0 && <a className="datapilot-inline-link" href={section.bodyLink!.href} target="_blank" rel="noopener noreferrer">{section.bodyLink!.label}</a>}{part}</span>) : section.bodyDefinition ? defineBody(paragraph, section.bodyDefinition) : section.bodyEmphasis ? emphasizeBody(paragraph, section.bodyEmphasis) : paragraph}</p>
+                    <p>{renderBodyParagraph(paragraph, section)}</p>
                     {canvasMedia?.src && <InfiniteCanvasBoard src={canvasMedia.src} caption={canvasMedia.caption} />}
                   </Fragment>
                 })}
@@ -209,6 +227,9 @@ export function DataPilotCaseStudy({ locale }: Props) {
                 {section.adoptionResult && section.bullets?.slice(1).map(paragraph => <p key={paragraph}>{paragraph}</p>)}
                 {section.groupIntro && !['continuous-dialogue', 'agent-troubleshooting'].includes(section.group?.id ?? '') && section.steps && <ul className="qa-overview-labels">{section.steps.map(step => <li key={step.title}><strong>{step.title}{'：'}</strong><span>{step.detail}</span></li>)}</ul>}
                 {section.diagram && section.id === 'overview' ? <DataPilotJourney diagram={section.diagram} /> : null}
+                {section.id === 'narrative-design-layers' && section.steps && <DataPilotDesignLayers layers={section.steps} />}
+                {section.id === 'narrative-design-input' && section.steps && <DataPilotInputDiagram zones={section.steps} />}
+                {section.id === 'narrative-design-task-states' && <DataPilotTaskStates />}
                 {section.afterDiagram && <div className="case-study-introduction">{section.afterDiagram.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>}
                 {section.table && !['narrative-experience-goals', 'overview', 'narrative-overview', 'narrative-summary'].includes(section.id) ? <DetailTable table={section.table} titleId={`${section.groupIntro ? group.id : section.id}-title`} /> : null}
                 {section.afterTable && <p>{section.afterTable}</p>}

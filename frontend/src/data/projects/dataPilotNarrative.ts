@@ -1,6 +1,49 @@
 import { productionMorningScenario } from './dataPilotScenario'
 import type { DataPilotSection } from './dataPilot'
 
+function morningWorkspace(scene: 'selection' | 'report' | 'preview' | 'target' | 'changes' | 'history', title: string) {
+  return {
+    url: `/prototype/datapilot/DataPilot.html#morning/${scene}`,
+    title: `DataPilot · ${title}`,
+    viewportWidth: scene === 'report' ? 852 : 1198,
+    viewportHeight: scene === 'report' ? 636 : 870,
+  }
+}
+
+// Only the rule for each state is included in the case study corpus. The dialogues illustrate the morning scenario.
+export const agentStateExamples = [
+  {
+    id: 'clarify', title: '等待澄清', detail: '列出可选口径，等用户确认',
+    question: '昨天冰箱工厂达标了吗？',
+    answer: '昨天合格入库 11,640 台，晨会达标线是 98%。两版计划的产量可能不同，要按哪一版判断？',
+  },
+  {
+    id: 'running', title: '执行中', detail: '显示当前步骤，允许展开或停止',
+    question: '按产线和班次拆开看，哪里缺口最大？',
+    answer: '已读取 3 条产线的入库记录，正在逐班次与晨会冻结版计划对比。',
+  },
+  {
+    id: 'partial', title: '部分完成', detail: '保留已有结果，指出还缺什么',
+    question: 'B 线夜班少产了多少？跟停机有关吗？',
+    answer: 'B 线夜班比计划少 320 台。设备日志还没查到，暂时无法判断缺口是否与停机有关。',
+  },
+  {
+    id: 'failed', title: '执行失败', detail: '说明原因，给出重试条件',
+    question: '查一下昨天全厂的设备日志。',
+    answer: '设备日志查询超时，未返回记录。可以缩小查询范围，只查缺口最大的 B 线夜班。',
+  },
+  {
+    id: 'generated', title: '生成完成', detail: '在成果卡片中查看或编辑草稿',
+    question: '在晨会看板里加上各产线的缺口，存成草稿。',
+    answer: '新草稿已生成并保存。你可以核对各产线的缺口，团队仍在使用 V2。',
+  },
+  {
+    id: 'confirm', title: '等待确认', detail: '列出变更范围，由用户决定是否发布',
+    question: '加上 B 线夜班的缺口，发布给团队。',
+    answer: '草稿已新增「B 线夜班缺口」，其他图表保持不变。确认发布 V3，替换团队正在使用的 V2 吗？',
+  },
+] as const
+
 /** An alternative reading path; original sections remain the source for evidence and metrics. */
 export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotSection[] {
   const find = (id: string) => {
@@ -11,13 +54,18 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
   const section = (id: string, title: string, body: string, extra: Partial<DataPilotSection> = {}): DataPilotSection => ({
     id: `narrative-${id}`, index: '', title, intro: '', body, images: [], ...extra,
   })
+  const inputGuide = (scene: string, title: string) => ({
+    url: `/prototype/datapilot/DataPilot.html#input/${scene}`, title: `DataPilot · ${title}`, viewportWidth: 384, viewportHeight: 576,
+  })
   const results = find('role')
+  const designSystem = { id: 'narrative-design-system', title: 'AI 设计系统' }
   return [
     section('summary', '项目背景',
       'Data Agent 面向有数据分析和汇报需求的企业用户，帮助企业分析人员通过对话查询和分析数据，将结果整理成可定期更新、可持续使用的智能分析应用（报告、数字大屏等）。'),
     section('overview', '项目背景',
       '产品早期基于 Text2SQL，支持自然语言问数和图表生成。我在客户试用与访谈发现：用户拿到结果后仍会在 Excel、PPT 中整理分析数据用于汇报，同时也可能持续产生新的取数需求。因此我提出增加报告智能生成能力，将一次问数延伸为「分析—整理—分享—继续分析」的过程，帮助分析师完成连续任务。', {
         continuationOf: 'narrative-summary',
+        bodyLink: { label: 'Text2SQL', href: '/project/text2sql' },
         bodyEmphasis: ['我提出增加报告智能生成能力'],
       }),
     section('problem', '项目背景', '', {
@@ -60,7 +108,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         table: {
           columns: ['项目', '说明'],
           rows: [
-            { id: 'responsibilities', cells: ['我的职责', '负责产品形态、问答体验、设计系统\n参与客户验证和核心流程前端实现'] },
+            { id: 'responsibilities', cells: ['我的职责', '负责产品形态、问答体验、设计系统\n参与客户验证和核心流程前端实现\n负责海外 SaaS 自助体验'] },
             { id: 'stage', cells: ['产品阶段', '从 0 到 1 完成产品落地\n在多家企业完成私有化部署'] },
             { id: 'results', cells: ['我的成果', `应用发布转化率 ${results.adoptionResult!.before}% → ${results.adoptionResult!.after}%`] },
           ],
@@ -121,16 +169,99 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         designBoardsLayout: 'stacked',
         hideDesignBoardContext: true,
         designBoards: [
-          { title: '澄清歧义', description: '用户表达模糊的情况下，Agent 问太少容易出错、问太多会打断，因此根据对结果准确性的影响判断是否需要澄清。', screenshotColumns: [
-            { title: '数据口径明确', solutions: ['直接分析'], solutionDescriptions: ['沿用上下文已知条件\n（时间/数据范围）'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-direct', title: '明确口径后直接分析 Demo' }] },
-            { title: '未指定图表', callouts: [{ text: '只影响展示 → 先生成、可切换', top: 40 }], solutions: ['自动选图'], solutionDescriptions: ['按分析目标自动生成图表\n支持切换类型、不打断问答'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-chart', title: '自动生成与切换图表 Demo' }] },
-            { title: '口径有歧义', featured: true, callouts: [{ text: '已有明确条件 → 沿用', top: 27 }, { text: '可能改变结论 → 请求澄清', top: 62 }], solutions: ['必要澄清'], solutionDescriptions: ['向用户确认必要指标口径\n说明不同含义的影响'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-clarify', title: '选择生产计划版本 Demo' }] },
-            { title: '找不到数据', callouts: [{ text: '数据不足 → 引导补充', top: 60 }], solutions: ['引导补充'], solutionDescriptions: ['说明缺失的数据和指标\n用户补充后引导继续分析'], solutionDemos: [{ url: '/prototype/dataagent/?view=clarification-missing', title: '缺少能耗数据时引导补充 Demo' }] },
-          ], problem: '反复确认打断思路，等待时缺少进展反馈。', designRule: '减少无效打断，让等待有反馈、异常可继续。', summary: '在必要确认与直接执行之间取得平衡', visual: '口径选项 / 执行进度 / 异常反馈', rule: '影响计算结果时确认，展示偏好采用默认值' },
-          { title: '输入引导', dimension: { label: '用户意图', start: '模糊', end: '明确' }, description: '不是每个问题都要等用户发出去再补问，也可通过引导把能提前解决的问题先解决。', screenshotColumns: [{ title: '不知道问什么', solutions: ['新对话示例'], solutionDemos: [{ url: '/prototype/dataagent/?view=welcome', title: '新对话交互示例' }], solutionImages: [{ src: '/images/dataagent-new-conversation.png', alt: '新对话界面：任务选择、对象引用、快捷问题与示例对话' }], solutionDescriptions: ['快捷问题与示例对话'] }, { title: '知道要什么，但表达不完整', solutions: ['智能联想', '「/」选择任务'], solutionDemos: [{ url: '/prototype/dataagent/?view=follow-up', title: '生产日报对话与智能联想输入框' }, { url: '/prototype/dataagent/?view=slash-menu', title: '输入斜杠后的任务选择菜单' }], solutionDescriptions: ['TAB 接受联想问题', '搜索任务、技能与 MCP'] }, { title: '知道用什么数据', solutions: ['「@」引用对象'], solutionDemos: [{ url: '/prototype/dataagent/?view=reference-menu', title: '输入 @ 引用数据、指标与知识' }], solutionDescriptions: ['搜索数据、指标与知识'] }], problem: '不知道怎么问，也不清楚可用的数据范围。', designRule: '降低表达门槛，允许先提问、再补充。', summary: '帮助用户表达分析对象、时间与指标', visual: '输入提示 / 示例回填 / 已知条件', rule: '沿用已知条件，必要信息缺失时再澄清' },
+          {
+            title: '澄清歧义',
+            description: '用户表达模糊的情况下，Agent 问太少容易出错、问太多会打断，因此根据对结果准确性的影响判断是否需要澄清。',
+            screenshotColumns: [
+              { title: '条件已明确', solutions: ['直接沿用'], solutionDescriptions: ['沿用上下文中已确认的工厂和生产日期'] },
+              {
+                title: '口径有歧义', featured: true,
+                callouts: [{ text: '已有明确条件 → 沿用', top: 25 }, { text: '可能改变结论 → 请求澄清', top: 78 }],
+                solutions: ['澄清口径'], solutionDescriptions: ['沿用工厂、生产日和达标线，请用户确认按晨会冻结版还是当日调整版计算'],
+                solutionDemos: [{ url: '/prototype/datapilot/DataPilot.html#morning/1', title: 'DataPilot · 确认计划版本', viewportWidth: 420, viewportHeight: 630 }],
+              },
+              {
+                title: '证据不足', callouts: [{ text: '数据不足 → 引导补充', top: 74 }],
+                solutions: ['引导补充'], solutionDescriptions: ['调整版计划量缺失时，提示补充当日计划产量再判断是否达标'],
+                solutionDemos: [{ url: '/prototype/datapilot/DataPilot.html#morning/evidence', title: 'DataPilot · 补充生产数据', viewportWidth: 468, viewportHeight: 240 }],
+              },
+              {
+                title: '未指定图表', callouts: [{ text: '只影响展示 → 先生成可切换', top: 54 }],
+                solutions: ['自动选图'], solutionDescriptions: ['直接生成各产线计划达成率对比图，支持切换图表和表格'],
+                solutionDemos: [{ url: '/prototype/datapilot/DataPilot.html#morning/chart', title: 'DataPilot · 各产线计划达成率', viewportWidth: 468, viewportHeight: 510 }],
+              },
+            ],
+            problem: '同一天的合格入库量，按不同版本的生产计划计算，达标结论可能不同。',
+            designRule: '沿用已知条件，只在影响结论时澄清。证据不足时指出还需补充的数据。',
+            summary: '在必要确认与直接执行之间取得平衡',
+            visual: '确认计划版本 / 产线达成率对比 / 补充调整计划量',
+            rule: '影响计算结果时确认，展示偏好采用默认值',
+          },
+          {
+            title: '上下文管理',
+            description: '连续对话中，用户通常只表达发生变化的部分。围绕这类连续任务，明确分析条件的继承、替换、新增和清除规则。同时在结果中展示当前生效的数据范围与业务口径，帮助用户及时发现偏差。',
+            contextTurns: [
+              {
+                title: '确定初始条件',
+                src: '/images/datapilot-context-factory.png',
+                previewSrc: '/images/datapilot-context-factory-preview.png',
+                caption: '昨天冰箱工厂达标了吗？全厂达成率为 97.0%，距晨会目标还差 120 台。',
+                conditions: ['冰箱工厂', '昨天', '产量达成率'],
+              },
+              {
+                title: '沿用条件，新增分组',
+                src: '/images/datapilot-context-line.png',
+                previewSrc: '/images/datapilot-context-line-preview.png',
+                caption: '哪条产线缺口最大？B 线距晨会目标还差 420 台，缺口主要集中在夜班。',
+                conditions: ['冰箱工厂', '昨天', '产量达成率', '+ 按产线拆分'],
+              },
+              {
+                title: '替换范围，清除分组',
+                src: '/images/datapilot-context-night.png',
+                previewSrc: '/images/datapilot-context-night-preview.png',
+                caption: '只看 B 线夜班。还差多少台？比计划少 320 台，距晨会目标还差 280 台。',
+                conditions: ['冰箱工厂', '昨天', 'B 线', '夜班'],
+              },
+            ],
+            problem: '追问时省略了前面说过的条件，用户难以判断哪些条件仍然生效。',
+            designRule: '沿用未改动的条件，用新值替换同一维度的旧值，补充新条件，移除不再适用的分组。',
+            summary: '从全厂到产线，再到单个班次，逐轮展示当前条件。',
+            visual: '全厂达标情况 / 产线缺口对比 / B 线夜班缺口',
+            rule: '分析范围随追问变化，晨会考核口径保持一致。',
+          },
+          {
+            title: '输入引导',
+            dimension: { label: '用户意图', start: '模糊', end: '明确' },
+            description: '不是每个问题都要等用户发出去再补问，也可通过引导把能提前解决的问题先解决。',
+            screenshotColumns: [
+              {
+                title: '不知道问什么', solutions: ['新对话示例'], solutionDescriptions: ['快捷问题与示例模版'],
+                solutionDemos: [inputGuide('welcome', '新对话示例')],
+              },
+              {
+                title: '知道要什么，但表达不完整', solutions: ['智能联想', '「/」选择任务'],
+                solutionDescriptions: ['TAB 接受联想问题', '搜索任务、技能与 MCP'],
+                solutionDemos: [inputGuide('follow-up', '智能联想'), inputGuide('slash', '选择任务')],
+              },
+              {
+                title: '知道用什么数据', solutions: ['「@」引用对象'], solutionDescriptions: ['搜索数据、指标与知识'],
+                solutionDemos: [inputGuide('reference', '引用对象')],
+              },
+            ],
+            problem: '不知道怎么问，也不清楚可用的数据范围。',
+            designRule: '降低表达门槛，允许先提问、再补充。',
+            summary: '帮助用户表达分析对象、时间与指标', visual: '输入提示 / 示例回填 / 已知条件', rule: '沿用已知条件，必要信息缺失时再澄清',
+          },
           { title: '数据核查', verificationPaths: [
             { title: 'Before', demos: [{ url: '/prototype/dataagent/?view=verification-reason', title: '原因判断 → 支持证据' }] },
-            { title: 'After', captions: [{ label: '展示计算规则，定位口径来源', path: '结果 → 计算规则说明 → 定位口径' }, { label: '区分事实和待核实，给出支持证据', path: '原因判断 → 支持证据' }], demos: [{ url: '/prototype/dataagent/?view=verification-number', title: '结果 → 计算规则说明 → 定位口径' }] },
+            {
+              title: 'After',
+              captions: [
+                { label: '核对计算结果', path: '复算达成率和达标缺口' },
+                { label: '区分事实与推断', path: '有停机记录，主因待查' },
+              ],
+              demos: [{ url: '/prototype/datapilot/DataPilot.html#morning/verification', title: 'DataPilot · 达成率与停机记录核查' }],
+            },
           ], description: '确认了怎么算用户还要能检查有没有算对，需要帮助用户快速判断「数字是否正确」和「解释是否成立」。', problem: '结论难读，依据难查。', designRule: '优先满足阅读，再按需提供核查深度。', summary: '建立从结论、图表到明细的阅读层级', visual: '结论层级 / 图表表达 / 来源展开', rule: '保留本轮口径与来源，区分事实和待核查解释' },
         ],
         bullets: [
@@ -152,7 +283,7 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         ],
       }),
     section('exploration', '方向二：成果可用',
-      '从多轮分析探索到生成一份可用的报告，关键在于 Agent 要选对内容并组织清楚、由人来完成确认和发布。', {
+      '分析师可能进行了十几轮问答，最终只希望将其中几张图表和几个结论保留下来。生成应用的关键在于理解用户最终的交付目标。', {
         anchorTitle: '成果可用',
         designBoardsLayout: 'stacked',
         hideDesignBoardContext: true,
@@ -166,64 +297,30 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
             "visual": "全厂达成率 / 各产线对比 / B 线夜班明细 / 停机影响待核实",
             "rule": "按交付目标筛选内容，发布前由用户确认",
             "screenshotColumns": [],
-            "sharedDemo": {
-              "url": "/prototype/datapilot/DataPilot.html#morning/selection",
-              "title": "DataPilot · 冰箱工厂晨会看板",
-              "viewportWidth": 1198,
-              "viewportHeight": 870
-            }
+            sharedDemo: morningWorkspace('selection', '冰箱工厂晨会看板'),
           },
           {
-            "title": "报告组织",
-            "description": "一份好的报告要让读者能够快速知道三件事，发生了什么、凭什么这么判断、接下来要做什么。用户可以提供模板，Agent 也可以按默认规则进行生成。",
-            "problem": "结果零散，仍需重新整理才能汇报。",
-            "designRule": "从零散结果形成完整表达",
-            "summary": "从零散结果形成完整表达",
-            "visual": "结论优先 / 图文对应 / 详细解读",
-            "rule": "从零散结果形成完整表达",
-            "screenshotColumns": [],
-            "sideBands": [
-              { "label": "数据范围" },
-              { "label": "核心结论" },
-              { "label": "数据分析" },
-              { "label": "下一步行动" }
-            ],
-            "sharedDemo": {
-              "url": "/prototype/dataagent/?view=application",
-              "title": "冰箱生产日报 · 应用区展示",
-              "viewportWidth": 1120,
-              "viewportHeight": 740
-            }
+            title: '报告组织',
+            description: '一份好的报告要让读者快速看清三件事，发生了什么、凭什么这么判断、接下来要做什么。用户可以提供模板，也可以让 Agent 按默认结构生成。',
+            problem: '结果零散，仍需重新整理才能汇报。',
+            designRule: '从零散结果形成完整表达',
+            summary: '从零散结果形成完整表达',
+            visual: '结论优先 / 图文对应 / 详细解读',
+            rule: '从零散结果形成完整表达',
+            screenshotColumns: [],
+            sideBands: ['数据范围', '核心结论', '数据分析', '下一步行动'].map(label => ({ label })),
+            sharedDemo: morningWorkspace('report', '冰箱工厂生产日报'),
           },
           {
-            "title": "预览发布",
-            "dimension": {
-              "label": "用户修改确认",
-              "start": "草稿态",
-              "end": "可发布"
-            },
-            "description": "Agent 负责生成，用户负责发布。界面明确展示数据更新时间、刷新异常和待发布状态，并提供发布入口，由用户确认，避免将 Agent 完成的直接对外发布。",
-            "problem": "分不清草稿与对外可见版本，担心数据与解读不同步。",
-            "designRule": "把生成完成与对外可用分开",
-            "summary": "把生成完成与对外可用分开",
-            "visual": "中间报告与右侧对话",
-            "rule": "把生成完成与对外可用分开",
-            "screenshotColumns": [
-              {
-                "title": "",
-                "solutions": [
-                  "中间报告与右侧对话"
-                ],
-                "solutionDemos": [
-                  {
-                    "url": "/prototype/dataagent/?view=report-chat",
-                    "title": "中间报告与右侧对话",
-                    "viewportWidth": 1280,
-                    "viewportHeight": 640
-                  }
-                ]
-              }
-            ]
+            title: '预览发布',
+            description: 'Agent 生成日报草稿后，分析师可以对照原始数据核查产量、达成率和缺口。确认内容与分享范围后，再发布给团队。',
+            problem: '分不清草稿与对外可见版本，担心数据与解读不同步。',
+            designRule: '把生成完成与对外可用分开',
+            summary: '把生成完成与对外可用分开',
+            visual: '左侧核查清单与右侧日报草稿',
+            rule: '由用户确认发布',
+            screenshotColumns: [],
+            sharedDemo: morningWorkspace('preview', '日报核查与发布'),
           }
         ],
         bullets: [
@@ -249,105 +346,38 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         hideDesignBoardContext: true,
         designBoards: [
           {
-            "title": "明确对象",
-            "description": "用户选中图表或部分区域，再对话修改；追问只返回分析，明确要求修改才更新草稿；修改前说明范围。",
-            "problem": "难以准确描述位置，继续追问时担心已有报告被误改。",
-            "designRule": "指向内容，也明确修改意图",
-            "summary": "指向内容，也明确修改意图",
-            "visual": "明确操作对象 / 区分追问与修改 / 确认影响范围",
-            "rule": "指向内容，也明确修改意图",
-            "screenshotColumns": [
-              {
-                "title": "",
-                "featured": true,
-                "callouts": [{ "text": "选择修改对象", "detail": "可引用到对话，也可框选区域修改", "top": 20, "hideNumber": true }],
-                "solutions": [
-                  "明确操作对象"
-                ],
-                "solutionDemos": [
-                  {
-                    "url": "/prototype/dataagent/?view=application&select=1",
-                    "title": "冰箱生产日报",
-                    "viewportWidth": 1024,
-                    "viewportHeight": 677
-                  }
-                ]
-              },
-              {
-                "title": "",
-                "callouts": [{ "text": "追问只分析、不修改", "top": 8 }],
-                "solutions": [
-                  "区分追问与修改"
-                ],
-                "solutionDemos": [
-                  {
-                    "url": "/prototype/dataagent/?view=report-followup",
-                    "title": "区分追问与修改 · 本地交互演示"
-                  }
-                ]
-              },
-              {
-                "title": "",
-                "callouts": [{ "text": "明确选择对象", "top": 0 }],
-                "solutions": [
-                  "确认影响范围"
-                ],
-                "solutionDemos": [
-                  {
-                    "url": "/prototype/dataagent/?view=report-impact",
-                    "title": "确认影响范围 · 本地交互演示"
-                  }
-                ]
-              }
-            ]
+            title: '明确对象',
+            description: '选中图表后，分析师可以引用它继续追问，也可以要求修改。追问只返回分析，修改前先说明会影响哪些内容。',
+            problem: '难以准确描述位置，继续追问时担心已有报告被误改。',
+            designRule: '指向内容，也明确修改意图',
+            summary: '选中图表后区分追问与修改',
+            visual: '图表引用 / 追问 / 确认修改范围',
+            rule: '确认对象和范围后再修改',
+            screenshotColumns: [],
+            sharedDemo: morningWorkspace('target', '选择图表与确认修改范围'),
           },
           {
-            "title": "变更反馈",
-            "showSolutionLabels": true,
-            "description": "让用户知道 Agent 正在改什么，并在完成后核对改动。改动先进入草稿，发布后团队才会看到。",
-            "problem": "修改后难以判断结果是否符合预期，也不清楚是否已经生效。",
-            "designRule": "让用户看得见变化，也知道何时生效",
-            "summary": "让用户看得见变化，也知道何时生效",
-            "visual": "进度可见 / 变化可对照 / 区分草稿与发布",
-            "rule": "让用户看得见变化，也知道何时生效",
-            "screenshotColumns": [
-              {
-                "title": "",
-                "solutions": [
-                  "进度可见",
-                  "变化可对照"
-                ],
-                "solutionQuestions": ["在改什么？", "改了什么？"],
-                "combinedDemo": {
-                  "url": "/prototype/dataagent/?view=report-change-workspace",
-                  "title": "报告修改进度与变更对照",
-                  "viewportWidth": 1000,
-                  "viewportHeight": 640
-                }
-              },
-              {
-                "title": "",
-                "solutions": [
-                  "区分草稿与发布"
-                ],
-                "solutionQuestions": ["什么时候看？"],
-                "solutionDemos": [
-                  {
-                    "url": "/prototype/dataagent/?view=report-version-preview",
-                    "title": "报告右上角：版本选择与发布",
-                    "viewportWidth": 400,
-                    "viewportHeight": 530
-                  }
-                ]
-              }
-            ],
-            "followingParagraphs": [
-              {
-                "title": "版本回滚",
-                "body": "刚完成的修改可撤销，更早的版本可恢复。恢复结果先放进草稿，用户核查后再决定是否发布。"
-              }
-            ]
-          }
+            title: '变更反馈',
+            description: '让用户知道 Agent 正在改什么，并在完成后核对改动。改动先进入草稿，发布后团队才会看到。',
+            problem: '修改后难以判断结果是否符合预期，也不清楚是否已经生效。',
+            designRule: '让用户看得见变化，也知道何时生效',
+            summary: '对比修改前后的图表',
+            visual: '进度可见 / 变化可对照 / 区分草稿与发布',
+            rule: '先核对再发布',
+            screenshotColumns: [],
+            sharedDemo: morningWorkspace('changes', '对照看板修改前后'),
+          },
+          {
+            title: '版本回滚',
+            description: '刚完成的修改可撤销，更早的版本可恢复。恢复结果先放进草稿，用户核查后再决定是否发布。',
+            problem: '担心恢复旧版本会直接覆盖团队使用的看板。',
+            designRule: '先预览历史版本，再恢复为草稿',
+            summary: '预览历史版本并恢复为草稿',
+            visual: '版本历史 / 预览 / 恢复为草稿',
+            rule: '发布后才影响团队',
+            screenshotColumns: [],
+            sharedDemo: morningWorkspace('history', '版本历史与恢复草稿'),
+          },
         ],
         bullets: [
           '明确修改对象：支持对话描述或引用图表；对象不唯一，或改动影响其他图表时，先确认范围。',
@@ -374,6 +404,35 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           '沿 Trace 定位步骤：展示步骤、工具调用、耗时和状态，查找慢调用或失败节点。',
           '核对证据，判断下一步：查看输入输出、错误码和已有原因，核对口径，判断是否需要内部团队排查。',
         ],
+      }),
+    section('design-system-intro', designSystem.title,
+      '多角色协同开发时，同一功能的布局和操作顺序容易不一致，为此我统一了 AI 组件的样式和交互规则。', {
+        group: designSystem, groupIntro: true,
+        bodyEmphasis: '统一了 AI 组件的样式和交互规则',
+      }),
+    section('design-layers', '构建分层设计体系', '', {
+        group: designSystem, index: '9.1',
+        steps: [
+          { title: '产品场景', detail: '数据问答、报告生成、看板编辑、异常排查' },
+          { title: '交互模式', detail: '意图澄清、对象引用、工具反馈、人工确认' },
+          { title: 'AI 组件', detail: '智能输入框、执行步骤、结果卡片、应用预览' },
+          { title: '基础组件', detail: '按钮、表单、表格、弹窗、导航' },
+          { title: '视觉基础', detail: '色彩、字体、间距、图标、布局' },
+        ],
+      }),
+    section('design-input', '核心组件设计',
+      '追问 B 线夜班的产量缺口时，分析师需要同时核对生产计划表和产量对比图。我把 AI 输入框分成三个区域，引用对象放在问题上方，工具和模型设置固定在下方，留出中间的空间写问题。', {
+        group: designSystem, index: '9.2', bodyEmphasis: 'AI 输入框',
+        steps: [
+          { title: '上下文区', detail: '核对或移除用 @ 引用的数据和图表。' },
+          { title: '输入区', detail: '直接提问，或说明要修改的内容。' },
+          { title: '操作区', detail: '用 + 上传文件，用 / 选任务，右侧可调整模型和推理强度。' },
+        ],
+      }),
+    section('design-task-states', 'Agent 执行状态规范',
+      'Agent 已经核实 B 线夜班比计划少产 320 台，但查询设备日志时超时了。产量已知、原因待查，整轮分析应显示「部分完成」，只有日志查询这一步显示「执行失败」。\n\n我为六种任务状态分别定义了反馈和操作。分析师可以保留已核实的结果，缩小查询范围，只重试失败的步骤。', {
+        group: designSystem, index: '9.3',
+        steps: agentStateExamples.map(({ title, detail }) => ({ title, detail })),
       }),
     section('delivery', '具体设计交付', '', {
         bullets: [

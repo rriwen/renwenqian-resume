@@ -425,7 +425,7 @@ body:has(.folio-drawer[open]) { overflow:hidden; }
 :root[data-theme="dark"] .datapilot-case-content[data-part="narrative"] {
   --chapter-color:#fff;
 }
-.datapilot-case-content[data-part="narrative"] .project-detail-section-copy > h2 {
+.datapilot-case-content[data-part="narrative"] :is(.project-detail-section-copy,.datapilot-content-group) > h2 {
   font-size:var(--chapter-size);
   font-weight:var(--weight-bold);
   color:var(--chapter-color);
@@ -446,6 +446,11 @@ body:has(.folio-drawer[open]) { overflow:hidden; }
   line-height:1.8;
   color:var(--prose-color);
 }
+.datapilot-project-link {
+  text-decoration:underline dashed;
+  text-underline-offset:3px;
+}
+.datapilot-project-link:is(:hover,:focus-visible) { color:var(--chapter-color); }
 .datapilot-case-content[data-part="narrative"] :is(.project-detail-section-copy, .datapilot-research) > p strong {
   margin-inline:.25em;
   font-size:1.0625em;

@@ -1,6 +1,7 @@
+import { Check, X } from '@phosphor-icons/react'
 import { ProjectLightbox } from './ProjectLightbox'
 import { DataAgentPrototype } from './DataAgentPrototype'
-import { useProjectOverlay } from '../../hooks/useProjectOverlay'
+import { useGalleryOverlay, useProjectOverlay } from '../../hooks/useProjectOverlay'
 import { PrototypeIllustration } from './CaseStudyMedia'
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import type { DataPilotSection } from '../../data/projects/dataPilot'
@@ -61,10 +62,46 @@ function MorningDashboardDemo({ demo }: { demo: NonNullable<Board['sharedDemo']>
     observer.observe(host.current!)
     return () => observer.disconnect()
   }, [])
-  const preview = compact ? { ...demo, viewportWidth: 478, viewportHeight: 2072 } : demo
+  const report = demo.url.endsWith('#morning/report')
+  const preview = compact ? { ...demo, viewportWidth: 478, viewportHeight: report ? 1030 : 2072 } : demo
   return <div ref={host} className="datapilot-morning-dashboard" style={{ aspectRatio: `${preview.viewportWidth} / ${preview.viewportHeight}` }}>
     <DataAgentPrototype morning={preview} inline />
   </div>
+}
+
+function MorningCallout({ number, text }: { number: number; text: string }) {
+  return <>
+    <span className="datapilot-board-callout-number">{number}</span>
+    <span>{text}</span>
+  </>
+}
+
+function ContextFlow({ turns }: { turns: NonNullable<Board['contextTurns']> }) {
+  const [selected, select] = useGalleryOverlay('datapilot-context')
+  const trigger = useRef<HTMLButtonElement | null>(null)
+  return <figure className="datapilot-context-flow" aria-label="DataPilot 冰箱工厂晨会分析的三轮对话截图">
+    <ol>
+      {turns.map((turn, index) => {
+        const previous = turns[index - 1]
+        return <li key={turn.src}>
+          <div className="datapilot-context-step">
+            <span className="datapilot-board-callout-number">{index + 1}</span>{turn.title}
+          </div>
+          <div className="datapilot-context-conditions" role="group" aria-label="当前生效的条件">
+            {turn.conditions.map(condition => <span key={condition}
+              data-changed={previous && !previous.conditions.includes(condition) ? true : undefined}>{condition}</span>)}
+          </div>
+          <button type="button" className="datapilot-context-screenshot" aria-haspopup="dialog"
+            aria-label={`查看第 ${index + 1} 轮对话原图：${turn.caption}`}
+            onClick={event => { trigger.current = event.currentTarget; select(index) }}>
+            <img src={turn.previewSrc ?? turn.src} alt={turn.caption} loading="lazy" decoding="async" />
+          </button>
+        </li>
+      })}
+    </ol>
+    {selected !== null && turns[selected] && <ProjectLightbox items={turns} index={selected}
+      onChange={select} onClose={() => select(null)} returnFocusTo={trigger.current} />}
+  </figure>
 }
 
 export function DataPilotDesignBoards({ section }: { section: DataPilotSection }) {
@@ -81,11 +118,19 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
       {boards.map((item, index) => <section className="datapilot-board-section" data-board-title={item.title} key={item.title} aria-labelledby={`${id}-heading-${index}`}>
         <h3 className="datapilot-subheading" id={`${id}-heading-${index}`}>{++topic}. {item.title}</h3>
         {item.description && <p className="datapilot-board-description">{item.description}</p>}
+        {item.options && <ul className="datapilot-board-options" aria-label={item.title + '方案取舍'} role="list">
+          {item.options.map(option => <li key={option.title}>
+            {option.selected
+              ? <Check size={18} weight="bold" color="var(--option-check, var(--success))" role="img" aria-label="采用" />
+              : <X size={18} weight="bold" color="var(--option-cross, var(--danger))" role="img" aria-label="未采用" />}
+            <span><strong>{option.title}</strong>{option.tradeoff}</span>
+          </li>)}
+        </ul>}
         {item.followingParagraphs?.map(paragraph => <Fragment key={paragraph.title}>
           <h3 className="datapilot-subheading">{++topic}. {paragraph.title}</h3>
           <p className="datapilot-board-description">{paragraph.body}</p>
         </Fragment>)}
-        {item.verificationPaths ? <div className="datapilot-verification-board">
+        {item.contextTurns ? <ContextFlow turns={item.contextTurns} /> : item.verificationPaths ? <div className="datapilot-verification-board">
           {item.dimension && <div className="datapilot-board-intent-scale">
             <span>{item.dimension.start}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.label}</span><span className="datapilot-board-intent-line" aria-hidden="true" /><span>{item.dimension.end}</span>
           </div>}
@@ -95,14 +140,14 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
             <h4>{path.title}</h4>
             <div className={`datapilot-verification-demos datapilot-verification-demos--shared-caption${path.title === 'Before' ? ' datapilot-verification-demos--before' : ''}`}>
               {path.demos.map(demo => {
-                const isReason = demo.url.includes('verification-reason')
-                const isNumber = demo.url.includes('verification-number')
                 return <figure key={demo.url} className={captions.length ? 'datapilot-verification-figure--bubbles' : undefined}>
-                  <PrototypeIllustration url={demo.url} title={demo.title} viewportWidth={isReason ? 380 : isNumber ? 960 : 540} viewportHeight={820} fitHeight />
+                  {demo.url.includes('DataPilot.html#morning/')
+                    ? <DataAgentPrototype morning={{ ...demo, viewportWidth: 800, viewportHeight: 710 }} />
+                    : <PrototypeIllustration url={demo.url} title={demo.title} viewportWidth={380} viewportHeight={820} fitHeight />}
                   {captions.map((caption, captionIndex) => <span
                     key={caption.label}
                     className="datapilot-board-callout datapilot-verification-callout is-right"
-                    style={{ top: `${32 + captionIndex * 50}%` }}
+                    style={{ top: captionIndex === 0 ? '21%' : '64.5%' }}
                   >
                     <span className="datapilot-board-callout-number">{captionIndex + 1}</span>
                     <span className="datapilot-verification-callout-copy">
@@ -117,8 +162,11 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
           })}
         </div> : item.screenshotColumns ? (() => {
           const featuredColumn = item.screenshotColumns.find(column => column.featured)
-            const thumbColumns = featuredColumn ? item.screenshotColumns.filter(column => !column.featured && column.solutionDemos?.[0] && /clarification-(chart|missing)|report-(followup|impact)/.test(column.solutionDemos[0].url)) : null
-            if (featuredColumn?.solutionDemos?.[0] && thumbColumns?.length) {
+          const morning = section.id === 'narrative-clarification'
+          const previewStyle = (demo: { viewportWidth?: number; viewportHeight?: number }) =>
+            morning && demo.viewportWidth && demo.viewportHeight ? { aspectRatio: `${demo.viewportWidth} / ${demo.viewportHeight}` } : undefined
+          const thumbColumns = featuredColumn ? item.screenshotColumns.filter(column => !column.featured && column.solutionDemos?.[0]) : null
+          if (featuredColumn?.solutionDemos?.[0] && thumbColumns?.length) {
             return <div className="datapilot-board-feature-demo" aria-label={`${featuredColumn.solutions[0]}演示区`}>
               <div className="datapilot-board-feature-demo-layout">
               {(item.featureTitle || item.featureDescription) && <div className="datapilot-board-feature-demo-intro">
@@ -126,23 +174,29 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
                 {item.featureDescription && <p>{item.featureDescription}</p>}
               </div>}
               <div className="datapilot-board-feature-demo-main">
-                {featuredColumn.callouts?.map((callout, calloutIndex) => <span key={callout.text} className="datapilot-board-callout is-left" style={{ top: `${callout.top}%` }}>{!callout.hideNumber && <span className="datapilot-board-callout-number">{calloutIndex + 1}</span>}{callout.detail ? <span className="datapilot-verification-callout-copy"><span className="datapilot-verification-callout-label">{callout.text}</span><span>{callout.detail}</span></span> : callout.text}</span>)}
-                <div className="datapilot-board-portrait datapilot-board-portrait--demo">
-                  <PrototypeIllustration url={featuredColumn.solutionDemos[0].url} title={featuredColumn.solutionDemos[0].title} viewportWidth={featuredColumn.solutionDemos[0].viewportWidth ?? 480} viewportHeight={featuredColumn.solutionDemos[0].viewportHeight ?? 780} fitHeight />
+                {featuredColumn.callouts?.map((callout, calloutIndex) => <span key={callout.text} className="datapilot-board-callout is-left" style={{ top: `${callout.top}%` }}>
+                  {morning ? <MorningCallout number={calloutIndex + 1} {...callout} /> : <>
+                    {!callout.hideNumber && <span className="datapilot-board-callout-number">{calloutIndex + 1}</span>}
+                    {callout.detail ? <span className="datapilot-verification-callout-copy"><span className="datapilot-verification-callout-label">{callout.text}</span><span>{callout.detail}</span></span> : callout.text}
+                  </>}
+                </span>)}
+                <div className="datapilot-board-portrait datapilot-board-portrait--demo" style={previewStyle(featuredColumn.solutionDemos[0])}>
+                  {morning ? <DataAgentPrototype morning={featuredColumn.solutionDemos[0]} /> :
+                    <PrototypeIllustration url={featuredColumn.solutionDemos[0].url} title={featuredColumn.solutionDemos[0].title} viewportWidth={featuredColumn.solutionDemos[0].viewportWidth ?? 480} viewportHeight={featuredColumn.solutionDemos[0].viewportHeight ?? 780} fitHeight />}
                 </div>
               </div>
               <div className="datapilot-board-feature-demo-thumbs">
-                {thumbColumns.map(column => {
+                {thumbColumns.map((column, thumbIndex) => {
                   const demo = column.solutionDemos?.[0]
-                  const processOnly = Boolean(demo && demo.url.includes('clarification-chart'))
-                  const compact = Boolean(demo && /clarification-missing|report-(followup|impact)/.test(demo.url))
                   const reportImpact = Boolean(demo?.url.includes('report-impact'))
-                  const reportFollowup = Boolean(demo?.url.includes('report-followup'))
-                  const viewportHeight = processOnly ? 660 : reportImpact ? 210 : reportFollowup ? 650 : 460
-                  return <div className={`datapilot-board-feature-demo-thumb${processOnly ? ' is-process-only' : ''}${compact ? ' is-compact' : ''}${reportImpact ? ' is-input-only' : ''}`} key={column.title || column.solutions[0]}>
-                  {column.callouts?.map(callout => <span key={callout.text} className="datapilot-board-callout is-right" style={{ top: `${callout.top}%` }}>{!reportImpact && !reportFollowup && <span className="datapilot-board-callout-number">{processOnly ? 3 : 4}</span>}{callout.text}</span>)}
-                  {demo ? <div className="datapilot-board-portrait datapilot-board-portrait--demo">
-                    <PrototypeIllustration url={demo.url} title={demo.title} viewportWidth={540} viewportHeight={viewportHeight} fitHeight />
+                  const viewportHeight = reportImpact ? 210 : 650
+                  return <div className={`datapilot-board-feature-demo-thumb ${morning ? 'is-morning' : 'is-compact'}${reportImpact ? ' is-input-only' : ''}`} key={column.title || column.solutions[0]}>
+                  {column.callouts?.map(callout => <span key={callout.text} className="datapilot-board-callout is-right" style={{ top: `${callout.top}%` }}>
+                    {morning ? <MorningCallout number={thumbIndex + 3} {...callout} /> : callout.text}
+                  </span>)}
+                  {demo ? <div className="datapilot-board-portrait datapilot-board-portrait--demo" style={previewStyle(demo)}>
+                    {morning ? <DataAgentPrototype morning={demo} /> :
+                      <PrototypeIllustration url={demo.url} title={demo.title} viewportWidth={540} viewportHeight={viewportHeight} fitHeight />}
                   </div> : column.solutionImages?.[0] ? <BoardScreenshot src={column.solutionImages[0].src} alt={column.solutionImages[0].alt} /> : <div className="datapilot-board-portrait" role="img" aria-label={`${column.solutions[0]}：截图占位`}><span>截图占位</span><small>3:4</small></div>}
                 </div>
                 })}
@@ -171,7 +225,8 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
               <PrototypeIllustration {...combinedDemo} fitHeight />
             </div>}
             {!item.sharedDemo && !combinedDemo && solutions.map((solution, solutionIndex) => solutionDemos?.[solutionIndex] ? <div key={solution} className="datapilot-board-portrait datapilot-board-portrait--demo">
-              <PrototypeIllustration url={solutionDemos[solutionIndex].url} title={solutionDemos[solutionIndex].title} viewportWidth={solutionDemos[solutionIndex].viewportWidth ?? 540} viewportHeight={solutionDemos[solutionIndex].viewportHeight ?? 720} fitHeight={(section.id === 'narrative-clarification' && index <= 1) || solutionDemos[solutionIndex].url.includes('view=report-')} />
+              {solutionDemos[solutionIndex].url.includes('DataPilot.html#input/') ? <DataAgentPrototype morning={solutionDemos[solutionIndex]} /> :
+                <PrototypeIllustration url={solutionDemos[solutionIndex].url} title={solutionDemos[solutionIndex].title} viewportWidth={solutionDemos[solutionIndex].viewportWidth ?? 540} viewportHeight={solutionDemos[solutionIndex].viewportHeight ?? 720} fitHeight={(section.id === 'narrative-clarification' && index <= 1) || solutionDemos[solutionIndex].url.includes('view=report-')} />}
             </div> : solutionImages?.[solutionIndex] ? <BoardScreenshot key={solution} src={solutionImages[solutionIndex].src} alt={solutionImages[solutionIndex].alt} /> : <div key={solution} className="datapilot-board-portrait" role="img" aria-label={`${solution}：3:4 截图占位，待补截图`}>
               <span>截图占位</span><small>3:4</small>
             </div>)}

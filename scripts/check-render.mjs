@@ -45,6 +45,316 @@ async function checkLightAccents(page) {
   await page.getByRole('button', { name: '切换深色模式' }).click()
 }
 
+async function checkDesignSystem(page) {
+  const chapter = page.locator('#narrative-design-system')
+  assert.deepEqual(await chapter.locator('.datapilot-subheading').allTextContents(),
+    ['9.1 构建分层设计体系', '9.2 核心组件设计', '9.3 Agent 执行状态规范'])
+  assert.equal(await page.locator('#narrative-design-system + section #narrative-delivery-title').innerText(), '具体设计交付')
+  assert.equal(await chapter.getByRole('figure').count(), 3)
+  const architecture = chapter.getByRole('figure', { name: 'Data Agent 设计系统' })
+  assert.deepEqual(await architecture.locator('.project-architecture-layer-label').allTextContents(),
+    ['产品场景', '交互模式', 'AI 组件', '基础组件', '视觉基础'])
+  assert.deepEqual(await architecture.locator('.project-architecture-nodes').evaluateAll(rows =>
+    rows.map(row => row.scrollWidth <= row.clientWidth ? row.children.length : 0)), [4, 4, 4, 5, 5])
+  const states = chapter.getByRole('group', { name: '选择任务状态' })
+  assert.equal(await states.getByRole('button').count(), 6)
+  await states.getByRole('button', { name: /部分完成/ }).click()
+  await chapter.getByRole('button', { name: /继续查询/ }).click()
+  assert.match(await chapter.innerText(), /320 台[\s\S]*42 分钟/)
+  await states.getByRole('button', { name: /生成完成/ }).click()
+  await chapter.getByRole('button', { name: /^编辑草稿/ }).click()
+  await chapter.getByRole('button', { name: '取消' }).click()
+  assert.match(await chapter.getByRole('status').innerText(), /继续使用 V2/)
+  await chapter.getByRole('button', { name: '重看示例' }).click()
+  await chapter.getByRole('button', { name: '确认发布 V3' }).click()
+  assert.match(await chapter.getByRole('status').innerText(), /V3 已发布/)
+}
+
+async function checkMorningExamples(page) {
+  const section = page.locator('#narrative-clarification [data-board-title="澄清歧义"]')
+  assert.match(await section.locator('.datapilot-board-description').innerText(), /根据对结果准确性的影响判断是否需要澄清/)
+  assert.equal(await section.locator('.datapilot-board-options').count(), 0)
+  const board = section.locator('.datapilot-board-feature-demo')
+  await board.scrollIntoViewIfNeeded()
+  assert.deepEqual(await board.locator('.datapilot-board-callout').allTextContents(), [
+    '1已有明确条件 → 沿用', '2可能改变结论 → 请求澄清', '3数据不足 → 引导补充', '4只影响展示 → 先生成可切换',
+  ])
+  const preview = scene => board.frameLocator(`iframe[src$="#morning/${scene}"]`)
+  const chart = '.morning-rates .plot svg'
+  const question = '昨天冰箱工厂达标了吗？'
+  const adjusted = '按当日调整版判断。'
+  const clarification = /达标结论可能不同。按哪版计划判断是否达标？$/
+  const navigation = '.head:visible, .rail:visible, .side:visible, .chat > .bar:visible, .mb-nav:visible, .history:visible'
+  assert.equal(await preview(1).locator('.questionBlock .bubble').innerText(), question)
+  assert.match(await preview(1).locator('.mb-turn > p').innerText(), clarification)
+  assert.equal(await preview(1).locator('.composerFoot > p:visible').count(), 0)
+  assert.equal(await preview(1).locator('.questions .question').count(), 2)
+  const flow = preview(1).locator('.trace')
+  assert.deepEqual(await flow.locator(':scope > *').evaluateAll(items => items.map(item => item.tagName)),
+    ['SUMMARY', 'P', 'DETAILS', 'P', 'DETAILS', 'P', 'DETAILS'])
+  assert.deepEqual(await flow.locator('.toolslist > summary').allInnerTexts(),
+    ['Called 2 tools', 'Called 1 tools', 'Called 1 tools'])
+  assert.equal(await flow.locator('.toolslist[open]').count(), 0)
+  assert.doesNotMatch(await preview(1).locator('.mb-turn').innerText(), /未达标|已达标/)
+  await preview('chart').locator(chart).waitFor()
+  assert.equal(await preview('chart').locator('.questionBlock .bubble').innerText(), '对比一下各产线的达成率。')
+  assert.match(await preview('chart').locator('.morning-rates').innerText(), /各产线计划达成率[\s\S]+98%/)
+  assert.deepEqual(await preview('chart').locator('.chart-type-dropdown[open] button:visible').allInnerTexts(),
+    ['柱状图', '折线图', '表格'])
+  assert.equal(await preview('chart').locator('.chart-type-dropdown > summary > svg').evaluate(icon => getComputedStyle(icon).transform), 'none')
+  assert.equal(await preview('evidence').locator('.questionBlock .bubble').innerText(), adjusted)
+  for (const [scene, seconds] of [[1, 25], ['evidence', 6], ['chart', 4]]) {
+    const frame = preview(scene)
+    assert.equal(await frame.locator(navigation).count(), 0)
+    assert.equal(await frame.locator('.log .conversation > .mb-turn').count(), 1)
+    assert.equal(await frame.locator('.trace[open] > summary').innerText(), 'Worked ' + seconds + 's')
+  }
+
+  const dialog = page.locator('dialog.agent-dialog[aria-label^="DataPilot ·"]')
+  const replay = dialog.frameLocator('iframe')
+  for (const [index, scene] of ['factory', 'evidence', 'chart'].entries()) {
+    await board.getByRole('button', { name: /放大体验/ }).nth(index).click()
+    const messages = replay.locator('.log .conversation > .mb-turn')
+    const message = messages.first()
+    await message.locator('.actions:not(.askActs)').waitFor({ state: 'attached' })
+    assert.equal(await messages.count(), 1)
+    assert.equal(await replay.locator(navigation).count(), 0)
+    const details = message.locator('.trace > p').first()
+    await details.waitFor()
+    await message.locator('.trace > summary').click()
+    await details.waitFor({ state: 'hidden' })
+    await message.locator('.trace > summary').click()
+    await details.waitFor()
+    if (scene === 'factory') {
+      assert.equal(await message.locator('.questionBlock .bubble').innerText(), question)
+      assert.match(await message.locator(':scope > p').innerText(), clarification)
+      assert.equal(await replay.locator('.composerFoot > p:visible').count(), 0)
+      const groups = message.locator('.toolslist')
+      assert.equal(await groups.count(), 3)
+      for (const [i, count] of [2, 1, 1].entries()) {
+        const group = groups.nth(i)
+        await group.locator('summary').click()
+        assert.equal(await group.locator('.workitem:visible').count(), count)
+        await group.locator('.workitem').first().click()
+        const dialog = replay.getByRole('dialog')
+        assert.match(await dialog.innerText(), [/Manufacturing Planning Playbook/, /达成率/, /冻结版/][i])
+        await dialog.locator('[data-act="dismiss"]').click()
+        await group.locator('summary').click()
+      }
+      if (page.viewportSize().width > 700) {
+        await replay.getByRole('button', { name: /按晨会冻结版判断/ }).click()
+        assert.match(await messages.nth(1).innerText(), /未达标[\s\S]+97\.0%[\s\S]+还差 120 台/)
+      } else {
+        await replay.getByRole('button', { name: /按当日调整版判断/ }).click()
+        assert.match(await messages.nth(1).innerText(), /请补充当天调整后的计划台数/)
+      }
+    } else if (scene === 'chart') {
+      assert.equal(await message.locator('.questionBlock .bubble').innerText(), '对比一下各产线的达成率。')
+      const menu = replay.locator('.chart-type-dropdown')
+      await replay.locator(chart).waitFor()
+      for (const label of ['折线图', '表格', '柱状图']) {
+        await menu.locator('summary').click()
+        await menu.getByRole('button', { name: label }).click()
+        if (label === '表格') {
+          assert.deepEqual(await message.locator('.morning-rates tbody tr').allInnerTexts(), [
+            'A线\t103.5%\t达标', 'B线\t87.5%\t未达标', 'C线\t100%\t达标',
+          ])
+        } else await replay.locator(chart).waitFor()
+      }
+    } else {
+      assert.equal(await message.locator('.questionBlock .bubble').innerText(), adjusted)
+      await message.locator('.toolslist > summary').click()
+      assert.match(await message.innerText(), /查询当日调整版[\s\S]+暂时无法判断[\s\S]+请补充/)
+      await replay.locator('#prompt').fill('11,800 台')
+      await replay.locator('#prompt').press('Enter')
+      assert.match(await messages.nth(1).innerText(), /已达标[\s\S]+98\.6%[\s\S]+超出目标 76 台/)
+      assert.match(await message.innerText(), /暂时无法判断[\s\S]+请补充/)
+    }
+    await dialog.getByRole('button', { name: '退出交互' }).click()
+    // Wait for history navigation to unmount the portal before leaving the page.
+    await dialog.waitFor({ state: 'detached' })
+  }
+}
+
+async function checkContextFlow(page) {
+  const section = page.locator('#narrative-clarification')
+  assert.deepEqual(await section.locator('.datapilot-board-section > h3').allTextContents(),
+    ['1. 澄清歧义', '2. 上下文管理', '3. 输入引导', '4. 数据核查'])
+  const flow = section.locator('.datapilot-context-flow')
+  await flow.scrollIntoViewIfNeeded()
+  assert.equal(await flow.locator('figcaption').count(), 0)
+  const turns = flow.locator('li')
+  assert.equal(await turns.locator('img[src$="-preview.png"]').count(), 3)
+  const conditions = await turns.evaluateAll(items => items.map(item => {
+    const tags = item.querySelector('.datapilot-context-conditions')
+    return {
+      above: tags.getBoundingClientRect().bottom <= item.querySelector('button').getBoundingClientRect().top,
+      labels: [...tags.children].map(tag => tag.textContent),
+    }
+  }))
+  assert.deepEqual(conditions, [
+    { above: true, labels: ['冰箱工厂', '昨天', '产量达成率'] },
+    { above: true, labels: ['冰箱工厂', '昨天', '产量达成率', '+ 按产线拆分'] },
+    { above: true, labels: ['冰箱工厂', '昨天', 'B 线', '夜班'] },
+  ])
+  await turns.first().getByRole('button').click()
+  const image = page.locator('[role="dialog"] .project-lightbox-image')
+  for (const [index, name] of ['factory', 'line', 'night'].entries()) {
+    if (index) await page.keyboard.press('ArrowRight')
+    await page.locator(`.project-lightbox-image[src$="datapilot-context-${name}.png"]`).waitFor()
+    await image.evaluate(img => img.decode())
+  }
+  await page.keyboard.press('Escape')
+  await image.waitFor({ state: 'detached' })
+}
+
+async function checkInputGuides(page) {
+  const cards = page.locator('#narrative-clarification [data-board-title="输入引导"] .case-study-prototype')
+  const dialog = page.locator('dialog.agent-dialog[aria-label^="DataPilot ·"]')
+  const demo = dialog.frameLocator('iframe')
+  const prompt = demo.locator('#prompt')
+  for (const [index, scene] of ['welcome', 'follow-up', 'slash', 'reference'].entries()) {
+    const card = cards.nth(index)
+    await card.scrollIntoViewIfNeeded()
+    const preview = card.frameLocator(`iframe[src$="#input/${scene}"]`)
+    await preview.locator('#prompt').waitFor()
+    if (scene === 'welcome') {
+      assert.match(await preview.locator('.slogan').innerText(), /有什么问题可以帮你/)
+      const tops = await preview.locator('.chips .pill').evaluateAll(items => items.map(item => item.offsetTop))
+      assert.equal(tops.length, 4)
+      assert.equal(new Set(tops).size, 1, '四个快捷入口应在同一行')
+      assert.equal(await preview.locator('.welcome .question').count(), 3)
+    }
+    if (scene === 'follow-up') await preview.locator('.guide-suggestion kbd').waitFor()
+    if (scene === 'slash' || scene === 'reference') {
+      const titles = scene === 'slash' ? ['智能生成', '技能', 'MCP'] : ['数据', '指标', '知识']
+      await preview.locator('.pop').waitFor()
+      assert.deepEqual(await preview.locator('.pop h4').allInnerTexts(), titles)
+    }
+
+    await card.getByRole('button', { name: /放大体验/ }).click()
+    await prompt.waitFor()
+    if (scene === 'welcome') {
+      const question = demo.locator('.welcome .question').first()
+      const text = await question.innerText()
+      await question.click()
+      assert.equal(await demo.locator('.mb-turn .bubble').innerText(), text)
+    } else if (scene === 'follow-up') {
+      await demo.locator('.guide-suggestion').waitFor()
+      await prompt.press('Tab')
+      assert.equal(await prompt.inputValue(), '哪些产线没有达标，主要差在哪里？')
+      await prompt.press('Enter')
+      await demo.locator('.mb-turn').nth(1).waitFor()
+    } else if (scene === 'slash') {
+      await prompt.fill('/看板')
+      assert.deepEqual(await demo.locator('.pop button').allInnerTexts(), ['创建看板', '生成晨会看板'])
+      await prompt.press('ArrowDown')
+      await prompt.press('Enter')
+      assert.equal((await prompt.inputValue()).trim(), '生成晨会看板')
+    } else {
+      await demo.getByRole('button', { name: '生产计划达成率', exact: true }).click()
+      assert.equal((await prompt.inputValue()).trim(), '对比昨天各产线的')
+      assert.equal(await demo.locator('.taglist .tag').innerText(), '生产计划达成率')
+    }
+    await dialog.getByRole('button', { name: '退出交互' }).click()
+    await dialog.waitFor({ state: 'detached' })
+  }
+}
+
+async function checkVerification(page) {
+  const after = page.locator('.datapilot-verification-path.is-after')
+  await after.scrollIntoViewIfNeeded()
+  const preview = after.frameLocator('iframe[src$="#morning/verification"]')
+  const total = preview.locator('[data-table="total"]')
+  const shifts = preview.locator('[data-table="event"]')
+  await shifts.waitFor()
+  assert.deepEqual(await preview.locator('.trace > summary').allInnerTexts(), ['Worked 25s', 'Worked 20s'])
+  const checkGap = async frame => {
+    const answer = await frame.locator('.mb-turn').first().locator('[data-table="total"] + p').innerText()
+    assert.match(answer, /12,000 − 11,640 = 360 台/)
+    assert.match(answer, /12,000 × 98% = 11,760 台.*11,760 − 11,640 = 120 台/)
+  }
+  await checkGap(preview)
+  assert.match(await total.innerText(), /12,000 台.*11,640 台.*97\.0%.*98%/)
+  assert.match(await shifts.innerText(), /B线 夜班.*84\.0%.*42 分钟/)
+  assert.ok(await shifts.evaluate(table => table.getBoundingClientRect().bottom <= table.ownerDocument.documentElement.clientHeight),
+    '预览应显示完整的夜班停机记录')
+
+  await after.getByRole('button', { name: /放大体验/ }).click()
+  const dialog = page.locator('dialog.agent-dialog[aria-label^="DataPilot ·"]')
+  const replay = dialog.frameLocator('iframe')
+  const summaries = replay.locator('.trace > summary')
+  await summaries.first().waitFor()
+  assert.deepEqual(await summaries.allInnerTexts(), ['Worked 25s', 'Worked 4s', 'Worked 20s'])
+  await checkGap(replay)
+  assert.match(await replay.locator('[data-table="target"] tbody tr').last().innerText(), /全厂合计.*11,760.*11,640.*−120/)
+  await summaries.first().click()
+  await replay.locator('.mb-count').first().click()
+  await replay.locator('.mb-entry').first().waitFor()
+  const events = replay.locator('[data-table="event"]')
+  await events.getByRole('button', { name: '按 达成率 排序' }).click()
+  assert.match(await events.locator('tbody tr').first().innerText(), /B线 夜班/)
+  await dialog.getByRole('button', { name: '退出交互' }).click()
+  await dialog.waitFor({ state: 'detached' })
+}
+
+async function checkDeliveryWorkspaces(page) {
+  async function open(title, scene) {
+    const panel = page.locator(`.datapilot-board-section[data-board-title="${title}"]`)
+    await panel.scrollIntoViewIfNeeded()
+    const demo = panel.locator(`iframe[src$="#morning/${scene}"]`)
+    await demo.evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    const frame = demo.contentFrame()
+    await frame.locator('.mb-dash h1').waitFor()
+    assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1))
+    return frame
+  }
+  const report = await open('报告组织', 'report')
+  assert.match(await report.locator('.delivery-conclusion').innerText(), /11,640 台.*97.00%.*120 台/)
+  assert.equal(await report.locator('.mb-graph svg').count(), 2)
+  assert.match(await report.locator('.mb-next-action').innerText(), /核对 B 线夜班/)
+  const preview = await open('预览发布', 'preview')
+  assert.equal(await preview.locator('.mb-turn [data-act="mb:review"]').count(), 0)
+  await preview.locator('.appTools [data-act="mb:review"]').click()
+  assert.match(await preview.locator('.dialogBody').innerText(), /冰箱工厂生产日报[\s\S]*晨会团队/)
+  await preview.locator('.dialog [data-act="confirm"]').click()
+  assert.equal(await preview.locator('.appTools [data-act="mb:review"]').innerText(), '已发布')
+  assert.match(await preview.locator('.delivery-notice').last().innerText(), /已发布，晨会团队可见/)
+  const target = await open('明确对象', 'target')
+  const act = (frame, key) => frame.locator(`[data-act="mb:delivery:${key}"]`)
+  const send = async text => {
+    await target.locator('#prompt').fill(text)
+    await target.locator('[data-act="send"]').click()
+  }
+  await send('夜班的缺口是多少？')
+  assert.match(await target.locator('.mb-turn').last().innerText(), /280 台.*看板未修改/)
+  await target.locator('[data-plot="plan"]').click()
+  assert.match(await target.locator('.compose .taglist').innerText(), /各产线达成率对比/)
+  await send('把这张图改成表格')
+  await target.locator('.delivery-table').waitFor()
+  assert.match(await target.locator('.delivery-notice').last().innerText(), /已保存为 V2 草稿/)
+  assert.match(await target.locator('.delivery-table').innerText(), /B线.*87.5%/)
+  assert.equal(await target.locator('[data-plot="shifts"]').isVisible(), true)
+  const changes = await open('变更反馈', 'changes')
+  assert.match(await changes.locator('.delivery-table').innerText(), /白班.*-140[\s\S]*夜班.*-280/)
+  await act(changes, 'before').click()
+  assert.ok(await changes.locator('[data-plot="shifts"]').isVisible())
+  await act(changes, 'after').click()
+  assert.ok(await changes.locator('.delivery-table').isVisible())
+  await act(changes, 'undo').click()
+  assert.equal(await changes.locator('.delivery-table').count(), 0)
+  assert.match(await changes.locator('.delivery-notice').last().innerText(), /已撤销上次修改/)
+  const versions = await open('版本回滚', 'history')
+  await act(versions, 'version-1').click()
+  assert.equal(await versions.locator('.delivery-table').count(), 1)
+  await act(versions, 'version-0').click()
+  await act(versions, 'restore').click()
+  assert.match(await versions.locator('.delivery-notice').last().innerText(), /已恢复 V1 的布局.*草稿.*团队正在使用 V2/)
+  assert.equal(await versions.locator('.chat [data-act^="mb:delivery:"]').count(), 0)
+  assert.equal(await versions.locator('.delivery-table').count(), 0)
+  assert.equal(await versions.locator('.appTools [data-act="mb:review"]').innerText(), '发布')
+}
+
 async function checkMorningDashboard(page) {
   const board = page.locator('#narrative-exploration .datapilot-board-section').first()
   await board.scrollIntoViewIfNeeded()
@@ -443,6 +753,13 @@ async function inspect(page, path, errors) {
     if (width > 999) await checkLightAccents(page)
   }
   if (path === '/project/dataagent') {
+    const paths = page.locator('#narrative-problem .datapilot-journey-lanes')
+    assert.deepEqual(await paths.locator('ol').evaluateAll(rails => rails.map(rail => {
+      const steps = [...rail.children].map(step => step.getBoundingClientRect())
+      return steps.every((step, i) => Math.abs(step.top - steps[0].top) < 1 &&
+        (!i || step.left >= steps[i - 1].right)) ? steps.length : 0
+    })), [7, 4], '两条生产分析路径应各自从左向右排列成一行')
+    assert.ok(await paths.locator('.datapilot-path-loop--h').isVisible(), '回路线应保持横向')
     const productLink = page.locator('.project-title-row').getByRole('link', { name: '查看产品' })
     assert.equal(await productLink.textContent(), '')
     assert.ok(await productLink.locator('svg').isVisible(), 'DataPilot 产品链接应显示外跳图标')
@@ -517,6 +834,22 @@ async function inspect(page, path, errors) {
       ), '会话列表与对话区标题应单行显示，超长时省略')
     }
     assert.equal(await planning.locator('.appview .report h1').innerText(), 'Vehicle Demand vs. Capacity')
+    const checkReportTools = async frame => {
+      const tools = frame.locator('.appview .appTools')
+      const stamp = tools.locator('.generated')
+      await stamp.waitFor()
+      assert.match(await stamp.textContent(), /^生成于 \d{4}\/\d{2}\/\d{2} · 16:04$/)
+      assert.deepEqual(await tools.locator('button').evaluateAll(buttons => buttons.map(b => b.title)),
+        ['Version history', 'Add to chat', 'Share link', 'More Actions'])
+      assert.ok(await stamp.evaluate(el => {
+        const bar = el.closest('.appTools')
+        const time = el.getBoundingClientRect()
+        const actions = el.closest('.viewerActions')
+        return time.left - bar.getBoundingClientRect().left <= 16 && getComputedStyle(el).whiteSpace === 'nowrap' &&
+          time.right < bar.querySelector('button').getBoundingClientRect().left && actions.scrollWidth <= actions.clientWidth
+      }), '报告生成时间应在左侧单行显示，并保留右侧操作按钮')
+    }
+    await checkReportTools(planning)
     await layout.getByRole('button', { name: '放大体验 整车需求与装配产能分析' }).click()
     const workbench = layout.frameLocator('dialog iframe')
     const report = workbench.locator('.appview')
@@ -524,6 +857,7 @@ async function inspect(page, path, errors) {
     await report.waitFor({ state: 'hidden' })
     await workbench.locator('.chat .artifactCard .cover').click()
     await report.getByRole('button', { name: 'Demand +10%' }).click()
+    await checkReportTools(workbench)
     assert.match(await report.locator('.report h2 + p').first().innerText(), /30,800.*28,000.*2,800/)
     await report.getByRole('button', { name: 'More Actions' }).click()
     await workbench.getByRole('menuitem', { name: 'Edit report' }).click()
@@ -532,7 +866,13 @@ async function inspect(page, path, errors) {
     // Closing the dialog returns through history before React unmounts the demo.
     await layout.locator('dialog iframe').waitFor({ state: 'detached' })
     await preview.contentFrame().locator('.welcome').waitFor()
+    await checkMorningExamples(page)
+    await checkContextFlow(page)
+    await checkInputGuides(page)
+    await checkVerification(page)
     await checkMorningDashboard(page)
+    await checkDeliveryWorkspaces(page)
+    await checkDesignSystem(page)
   }
   await page.waitForFunction(() => [...document.querySelectorAll('main img')].every(img =>
     !img.getClientRects().length || (img.complete && img.getAttribute('aria-busy') !== 'true')))
@@ -554,8 +894,8 @@ async function inspect(page, path, errors) {
   const expected = minimum.get(path) ?? 0
   if (result.displayed < expected) errors.push(`只显示了 ${result.displayed} 张图片，预期至少 ${expected} 张`)
   if (await page.locator('main .media-load-error:visible').count()) errors.push('页面出现图片加载错误')
-  if (path === '/project/datadevelop?editor=workflow' || path === '/project/dataagent') {
-    const name = path.endsWith('workflow') ? /放大查看任务流编辑器/ : /放大查看报告修改进度与变更对照/
+  if (path === '/project/datadevelop?editor=workflow') {
+    const name = /放大查看任务流编辑器/
     await page.getByRole('button', { name }).click()
     const viewer = page.getByRole('dialog')
     await viewer.getByRole('button', { name: '放大查看', exact: true }).click()

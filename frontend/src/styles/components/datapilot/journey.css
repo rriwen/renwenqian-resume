@@ -163,10 +163,12 @@
 .datapilot-path-legend i[data-actor='ai'] { background: #202124; }
 :root[data-theme='dark'] .datapilot-journey--paths :is(.datapilot-path-example, .datapilot-path-legend) { color: rgb(21 38 63 / .85); }
 .datapilot-case-page .datapilot-journey--paths .datapilot-path-meta :is(.datapilot-path-example, .datapilot-path-legend) { color: inherit; }
-@container datapilot-paths (max-width: 760px) {
+@container (max-width: 760px) {
   .datapilot-path-meta { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 12px; }
   .datapilot-journey--paths .datapilot-path-example { flex: 0 1 auto; }
   .datapilot-path-legend { justify-content: flex-start; }
+}
+@container datapilot-paths (max-width: 760px) {
   .datapilot-path-rail--many,
   .datapilot-path-rail--four { grid-template-columns: minmax(0, 1fr); gap: 28px; justify-items: center; }
   .datapilot-journey--paths li { width: min(100%, 320px); min-height: 64px; padding: 14px 16px; aspect-ratio: auto; }
@@ -187,10 +189,6 @@
   }
   .datapilot-path-guide { margin-inline: 0; }
   .datapilot-journey--paths .datapilot-journey-lane .datapilot-path-note { margin-inline: 0; }
-}
-@container site-main (max-width: 800px) {
-  .datapilot-journey--paths .datapilot-journey-lane:last-child li:nth-child(2) { width: min(100%, 320px); }
-  .datapilot-journey--paths .datapilot-journey-lane:last-child li:nth-child(3) { margin-left: 0; }
 }
 .datapilot-case-content > section > .datapilot-section-continuation { margin-top: 48px; }
 
