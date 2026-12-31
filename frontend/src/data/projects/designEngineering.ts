@@ -125,7 +125,7 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
           table: {
             columns: ['角色', '职责', '成果'],
             rows: [{ id: 'goals-and-role', cells: [
-              'Agent Ready 设计系统\n负责人',
+              'Agent Ready 设计系统负责人',
               '主导设计系统改造\n协同研发建立 AI 交付流程',
               'MaaS 等多产品完成代码交付并上线\n产品设计团队共用 AI 开发交付 SOP',
             ] }],

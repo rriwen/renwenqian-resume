@@ -1,0 +1,21 @@
+/* The portfolio keeps space above the headline and shows it in full from the first frame. */
+.welcomeInner { padding-block: 116px 32px; }
+.slogan span { animation: none; }
+.history .clip, .chat > .bar .title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  mask-image: none;
+}
+
+@media (max-height: 780px) {
+  .welcomeInner { padding-block: clamp(30px, 100dvh - 560px, 110px) 30px; }
+}
+@media (max-width: 760px) {
+  .head .tools, .head .avatar { flex: none; }
+  .head:not(.homehead) .brand { max-width: none; line-height: 1.2; height: auto; }
+  .head:not(.homehead) .brand .clip { white-space: normal; text-wrap: balance; }
+}
+@media (max-width: 340px) {
+  .chips .pill { font-size: 12px; gap: 3px; padding-inline: 3px; }
+}

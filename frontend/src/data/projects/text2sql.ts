@@ -2,6 +2,11 @@ import type { ProjectDetailBlock } from '../projectDetailTypes'
 
 export const text2sqlDetail: ProjectDetailBlock = {
   tags: ['产品设计', 'AI 交互', '复杂流程设计'],
+  overviewFacts: [
+    { label: '我的职责', value: '主导产品设计\n用 Dify 搭建工作流，评估候选模型' },
+    { label: '设计目标', value: '让开发者在编辑器里直接生成和修改 SQL' },
+    { label: '我的成果', value: '设计嵌入式对话与代码差异视图\n用 500 条 BIRD 用例完成模型选型' },
+  ],
   paragraphs: [],
   gallery: [],
   sections: [

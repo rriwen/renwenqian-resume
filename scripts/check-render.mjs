@@ -55,17 +55,38 @@ async function inspect(page, path, errors) {
       ['.project-summary', '.project-case-cover', '.project-body', '.project-pager', '.project-anchor-nav']
         .map(selector => document.querySelector(selector)?.getBoundingClientRect().toJSON()))
     assert.ok(Math.abs(cover.right - width) < 1 && body.top >= cover.bottom - 1, '封面应铺到右侧边缘，正文在其下方')
+    assert.ok(Math.abs(cover.height - cover.width * .47) < 1, '项目首屏封面高度应统一')
+    const groups = page.locator('.project-summary .project-facts > div')
+    assert.equal(await groups.count(), 3, '项目摘要应分三段')
+    assert.ok(await groups.evaluateAll(items => items.every(group => {
+      const lines = [...group.querySelectorAll('dd > ul > li')]
+      return group.querySelector('dt')?.textContent.trim() && lines.length &&
+        lines.every(line => line.textContent.trim() && getComputedStyle(line).listStyleType === 'disc')
+    })), '摘要每段均应有标题与圆点列表')
     if (path === '/project/aidesignsystem') {
       assert.equal(await page.locator('.project-case-cover img').getAttribute('src'), '/images/aidesignsystem-hero.jpg')
       assert.equal(await page.locator('.project-architecture').count(), 1, '设计系统架构图应只出现一次')
       assert.ok(await page.locator('.project-body #context .project-architecture').isVisible(), '设计系统架构图应位于项目背景正文中')
+    }
+    if (path.startsWith('/project/datadevelop')) {
+      const query = page.locator('.project-case-cover .sql-cover-query')
+      await query.waitFor()
+      const sample = await query.textContent()
+      assert.match(sample, /SELECT[\s\S]*JOIN[\s\S]*GROUP BY[\s\S]*ORDER BY/)
+      assert.ok(await query.evaluate(el => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth),
+        'SQL 示例不应截断')
+      await page.locator('.project-case-cover .sql-cover-trigger').click()
+      const expanded = page.getByRole('dialog').locator('.sql-cover-query')
+      await expanded.waitFor()
+      assert.equal(await expanded.textContent(), sample, '全屏预览应保留封面 SQL')
+      await page.keyboard.press('Escape')
+      await expanded.waitFor({ state: 'hidden' })
     }
     // The frame renders synchronously. Check its layers together before the shader starts.
     const frames = await page.evaluate(() => {
       const root = document.querySelector('.project-case-cover')
       const visible = el => !!el?.checkVisibility({ visibilityProperty: true }) && el.clientWidth > 0 && el.clientHeight > 0
       return [...root.querySelectorAll('.case-study-media')]
-        .filter(el => !el.querySelector('.case-study-placeholder'))
         .map(el => ({
           layers: [...el.children].map(child => child.className),
           mesh: !!el.querySelector('.dbv-mesh-gradient'),
@@ -74,7 +95,7 @@ async function inspect(page, path, errors) {
           bar: el.querySelector('.cover-browser-bar')?.getBoundingClientRect().toJSON(),
         }))
     })
-    if (path === '/project/dataagent') assert.equal(frames.length, 1, 'Data Agent 应显示一个项目封面')
+    assert.equal(frames.length, 1, '每个项目应显示一个首屏封面')
     for (const { mesh, ascii, lights, bar, layers } of frames) {
       assert.ok(mesh, '项目封面缺少渐变层，当前图层：' + layers.join(', '))
       assert.ok(ascii, '项目封面应显示 ASCII 背景')
@@ -87,6 +108,10 @@ async function inspect(page, path, errors) {
     }
     if (width > 900) {
       assert.ok(summary.right <= cover.left && cover.left <= body.left, '项目信息与正文应分栏')
+      const navBottom = await page.locator('.folio-nav').evaluate(el => el.getBoundingClientRect().bottom)
+      assert.ok(cover.top - navBottom >= 8, '导航栏和项目封面之间应保留间距')
+      const sidebar = await page.locator('.project-sidebar').boundingBox()
+      assert.ok(Math.abs(frames[0].bar.y - sidebar.y) < 1, '项目封面窗口顶部应与左侧卡片对齐')
       if (anchors) {
         assert.ok(anchors.left >= cover.left && anchors.right < cover.left + cover.width / 2 &&
           anchors.bottom <= height && anchors.bottom > height * .8, '项目目录应在正文左下方')
@@ -171,16 +196,93 @@ async function inspect(page, path, errors) {
     if (width > 999) await checkLightAccents(page)
   }
   if (path === '/project/dataagent') {
+    const productLink = page.locator('.project-title-row').getByRole('link', { name: '查看产品' })
+    assert.equal(await productLink.textContent(), '')
+    assert.ok(await productLink.locator('svg').isVisible(), 'DataPilot 产品链接应显示外跳图标')
+    assert.equal(await productLink.getAttribute('href'), 'https://en.oceanbase.com/product/datapilot')
+    assert.equal(await productLink.getAttribute('target'), '_blank')
+    assert.ok(await productLink.evaluate(el =>
+      Math.abs(el.getBoundingClientRect().right - el.parentElement.getBoundingClientRect().right) < 1
+    ), '产品链接应靠标题行右侧对齐')
+    const arrowColor = () => productLink.locator('svg').evaluate(el => getComputedStyle(el).color)
+    const idleColor = await arrowColor()
+    await productLink.hover()
+    assert.equal(await arrowColor(), idleColor, '悬停时应保持产品箭头的原色')
+    assert.equal(await productLink.evaluate(el => getComputedStyle(el, '::after').content), '"查看产品"')
+    const cover = page.locator('.project-case-cover')
+    const preview = cover.locator('.case-study-prototype iframe')
+    const demoUrl = '/prototype/datapilot/DataPilot.html#report'
+    assert.equal(await preview.getAttribute('src'), demoUrl)
+    const workspace = preview.contentFrame()
+    await workspace.getByPlaceholder('Describe the report you want to create').waitFor()
+    assert.equal(await workspace.locator('.history').count(), 5, '封面应只显示五条模拟对话')
+    const inputBottom = await preview.evaluate(frame => {
+      const rect = frame.getBoundingClientRect()
+      const input = frame.contentDocument.querySelector('.compose').getBoundingClientRect()
+      return rect.top + input.bottom * rect.height / frame.clientHeight
+    })
+    const fadeTop = await cover.evaluate(el =>
+      el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el, '::after').height))
+    assert.ok(inputBottom <= fadeTop, '封面渐隐不应遮挡 DataPilot 输入框')
     await page.getByRole('button', { name: '放大体验 Data Agent' }).click()
     const dialog = page.getByRole('dialog', { name: 'Data Agent 交互原型' })
-    await dialog.locator('.is-interactive iframe').waitFor()
-    await dialog.frameLocator('iframe').locator('.asset-panel-toggle').waitFor({ state: 'attached' })
-    assert.equal(await dialog.frameLocator('iframe').locator('html').getAttribute('data-theme'),
-      await page.locator('html').getAttribute('data-theme'), '原型主题与页面不符')
+    assert.equal(await dialog.locator('.is-interactive iframe').getAttribute('src'), demoUrl)
+    const demo = dialog.frameLocator('iframe')
+    await demo.getByPlaceholder('Describe the report you want to create').waitFor()
+    assert.ok(await demo.locator('.brand .clip').evaluate(el => el.scrollWidth <= el.clientWidth), '原型标题应完整展示')
+    assert.equal(await demo.locator('.welcome .examples button').count(), 3)
+    const dashboard = demo.getByRole('button', { name: 'Dashboard', exact: true })
+    await dashboard.click()
+    assert.equal(await dashboard.getAttribute('aria-pressed'), 'true', 'DataPilot 应可切换到 Dashboard')
     await page.getByRole('button', { name: '退出交互' }).click()
     await dialog.waitFor({ state: 'hidden' })
     assert.equal(await page.locator('.project-case-cover .case-study-media').evaluate(el => el.scrollTop), 0,
       '退出原型后封面顶部留白应保持不变')
+    const layout = page.locator('#narrative-workspace .datapilot-layout-decision')
+    await layout.scrollIntoViewIfNeeded()
+    assert.deepEqual(await layout.locator('.datapilot-layout-labels strong').allTextContents(), ['导航区', '对话区', '成果区'])
+    const planningFrame = layout.locator('.case-study-prototype iframe')
+    const planning = planningFrame.contentFrame()
+    if (page.viewportSize().width > 999) {
+      // Simulate an offscreen frame booting before it receives its desktop dimensions.
+      await planning.locator('.appview .report').waitFor()
+      const originalWidth = await planningFrame.evaluate(async frame => {
+        const original = frame.style.width
+        frame.style.width = '300px'
+        const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }))
+        frame.contentWindow.location.reload()
+        await loaded
+        return original
+      })
+      await planning.locator('.appview .report').waitFor({ state: 'attached' })
+      await planningFrame.evaluate((frame, value) => { frame.style.width = value }, originalWidth)
+    }
+    await planning.locator('.history.active').waitFor()
+    assert.equal(await planning.locator('.history').count(), 6, '多栏预览应保留当前会话和五条历史会话')
+    await page.waitForFunction(frame => {
+      const log = frame.contentDocument.querySelector('.chat .log')
+      const request = log?.querySelector('.builder')
+      return request && request.getBoundingClientRect().top < log.getBoundingClientRect().bottom
+    }, await planningFrame.elementHandle())
+    for (const title of ['.history.active .clip', '.chat > .bar .title']) {
+      assert.ok(await planning.locator(title).evaluate(el =>
+        getComputedStyle(el).whiteSpace === 'nowrap' && getComputedStyle(el).textOverflow === 'ellipsis'
+      ), '会话列表与对话区标题应单行显示，超长时省略')
+    }
+    assert.equal(await planning.locator('.appview .report h1').innerText(), 'Vehicle Demand vs. Capacity')
+    await layout.getByRole('button', { name: '放大体验 整车需求与装配产能分析' }).click()
+    const workbench = layout.frameLocator('dialog iframe')
+    const report = workbench.locator('.appview')
+    await report.getByRole('button', { name: /^Close Vehicle Demand/ }).click()
+    await report.waitFor({ state: 'hidden' })
+    await workbench.locator('.chat .artifactCard .cover').click()
+    await report.getByRole('button', { name: 'Demand +10%' }).click()
+    assert.match(await report.locator('.report h2 + p').first().innerText(), /30,800.*28,000.*2,800/)
+    await report.getByRole('button', { name: 'More Actions' }).click()
+    await workbench.getByRole('menuitem', { name: 'Edit report' }).click()
+    await report.getByRole('button', { name: 'Save changes' }).waitFor()
+    await layout.getByRole('button', { name: '退出交互' }).click()
+    await preview.contentFrame().locator('.welcome').waitFor()
   }
   await page.waitForFunction(() => [...document.querySelectorAll('main img')].every(img =>
     !img.getClientRects().length || (img.complete && img.getAttribute('aria-busy') !== 'true')))

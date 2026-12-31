@@ -193,8 +193,11 @@ function serializeDataPilot(locale: Locale): string {
       if (!section.continuationOf && !section.groupIntro) lines.push(`${section.group ? '######' : '#####'} ${section.title}`)
       if (section.intro) lines.push(section.intro)
       if (section.productResearch) {
-        const { title, intro, examples } = section.productResearch
+        const { title, intro, categoryNotes, examples } = section.productResearch
         lines.push(`###### ${title}`, intro)
+        for (const [category, { advantage, drawback }] of Object.entries(categoryNotes)) {
+          lines.push(`${category} · 优点「${advantage}」 · 缺点「${drawback}」`)
+        }
         for (const { category, product, insight } of examples) lines.push(`- ${category}（${product}） · ${insight}`)
       }
       if (section.bodyHeadings?.length) lines.push(`###### ${section.bodyHeadings.join(' → ')}`)

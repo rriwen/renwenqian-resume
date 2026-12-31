@@ -868,15 +868,28 @@ test('Data Agent narrative preserves original evidence and excludes editorial re
 
 test('Data Agent research pairs each reference with a screenshot separate from the designer’s own work', () => {
   const workspace = getDataPilotContent('zh').parts.narrative.sections.find(section => section.id === 'narrative-workspace')!
-  const { title, examples } = workspace.productResearch!
-  assert.deepEqual(examples.map(item => item.product), ['ChatGPT', 'Tableau Agent', 'Power BI Copilot', 'Claude Artifacts'])
+  const { title, categoryNotes, examples } = workspace.productResearch!
+  assert.deepEqual(examples.map(({ category, product }) => [category, product]), [
+    ['对话探索', 'ChatGPT'], ['对话探索', 'Tableau Agent'],
+    ['报告组织', 'Power BI Copilot'], ['报告组织', 'Claude Artifacts'],
+  ])
   assert.equal(new Set(examples.map(item => item.screenshot.src)).size, examples.length)
   const corpus = buildSiteCorpus('zh')
   const start = corpus.indexOf(title)
   assert.deepEqual(workspace.bodyHeadings, ['无限画布方案探索', '多栏工作台方案'])
-  assert.equal(workspace.bodyHeadings.length, workspace.body.split('\n\n').length)
+  const paragraphs = workspace.body.split('\n\n')
+  assert.equal(paragraphs.length, 2)
+  assert.match(paragraphs[1], /核对指标口径.*按需展开的多栏布局/)
+  assert.match(paragraphs[1], /左侧导航区.*对话、数据、知识库、应用和语义指标.*中间对话区.*打开报告或看板.*右侧成果区.*展开/)
   const end = corpus.indexOf(workspace.bodyHeadings[0], start)
   assert.ok(start >= 0 && end > start)
+  for (const category of new Set(examples.map(item => item.category))) {
+    const { advantage, drawback } = categoryNotes[category]
+    for (const note of [advantage, drawback]) {
+      assert.ok(note && corpus.slice(start, end).includes(note))
+      assert.doesNotMatch(note, /[。.]/)
+    }
+  }
   const portfolioImages = new Set(getChatProjectImages('zh').map(image => image.src))
   for (const { product, insight, screenshot } of examples) {
     assert.ok(corpus.slice(start, end).includes(insight))

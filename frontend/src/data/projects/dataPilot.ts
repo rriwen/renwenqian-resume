@@ -29,9 +29,11 @@ export type DataPilotSection = {
   productResearch?: {
     title: string
     intro: string
+    introEmphasis: string
+    categoryNotes: Record<string, { advantage: string; drawback: string }>
     examples: { category: string; product: string; insight: string; screenshot: ProjectGalleryItem }[]
   }
-  /** One subheading per paragraph, following the optional product research. */
+  /** Indexed by paragraph. Trailing paragraphs continue under the last heading. */
   bodyHeadings?: string[]
   body: string
   /** Illustrative scenario, excluded from chat facts and screenshot media. */
@@ -249,14 +251,14 @@ function createDataPilotContent(locale: Locale) {
     "id": "product-evolution",
     "title": "产品形态演进",
     "intro": "",
-    "body": "随着需求从临时查数延伸到生成并持续使用智能应用，产品先后探索了基础对话、无限画布与多栏工作台。结合内部用户测试和访谈，重点比较三种形态能否帮助用户组织分析结果、继续探索，并减少额外操作。\n\n基础对话降低了入口门槛，但分析结果容易散落在消息中；无限画布把分析过程展开成节点，用户可以从一张图继续追问，也可以把多个结果组合成应用；多栏工作台将数据、应用与对话并列，围绕已有应用继续分析，保留可阅读的成果。",
+    "body": "随着需求从临时查数延伸到生成并持续使用智能应用，产品先后探索了基础对话、无限画布与多栏工作台。结合内部用户测试和访谈，重点比较三种形态能否帮助用户组织分析结果、继续探索，并减少额外操作。\n\n基础对话降低了入口门槛，但分析结果容易散落在消息中。无限画布把分析过程展开成节点，用户可以从一张图继续追问，也可以把多个结果组合成应用。多栏工作台保留导航区和对话区，在用户打开报告或看板时展开右侧成果区，方便对照原来的分析过程继续追问。",
     "designPlaceholder": "无限画布探索稿｜展示创建对话节点后生成多种图表、选择所需图表并结合对话节点继续生成应用的过程，标明选中对象及其与后续对话的关系。",
     "evolutionMedia": [
       {
         "src": "/images/datapilot-multicolumn-workbench.png",
         "caption": "持续对话：应用与 AI 对话并列展示",
         title: '当前 · 多栏工作台',
-        description: '数据、应用和对话各有固定位置，让用户可以边对话分析、边对照数据和修改应用。',
+        description: '左侧导航区统一管理对话、数据、知识库、应用和语义指标等资产。中间对话区保留分析过程，右侧成果区按需展开，方便分析师对照原始问答编辑报告或看板。',
         tradeoffs: [
           { kind: 'advantage', text: '区域位置固定，支持展开收起' },
           { kind: 'advantage', text: '可同屏阅读、核查和追问' },

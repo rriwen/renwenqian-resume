@@ -72,31 +72,36 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         ],
       }),
     section('workspace', '产品形态演进',
-      '考虑到报告数据多样性和灵活性，我曾尝试用无限画布承载连续分析和搭建，让用户对话生成图表、再自由组织成报告。内测发现，画布让对话过程与正式成果混杂，用户既难判断采用哪个分析结果、也不清楚如何形成报告。这意味着产品形态需要帮助用户区分探索过程与正式成果。\n\n因此，我把产品形态调整为多栏工作台：数据区提供原始依据，对话区承载问答探索，应用区预览生成成果。同时明确用户对话和界面操作的边界：对话负责意图驱动的对话分析和生成；界面负责对象明确的配置、发布等状态确认；复杂操作采用「界面选对象 + 对话提要求」。', {
+      '考虑到报告数据多样性和灵活性，我曾尝试用无限画布承载连续分析和搭建，让用户对话生成图表、再自由组织成报告。\n内测发现，画布让对话过程与正式成果混杂，用户既难判断采用哪个分析结果、也不清楚如何形成报告。\n这意味着产品形态需要帮助用户区分探索过程与正式成果。\n\n考虑到分析师整理报告时，需要反复核对指标口径、追溯数据来源，我采用了按需展开的多栏布局，以减少页面切换。左侧导航区统一管理对话、数据、知识库、应用和语义指标等资产，中间对话区保留分析过程。打开报告或看板时，右侧成果区随之展开，分析师可以对照原始问答核查、修改结论。', {
         productResearch: {
           title: '同类产品研究',
-          intro: '围绕「如何完成一次连续的数据分析任务」，我从不同产品形态中寻找设计参考。企业级数据分析需要兼顾灵活探索、专业核查和正式交付。',
+          intro: '对比多个产品后发现：对话适合探索问题，报告适合组织结论。我希望分析师能围绕图表连续追问，把选中的结果整理成可编辑的报告，并随时回查分析依据。',
+          introEmphasis: '对话适合探索问题，报告适合组织结论',
+          categoryNotes: {
+            对话探索: { advantage: '连续追问，定位异常原因', drawback: '结果分散，难以对比' },
+            报告组织: { advantage: '图表和结论集中，便于分享', drawback: '分析依据不易追溯' },
+          },
           examples: [
             {
-              category: '对话式分析', product: 'ChatGPT',
+              category: '对话探索', product: 'ChatGPT',
               insight: '降低提出问题和持续探索的门槛',
               // https://openai.com/index/improvements-to-data-analysis-in-chatgpt/
               screenshot: { src: '/images/dataagent-research-chatgpt.webp', previewSize: [1920, 1080], caption: 'ChatGPT 在对话中绘制用户留存曲线并总结趋势' },
             },
             {
-              category: '智能数据探索', product: 'Tableau Agent',
+              category: '对话探索', product: 'Tableau Agent',
               insight: '将自然语言与可视化操作结合',
               // https://help.tableau.com/current/online/en-us/web_author_einstein.htm
               screenshot: { src: '/images/dataagent-research-tableau-agent.webp', previewSize: [1202, 566], caption: 'Tableau Agent 在销售趋势图旁提供后续分析建议' },
             },
             {
-              category: 'AI 辅助 BI', product: 'Power BI Copilot',
+              category: '报告组织', product: 'Power BI Copilot',
               insight: '将分析内容组织为结构化报告',
               // https://learn.microsoft.com/en-us/power-bi/create-reports/copilot-create-reports
               screenshot: { src: '/images/dataagent-research-power-bi-copilot.webp', previewSize: [2553, 1336], caption: 'Power BI Copilot 将销售额和销量按年份、地区组织成报告' },
             },
             {
-              category: '生成式应用', product: 'Claude Artifacts',
+              category: '报告组织', product: 'Claude Artifacts',
               insight: '让生成成果拥有独立的阅读和编辑空间',
               // https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts
               screenshot: { src: '/images/dataagent-research-claude-artifacts.webp', previewSize: [2240, 1400], caption: 'Claude Artifacts 在独立看板中展示功能使用情况和数据来源' },
@@ -104,11 +109,11 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
           ],
         },
         bodyHeadings: ['无限画布方案探索', '多栏工作台方案'],
-        bodyEmphasis: ['无限画布', '多栏工作台', '用户对话和界面操作的边界'],
+        bodyEmphasis: ['无限画布', '按需展开的多栏布局'],
         legacyIds: ['narrative-operation-boundaries'],
         evolutionMedia: find('product-evolution').evolutionMedia,
       }),
-    section('focus', '核心问题', '确定工作台形态后，还需要解决连续任务中的问答体验问题。以制造业生产日报为例，用户从提问、追问到生成和修改报告，每个环节都会遇到不同的问题。下图使用模拟数据。', { scenario: productionMorningScenario }),
+    section('focus', '核心问题', '确定工作台形态后，还需要解决连续任务中的问答体验问题。以制造业生产日报为例，用户从提问、追问到生成和修改报告，每个环节都会遇到不同的问题。', { scenario: productionMorningScenario }),
     section('clarification', '方向一：分析可信',
       '同样的问题由于不同的数据和计算口径，可能得到相反结论。产品需要解决三个问题：AI 如何明确问题，用户怎么能说清条件、拿到结果后怎么核对。', {
         anchorTitle: '分析可信',

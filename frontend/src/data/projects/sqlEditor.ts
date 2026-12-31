@@ -2,6 +2,11 @@ import type { ProjectDetailBlock } from '../projectDetailTypes'
 
 export const sqlEditorDetail: ProjectDetailBlock = {
   tags: ['开发者工具', '交互设计', '体验优化'],
+  overviewFacts: [
+    { label: '我的职责', value: '梳理开发者的使用问题\n负责交互与界面设计，配合研发落地' },
+    { label: '研究方法', value: '开发者访谈\n可用性测试' },
+    { label: '我的成果', value: '优化编辑器布局\n整理数据表格交互和暗黑模式规范' },
+  ],
   paragraphs: [],
   sections: [
     {

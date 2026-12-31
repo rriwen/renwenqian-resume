@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { handleTokenHubUsage } from './dev/tokenHubUsage'
 import { astryxPreview } from './dev/astryxPreview'
+import { dataPilotPreview } from './dev/dataPilotPreview'
 import { sqlInteractionTiles } from './dev/sqlInteractionTiles'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
@@ -11,7 +12,7 @@ export default defineConfig(({ mode }) => {
   const deepseekKey = env.DEEPSEEK_API_KEY ?? ''
   return {
     envDir: '..',
-    plugins: [react(), astryxPreview(), sqlInteractionTiles(), {
+    plugins: [react(), astryxPreview(), dataPilotPreview(env.DATAPILOT_SOURCE), sqlInteractionTiles(), {
       name: 'local-chat-api',
       configureServer(server) {
         server.middlewares.use('/api/tokenhub/usage', (req, res) => { void handleTokenHubUsage(req, res) })

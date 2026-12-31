@@ -1,6 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { PrototypePreview } from './PrototypePreview'
-import { ProjectLightbox } from './ProjectLightbox'
+import { DataAgentPrototype } from './DataAgentPrototype'
 import { CaretDown } from '@phosphor-icons/react'
 import type { DataPilotSection } from '../../data/projects/dataPilot'
 import { CaseStudyGallery, CaseStudyMediaFrame, CaseStudyPlaceholder } from './CaseStudyMedia'
@@ -11,9 +10,6 @@ export function DataPilotEvolution({ section }: { section: DataPilotSection }) {
   const media = section.evolutionMedia ?? []
   const lightboxItems = media.filter(item => item.src).map(item => ({ src: item.src!, caption: item.caption }))
   const [selected, setSelected] = useState(0)
-  const [previewOpen, setPreviewOpen] = useState(false)
-  const previewTrigger = useRef<HTMLButtonElement>(null)
-  const demoPreview = <PrototypePreview url="/prototype/dataagent/index.html?embed=1" title="多栏工作台静态预览" viewportWidth={1440} viewportHeight={900} interactive={false} />
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   const preloaded = useRef(new Map<string, HTMLImageElement>())
   const preload = (index: number) => {
@@ -93,11 +89,10 @@ export function DataPilotEvolution({ section }: { section: DataPilotSection }) {
     </div>
     <div id={`${instanceId}-panel`} style={{ order: selected * 2 + 1 }} data-stage={media[selected]?.title?.startsWith('当前') ? 2 : media[selected]?.title?.startsWith('探索') ? 1 : 0} role="tabpanel" aria-labelledby={`${instanceId}-tab-${selected}`} tabIndex={0}>
       {section.id === 'narrative-workspace' && media[selected]?.title?.startsWith('当前')
-        ? <CaseStudyMediaFrame><button ref={previewTrigger} type="button" className="datapilot-demo-preview-trigger" aria-label="放大查看多栏工作台" onClick={() => setPreviewOpen(true)}>{demoPreview}</button></CaseStudyMediaFrame>
+        ? <CaseStudyMediaFrame><DataAgentPrototype workspace /></CaseStudyMediaFrame>
         : media[selected]?.src
         ? <CaseStudyGallery lightboxItems={lightboxItems} items={[{ src: media[selected].src!, previewSrc: media[selected].previewSrc, caption: media[selected].caption, hideCaption: true }]} />
         : <CaseStudyPlaceholder title={section.designPlaceholder ?? media[selected]?.caption} />}
     </div>
-    {previewOpen && <ProjectLightbox items={[{ src: '/prototype/dataagent/index.html?embed=1', caption: '多栏工作台 · 静态 Demo 展示' }]} index={0} onChange={() => {}} onClose={() => setPreviewOpen(false)} returnFocusTo={previewTrigger.current} preview={<div className="datapilot-demo-lightbox">{demoPreview}</div>} />}
   </div>
 }

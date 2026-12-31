@@ -5,6 +5,7 @@ import { getProjectBySlug } from '../../data/projects'
 import { getProjectLead } from '../../data/projects/caseStudyPresentation'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { StandardProjectDetail } from './StandardProjectDetail'
+import { SqlEditorCover } from './SqlEditorCover'
 import { DropdownMenu } from '../DropdownMenu'
 
 const editors = [
@@ -41,6 +42,7 @@ export function DevelopmentEditorsCaseStudy() {
     previousTabTop.current = undefined
   }, [active])
   const sharedDetail = getProjectDetail('datadevelop', locale)!
+  const sharedProject = getProjectBySlug('datadevelop')!
   const detail = getProjectDetail(editor.slug, locale)!
   const select = (index: number, fromHeader = false) => {
     if (index === active) return
@@ -54,8 +56,9 @@ export function DevelopmentEditorsCaseStudy() {
     project={getProjectBySlug(editor.slug)!}
     detail={active === 0 ? { ...detail, paragraphs: detail.paragraphs.slice(1) } : detail}
     beforeTabsParagraphs={sharedDetail.paragraphs.slice(0, 1)}
+    overviewMedia={sharedProject.overviewImage && <SqlEditorCover image={sharedProject.overviewImage} />}
     presentation={{
-      project: getProjectBySlug('datadevelop')!,
+      project: sharedProject,
       title: '开发编辑器',
       introduction: getProjectLead('datadevelop', locale),
     }}

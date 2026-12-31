@@ -3,14 +3,6 @@ import { useNearViewport } from '../../hooks/useNearViewport'
 
 export const dataAgentDemoUrl = '/prototype/dataagent/index.html'
 
-export function DataAgentPreview({ eager, viewportHeight, title = 'Data Agent 界面预览' }: {
-  eager?: boolean
-  viewportHeight?: number
-  title?: string
-}) {
-  return <PrototypePreview url={`${dataAgentDemoUrl}?embed=1`} title={title} viewportWidth={1440} viewportHeight={viewportHeight} interactive={false} eager={eager} />
-}
-
 /** Keep page scrolling available until the reader deliberately dwells on the demo. */
 export function PrototypePreview({
   url,

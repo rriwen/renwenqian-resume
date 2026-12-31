@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react'
-import type { ProjectDetailTable } from '../../data/projectDetails'
+import { ArrowUpRight } from '@phosphor-icons/react'
+import type { ProjectDetailBlock, ProjectDetailTable } from '../../data/projectDetails'
 import { getCaseStudyMethods } from '../../data/projects/caseStudyPresentation'
 import { useNearViewport } from '../../hooks/useNearViewport'
 import { useLanguage } from '../../i18n/LanguageContext'
@@ -12,8 +13,8 @@ type Props = {
   slug: string
   title: string
   lead: ReactNode
-  facts?: { label: string; value: ReactNode }[]
-  action?: ReactNode
+  facts?: ProjectDetailBlock['overviewFacts']
+  titleLink?: { href: string; label: string; hrefLang?: string }
   cover: ReactNode
   readingTitle?: string
   headerControls?: ReactNode
@@ -24,14 +25,8 @@ export function cellText(cell: ProjectDetailTable['rows'][number]['cells'][numbe
   return typeof cell === 'string' ? cell : cell?.text ?? ''
 }
 
-export function factsFromRows(table?: ProjectDetailTable, listRows: string[] = []) {
-  return table?.rows.map(({ id, cells }) => {
-    const text = cellText(cells[1])
-    const value = listRows.includes(id)
-      ? <ul>{text.split('\n').map(item => <li key={item}>{item}</li>)}</ul>
-      : text
-    return { label: cellText(cells[0]), value }
-  })
+export function factsFromRows(table?: ProjectDetailTable) {
+  return table?.rows.map(({ cells }) => ({ label: cellText(cells[0]), value: cellText(cells[1]) }))
 }
 
 function ProjectCover({ children }: { children: ReactNode }) {
@@ -44,7 +39,7 @@ function ProjectCover({ children }: { children: ReactNode }) {
   </div>
 }
 
-export function ProjectLayout({ slug, title, lead, facts, action, cover, readingTitle, headerControls, children }: Props) {
+export function ProjectLayout({ slug, title, lead, facts, titleLink, cover, readingTitle, headerControls, children }: Props) {
   const { locale } = useLanguage()
   const titleRef = useRef<HTMLHeadingElement>(null)
 
@@ -55,15 +50,23 @@ export function ProjectLayout({ slug, title, lead, facts, action, cover, reading
     <div className="project-layout">
       <div className="project-sidebar">
         <header className="project-summary">
-          <h1 ref={titleRef}>{formatProjectTitle(title)}</h1>
+          <div className="project-title-row">
+            <h1 ref={titleRef}>{formatProjectTitle(title)}</h1>
+            {titleLink && <a className="icon-button" href={titleLink.href} hrefLang={titleLink.hrefLang}
+              target="_blank" rel="noopener noreferrer" aria-label={titleLink.label}>
+              <ArrowUpRight size={24} aria-hidden="true" />
+            </a>}
+          </div>
           {lead && <p className="project-lead">{lead}</p>}
           <div className="project-case-tags">
             {getCaseStudyMethods(slug, locale).map(tag => <span className="project-case-tag" key={tag}>{tag}</span>)}
           </div>
-          {action}
           {headerControls && <div className="project-controls">{headerControls}</div>}
           {!!facts?.length && <dl className="project-facts">
-            {facts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            {facts.map(({ label, value }) => <div key={label}>
+              <dt>{label}</dt>
+              <dd><ul>{value.split('\n').filter(Boolean).map(item => <li key={item}>{item}</li>)}</ul></dd>
+            </div>)}
           </dl>}
         </header>
         <ProjectPager slug={slug} />

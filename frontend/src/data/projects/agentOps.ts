@@ -5,7 +5,7 @@ export const agentOpsDetail: ProjectDetailBlock = {
   overviewFacts: [
     {
       label: '目标用户',
-      value: '内部参与 Agent 排查的\n研发与平台人员'
+      value: '内部参与 Agent 排查的研发与平台人员'
     },
     {
       label: '主要职责',

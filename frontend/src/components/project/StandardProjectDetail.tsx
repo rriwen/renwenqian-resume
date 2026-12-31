@@ -138,8 +138,9 @@ type Props = {
 }
 
 export function StandardProjectDetail({ project, detail, presentation, beforeTabsParagraphs, tabs, headerControls, readingTitle, overviewMedia, sectionMedia, panelId, labelledBy }: Props) {
-  const { locale, m } = useLanguage()
+  const { locale } = useLanguage()
   const heroProject = presentation?.project ?? project
+  const link = detail.demoUrl || detail.externalUrl
   const title = presentation?.title ?? getProjectTitle(project, locale)
   const heroImage = heroProject.overviewImage ?? { src: heroProject.image, caption: title }
   const introduction = getCaseStudyIntroduction(project.slug, locale)
@@ -279,7 +280,7 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
     <main className="datapilot-case-page project-detail-standard-page case-study-page" data-project-slug={project.slug}>
       <ProjectLayout slug={heroProject.slug} title={title} lead={lead} facts={facts}
         readingTitle={readingTitle} headerControls={headerControls}
-        action={(detail.demoUrl || detail.externalUrl) && <a className="ui-button case-study-demo" href={detail.demoUrl || detail.externalUrl} target="_blank" rel="noopener noreferrer">{detail.demoUrl ? '体验交互原型' : m.workDetail.viewSite} ↗</a>}
+        titleLink={link ? { href: link, label: detail.demoUrl ? '体验交互原型' : '查看产品' } : undefined}
         cover={!detail.hideOverviewMedia && <CaseStudyHeroPalette slug={heroProject.slug}>
           {overviewMedia ?? (detail.overviewPrototype ? <CaseStudyMediaFrame><PrototypePreview {...detail.overviewPrototype} /></CaseStudyMediaFrame>
             : ['design-token', 'design-md'].includes(project.slug) ? <CaseStudyPlaceholder title={title} />

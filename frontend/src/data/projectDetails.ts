@@ -15,6 +15,11 @@ export { DATABASE_OPS_PROTOTYPE_URL } from './projects/databaseOpsDetail'
 const details = new Map<string, ProjectDetailBlock>([
   ['Memory', {
     tags: ['记忆系统', 'Agent 友好', '产品设计'],
+    overviewFacts: [
+      { label: '我的职责', value: '设计一键部署与记忆验证流程\n完成官网和管理后台的设计与开发' },
+      { label: '产品阶段', value: '进入公测，启动商业化规划' },
+      { label: '我的成果', value: '两周内完成从设计到上线的交付' },
+    ],
     paragraphs: [
       'seekdb M0 是面向 OpenClaw 一键部署的轻量级记忆插件产品。',
       '产品通过一键部署（基于 Skills）让 Agent 获得可检索、可复用的记忆能力，相比原生方案响应更快、token 消耗更低；同时内置经验自动提取与多轮验证机制，驱动 Agent 持续进化。',
@@ -41,16 +46,37 @@ const details = new Map<string, ProjectDetailBlock>([
   ['maas', maasDetail],
   ['text2sql', text2sqlDetail],
   ['workflow-editor', workflowEditorDetail],
-  ['design-token', { tags: ['设计系统'], paragraphs: ['内容准备中。'], gallery: [] }],
+  ['design-token', {
+    tags: ['设计系统'],
+    overviewFacts: [
+      { label: '设计目标', value: '让 Agent 能按用途选择颜色变量' },
+      { label: '设计约束', value: '保留团队基础变量和 AntD 组件变量' },
+      { label: '我的成果', value: '在基础层与组件层之间重新定义语义层' },
+    ],
+    paragraphs: ['内容准备中。'], gallery: [],
+  }],
   ['skills', {
     tags: ['设计工程', 'Skills'],
+    overviewFacts: [
+      { label: '我的职责', value: '将组件用法、安装步骤与交互约束写成 Skill' },
+      { label: '应用项目', value: 'Data Agent\n记忆插件及官网' },
+      { label: '交付成果', value: '配合组件库交付页面与组件代码' },
+    ],
     paragraphs: ['将组件用法、工程安装与交互约束整理为 Skill，结合组件库应用于 Data Agent、记忆插件及官网开发，交付页面与组件代码。'],
     gallery: [
       { src: '/images/aidesignsystem-skill-exploration.jpg', previewSize: [3023, 1607], caption: 'Skill 探索' },
       { src: '/images/aidesignsystem-design-agent.jpg', previewSize: [3024, 1646], caption: '设计 Agent 搭建' },
     ],
   }],
-  ['design-md', { tags: ['设计规范'], paragraphs: ['内容准备中。'], gallery: [] }],
+  ['design-md', {
+    tags: ['设计规范'],
+    overviewFacts: [
+      { label: '设计目标', value: '指导 Agent 按项目规范生成和检查页面' },
+      { label: '文档内容', value: '设计原则、全局样式与布局模式\n组件状态、反例与验收标准' },
+      { label: '应用阶段', value: 'Data Agent 从 0 到 1 及后续迭代' },
+    ],
+    paragraphs: ['内容准备中。'], gallery: [],
+  }],
   ['databaseops', databaseOpsDetail],
   ['datadevelop', sqlEditorDetail],
   ['agentops', agentOpsDetail],

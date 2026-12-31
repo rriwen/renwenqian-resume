@@ -9,6 +9,7 @@ import { DataPilotJourney } from './DataPilotJourney'
 import { DataPilotEvolution } from './DataPilotEvolution'
 import { DataPilotDesignBoards } from './DataPilotDesignBoards'
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Check, X } from '@phosphor-icons/react'
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { ProjectAnchorNav } from './ProjectAnchorNav'
 import { factsFromRows, ProjectLayout } from './ProjectLayout'
@@ -20,7 +21,6 @@ import { DataPilotPocSection } from './DataPilotPocSection'
 import { DetailTable } from './DetailTable'
 import { ScreenshotCarousel } from './ScreenshotCarousel'
 import { DataAgentPrototype } from './DataAgentPrototype'
-import { DataAgentPreview } from './PrototypePreview'
 import { TermTooltip } from './TermTooltip'
 import { ProjectLightbox } from './ProjectLightbox'
 import { ProjectGallery } from './ProjectGallery'
@@ -43,18 +43,25 @@ function emphasizeBody(text: string, emphasis: string | string[]) {
 }
 
 function ProductResearch({ research }: { research: NonNullable<DataPilotSection['productResearch']> }) {
-  const images = research.examples.map(({ screenshot }) => ({ ...screenshot, hideCaption: true, zoomable: true }))
+  const categories = [...new Set(research.examples.map(({ category }) => category))]
+  const images = research.examples.map(({ screenshot }) => ({ ...screenshot, hideCaption: true }))
   return <div className="datapilot-research">
     <h3 className="datapilot-subheading">1. {research.title}</h3>
-    <p>{research.intro}</p>
+    <p>{emphasizeBody(research.intro, research.introEmphasis)}</p>
     <CaseStudyMediaFrame animated speed={0.25}>
-      <ul className="datapilot-research-grid" aria-label="产品形态、代表产品与设计启发">
-        {research.examples.map(({ category, product, insight }, index) => <li key={product}>
-          <strong className="datapilot-research-heading">{category}</strong>
-          <p><span className="datapilot-research-label">{product}</span> {insight}</p>
-          <ProjectGallery items={[images[index]]} lightboxItems={images} layout="stacked" />
-        </li>)}
-      </ul>
+      {categories.map(category => <div className="datapilot-research-group" key={category}>
+        <h4>{category}</h4>
+        <p>
+          <span><Check size={16} weight="bold" color="#087440" role="img" aria-label="优点" />{research.categoryNotes[category].advantage}</span>
+          <span><X size={16} weight="bold" color="#bd2929" role="img" aria-label="缺点" />{research.categoryNotes[category].drawback}</span>
+        </p>
+        <ul className="datapilot-research-grid" aria-label={category}>
+          {research.examples.map((example, index) => example.category === category && <li key={example.product}>
+            <ProjectGallery items={[images[index]]} lightboxItems={images} layout="stacked" />
+            <span>{example.product}</span>
+          </li>)}
+        </ul>
+      </div>)}
     </CaseStudyMediaFrame>
   </div>
 }
@@ -156,8 +163,9 @@ export function DataPilotCaseStudy({ locale }: Props) {
   }
 
   return (
-    <main className="datapilot-case-page case-study-page">
-      <ProjectLayout slug="dataagent" title={content.title} lead={content.lead} facts={factsFromRows(factsTable, ['responsibilities', 'stage'])}
+    <main className="datapilot-case-page case-study-page" data-project-slug="dataagent">
+      <ProjectLayout slug="dataagent" title={content.title} lead={content.lead} facts={factsFromRows(factsTable)}
+        titleLink={{ href: 'https://en.oceanbase.com/product/datapilot', hrefLang: 'en', label: '查看产品' }}
         cover={<CaseStudyHeroPalette slug="dataagent"><CaseStudyMediaFrame><DataAgentPrototype /></CaseStudyMediaFrame></CaseStudyHeroPalette>}
         headerControls={navigationParts.length > 1 &&
           <DataPilotPartMenu label={content.labels.tabs} value={activePart} onSelect={selectPart}
@@ -236,33 +244,20 @@ export function DataPilotCaseStudy({ locale }: Props) {
                   return <li key={bullet}>{separator > -1 ? ['growth-context', 'growth-funnel'].includes(section.id) ? <><strong>{bullet.slice(0, separator)}</strong><span className="datapilot-decision-description">{bullet.slice(separator + 1)}</span></> : <><strong>{bullet.slice(0, separator)}</strong>{bullet.slice(separator)}</> : bullet}</li>
                 })}{section.prototypeLink && <li className="datapilot-prototype-action"><a className="ui-button case-study-demo" href={section.prototypeLink.href} target="_blank" rel="noopener noreferrer">{section.prototypeLink.label} ↗</a></li>}</ul> : null}
                 {section.diagram && section.id !== 'overview' ? <DataPilotJourney diagram={section.diagram} /> : null}
-                {section.id === 'narrative-workspace' && <figure className="datapilot-layout-decision" aria-label="多栏工作台布局决策">
+                {section.id === 'narrative-workspace' && <figure className="datapilot-layout-decision" aria-label="多栏工作台的分工与操作流程">
                   <MeshGradientBackground speed={0.25} />
-                  <div className="datapilot-layout-labels"><div><strong>数据区</strong></div><div><strong>应用区</strong></div><div><strong>对话区</strong></div></div>
+                  <div className="datapilot-layout-labels">
+                    <strong>导航区</strong>
+                    <strong>对话区</strong>
+                    <strong>成果区</strong>
+                  </div>
                   <div className="datapilot-layout-stage">
-                  <DataAgentPreview title="多栏工作台布局决策" viewportHeight={750} />
-                  <svg className="datapilot-layout-links" viewBox="0 0 1000 116" role="img" aria-label="区域联动：数据区引用数据到对话区；应用区引用图表到对话区；对话区生成或修改应用。">
-                    <g fill="none" stroke="white" strokeWidth="1.5" strokeDasharray="5 4" strokeLinejoin="round">
-                      <path d="M360 9V38H840V9" />
-                      <path d="M880 9V70H545V9" />
-                      <path d="M92 9V102H920V9" />
-                    </g>
-                    <g fill="none" stroke="white" strokeWidth="1.5">
-                      <circle cx="360" cy="5" r="4" />
-                      <circle cx="880" cy="5" r="4" />
-                      <circle cx="92" cy="5" r="4" />
-                    </g>
-                    <g fill="white">
-                      <path d="M840 1L835 10H845Z" />
-                      <path d="M545 1L540 10H550Z" />
-                      <path d="M920 1L915 10H925Z" />
-                    </g>
-                    <g fill="currentColor" textAnchor="middle" fontSize="15">
-                      <text x="380" y="29" textAnchor="start">③ 修改内容或持续提问</text>
-                      <text x="682" y="61">② 对话生成分析应用</text>
-                      <text x="112" y="93" textAnchor="start">① 选择数据进行分析</text>
-                    </g>
-                  </svg>
+                    <DataAgentPrototype workspace />
+                    <ol className="datapilot-layout-links" aria-label="从会话到报告的操作流程">
+                      <li>① 打开<span>历史</span>会话</li>
+                      <li>② <span>从对话</span>生成报告</li>
+                      <li>③ <span>切换情景后</span>继续追问</li>
+                    </ol>
                   </div>
                 </figure>}
                 {section.designBoards ? <DataPilotDesignBoards section={section} /> : section.evolutionMedia && section.id !== 'narrative-workspace' ? <DataPilotEvolution section={section} /> : null}

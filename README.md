@@ -5,6 +5,12 @@
 
 首屏由 frontend/src/components/HeroArt.tsx 绘制蓝色点阵曲面。AI Lab 位于首页 `/#lab`，可通过 `/#lab/实验ID` 直接打开实验弹窗。旧地址 `/playground` 和 `/experiments` 自动跳转到首页对应位置。测试依赖 tools/job-prep 源文件，该工具不进入网站构建。
 
+## Data Agent 演示
+
+在本地环境中将 `DATAPILOT_SOURCE` 设为 DataPilot 单文件导出的绝对路径。启动开发服务或构建时会同步该文件。开发服务还会监听重新导出，自动刷新项目封面和已打开的演示弹窗。没有源文件时使用项目随附的最近一次同步版本。
+
+`frontend/public/prototype/datapilot/DataPilot.html` 由同步过程生成。作品集专用的间距、默认模式和示例对话分别维护在同目录的 `portfolio.css` 和 `portfolio.js` 中。
+
 ## 留咨表单
 
 称呼和联系方式必填，联系方式可填写手机号、微信号或邮箱，留言可留空。页面和直发邮件使用 `frontend/src/content/about/zh.md` 中的邮箱。自动转发使用 [Web3Forms](https://web3forms.com/)，收件人由对应表单的后台设置决定。更换邮箱时，请同步检查两处。

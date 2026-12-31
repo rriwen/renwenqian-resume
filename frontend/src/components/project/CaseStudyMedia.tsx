@@ -22,13 +22,13 @@ function CoverBrowser({ children }: { children: ReactNode }) {
 }
 
 /** Shared exhibition frame; the original image remains available in the lightbox. */
-export function CaseStudyMediaFrame({ children, index = 0, item, animated = false, speed, placeholder }: { children: ReactNode; index?: number; item?: ProjectGalleryItem; animated?: boolean; speed?: number; placeholder?: boolean }) {
+export function CaseStudyMediaFrame({ children, index = 0, item, animated = false, speed }: { children: ReactNode; index?: number; item?: ProjectGalleryItem; animated?: boolean; speed?: number }) {
   const heroPalette = useContext(HeroPaletteContext)
   const palette = item ? Array.from(item.src).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 4 : index % 4
   const showMesh = Boolean(heroPalette || animated)
   return <div className={`case-study-media case-study-media--${palette}${showMesh ? " project-hero-gradient" : ""}`} data-hero-palette={heroPalette}>
     {showMesh && <MeshGradientBackground speed={speed} />}
-    {heroPalette && !placeholder ? <CoverBrowser>{children}</CoverBrowser> : children}
+    {heroPalette ? <CoverBrowser>{children}</CoverBrowser> : children}
   </div>
 }
 
@@ -65,5 +65,5 @@ export function CaseStudyPrototype({ viewportHeight, previewUrl, showOpenLink = 
 }
 
 export function CaseStudyPlaceholder({ title }: { title: string }) {
-  return <CaseStudyMediaFrame placeholder><div className="case-study-placeholder" role="img" aria-label={`${title} · 配图待补`}><span>{title}</span><small>配图待补</small></div></CaseStudyMediaFrame>
+  return <CaseStudyMediaFrame><div className="case-study-placeholder" role="img" aria-label={`${title} · 配图待补`}><span>{title}</span><small>配图待补</small></div></CaseStudyMediaFrame>
 }
