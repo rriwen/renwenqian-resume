@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { PrototypePreview } from './PrototypePreview'
 import { useProjectOverlay } from '../../hooks/useProjectOverlay'
 
-export function DataAgentPrototype({ workspace = false }: { workspace?: boolean }) {
-  const demoUrl = '/prototype/datapilot/DataPilot.html' + (workspace ? '#workspace' : '#report')
-  const title = workspace ? '整车需求与装配产能分析' : 'Data Agent'
+type MorningPreview = { url: string; title: string; viewportWidth?: number; viewportHeight?: number }
+
+export function DataAgentPrototype({ workspace = false, morning, inline = false }: { workspace?: boolean; morning?: MorningPreview; inline?: boolean }) {
+  const demoUrl = morning?.url ?? '/prototype/datapilot/DataPilot.html' + (workspace ? '#workspace' : '#report')
+  const title = morning?.title ?? (workspace ? '整车需求与装配产能分析' : 'Data Agent')
   const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useProjectOverlay(demoUrl)
   const [revision, setRevision] = useState(0)
@@ -32,6 +34,8 @@ export function DataAgentPrototype({ workspace = false }: { workspace?: boolean 
       dialog.current?.close()
     }, true)
   }
+  if (inline) return <PrototypePreview key={revision} url={demoUrl} title={title} interactive="always" fitHeight
+    viewportWidth={morning?.viewportWidth} viewportHeight={morning?.viewportHeight} />
   return <>
     <div className="case-study-prototype">
       <PrototypePreview key={revision} url={demoUrl} title={`${title} 界面预览`}

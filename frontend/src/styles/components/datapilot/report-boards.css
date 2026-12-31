@@ -37,7 +37,7 @@
 #narrative-exploration .datapilot-board-section:first-child .datapilot-board-columns--shared:not(:has(.datapilot-board-column)) {
   display: flex;
   justify-content: center;
-  padding: var(--demo-padding) var(--demo-padding) 24px;
+  padding: clamp(14px, 4cqi, 48px);
 }
 #narrative-exploration .datapilot-board-section:first-child .datapilot-board-columns--shared:has(.datapilot-board-shared-demo--bubbles) {
   justify-content: stretch;
@@ -45,7 +45,7 @@
   overflow: visible;
 }
 #narrative-exploration .datapilot-board-section:first-child .datapilot-board-shared-demo {
-  width: min(100%, 680px);
+  width: 100%;
   margin-inline: auto;
 }
 #narrative-exploration .datapilot-board-section:first-child .datapilot-board-shared-demo--bubbles {

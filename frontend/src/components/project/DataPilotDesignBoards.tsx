@@ -1,7 +1,8 @@
 import { ProjectLightbox } from './ProjectLightbox'
+import { DataAgentPrototype } from './DataAgentPrototype'
 import { useProjectOverlay } from '../../hooks/useProjectOverlay'
 import { PrototypeIllustration } from './CaseStudyMedia'
-import { Fragment, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import type { DataPilotSection } from '../../data/projects/dataPilot'
 
 type Board = NonNullable<DataPilotSection['designBoards']>[number]
@@ -50,6 +51,20 @@ function BoardScreenshot({ src, alt }: { src: string; alt: string }) {
     </button>
     {open && <ProjectLightbox items={[{ src, caption: alt }]} index={0} onChange={() => {}} onClose={() => setOpen(false)} returnFocusTo={trigger.current} />}
   </>
+}
+
+function MorningDashboardDemo({ demo }: { demo: NonNullable<Board['sharedDemo']> }) {
+  const host = useRef<HTMLDivElement>(null)
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setCompact(entry.contentRect.width < 560))
+    observer.observe(host.current!)
+    return () => observer.disconnect()
+  }, [])
+  const preview = compact ? { ...demo, viewportWidth: 478, viewportHeight: 2072 } : demo
+  return <div ref={host} className="datapilot-morning-dashboard" style={{ aspectRatio: `${preview.viewportWidth} / ${preview.viewportHeight}` }}>
+    <DataAgentPrototype morning={preview} inline />
+  </div>
 }
 
 export function DataPilotDesignBoards({ section }: { section: DataPilotSection }) {
@@ -182,7 +197,9 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
                 <span>{callout.detail}</span>
               </span> : callout.text}
             </span>)}
-            <PrototypeIllustration {...item.sharedDemo} fitHeight />
+            {item.sharedDemo.url.includes('DataPilot.html#morning/')
+              ? <MorningDashboardDemo demo={item.sharedDemo} />
+              : <PrototypeIllustration {...item.sharedDemo} fitHeight />}
           </div>}
         </div>
         })() : <picture>

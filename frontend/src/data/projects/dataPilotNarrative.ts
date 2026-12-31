@@ -158,23 +158,19 @@ export function createDataPilotNarrative(source: DataPilotSection[]): DataPilotS
         hideDesignBoardContext: true,
         designBoards: [
           {
-            "title": "选对内容",
-            "description": "Agent 从多轮分析中汇总与任务相关的结果，由用户确认纳入哪些内容。用于汇报时，保留当次数据与结论；用于持续跟踪时，将日期等条件设为筛选项。",
-            "problem": "临时探索与有效结论混杂，报告内容难以预期。",
-            "designRule": "让用户决定哪些内容进入报告",
-            "summary": "让用户决定哪些内容进入报告",
-            "visual": "Agent 汇总内容 / 用户选择结果",
-            "rule": "让用户决定哪些内容进入报告",
+            "title": "选择有效内容",
+            description: '只看最后一轮容易遗漏关键信息，逐轮筛选又费时，因此由 Agent 按汇报目标推荐图表和结论，用户勾选确认后再生成看板。',
+            "problem": "排查异常时关注的范围可能小于晨会汇报的范围。",
+            "designRule": "按交付目标生成可调整的看板草稿",
+            "summary": "用户勾选确认后，Agent 生成看板草稿",
+            "visual": "全厂达成率 / 各产线对比 / B 线夜班明细 / 停机影响待核实",
+            "rule": "按交付目标筛选内容，发布前由用户确认",
             "screenshotColumns": [],
-            "callouts": [
-              { text: '用户手动添加', top: 78, side: 'left' },
-              { text: 'Agent 汇总报告内容', detail: '由用户确认', top: 34, side: 'right' },
-            ],
             "sharedDemo": {
-              "url": "/prototype/dataagent/index.html?embed=1&view=content-selection",
-              "title": "选对内容 · 本地交互演示",
-              "viewportWidth": 1320,
-              "viewportHeight": 810
+              "url": "/prototype/datapilot/DataPilot.html#morning/selection",
+              "title": "DataPilot · 冰箱工厂晨会看板",
+              "viewportWidth": 1198,
+              "viewportHeight": 870
             }
           },
           {

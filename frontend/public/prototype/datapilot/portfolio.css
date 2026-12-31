@@ -19,3 +19,89 @@
 @media (max-width: 340px) {
   .chips .pill { font-size: 12px; gap: 3px; padding-inline: 3px; }
 }
+
+[data-morning-preview][data-morning-chat="selection"] .composerFoot > p { display: none; }
+[data-morning-chat] .mb-trace[data-steps] { font: inherit; margin: 0; }
+[data-morning-chat] summary::-webkit-details-marker { display: none; }
+[data-morning-chat="selection"] .trace .workitem > .clip:first-of-type { flex: none; }
+[data-morning-chat="selection"] .mb-turn .actions time { white-space: nowrap; }
+[data-morning-chat="selection"] .mb-turn .actions .muted {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mb-table[data-table="selection"] :is(td, th) {
+  white-space: normal; overflow-wrap: normal; text-align: left; padding: 9px 10px;
+}
+.mb-table[data-table="selection"] th { font-weight: 550; }
+.mb-table[data-table="selection"] td:first-child { width: 51%; }
+.mb-table[data-table="selection"] td:last-child { color: var(--muted); }
+.mb-table[data-table="selection"] :is(label, tbody tr:has(input)) { cursor: pointer; }
+.mb-table[data-table="selection"] tbody tr:has(input):hover { background: var(--sub); }
+.mb-table[data-table="selection"] label { display: flex; align-items: center; gap: 8px; }
+.mb-table[data-table="selection"] input {
+  flex: none; width: 15px; height: 15px; margin: 0; padding: 0; accent-color: var(--ink); cursor: pointer;
+}
+.mb-table[data-table="selection"] input:focus-visible { outline: 2px solid #427aff; outline-offset: 2px; }
+.mb-choose { margin-top: 12px; justify-content: flex-start; }
+.pop .mb-latest { background: var(--tint); color: var(--accent); padding: 2px 6px; border-radius: 5px; }
+.mb-choose .button { padding-inline: 15px; }
+.mb-choose .button:disabled { background: var(--base); color: var(--muted); opacity: 1; }
+.mb-choose .button:enabled { background: var(--ink); color: var(--card); }
+[data-morning-chat="selection"] .mb-turn .working { display: flex; align-items: center; gap: 8px; }
+[data-morning-chat="selection"] .mb-dash [hidden] { display: none !important; }
+[data-morning-chat="selection"] .mb-charts:has([hidden]) { grid-template-columns: 1fr; }
+.appTools .mb-draft { margin-right: 6px; color: var(--muted); padding: 2px 6px; height: auto; white-space: nowrap; }
+.appTools [data-act="mb:versions"] { margin-left: auto; }
+.appTools [data-act="mb:review"] { flex: none; margin-left: 6px; }
+@container (max-width: 590px) {
+  .appTools .mb-draft { margin-right: 0; }
+}
+.mb-note p { margin: 0; font-size: 14px; line-height: 1.625; }
+.mb-dash .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 12px; }
+.mb-dash .kpi { min-height: 0; }
+.mb-dash .kvalue { margin: 16px 0 12px; }
+.mb-dash .kvalue span { display: inline; }
+.mb-dash .kpi .small { display: flex; gap: 4px; white-space: nowrap; }
+@container (max-width: 690px) {
+  .mb-dash .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mb-dash .kvalue { margin: 6px 0 2px; }
+}
+@container (max-width: 350px) {
+  .mb-dash .kpi .small { font-size: 11px; }
+  .mb-dash .metricLabel { padding-right: 0; }
+}
+@container (max-width: 300px) {
+  .mb-dash .kpi .small { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+[data-morning-preview][data-morning-chat="selection"] .message + .message { margin-top: 16px; }
+[data-morning-preview][data-morning-chat="selection"] .composerFoot { padding-bottom: 12px; }
+[data-morning-chat="selection"] :is(.mb-turn, .mb-chartbox p, .mb-next-action p) {
+  font-size: 14px;
+  line-height: 1.625;
+  color: var(--ink);
+}
+[data-morning-chat="selection"] :is(.mb-chartbox, .mb-next-action) h4 { font-size: 14px; font-weight: 600; }
+[data-morning-chat="selection"] .mb-chartbox p { text-wrap: balance; }
+.mb-next-action p { margin: 0; }
+[data-morning-chat="selection"] .mb-missing:has(table) { height: auto; }
+[data-morning-chat="selection"] .mb-next-action { margin-bottom: 0; }
+@media (min-width: 761px) {
+  [data-morning-preview][data-morning-chat="selection"] .mb-chartbox { height: 352px; }
+}
+/* On narrow portfolio pages, show both native panes in reading order. */
+@media (max-width: 760px) {
+  [data-morning-chat="selection"] .mb-dash h1 { text-wrap: balance; }
+  [data-morning-preview][data-morning-chat="selection"] .workspace.split { flex-direction: column; }
+  [data-morning-preview][data-morning-chat="selection"] .split .chat {
+    display: flex; width: 100%; height: 800px; border: 0; border-bottom: 1px solid var(--line);
+  }
+  [data-morning-preview][data-morning-chat="selection"] .mb-chartbox { height: 318px; }
+}
+[data-morning-preview][data-morning-chat="selection"] .mb-note:not([hidden]) + .mb-charts .mb-chartbox { height: 260px; }
+[data-morning-chat] .conversation { padding-top: 18px; padding-bottom: 16px; }
+/* Keep the larger conversation inside each preview, without changing the dialog. */
+[data-morning-preview] .conversation { width: calc(100% - 28px); padding-block: 10px; }
+[data-morning-preview] .actions { display: none; }
+[data-morning-preview] .bubble { padding-block: 6px; }
+[data-morning-preview] .message { padding-bottom: 0; }
+[data-morning-preview] .conversation { padding-block: 14px; }
+[data-morning-preview][data-morning-chat="selection"] .conversation { padding-bottom: 4px; }
