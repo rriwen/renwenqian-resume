@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { pageReloadPosition, restoreProjectPosition } from '../../lib/projectScroll'
+import { PagePositions, restoreProjectPosition } from '../../lib/projectScroll'
 import { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown'
 import { DropdownMenu } from '../DropdownMenu'
 import { SectionAnchorNav, type SectionAnchor } from '../SectionAnchorNav'
@@ -10,6 +10,7 @@ export type ProjectNavigation = { sections: SectionAnchor[]; label: string; scro
 /** Shared case-study navigation; existing section IDs are also shareable URLs. */
 export function useProjectAnchorNav({ sections, label, scrollToHash = true }: ProjectNavigation) {
   const location = useLocation()
+  const positions = useContext(PagePositions)
   const navigate = useNavigate()
   const [activeId, setActiveId] = useState(sections[0]?.id)
   const ids = sections.map(({ id }) => id).join('|')
@@ -33,7 +34,7 @@ export function useProjectAnchorNav({ sections, label, scrollToHash = true }: Pr
   useLayoutEffect(() => {
     // A reader may have scrolled well past the section named in the URL.
     const top = location.state?.projectOverlay?.top
-    const saved = pageReloadPosition(location)
+    const saved = positions.get(location.key)
     if (typeof top === 'number' || saved) {
       // Responsive boards measure their width in layout effects before the first frame.
       const frame = requestAnimationFrame(() => {
@@ -53,7 +54,7 @@ export function useProjectAnchorNav({ sections, label, scrollToHash = true }: Pr
       setActiveId(anchorId)
     })
     return () => cancelAnimationFrame(frame)
-  }, [location.pathname, location.hash, ids, scrollToHash])
+  }, [location.pathname, location.hash, ids, scrollToHash, positions])
 
   const onNavigate = (id: string) => {
     if (location.hash === `#${id}`) document.getElementById(id)?.scrollIntoView({ block: 'start' })

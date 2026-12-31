@@ -1,16 +1,16 @@
+import { createContext } from 'react'
 import type { Location } from 'react-router-dom'
 
-const positionKey = 'as4x-home-positions'
+const positionKey = 'as4x-page-positions'
 
 type PagePosition = {
-  key: string
-  url: string
   top: number
   height: number
   section?: { id: string; offset: number }
   atEnd: boolean
-  entries: [string, number][]
 }
+
+export const PagePositions = createContext(new Map<string, PagePosition>())
 
 // offsetTop ignores the entrance animation's translateY, including on nested sections.
 function sectionTop(element: HTMLElement) {
@@ -21,7 +21,7 @@ function sectionTop(element: HTMLElement) {
   return top
 }
 
-export function savePagePosition(key: string, positions: Map<string, number>) {
+export function capturePagePosition(): PagePosition {
   // Earlier images can have different heights before their lazy previews load.
   const section = Array.from(document.querySelectorAll<HTMLElement>('main section[id]')).reverse().find(element => {
     const rect = element.getBoundingClientRect()
@@ -29,37 +29,33 @@ export function savePagePosition(key: string, positions: Map<string, number>) {
   })
   const top = window.scrollY
   const height = document.documentElement.scrollHeight
-  const snapshot: PagePosition = {
-    key, url: window.location.href, top, height, entries: [...positions],
+  return {
+    top, height,
     atEnd: top > 0 && top + window.innerHeight >= height - 1,
     section: section && { id: section.id, offset: sectionTop(section) - top },
   }
+}
+
+export function savePagePosition(key: string, positions: Map<string, PagePosition>) {
+  positions.set(key, capturePagePosition())
+  const snapshot = { key, url: window.location.href, entries: [...positions] }
   try { sessionStorage.setItem(positionKey, JSON.stringify(snapshot)) }
   catch { /* In-memory restoration still works. */ }
 }
 
-function savedPagePosition(location: Location) {
-  if (location.pathname !== '/' && !location.pathname.startsWith('/project/')) return
-  try {
-    const saved: PagePosition | null = JSON.parse(sessionStorage.getItem(positionKey) ?? 'null')
-    if (saved?.key === location.key && saved.url === window.location.href && Array.isArray(saved.entries)) return saved
-  } catch { /* Storage may be unavailable in private browsing. */ }
-}
-
-export function pageReloadPosition(location: Location) {
-  // Fresh visits and new tabs can have the same URL and the same default history key.
+export function initialPagePositions(location: Location) {
+  const positions = new Map<string, PagePosition>()
+  // A fresh tab can inherit session storage, the same URL and the default history key.
   const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-  if (navigation?.type !== 'reload') return
-  const saved = savedPagePosition(location)
-  if (saved && Number.isFinite(saved.top)) return saved
-}
-
-export function initialHomePositions(location: Location) {
-  const home = location.pathname === '/'
-  const saved = home ? pageReloadPosition(location) : savedPagePosition(location)
-  const positions = new Map(saved?.entries)
-  // Seed the active entry once. Subsequent Back/Forward visits use its latest position.
-  if (home && saved) positions.set(location.key, saved.top)
+  if (navigation?.type !== 'reload') return positions
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(positionKey) ?? 'null')
+    if (saved?.key === location.key && saved.url === window.location.href) {
+      for (const [key, position] of saved.entries) {
+        if (Number.isFinite(position?.top)) positions.set(key, position)
+      }
+    }
+  } catch { /* Storage may be unavailable in private browsing. */ }
   return positions
 }
 

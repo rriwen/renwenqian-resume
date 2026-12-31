@@ -1,20 +1,46 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ArrowRight, CaretDown, Check, X } from '@phosphor-icons/react'
-import type { ProjectDetailBlock, ProjectDetailParagraph, ProjectDetailTable, ProjectGalleryItem } from '../../data/projectDetails'
+import { ArrowUpRight, ArrowRight, CaretDown, Check, MagnifyingGlassPlus, X } from '@phosphor-icons/react'
+import { DATABASE_OPS_PROTOTYPE_URL, type ProjectDetailBlock, type ProjectDetailParagraph, type ProjectDetailTable, type ProjectGalleryItem } from '../../data/projectDetails'
 import { getProjectTitle, type Project } from '../../data/projects'
-import { DATABASE_OPS_SETUP_IMAGE, getDatabaseOpsVisualCopy } from '../../data/projects/databaseOpsVisual'
+import { DATABASE_OPS_SETUP_IMAGE, DATABASE_OPS_RULE_IMAGE, databaseOpsPrototypeSteps, getDatabaseOpsVisualCopy } from '../../data/projects/databaseOpsVisual'
+import { useGalleryOverlay } from '../../hooks/useProjectOverlay'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { CaseStudyGallery, CaseStudyHeroPalette } from './CaseStudyMedia'
 import { cellText, factsFromRows, ProjectLayout } from './ProjectLayout'
 import { ProjectGallery } from './ProjectGallery'
+import { ProjectLightbox } from './ProjectLightbox'
 import { getDatabaseOpsResultFunnels } from '../../data/projects/databaseOps'
 import { ProjectFunnel } from './ProjectFunnel'
 import { MeshGradientBackground } from './MeshGradientBackground'
 import '../../styles/components/databaseops-visual.css'
 
+function PrototypeAction({ href, children, step }: {
+  href: string; children: ReactNode; step?: keyof typeof databaseOpsPrototypeSteps
+}) {
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [index, select] = useGalleryOverlay(href)
+  const style = step ? 'ui-button dbv-prototype-button' : 'dbv-prototype-inline'
+  const previews = step ? [databaseOpsPrototypeSteps[step]] : Object.values(databaseOpsPrototypeSteps)
+  return <>
+    <a className={`dbv-prototype-direct ${style}`} href={href} target="_blank" rel="noopener noreferrer">
+      {children}{step && <ArrowUpRight size={18} aria-hidden="true" />}
+    </a>
+    <button className={`dbv-prototype-preview ${style}`} ref={trigger} type="button"
+      aria-haspopup="dialog" aria-label={step ? undefined : '预览迁移流程原型'} onClick={() => select(0)}>
+      {step ? <><MagnifyingGlassPlus size={18} aria-hidden="true" />{step === 'setup' ? '预览创建流程' : '预览对象选择'}</> : children}
+    </button>
+    {index !== null && <ProjectLightbox items={previews} index={index} onChange={select}
+      onClose={() => select(null)} returnFocusTo={trigger.current}
+      captionAction={<a className="ui-button case-study-demo dbv-prototype-open" href={href} target="_blank" rel="noopener noreferrer">
+        {step ? '打开原型' : '打开完整原型'}（建议电脑查看）<ArrowUpRight size={16} aria-hidden="true" />
+      </a>} />}
+  </>
+}
+
 function Paragraph({ value }: { value: ProjectDetailParagraph }) {
   return <>{typeof value === 'string' ? value : value.map((run, index) => {
     const content = run.bold ? <strong>{run.text}</strong> : run.text
+    if (run.href === DATABASE_OPS_PROTOTYPE_URL) return <PrototypeAction key={index} href={run.href}>{content}</PrototypeAction>
     return run.href
       ? <a key={index} href={run.href} target="_blank" rel="noreferrer">{content}</a>
       : <span key={index} style={run.tone === 'danger' ? { color: 'var(--danger)' } : undefined}>{content}</span>
@@ -82,7 +108,7 @@ function ObjectSelectionSwitcher({ table, image, action }: { table: ProjectDetai
     </div>
     <div id="selection-panel" role="tabpanel" aria-labelledby={`selection-tab-${row.id}`} tabIndex={0} className="dbv-selection-panel">
       <div key={row.id} className="dbv-selection-slide" data-selection={row.id}>
-        <Evidence items={[{ src: active === 0 ? image : active === 1 ? "/images/databaseops-visual-rule-matching.jpg" : "/images/databaseops-visual-file-import.png", caption: cellText(row.cells[0]), hideCaption: true }]} />
+        <Evidence items={[{ src: active === 0 ? image : active === 1 ? DATABASE_OPS_RULE_IMAGE : "/images/databaseops-visual-file-import.png", caption: cellText(row.cells[0]), hideCaption: true }]} />
       </div>
     </div>
   </div>
@@ -160,7 +186,7 @@ export function DatabaseOpsVisualCaseStudy({ project, detail }: Props) {
         <div className="dbv-decisions">{setup.table?.rows.map(row => <div className="dbv-decision" key={row.id}>
           <h3>{cellText(row.cells[0])}</h3><dl><div><dt>{copy.before}</dt><dd>{cellText(row.cells[1])}</dd></div><div><dt>{copy.after}</dt><dd>{cellText(row.cells[2])}</dd></div></dl>
         </div>)}</div>
-        {setup.prototypeEmbed && <a className="ui-button dbv-prototype-button" href={setup.prototypeEmbed.url} target="_blank" rel="noopener noreferrer">{copy.prototype}<ArrowUpRight size={18} aria-hidden="true" /></a>}
+        {setup.prototypeEmbed && <PrototypeAction step="setup" href={setup.prototypeEmbed.url}>{copy.prototype}</PrototypeAction>}
 
         <div id={stepper.id} className="dbv-stepper">
           <div className="dbv-copy"><h3>② {stepper.title}</h3><Copy paragraphs={stepper.paragraphs} /></div>
@@ -174,7 +200,8 @@ export function DatabaseOpsVisualCaseStudy({ project, detail }: Props) {
 
       <section id="object-selection" className="dbv-section" aria-labelledby="object-selection-title">
         <div className="dbv-copy"><h2 id="object-selection-title">{objects.title}</h2><p className="dbv-statement">{copy.objectTitle}</p><Copy paragraphs={objects.paragraphs} /></div>
-        {selection.table && <ObjectSelectionSwitcher table={selection.table} image={project.image} action={selection.prototypeEmbed && <a className="ui-button dbv-prototype-button" href={selection.prototypeEmbed.url} target="_blank" rel="noopener noreferrer">{copy.prototype}<ArrowUpRight size={18} aria-hidden="true" /></a>} />}
+        {selection.table && <ObjectSelectionSwitcher table={selection.table} image={project.image}
+          action={selection.prototypeEmbed && <PrototypeAction step="selection" href={selection.prototypeEmbed.url}>{copy.prototype}</PrototypeAction>} />}
         <div className="dbv-rule-detail"><div className="dbv-copy"><h3>{copy.ruleTitle}</h3><Copy paragraphs={rules.paragraphs} /></div><Evidence items={rules.images!} title={rules.imagesDisclosure} /></div>
       </section>
 

@@ -184,7 +184,8 @@ test('design engineering connects design decisions, real deliveries and shared S
   const maas = delivery.split('##### ' + practice.title)[1]
   assert.match(maas, /MaaS.*从 0 到 1.*试点.*Agent.*改造后的设计系统.*AI 设计研发工作流 SOP/)
   assert.ok(getProjectAnchors(getProjectDetail('maas', 'zh')!, 'zh').some(anchor => anchor.id === 'delivery'))
-  assert.match(maas, /设计师负责交付前端原型和代码 \(\/project\/maas#delivery\).*工程师评审代码.*接口联调.*设计师验收.*异常流程.*我提交的 PR 已合并，MaaS 模块已上线/)
+  assert.match(maas, /设计师负责交付前端原型和代码，工程师评审代码.*接口联调.*设计师验收.*异常流程.*我提交的 PR 已合并，MaaS 模块已上线/)
+  assert.match(maas, /查看 MaaS 交付过程 \(\/project\/maas#delivery\)/)
   assert.match(adoption, /交付 SOP.*团队内开展培训.*产品经理、设计师和前端工程师开始共用/)
   assert.doesNotMatch(adoption, /双周评审与规则更新|后续需求换人接手/)
   assert.doesNotMatch(application, /\d+(?:\.\d+)?%|全员覆盖|全公司推广/)

@@ -77,7 +77,7 @@
   .datapilot-board-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--demo-padding) var(--demo-padding) 8px; column-gap: 16px; }
   .datapilot-board-column { grid-column: 1 / -1 !important; margin-bottom: 20px; }
   .datapilot-board-column > .datapilot-board-column-solution:only-of-type { grid-column: 1 / -1; }
-  .datapilot-board-column:has(.datapilot-board-portrait:only-of-type) { grid-template-columns: minmax(0, 1fr); }
+  .datapilot-board-column:has(.datapilot-board-portrait:only-of-type:not(.datapilot-board-portrait--combined)) { grid-template-columns: minmax(0, 1fr); }
   .datapilot-board-column > :is(.datapilot-board-column-label, .datapilot-board-column-solution) { font-size: 13px; }
 }
 

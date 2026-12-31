@@ -469,10 +469,9 @@ export function getDesignEngineeringContent(locale: Locale): ProjectDetailBlock 
         paragraphs: [
           'OceanBase 云控制台的 MaaS 是一个从 0 到 1 搭建的平台。由于上线时间紧，又能复用现有组件，我们选它做试点，验证 Agent 能否借助改造后的设计系统跑通 AI 设计研发工作流 SOP。',
           [
-            { text: '设计师负责交付' },
-            { text: '前端原型和代码', href: '/project/maas#delivery' },
-            { text: '，工程师评审代码并完成接口联调，再由设计师验收并优化异常流程。目前，' },
+            { text: '设计师负责交付前端原型和代码，工程师评审代码并完成接口联调，再由设计师验收并优化异常流程。目前，' },
             { text: '我提交的 PR 已合并，MaaS 模块已上线。', bold: true },
+            { text: '查看 MaaS 交付过程', href: '/project/maas#delivery' },
           ],
         ],
         images: [{

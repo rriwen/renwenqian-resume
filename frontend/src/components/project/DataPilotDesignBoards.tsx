@@ -1,6 +1,6 @@
 import { ProjectLightbox } from './ProjectLightbox'
 import { useProjectOverlay } from '../../hooks/useProjectOverlay'
-import { PrototypePreview } from './PrototypePreview'
+import { PrototypeIllustration } from './CaseStudyMedia'
 import { Fragment, useId, useRef, useState } from 'react'
 import type { DataPilotSection } from '../../data/projects/dataPilot'
 
@@ -83,7 +83,7 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
                 const isReason = demo.url.includes('verification-reason')
                 const isNumber = demo.url.includes('verification-number')
                 return <figure key={demo.url} className={captions.length ? 'datapilot-verification-figure--bubbles' : undefined}>
-                  <PrototypePreview url={demo.url} title={demo.title} viewportWidth={isReason ? 380 : isNumber ? 960 : 540} viewportHeight={820} fitHeight interactive={false} />
+                  <PrototypeIllustration url={demo.url} title={demo.title} viewportWidth={isReason ? 380 : isNumber ? 960 : 540} viewportHeight={820} fitHeight />
                   {captions.map((caption, captionIndex) => <span
                     key={caption.label}
                     className="datapilot-board-callout datapilot-verification-callout is-right"
@@ -113,7 +113,7 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
               <div className="datapilot-board-feature-demo-main">
                 {featuredColumn.callouts?.map((callout, calloutIndex) => <span key={callout.text} className="datapilot-board-callout is-left" style={{ top: `${callout.top}%` }}>{!callout.hideNumber && <span className="datapilot-board-callout-number">{calloutIndex + 1}</span>}{callout.detail ? <span className="datapilot-verification-callout-copy"><span className="datapilot-verification-callout-label">{callout.text}</span><span>{callout.detail}</span></span> : callout.text}</span>)}
                 <div className="datapilot-board-portrait datapilot-board-portrait--demo">
-                  <PrototypePreview url={featuredColumn.solutionDemos[0].url} title={featuredColumn.solutionDemos[0].title} viewportWidth={featuredColumn.solutionDemos[0].viewportWidth ?? 480} viewportHeight={featuredColumn.solutionDemos[0].viewportHeight ?? 780} interactive={false} fitHeight />
+                  <PrototypeIllustration url={featuredColumn.solutionDemos[0].url} title={featuredColumn.solutionDemos[0].title} viewportWidth={featuredColumn.solutionDemos[0].viewportWidth ?? 480} viewportHeight={featuredColumn.solutionDemos[0].viewportHeight ?? 780} fitHeight />
                 </div>
               </div>
               <div className="datapilot-board-feature-demo-thumbs">
@@ -127,7 +127,7 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
                   return <div className={`datapilot-board-feature-demo-thumb${processOnly ? ' is-process-only' : ''}${compact ? ' is-compact' : ''}${reportImpact ? ' is-input-only' : ''}`} key={column.title || column.solutions[0]}>
                   {column.callouts?.map(callout => <span key={callout.text} className="datapilot-board-callout is-right" style={{ top: `${callout.top}%` }}>{!reportImpact && !reportFollowup && <span className="datapilot-board-callout-number">{processOnly ? 3 : 4}</span>}{callout.text}</span>)}
                   {demo ? <div className="datapilot-board-portrait datapilot-board-portrait--demo">
-                    <PrototypePreview url={demo.url} title={demo.title} viewportWidth={540} viewportHeight={viewportHeight} interactive={false} fitHeight />
+                    <PrototypeIllustration url={demo.url} title={demo.title} viewportWidth={540} viewportHeight={viewportHeight} fitHeight />
                   </div> : column.solutionImages?.[0] ? <BoardScreenshot src={column.solutionImages[0].src} alt={column.solutionImages[0].alt} /> : <div className="datapilot-board-portrait" role="img" aria-label={`${column.solutions[0]}：截图占位`}><span>截图占位</span><small>3:4</small></div>}
                 </div>
                 })}
@@ -153,10 +153,10 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
               {solutionDescriptions ? <><strong>{solution}</strong><span>{solutionDescriptions[solutionIndex]}</span></> : <strong>{solution}</strong>}
             </p>)}
             {combinedDemo && <div className="datapilot-board-portrait datapilot-board-portrait--demo datapilot-board-portrait--combined">
-              <PrototypePreview {...combinedDemo} interactive={false} fitHeight />
+              <PrototypeIllustration {...combinedDemo} fitHeight />
             </div>}
             {!item.sharedDemo && !combinedDemo && solutions.map((solution, solutionIndex) => solutionDemos?.[solutionIndex] ? <div key={solution} className="datapilot-board-portrait datapilot-board-portrait--demo">
-              <PrototypePreview url={solutionDemos[solutionIndex].url} title={solutionDemos[solutionIndex].title} viewportWidth={solutionDemos[solutionIndex].viewportWidth ?? 540} viewportHeight={solutionDemos[solutionIndex].viewportHeight ?? 720} interactive={false} fitHeight={(section.id === 'narrative-clarification' && index <= 1) || solutionDemos[solutionIndex].url.includes('view=report-')} />
+              <PrototypeIllustration url={solutionDemos[solutionIndex].url} title={solutionDemos[solutionIndex].title} viewportWidth={solutionDemos[solutionIndex].viewportWidth ?? 540} viewportHeight={solutionDemos[solutionIndex].viewportHeight ?? 720} fitHeight={(section.id === 'narrative-clarification' && index <= 1) || solutionDemos[solutionIndex].url.includes('view=report-')} />
             </div> : solutionImages?.[solutionIndex] ? <BoardScreenshot key={solution} src={solutionImages[solutionIndex].src} alt={solutionImages[solutionIndex].alt} /> : <div key={solution} className="datapilot-board-portrait" role="img" aria-label={`${solution}：3:4 截图占位，待补截图`}>
               <span>截图占位</span><small>3:4</small>
             </div>)}
@@ -182,7 +182,7 @@ export function DataPilotDesignBoards({ section }: { section: DataPilotSection }
                 <span>{callout.detail}</span>
               </span> : callout.text}
             </span>)}
-            <PrototypePreview {...item.sharedDemo} interactive={false} fitHeight />
+            <PrototypeIllustration {...item.sharedDemo} fitHeight />
           </div>}
         </div>
         })() : <picture>

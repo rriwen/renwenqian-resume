@@ -130,8 +130,26 @@
 .case-study-prototype .project-detail-prototype-preview { border-radius: 4px; }
 .case-study-prototype > button { position: absolute; inset: 0; width: 100%; border: 0; background: transparent; cursor: zoom-in; }
 .case-study-prototype > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.case-study-prototype > button:focus-visible:has(svg) { outline-offset: -2px; }
+.case-study-prototype > button > svg {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  color: white;
+  background: rgb(0 0 0 / 55%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .case-study-prototype > button:not(:hover, :focus-visible) > svg { opacity: 0; }
+}
 .case-study-prototype-expanded { width: min(calc(100vw - 48px), calc((100dvh - 212px) * var(--prototype-ratio, 16 / 9)), 1440px); }
 .case-study-prototype-expanded .project-detail-prototype-preview { margin: 0; border: 0; }
+.project-lightbox-zoom-area > .case-study-prototype-expanded {
+  width: clamp(calc(1.2 * var(--prototype-width)), 150vw, calc(2 * var(--prototype-width)));
+  margin-inline: auto;
+}
 .prototype-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: top; background: #fff; }
 .case-study-placeholder { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; aspect-ratio: 16/9; padding: 24px; box-sizing: border-box; border-radius: var(--radius-sm); background: var(--surface); color: var(--muted); text-align: center; }
 .case-study-placeholder small { font-size: var(--text-xs); }
@@ -422,7 +440,7 @@
 .project-case-cover .case-study-prototype { z-index: 1; }
 
 /* Fade only the workflow interface into its exhibition background. */
-.project-detail-prototype-preview:has(> iframe[src="/prototype/workflow/"]) {
+.case-study-media .project-detail-prototype-preview:has(> iframe[src="/prototype/workflow/"]) {
   mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
 }
 

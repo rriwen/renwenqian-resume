@@ -280,6 +280,7 @@
     transform: translate(-50%, -50%) rotate(90deg);
   }
 }
+#code-delivery .project-detail-reference-link { display: inline-block; max-width: 100%; }
 .case-study-page[data-project-slug="aidesignsystem"] #code-delivery .case-study-media > button {
   mask-image: linear-gradient(to bottom, #000 76%, transparent 100%);
 }

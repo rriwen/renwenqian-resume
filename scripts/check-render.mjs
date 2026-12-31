@@ -137,6 +137,9 @@ async function inspect(page, path, errors) {
     const links = await page.locator('#selected a.showcase-card[href]').evaluateAll(
       entries => entries.map(link => link.getAttribute('href')))
     assert.deepEqual(links, ['/project/dataagent', '/project/aidesignsystem'])
+    assert.ok(await page.locator('#selected .project-info p').evaluateAll(leads =>
+      leads.every(lead => lead.scrollWidth <= lead.clientWidth && lead.scrollHeight <= lead.clientHeight)),
+      '精选项目摘要应完整显示')
     const [agent, design] = await page.locator('#selected .showcase-card').evaluateAll(
       elements => elements.map(el => el.getBoundingClientRect().toJSON()))
     const { width } = page.viewportSize()
@@ -306,6 +309,38 @@ async function inspect(page, path, errors) {
   const expected = minimum.get(path) ?? 0
   if (result.displayed < expected) errors.push(`只显示了 ${result.displayed} 张图片，预期至少 ${expected} 张`)
   if (await page.locator('main .media-load-error:visible').count()) errors.push('页面出现图片加载错误')
+  if (path === '/project/datadevelop?editor=workflow' || path === '/project/dataagent') {
+    const name = path.endsWith('workflow') ? /放大查看任务流编辑器/ : /放大查看报告修改进度与变更对照/
+    await page.getByRole('button', { name }).click()
+    const viewer = page.getByRole('dialog')
+    await viewer.getByRole('button', { name: '放大查看', exact: true }).click()
+    const area = viewer.getByRole('region', { name: /放大图片/ })
+    await area.locator('iframe').waitFor()
+    assert.ok(await area.evaluate(el => el.scrollWidth > el.clientWidth), '放大后应能平移查看演示')
+    await page.keyboard.press('Escape')
+    await viewer.waitFor({ state: 'hidden' })
+  }
+  if (path === '/project/databaseops' && page.viewportSize().width === 390) {
+    for (const action of ['预览创建流程', '预览对象选择', '预览迁移流程原型']) {
+      await page.getByRole('button', { name: action }).click()
+      const viewer = page.getByRole('dialog')
+      await viewer.locator('img').evaluate(image => image.decode())
+      const link = viewer.getByRole('link', { name: /建议电脑查看/ })
+      assert.equal(new URL(await link.getAttribute('href')).hostname, 'oah5w3.axshare.com')
+      await page.keyboard.press('Escape')
+      await viewer.waitFor({ state: 'hidden' })
+    }
+  }
+  if (path === '/project/maas') {
+    const next = page.locator('.project-pager a[rel="next"]')
+    await next.scrollIntoViewIfNeeded()
+    const previousTop = await page.evaluate(() => window.scrollY)
+    assert.ok(previousTop > 0)
+    await next.click()
+    await page.getByRole('heading', { name: 'Text2SQL', level: 1 }).waitFor()
+    await page.goBack()
+    await page.waitForFunction(top => location.pathname === '/project/maas' && Math.abs(window.scrollY - top) <= 1, previousTop)
+  }
   if (errors.length) throw new Error([...new Set(errors)].join('\n'))
   return result.displayed
 }

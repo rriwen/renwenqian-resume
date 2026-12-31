@@ -178,3 +178,18 @@
 
 .dbv-prototype-button { align-self: flex-start; flex-shrink: 0; margin-top: 24px; border-radius: var(--radius-pill); text-decoration: none; }
 .dbv-prototype-button:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+.dbv-page .dbv-prototype-preview { display: none; }
+.project-lightbox-content:has(.dbv-prototype-open) .project-lightbox-zoom-area > .project-lightbox-crop {
+  min-width: max(600px, 130%);
+}
+@media (max-width: 900px) {
+  .dbv-page .dbv-prototype-direct { display: none; }
+  .dbv-page .dbv-prototype-preview { display: inline-flex; }
+  .dbv-page .dbv-prototype-preview.dbv-prototype-inline {
+    display: inline;
+    font: inherit;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}

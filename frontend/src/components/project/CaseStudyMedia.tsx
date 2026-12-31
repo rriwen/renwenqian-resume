@@ -1,5 +1,5 @@
 import { createContext, useContext, useRef, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
-import { ArrowUpRight } from '@phosphor-icons/react'
+import { ArrowsOut, ArrowUpRight } from '@phosphor-icons/react'
 import type { ProjectGalleryItem } from '../../data/projectDetails'
 import { useProjectOverlay } from '../../hooks/useProjectOverlay'
 import { MeshGradientBackground } from './MeshGradientBackground'
@@ -36,6 +36,34 @@ export function CaseStudyMediaFrame({ children, index = 0, item, animated = fals
 export function CaseStudyGallery({ items, lightboxItems }: { items: ProjectGalleryItem[]; lightboxItems?: ProjectGalleryItem[] }) {
   const isCover = Boolean(useContext(HeroPaletteContext))
   return <ProjectGallery priority={isCover} items={items} lightboxItems={lightboxItems} layout="stacked" imageFrame={CaseStudyMediaFrame} />
+}
+
+type PrototypeIllustrationProps = {
+  url: string
+  title: string
+  viewportWidth: number
+  viewportHeight: number
+  fitHeight?: boolean
+}
+
+export function PrototypeIllustration({ fitHeight, ...demo }: PrototypeIllustrationProps) {
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useProjectOverlay(demo.url)
+  const style = {
+    '--prototype-ratio': demo.viewportWidth / demo.viewportHeight,
+    '--prototype-width': `${demo.viewportWidth}px`,
+  } as CSSProperties
+  return <div className="case-study-prototype" style={fitHeight ? { height: '100%' } : undefined}>
+    <PrototypePreview {...demo} fitHeight={fitHeight} interactive={false} />
+    <button ref={trigger} type="button" aria-haspopup="dialog" aria-label={`放大查看${demo.title}`} onClick={() => setOpen(true)}>
+      <ArrowsOut size={16} aria-hidden="true" />
+    </button>
+    {open && <ProjectLightbox items={[{ src: demo.url, caption: demo.title, zoomable: true }]}
+      index={0} onChange={() => {}} onClose={() => setOpen(false)} returnFocusTo={trigger.current}
+      preview={<div className="case-study-prototype-expanded" style={style}>
+        <PrototypePreview {...demo} interactive={false} eager />
+      </div>} />}
+  </div>
 }
 
 export function CaseStudyPrototype({ viewportHeight, previewUrl, showOpenLink = true, children, ...props }: ComponentProps<typeof PrototypePreview> & { previewUrl?: string; showOpenLink?: boolean; children?: ReactNode }) {

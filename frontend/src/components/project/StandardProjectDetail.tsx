@@ -8,7 +8,7 @@ import { WorkflowLayoutComparison } from './WorkflowLayoutComparison'
 import { WorkflowCanvasControls } from './WorkflowCanvasControls'
 import { WorkflowOperationCards } from './WorkflowOperationCards'
 import { WorkflowExecutionCards } from './WorkflowExecutionCards'
-import { CaseStudyHeroPalette, CaseStudyGallery, CaseStudyMediaFrame, CaseStudyPlaceholder, CaseStudyPrototype } from './CaseStudyMedia'
+import { CaseStudyHeroPalette, CaseStudyGallery, CaseStudyMediaFrame, CaseStudyPlaceholder, CaseStudyPrototype, PrototypeIllustration } from './CaseStudyMedia'
 import { ProjectFunnel } from './ProjectFunnel'
 import { DesignEngineeringFigures, DesignFlow, DesignTokenDiagram } from './DesignEngineeringFigures'
 import { DesignCliDemo } from './DesignCliDemo'
@@ -240,7 +240,7 @@ export function StandardProjectDetail({ project, detail, presentation, beforeTab
               {isEngineering && subsection.id === 'agent-tools'
                 ? <DesignCliDemo />
                 : project.slug === 'workflow-editor' && subsection.id === 'workflow-overview'
-                  ? <CaseStudyMediaFrame><PrototypePreview url="/prototype/workflow/" title="任务流编辑器 · 本地模拟" viewportWidth={1320} viewportHeight={760} interactive={false} /></CaseStudyMediaFrame>
+                  ? <CaseStudyMediaFrame><PrototypeIllustration url="/prototype/workflow/" title="任务流编辑器 · 本地模拟" viewportWidth={1320} viewportHeight={760} /></CaseStudyMediaFrame>
                 : !sharedMappingDemo && subsection.screenshotPlaceholder && <CaseStudyPlaceholder title={subsection.screenshotPlaceholder} />}
               {subsection.comparison && <DesignComparison comparison={subsection.comparison} />}
               {subsection.comparisonPlaceholder && (

@@ -29,5 +29,19 @@ export function getDatabaseOpsVisualCopy(locale: Locale) {
 }
 
 export const DATABASE_OPS_SETUP_IMAGE = '/images/databaseops-visual-source-setup.jpg'
+export const DATABASE_OPS_RULE_IMAGE = '/images/databaseops-visual-rule-matching.jpg'
+
+export const databaseOpsPrototypeSteps = {
+  setup: {
+    src: DATABASE_OPS_SETUP_IMAGE,
+    caption: '配置目标端时，可直接新建数据源。',
+    sourceRegion: { x: 208, y: 180, width: 360, height: 540, sourceWidth: 1280, sourceHeight: 720 },
+  },
+  selection: {
+    src: DATABASE_OPS_RULE_IMAGE,
+    caption: '选择迁移对象时，可按规则批量匹配表。',
+    sourceRegion: { x: 236, y: 266, width: 380, height: 330, sourceWidth: 1440, sourceHeight: 1098 },
+  },
+}
 
 

@@ -1034,9 +1034,7 @@ html:has(.folio-home) {
   flex:1; margin:clamp(10px,1vw,18px) 0 clamp(16px,1.5vw,28px); line-height:var(--home-project-copy-leading);
 }
 #selected .side-project .project-info p {
-  /* Tighten the 42-character lead only as its card runs out of room. */
   letter-spacing:clamp(-.06em,2.4cqw - .89em,0px);
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 #selected .project-case-tags { display:flex; flex-wrap:wrap; gap:var(--space-3); }
 #selected .project-case-tag { font-size:var(--home-meta-size); line-height:var(--leading-ui); }

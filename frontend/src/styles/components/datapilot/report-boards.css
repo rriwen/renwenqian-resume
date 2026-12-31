@@ -419,8 +419,5 @@
   mask-image: none;
 }
 @media (max-width: 700px) {
-  .datapilot-board-column:has(.datapilot-board-portrait--combined) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .datapilot-board-portrait--combined { aspect-ratio: 1000 / 640; }
 }

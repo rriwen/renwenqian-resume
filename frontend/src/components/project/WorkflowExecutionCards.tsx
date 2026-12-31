@@ -1,6 +1,5 @@
 import type { ProjectDetailTable } from '../../data/projectDetails'
-import { CaseStudyMediaFrame } from './CaseStudyMedia'
-import { PrototypePreview } from './PrototypePreview'
+import { CaseStudyMediaFrame, PrototypeIllustration } from './CaseStudyMedia'
 
 const states = {
   pending: { label: '待执行', color: '#8a9099' },
@@ -52,7 +51,7 @@ function ExecutionIllustration({ kind, failure }: { kind: string; failure: boole
 export function WorkflowExecutionCards({ table, failure = false }: { table: ProjectDetailTable; failure?: boolean }) {
   return <div className="workflow-layout-comparison workflow-execution-cards">
     <CaseStudyMediaFrame animated speed={0.33}>
-      {!failure && <div className="workflow-execution-demo"><PrototypePreview url="/prototype/workflow/?view=execution" title="任务流执行状态模拟" viewportWidth={1320} viewportHeight={660} interactive={false} /></div>}
+      {!failure && <div className="workflow-execution-demo"><PrototypeIllustration url="/prototype/workflow/?view=execution" title="任务流执行状态模拟" viewportWidth={1320} viewportHeight={660} /></div>}
       <div className={`workflow-controls-grid${failure ? ' workflow-controls-grid--three' : ''}`}>
         {table.rows.map(row => <div className="workflow-control-card" key={row.id}>
           <h4>{String(row.cells[0])}</h4>
