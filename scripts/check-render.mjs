@@ -315,7 +315,8 @@ try {
   for (const [width, height, paths] of [[1440, 950, allPages], [768, 1024, ['/']], [390, 844, allPages]]) {
     const page = await context.newPage()
     await page.setViewportSize({ width, height })
-    page.setDefaultTimeout(15000)
+    // Vercel renders the WebGL backgrounds and embedded demos in software.
+    page.setDefaultTimeout(process.env.VERCEL ? 60_000 : 15_000)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.route('**/*', route => {
